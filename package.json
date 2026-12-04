@@ -1,0 +1,6 @@
+{
+  "name": "nixoora-ai",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nixoora AI Chat Platform (Nix 4.1) with Canvas, Voice Mode, Image Gen, and Supabase Memory"
+}
