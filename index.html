@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nixoora — Nix 4.1 AI Workspace</title>
-  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="icon" type="image/png" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" />
+  <meta name="theme-color" content="#9333ea" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -100,7 +105,7 @@
     <!-- Brand Header -->
     <div class="p-4 flex items-center justify-between border-b border-purple-200/60 dark:border-purple-900/30">
       <div class="flex items-center gap-2.5">
-        <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40"
+        <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40"
           onerror="this.style.display='none';document.getElementById('sidebarLogoFallback').style.display='flex';" />
         <div id="sidebarLogoFallback" style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-sm shadow-md">N</div>
         <div>
@@ -142,6 +147,10 @@
       <button id="navSettingsBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
         <i data-lucide="settings" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
         <span data-i18n="settings">Settings</span>
+      </button>
+      <button id="installAppBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600/15 to-[#00f5d4]/15 border border-purple-500/30 hover:border-[#00f5d4] text-sm font-medium transition">
+        <i data-lucide="download" class="w-4 h-4 text-[#00f5d4]"></i>
+        <span>Install App</span>
       </button>
     </div>
 
@@ -231,7 +240,7 @@
           <div id="heroState" class="min-h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-2 py-4">
             <div class="relative mb-5">
               <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-purple-600 to-[#00f5d4] blur-xl opacity-35"></div>
-              <img src="images/logo.png" alt="Nixoora Logo" class="relative w-16 h-16 rounded-2xl object-cover border border-purple-400/50 shadow-xl"
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" alt="Nixoora Logo" class="relative w-16 h-16 rounded-2xl object-cover border border-purple-400/50 shadow-xl"
                 onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='flex';" />
               <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
             </div>
@@ -936,7 +945,34 @@
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
           return `@@SMARTUI_${idx}@@`;
-        })
+        });
+
+      // If model returned ```html ... ``` while user wasn't asking for raw code/Canvas, render it as Smart UI
+      if (state.forcedTool !== 'canvas' && !/\b(code|canvas|script|html file|source)\b/i.test(state.lastUserPrompt || '')) {
+        working = working.replace(/```html\s*\n([\s\S]*?)```/gi, (_, inner) => {
+          const idx = smartBlocks.length;
+          smartBlocks.push(sanitizeSmartHtml(inner.trim()));
+          return `@@SMARTUI_${idx}@@`;
+        });
+      }
+
+      // Also catch un-fenced raw HTML containers (<div...>, <section...>, <article...>, <table...>, <ul...>)
+      const tempCodeSave = [];
+      working = working.replace(/```[\s\S]*?```/g, (m) => {
+        const i = tempCodeSave.length;
+        tempCodeSave.push(m);
+        return `@@SAVEDCODE_${i}@@`;
+      });
+      working = working.replace(/<(div|section|article|table|ul|ol|header|main|aside|nav)\b[^>]*>[\s\S]*?<\/\1>/gi, (rawHtml) => {
+        const idx = smartBlocks.length;
+        smartBlocks.push(sanitizeSmartHtml(rawHtml));
+        return `@@SMARTUI_${idx}@@`;
+      });
+      tempCodeSave.forEach((m, i) => {
+        working = working.replace(`@@SAVEDCODE_${i}@@`, m);
+      });
+
+      working = working
         .replace(/\[TABLE\]([\s\S]*?)\[\/TABLE\]/gi, (_, inner) => {
           const idx = tableBlocks.length;
           tableBlocks.push(inner.trim());
@@ -1124,7 +1160,7 @@
 
         return `
           <div class="flex items-start gap-3">
-            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
             <div class="flex-1 min-w-0">
@@ -1174,7 +1210,7 @@
       if (state.isGeneratingImage) {
         html += `
           <div class="flex items-start gap-3">
-            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/40 space-y-2.5 shadow-xl">
@@ -1197,7 +1233,7 @@
       } else if (state.isGenerating) {
         html += `
           <div class="flex items-start gap-3">
-            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
+            <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjOTMzM2VhIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDBmNWQ0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIzMiIgeT0iNDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiIGZvbnQtZmFtaWx5PSJJbnRlcixzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjMwIj5OPC90ZXh0Pjwvc3ZnPg==" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-[#00f5d4]">
@@ -1347,6 +1383,7 @@
       const rawText = (overridePrompt !== null ? overridePrompt : inputEl.value).trim();
       if (!rawText && state.attachments.length === 0) return;
 
+      state.lastUserPrompt = rawText;
       saveDraft(rawText);
       if (!state.user && !state.previewMode) {
         window.location.href = 'auth.html';
@@ -1869,6 +1906,26 @@
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px';
       saveDraft(e.target.value);
+    });
+
+        // --- PWA Browser App Install ---
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') showToast('Nixoora app installed!');
+      } else {
+        showToast('In your browser menu, choose "Install Nixoora" or "Add to Home Screen".');
+      }
     });
 
     window.addEventListener('DOMContentLoaded', initApp);
