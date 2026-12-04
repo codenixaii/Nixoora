@@ -90,7 +90,7 @@
     }
   </style>
 </head>
-<body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-screen overflow-hidden flex transition-colors duration-200">
+<body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
@@ -224,11 +224,11 @@
     <!-- Content Split: Chat + Optional Canvas -->
     <div class="flex-1 flex min-h-0 overflow-hidden">
       <!-- Chat Column -->
-      <main class="flex-1 flex flex-col min-w-0 relative">
+      <main class="flex-1 flex flex-col min-w-0 min-h-0 relative">
         <!-- Messages Container -->
         <div id="chatScroll" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6">
           <!-- Hero Empty State -->
-          <div id="heroState" class="h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-2">
+          <div id="heroState" class="min-h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-2 py-4">
             <div class="relative mb-5">
               <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-purple-600 to-[#00f5d4] blur-xl opacity-35"></div>
               <img src="images/logo.png" alt="Nixoora Logo" class="relative w-16 h-16 rounded-2xl object-cover border border-purple-400/50 shadow-xl"
@@ -260,7 +260,7 @@
         </div>
 
         <!-- Composer Area -->
-        <div class="px-3 sm:px-6 pb-4 pt-1 shrink-0 relative">
+        <div class="px-2.5 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 shrink-0 relative bg-white/90 dark:bg-[#06050a]/90 backdrop-blur-md">
           <div class="max-w-3xl mx-auto relative">
             <div id="composerMetaBar" class="flex flex-wrap gap-2 mb-2"></div>
 
@@ -302,7 +302,7 @@
                 </button>
 
                 <textarea id="promptInput" rows="1" placeholder="Ask Nix 4.1 anything..."
-                  class="flex-1 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-40 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
+                  class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
 
                 <div class="flex items-center gap-1 shrink-0">
                   <button id="dictateBtn" type="button" class="p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 transition" title="Voice Dictation">
@@ -926,6 +926,7 @@
 
     function formatMarkdown(text, msgId = 'm') {
       const smartBlocks = [];
+      const tableBlocks = [];
       const quizBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
@@ -935,6 +936,11 @@
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
           return `@@SMARTUI_${idx}@@`;
+        })
+        .replace(/\[TABLE\]([\s\S]*?)\[\/TABLE\]/gi, (_, inner) => {
+          const idx = tableBlocks.length;
+          tableBlocks.push(inner.trim());
+          return `@@TABLE_${idx}@@`;
         })
         .replace(/\[QUIZ\]([\s\S]*?)\[\/QUIZ\]/gi, (_, inner) => {
           const idx = quizBlocks.length;
@@ -967,6 +973,24 @@
 
       smartBlocks.forEach((sHtml, idx) => {
         html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
+      });
+
+      tableBlocks.forEach((tRaw, idx) => {
+        let tHtml = '';
+        try {
+          const tbl = JSON.parse(tRaw);
+          const headers = (tbl.headers || []).map((h) => `<th class="px-3.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#00f5d4] bg-[#171128] border-b border-purple-500/30">${escapeHtml(h)}</th>`).join('');
+          const rows = (tbl.rows || []).map((r) => `<tr class="border-b border-purple-500/15 hover:bg-purple-500/10 transition">${(r || []).map((cell) => `<td class="px-3.5 py-2.5 text-xs text-slate-200">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+          tHtml = `
+            <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/35 bg-[#0e0a19] shadow-lg">
+              ${tbl.title ? `<div class="px-3.5 py-2 bg-[#140f22] border-b border-purple-500/25 text-xs font-semibold text-purple-200 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span><span>${escapeHtml(tbl.title)}</span></div>` : ''}
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse">${headers ? `<thead><tr>${headers}</tr></thead>` : ''}<tbody>${rows}</tbody></table>
+              </div>
+            </div>
+          `;
+        } catch (e) { tHtml = ''; }
+        html = html.replace(`@@TABLE_${idx}@@`, tHtml);
       });
 
       wikiBlocks.forEach((w, idx) => {
@@ -1105,7 +1129,15 @@
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
             <div class="flex-1 min-w-0">
               <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-200/70 dark:border-purple-900/45 rounded-3xl rounded-tl-md px-4 py-3.5 prose-nix text-sm leading-relaxed">
-                ${m.image_url ? `<img src="${m.image_url}" alt="Generated Image" class="rounded-2xl max-w-full sm:max-w-md mb-2 border border-purple-500/30 shadow-lg" />` : ''}
+                ${m.image_url ? `
+                  <div class="relative mb-3 max-w-full sm:max-w-md rounded-2xl overflow-hidden border border-purple-500/40 bg-[#0b0813] shadow-lg">
+                    <div class="img-template-loader h-52 w-full bg-gradient-to-br from-purple-900/45 via-purple-600/25 to-[#00f5d4]/20 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-[#00f5d4]">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      <span>Loading generated image...</span>
+                    </div>
+                    <img src="${m.image_url}" alt="Generated Image" class="hidden w-full h-auto object-cover" onload="this.classList.remove('hidden');if(this.previousElementSibling)this.previousElementSibling.style.display='none';" />
+                  </div>
+                ` : ''}
                 <div>${formatMarkdown(m.content, m.id)}</div>
               </div>
               <div class="flex items-center gap-1 mt-1.5 pl-1 text-slate-500 dark:text-slate-400 relative">
@@ -1145,10 +1177,19 @@
             <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
-            <div class="w-64 sm:w-80 rounded-3xl rounded-tl-md p-3 bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 space-y-2">
-              <div class="h-48 rounded-2xl bg-gradient-to-br from-purple-900/40 via-purple-600/25 to-[#00f5d4]/20 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-purple-300">
-                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                <span>Generating image...</span>
+            <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/40 space-y-2.5 shadow-xl">
+              <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#160e29] via-purple-900/45 to-[#082428] border border-purple-500/35 flex flex-col items-center justify-center gap-3">
+                <div class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#00f5d4] rounded-tl"></div>
+                <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#00f5d4] rounded-tr"></div>
+                <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-purple-400 rounded-bl"></div>
+                <div class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-purple-400 rounded-br"></div>
+                <div class="w-12 h-12 rounded-2xl bg-purple-600/30 border border-[#00f5d4]/40 flex items-center justify-center animate-pulse">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                </div>
+                <div class="text-xs font-semibold text-[#00f5d4] tracking-wide animate-pulse">Generating image...</div>
+                <div class="w-36 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full w-2/3 bg-gradient-to-r from-purple-500 to-[#00f5d4] animate-pulse rounded-full"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1312,7 +1353,7 @@
         return;
       }
 
-      const autoImageIntent = state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ');
+      const autoImageIntent = state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ') || /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText);
       const limitType = autoImageIntent ? 'image' : 'message';
       const limitHit = isLimitReached(limitType);
 
@@ -1463,7 +1504,7 @@
         }
         return {
           tool: 'chat',
-          reply: `**Nix 4.1** received: "${lastUser}"\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
+          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]\n[TABLE]{"title":"Smart UI Overview","headers":["Component","Status"],"rows":[["Smart HTML Cards","Active"],["JSON Tables","Active"],["Wikipedia & Quizzes","Active"]]}[/TABLE]\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
         };
       }
     }
