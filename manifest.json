@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "Nixoora — Nix 4.1 AI",
+  "short_name": "Nixoora",
+  "description": "Nixoora AI Chat, Canvas Studio, Image Generation & Voice Mode powered by Nix 4.1",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#06050a",
+  "theme_color": "#9333ea",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
