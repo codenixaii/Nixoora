@@ -95,8 +95,8 @@
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
-  <!-- Left Sidebar -->
-  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#f8f6fc] dark:bg-[#0e0b16] border-r border-purple-200/80 dark:border-purple-900/40 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
+  <!-- Left Sidebar (Collapsible on both Mobile and PC) -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#f8f6fc] dark:bg-[#0e0b16] border-r border-purple-200/80 dark:border-purple-900/40 flex flex-col transform -translate-x-full lg:translate-x-0 transition-all duration-200 shrink-0">
     <!-- Brand Header -->
     <div class="p-4 flex items-center justify-between border-b border-purple-200/60 dark:border-purple-900/30">
       <div class="flex items-center gap-2.5">
@@ -108,42 +108,47 @@
           <span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 4.1</span>
         </div>
       </div>
-      <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg hover:bg-purple-200/50 dark:hover:bg-purple-900/40" aria-label="Close sidebar">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+      <div class="flex items-center gap-1">
+        <button id="desktopSidebarCollapseBtn" type="button" class="hidden lg:inline-flex p-1.5 rounded-lg hover:bg-purple-200/50 dark:hover:bg-purple-900/40" title="Collapse sidebar">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg hover:bg-purple-200/50 dark:hover:bg-purple-900/40" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
 
     <!-- Primary Actions -->
     <div class="p-3 space-y-1">
       <button id="newChatBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm transition shadow-sm shadow-purple-600/25">
         <i data-lucide="plus" class="w-4 h-4"></i>
-        <span>New Chat</span>
+        <span data-i18n="newChat">New Chat</span>
       </button>
       <button id="navImagesBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
         <i data-lucide="image" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-        <span>Images</span>
+        <span data-i18n="images">Images</span>
       </button>
       <button id="navCanvasBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
         <i data-lucide="code-2" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
-        <span>Canvas Studio</span>
+        <span data-i18n="canvasStudio">Canvas Studio</span>
       </button>
       <button id="navMemoryBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition justify-between">
         <span class="flex items-center gap-2.5">
           <i data-lucide="brain" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-          <span>Memory Vault</span>
+          <span data-i18n="memoryVault">Memory Vault</span>
         </span>
         <span id="memoryCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">0</span>
       </button>
       <button id="navSettingsBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
         <i data-lucide="settings" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-        <span>Settings &amp; Puter.js</span>
+        <span data-i18n="settings">Settings</span>
       </button>
     </div>
 
     <!-- Recent Chats -->
     <div class="px-3 pt-2 pb-1 flex items-center justify-between">
-      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
-      <span class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
+      <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
+      <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
     </div>
     <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
 
@@ -151,20 +156,20 @@
     <div class="p-3 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/70 dark:bg-[#0b0812] space-y-3">
       <div class="space-y-1.5 text-xs">
         <div class="flex justify-between items-center">
-          <span class="text-slate-600 dark:text-slate-400">Daily Messages</span>
+          <span data-i18n="dailyMessages" class="text-slate-600 dark:text-slate-400">Daily Messages</span>
           <span id="msgQuotaText" class="font-semibold text-purple-700 dark:text-[#00f5d4]">0 / 30</span>
         </div>
         <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
           <div id="msgQuotaBar" class="h-full bg-gradient-to-r from-purple-600 to-[#00f5d4] transition-all duration-300" style="width: 0%"></div>
         </div>
         <div class="flex justify-between items-center pt-1">
-          <span class="text-slate-600 dark:text-slate-400">Daily Images</span>
+          <span data-i18n="dailyImages" class="text-slate-600 dark:text-slate-400">Daily Images</span>
           <span id="imgQuotaText" class="font-semibold text-purple-700 dark:text-purple-300">0 / 5</span>
         </div>
         <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
           <div id="imgQuotaBar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
         </div>
-        <div id="quotaResetText" class="text-[10px] text-slate-400 text-right">Resets 24h · Puter.js fallback ready</div>
+        <div data-i18n="resets24h" class="text-[10px] text-slate-400 text-right">Resets every 24h</div>
       </div>
 
       <div class="flex items-center justify-between pt-1 border-t border-purple-200/50 dark:border-purple-900/30">
@@ -172,7 +177,7 @@
           <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
           <div class="min-w-0">
             <div id="userEmailLabel" class="text-xs font-medium truncate">Guest</div>
-            <div id="engineStatusLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1 Auto</div>
+            <div class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1</div>
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -189,11 +194,14 @@
 
   <!-- Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0 h-full relative">
-    <!-- Clean Top Header (No Voice or Canvas buttons in header) -->
+    <!-- Clean Top Header -->
     <header class="h-14 px-3 sm:px-5 border-b border-purple-200/70 dark:border-purple-900/35 flex items-center justify-between bg-white/80 dark:bg-[#06050a]/85 backdrop-blur-md z-20 shrink-0">
       <div class="flex items-center gap-2 sm:gap-3">
         <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40" aria-label="Open menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <button id="desktopSidebarOpenBtn" type="button" class="hidden p-2 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Open sidebar">
+          <i data-lucide="panel-left-open" class="w-4 h-4"></i>
         </button>
 
         <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
@@ -202,9 +210,15 @@
         </div>
       </div>
 
-      <button id="openSettingsHeaderBtn" type="button" class="p-2 rounded-xl border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] transition" title="Settings & Puter.js">
-        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="shareChatHeaderBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-purple-200 dark:border-purple-800/70 hover:border-[#00f5d4] transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <span data-i18n="share">Share</span>
+        </button>
+        <button id="openSettingsHeaderBtn" type="button" class="p-2 rounded-xl border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] transition" title="Settings">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+        </button>
+      </div>
     </header>
 
     <!-- Content Split: Chat + Optional Canvas -->
@@ -221,9 +235,9 @@
                 onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='flex';" />
               <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
-              Powered by <span class="text-purple-600 dark:text-[#00f5d4] font-semibold">Nix 4.1</span>. Ask anything — Nix 4.1 automatically chooses chat, Canvas code, or image generation, with Puter.js fallback when daily limits finish.
+            <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
+            <p data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
+              Powered by Nix 4.1. Chat, generate code in Canvas, or create images — Nix 4.1 chooses the right tool automatically.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
               <button type="button" data-prompt="Build a responsive cyber-teal & purple portfolio card in HTML/CSS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
@@ -233,6 +247,10 @@
               <button type="button" data-prompt="Draw a futuristic neon purple and cyber teal cyberpunk city at night" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
                 <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">Image Generation</div>
                 <div class="text-xs text-slate-600 dark:text-slate-300">Neon purple cyberpunk skyline</div>
+              </button>
+              <button type="button" data-prompt="Create an interactive quiz about the Solar System with Wikipedia images" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-[#00f5d4] mb-0.5">Smart UI · Interactive Quiz &amp; Wikipedia</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Test Smart UI cards, Wikipedia photos &amp; interactive questions</div>
               </button>
             </div>
           </div>
@@ -250,24 +268,24 @@
             <div id="plusMenu" class="hidden absolute bottom-full left-0 mb-2 w-60 bg-white dark:bg-[#151024] border border-purple-200 dark:border-purple-800/70 rounded-2xl p-1.5 shadow-2xl z-30">
               <button id="menuTakeImageBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <i data-lucide="camera" class="w-4 h-4 text-[#00f5d4]"></i>
-                <span>Take Image</span>
+                <span data-i18n="takeImage">Take Image</span>
               </button>
               <button id="menuUploadFileBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <i data-lucide="file-up" class="w-4 h-4 text-purple-500"></i>
-                <span>Upload File</span>
+                <span data-i18n="uploadFile">Upload File</span>
               </button>
               <div class="my-1 border-t border-purple-200/60 dark:border-purple-800/50"></div>
               <button id="menuCanvasBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <span class="flex items-center gap-2.5">
                   <i data-lucide="code-2" class="w-4 h-4 text-[#00f5d4]"></i>
-                  <span>Canvas Tool</span>
+                  <span data-i18n="canvasTool">Canvas Tool</span>
                 </span>
                 <span id="menuCanvasBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">Off</span>
               </button>
               <button id="menuImageBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <span class="flex items-center gap-2.5">
                   <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
-                  <span>Image Tool</span>
+                  <span data-i18n="imageTool">Image Tool</span>
                 </span>
                 <span id="menuImageBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">Off</span>
               </button>
@@ -368,13 +386,34 @@
     </div>
   </div>
 
-  <!-- Settings & Puter.js Modal -->
+  <!-- Daily Limit Reached Modal (Sign in with Puter & Continue OR Wait 24h) -->
+  <div id="limitModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-300 dark:border-purple-700/70 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white mx-auto">
+        <i data-lucide="zap" class="w-6 h-6"></i>
+      </div>
+      <h2 data-i18n="limitTitle" class="text-lg font-bold">Daily Limit Reached</h2>
+      <p id="limitDescText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        You've reached your daily limit. Sign in with Puter to continue chatting, generating images, and using Voice Mode right away, or wait 24 hours for your quota to reset.
+      </p>
+      <div class="flex flex-col gap-2.5 pt-2">
+        <button id="limitPuterContinueBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition">
+          Sign in with Puter &amp; Continue
+        </button>
+        <button id="limitWaitBtn" type="button" class="w-full py-2.5 rounded-xl bg-purple-100 dark:bg-[#1a132b] text-slate-700 dark:text-slate-300 font-medium text-xs hover:opacity-90 transition">
+          Wait 24 Hours
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Language & Theme — No manual API/Puter toggle) -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="settings" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
-          <h2 class="font-bold text-base">Nixoora Settings</h2>
+          <h2 data-i18n="settings" class="font-bold text-base">Settings</h2>
         </div>
         <button id="closeSettingsModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -382,27 +421,71 @@
       </div>
 
       <div class="space-y-2">
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">AI &amp; Fallback Engine</label>
-        <select id="engineModeSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]">
-          <option value="auto">Auto (Nix 4.1 API → Puter.js when daily limit reached)</option>
-          <option value="api">Nix 4.1 API Only (30 msgs / 5 imgs daily)</option>
-          <option value="puter">Puter.js Only (Chat, Images &amp; Voice)</option>
+        <label data-i18n="languageLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Language</label>
+        <select id="languageSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]">
+          <option value="en">English</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="fr">Français (French)</option>
         </select>
       </div>
 
-      <div class="p-4 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-sm font-semibold">Puter.js Account</div>
-            <div id="puterStatusText" class="text-xs text-slate-500 dark:text-slate-400">Not linked yet</div>
-          </div>
-          <button id="linkPuterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">
-            Link Puter.js
-          </button>
+      <div class="p-4 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-semibold">Puter Account</div>
+          <div id="puterStatusText" class="text-xs text-slate-500 dark:text-slate-400">Unlocks automatically when daily limit finishes</div>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-          Link your Puter account to continue chatting, generating images, and using Voice Mode seamlessly after your 30 daily messages or 5 daily images finish.
-        </p>
+        <button id="linkPuterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition">
+          Link Puter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Conversation Modal (24h Expiry + PIN) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="lock" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <h2 class="font-bold text-base">Share Conversation (24h)</h2>
+        </div>
+        <button id="closeShareModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Set a PIN to protect this shared conversation. The link and data are automatically removed from the servers after 24 hours.
+      </p>
+      <div>
+        <label class="block text-xs font-medium mb-1">4–6 Digit PIN</label>
+        <input id="sharePinInput" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="e.g. 4829"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]" />
+      </div>
+      <button id="createShareLinkBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm">
+        Create 24h Share Link
+      </button>
+      <div id="shareResultBox" class="hidden space-y-2 pt-2">
+        <input id="shareResultUrl" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-black/20 border border-[#00f5d4]/40 text-xs font-mono" />
+        <button id="copyShareUrlBtn" type="button" class="w-full py-2 rounded-xl bg-purple-600/20 text-[#00f5d4] text-xs font-semibold">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock Shared Conversation Modal -->
+  <div id="unlockShareModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-300 dark:border-purple-700/70 rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="key-round" class="w-5 h-5 text-[#00f5d4]"></i>
+        <h2 class="font-bold text-base">Enter PIN to View Shared Chat</h2>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">This shared conversation is PIN-protected and expires after 24 hours.</p>
+      <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]" />
+      <div id="unlockErrorText" class="hidden text-xs text-red-400"></div>
+      <div class="flex gap-2">
+        <button id="unlockShareBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm">Unlock</button>
+        <button id="closeUnlockBtn" type="button" class="px-4 py-2.5 rounded-xl bg-purple-100 dark:bg-[#181229] text-xs font-medium">Cancel</button>
       </div>
     </div>
   </div>
@@ -413,7 +496,7 @@
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
           <i data-lucide="brain" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
-          <h2 class="font-bold text-base">Nixoora Memory Vault</h2>
+          <h2 data-i18n="memoryVault" class="font-bold text-base">Memory Vault</h2>
         </div>
         <button id="closeMemoryModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -437,6 +520,45 @@
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
 
+    const I18N = {
+      en: {
+        newChat: 'New Chat', images: 'Images', canvasStudio: 'Canvas Studio', memoryVault: 'Memory Vault',
+        settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Messages',
+        dailyImages: 'Daily Images', resets24h: 'Resets every 24h', share: 'Share',
+        heroTitle: 'Where should we start?',
+        heroSub: 'Powered by Nix 4.1. Chat, generate code in Canvas, or create images — Nix 4.1 chooses the right tool automatically.',
+        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload File',
+        canvasTool: 'Canvas Tool', imageTool: 'Image Tool', limitTitle: 'Daily Limit Reached', languageLabel: 'Language'
+      },
+      ar: {
+        newChat: 'محادثة جديدة', images: 'الصور', canvasStudio: 'استوديو كانفاس', memoryVault: 'خزنة الذاكرة',
+        settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرسائل اليومية',
+        dailyImages: 'الصور اليومية', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
+        heroTitle: 'من أين نبدأ؟',
+        heroSub: 'مدعوم بنموذج Nix 4.1. دردش، اكتب الأكواد في كانفاس، أو أنشئ الصور تلقائياً.',
+        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع ملف',
+        canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', limitTitle: 'تم الوصول للحد اليومي', languageLabel: 'اللغة'
+      },
+      es: {
+        newChat: 'Nuevo Chat', images: 'Imágenes', canvasStudio: 'Estudio Canvas', memoryVault: 'Memoria',
+        settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Mensajes diarios',
+        dailyImages: 'Imágenes diarias', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
+        heroTitle: '¿Por dónde empezamos?',
+        heroSub: 'Impulsado por Nix 4.1. Chatea, genera código en Canvas o crea imágenes automáticamente.',
+        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir archivo',
+        canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', limitTitle: 'Límite diario alcanzado', languageLabel: 'Idioma'
+      },
+      fr: {
+        newChat: 'Nouveau Chat', images: 'Images', canvasStudio: 'Studio Canvas', memoryVault: 'Mémoire',
+        settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Messages quotidiens',
+        dailyImages: 'Images quotidiennes', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
+        heroTitle: 'Par où commençons-nous ?',
+        heroSub: 'Propulsé par Nix 4.1. Discutez, générez du code dans Canvas ou créez des images.',
+        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer un fichier',
+        canvasTool: 'Outil Canvas', imageTool: 'Outil Image', limitTitle: 'Limite quotidienne atteinte', languageLabel: 'Langue'
+      }
+    };
+
     const state = {
       user: null,
       previewMode: false,
@@ -447,11 +569,16 @@
       usage: { messages_used: 0, images_used: 0, last_reset_at: new Date().toISOString() },
       attachments: [],
       forcedTool: 'auto',
-      engineMode: 'auto', // 'auto' | 'api' | 'puter'
+      puterAuthorized: false,
+      lang: 'en',
+      sidebarOpenDesktop: true,
+      readOnlyShared: false,
       canvasCode: '<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0a0612;color:#fff;display:grid;place-items:center;height:100vh;margin:0">\n  <h2 style="color:#00f5d4">Nixoora Canvas Ready</h2>\n</body>\n</html>',
       canvasLang: 'html',
       editingMessageId: null,
       isGenerating: false,
+      isGeneratingImage: false,
+      quizSelections: {},
       feedback: {},
       openMoreId: null
     };
@@ -473,11 +600,25 @@
       try { localStorage.setItem('nixoora_theme', dark ? 'dark' : 'light'); } catch (e) {}
     }
 
+    function applyLanguage(lang) {
+      state.lang = I18N[lang] ? lang : 'en';
+      const dict = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('promptInput').placeholder = dict.placeholder;
+      document.getElementById('languageSelect').value = state.lang;
+      try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
+    }
+
     try {
       const savedTheme = localStorage.getItem('nixoora_theme');
       setTheme(savedTheme ? savedTheme === 'dark' : true);
-      const savedEngine = localStorage.getItem('nixoora_engine_mode');
-      if (savedEngine) state.engineMode = savedEngine;
+      const savedLang = localStorage.getItem('nixoora_lang');
+      if (savedLang) state.lang = savedLang;
     } catch (e) {}
 
     function saveDraft(text) {
@@ -487,11 +628,19 @@
       } catch (e) {}
     }
 
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
     async function initApp() {
+      applyLanguage(state.lang);
       if (window.lucide) lucide.createIcons();
       const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
 
-      document.getElementById('engineModeSelect').value = state.engineMode;
+      if (window.puter && window.puter.auth && window.puter.auth.isSignedIn()) {
+        state.puterAuthorized = true;
+      }
       updatePuterStatus();
 
       try {
@@ -503,33 +652,76 @@
         }
       } catch (e) {}
 
+      const params = new URLSearchParams(window.location.search);
+      const shareId = params.get('share');
+      const directChatId = params.get('chat');
+
+      if (shareId) {
+        document.getElementById('unlockShareModal').dataset.shareId = shareId;
+        document.getElementById('unlockShareModal').classList.remove('hidden');
+      }
+
       try {
         if (!sb) throw new Error('Supabase offline');
         const { data } = await sb.auth.getSession();
         if (!data || !data.session) {
+          if (directChatId && !isIsolatedPreview) {
+            window.location.href = 'auth.html';
+            return;
+          }
           state.previewMode = isIsolatedPreview;
-          document.getElementById('userEmailLabel').textContent = isIsolatedPreview ? 'Preview Mode' : 'Guest (Sign in to chat)';
+          document.getElementById('userEmailLabel').textContent = isIsolatedPreview ? 'Preview Mode' : 'Guest';
           loadLocalFallback();
         } else {
           state.user = data.session.user;
           document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
           document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
           await Promise.all([loadUsage(), loadChats(), loadMemories()]);
+          if (directChatId) {
+            await openDirectChat(directChatId);
+          }
         }
       } catch (err) {
         state.previewMode = true;
         loadLocalFallback();
+        if (directChatId) await openDirectChat(directChatId);
       }
       renderAll();
     }
 
+    async function openDirectChat(chatId) {
+      if (state.previewMode || !sb) {
+        const local = state.chats.find((c) => c.id === chatId);
+        if (local) await selectChat(chatId);
+        else showToast('Access denied or conversation not found.');
+        return;
+      }
+      // Strict owner check: user_id must match authenticated user
+      const { data: chat } = await sb.from('nixoora_chats')
+        .select('id')
+        .eq('id', chatId)
+        .eq('user_id', state.user.id)
+        .maybeSingle();
+      if (!chat) {
+        showToast('Access denied or conversation not found.');
+        window.history.replaceState({}, '', window.location.pathname);
+        return;
+      }
+      await selectChat(chatId);
+    }
+
+    function updateUrlChatId(chatId) {
+      if (window.location.protocol === 'about:' || window.location.href.includes('srcdoc')) return;
+      const url = new URL(window.location.href);
+      if (chatId) url.searchParams.set('chat', chatId);
+      else url.searchParams.delete('chat');
+      window.history.replaceState({}, '', url.toString());
+    }
+
     function updatePuterStatus() {
       const statusEl = document.getElementById('puterStatusText');
-      const engineLabel = document.getElementById('engineStatusLabel');
-      const linked = window.puter && window.puter.auth && window.puter.auth.isSignedIn();
-      statusEl.textContent = linked ? 'Linked & Ready' : 'Not linked yet';
-      const labels = { auto: 'Nix 4.1 Auto', api: 'Nix 4.1 API', puter: 'Puter.js Mode' };
-      engineLabel.textContent = labels[state.engineMode] || 'Nix 4.1 Auto';
+      const linked = state.puterAuthorized || (window.puter && window.puter.auth && window.puter.auth.isSignedIn());
+      statusEl.textContent = linked ? 'Puter linked & ready' : 'Unlocks automatically when daily limit finishes';
     }
 
     function loadLocalFallback() {
@@ -588,7 +780,9 @@
 
     async function selectChat(chatId) {
       state.activeChatId = chatId;
+      state.readOnlyShared = false;
       state.editingMessageId = null;
+      updateUrlChatId(chatId);
       if (state.previewMode || !sb) {
         const chat = state.chats.find((c) => c.id === chatId);
         state.messages = chat ? (chat.messages || []) : [];
@@ -598,6 +792,22 @@
       }
       closeMobileSidebar();
       renderAll();
+    }
+
+    async function deleteChat(chatId) {
+      state.chats = state.chats.filter((c) => c.id !== chatId);
+      if (state.activeChatId === chatId) {
+        state.activeChatId = null;
+        state.messages = [];
+        updateUrlChatId(null);
+      }
+      if (state.previewMode || !sb || !state.user) {
+        saveLocalFallback();
+      } else {
+        await sb.from('nixoora_chats').delete().eq('id', chatId).eq('user_id', state.user.id);
+      }
+      renderAll();
+      showToast('Conversation deleted.');
     }
 
     async function createNewChat(firstTitle = 'New Chat') {
@@ -613,6 +823,7 @@
         state.chats.unshift(newChat);
         state.activeChatId = newChat.id;
         state.messages = [];
+        updateUrlChatId(newChat.id);
         saveLocalFallback();
         return newChat;
       }
@@ -625,6 +836,7 @@
       state.chats.unshift(data);
       state.activeChatId = data.id;
       state.messages = [];
+      updateUrlChatId(data.id);
       return data;
     }
 
@@ -655,6 +867,10 @@
       renderMemories();
       renderComposerMeta();
       updatePuterStatus();
+      const shareBtn = document.getElementById('shareChatHeaderBtn');
+      const showShare = Boolean(state.activeChatId && state.messages.length > 0 && !state.readOnlyShared);
+      shareBtn.classList.toggle('hidden', !showShare);
+      shareBtn.classList.toggle('inline-flex', showShare);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -676,14 +892,23 @@
       list.innerHTML = state.chats.map((c) => {
         const active = c.id === state.activeChatId;
         return `
-          <div data-chat-id="${c.id}" class="chat-item flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
+          <div data-chat-id="${c.id}" class="chat-item group flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
             <span class="truncate flex-1">${escapeHtml(c.title || 'New Chat')}</span>
+            <button type="button" data-del-id="${c.id}" class="del-chat-btn opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition shrink-0" title="Delete conversation">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
           </div>
         `;
       }).join('');
 
       list.querySelectorAll('.chat-item').forEach((el) => {
         el.addEventListener('click', () => selectChat(el.dataset.chatId));
+      });
+      list.querySelectorAll('.del-chat-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteChat(btn.dataset.delId);
+        });
       });
     }
 
@@ -692,8 +917,42 @@
       return map[lang.toLowerCase()] || `canvas.${lang || 'txt'}`;
     }
 
-    function formatMarkdown(text) {
-      let html = escapeHtml(text);
+    function sanitizeSmartHtml(raw) {
+      return raw
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '')
+        .replace(/javascript:/gi, '');
+    }
+
+    function formatMarkdown(text, msgId = 'm') {
+      const smartBlocks = [];
+      const quizBlocks = [];
+      const suggBlocks = [];
+      const wikiBlocks = [];
+
+      let working = String(text)
+        .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
+          const idx = smartBlocks.length;
+          smartBlocks.push(sanitizeSmartHtml(inner.trim()));
+          return `@@SMARTUI_${idx}@@`;
+        })
+        .replace(/\[QUIZ\]([\s\S]*?)\[\/QUIZ\]/gi, (_, inner) => {
+          const idx = quizBlocks.length;
+          quizBlocks.push(inner.trim());
+          return `@@QUIZ_${idx}@@`;
+        })
+        .replace(/\[SUGGESTIONS\]([\s\S]*?)\[\/SUGGESTIONS\]/gi, (_, inner) => {
+          const idx = suggBlocks.length;
+          suggBlocks.push(inner.trim());
+          return `@@SUGG_${idx}@@`;
+        })
+        .replace(/\[WIKI_IMG_URL:([^|\]]+)\|([^\]]+)\]/gi, (_, url, title) => {
+          const idx = wikiBlocks.length;
+          wikiBlocks.push({ url: url.trim(), title: title.trim() });
+          return `@@WIKI_${idx}@@`;
+        });
+
+      let html = escapeHtml(working);
       const codeBlocks = [];
       html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
@@ -705,6 +964,66 @@
       html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
       html = html.replace(/\n/g, '<br>');
+
+      smartBlocks.forEach((sHtml, idx) => {
+        html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
+      });
+
+      wikiBlocks.forEach((w, idx) => {
+        html = html.replace(`@@WIKI_${idx}@@`, `
+          <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/35 bg-black/20 max-w-sm">
+            <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" class="w-full h-44 object-cover" />
+            <div class="px-3 py-1.5 text-[11px] text-slate-400 flex items-center justify-between">
+              <span>${escapeHtml(w.title)}</span>
+              <span class="text-[#00f5d4]">Wikipedia</span>
+            </div>
+          </div>
+        `);
+      });
+
+      quizBlocks.forEach((qRaw, idx) => {
+        let qHtml = '';
+        try {
+          const qObj = JSON.parse(qRaw);
+          const quizKey = `${msgId}_q${idx}`;
+          const qs = (qObj.questions || []).map((item, qi) => `
+            <div class="p-3 rounded-xl bg-white/5 border border-purple-500/25 space-y-2">
+              <div class="font-semibold text-xs sm:text-sm">${qi + 1}. ${escapeHtml(item.q)}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${(item.options || []).map((opt, oi) => {
+                  const sel = state.quizSelections[`${quizKey}_${qi}`];
+                  const active = sel === oi;
+                  return `<button type="button" data-qkey="${quizKey}_${qi}" data-opt="${oi}" data-ans="${item.answer}" class="quiz-opt-btn text-left px-3 py-2 rounded-lg text-xs border transition ${active ? 'bg-purple-600 text-white border-[#00f5d4]' : 'bg-black/20 border-purple-500/25 hover:border-[#00f5d4]'}">${escapeHtml(opt)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('');
+          qHtml = `
+            <div class="my-3 p-4 rounded-2xl bg-[#151024] border border-[#00f5d4]/35 space-y-3 text-slate-100">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-[#00f5d4]">${escapeHtml(qObj.title || 'Interactive Quiz')}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-600/30 text-purple-200">Interactive Test</span>
+              </div>
+              ${qs}
+              <button type="button" data-quiz-key="${quizKey}" data-qcount="${(qObj.questions || []).length}" class="send-quiz-btn w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">
+                Send My Answers to Nix 4.1
+              </button>
+            </div>
+          `;
+        } catch (e) { qHtml = ''; }
+        html = html.replace(`@@QUIZ_${idx}@@`, qHtml);
+      });
+
+      suggBlocks.forEach((sRaw, idx) => {
+        let sHtml = '';
+        try {
+          const items = JSON.parse(sRaw);
+          sHtml = `<div class="mt-3 flex flex-wrap gap-1.5">${items.map((txt) => `
+            <button type="button" data-suggest="${escapeHtml(txt)}" class="smart-suggest-btn px-3 py-1.5 rounded-full text-xs bg-purple-600/15 hover:bg-purple-600/30 text-purple-700 dark:text-[#00f5d4] border border-purple-500/30 transition">${escapeHtml(txt)}</button>
+          `).join('')}</div>`;
+        } catch (e) { sHtml = ''; }
+        html = html.replace(`@@SUGG_${idx}@@`, sHtml);
+      });
 
       codeBlocks.forEach((blk, idx) => {
         const decoded = blk.raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -736,7 +1055,7 @@
       const hero = document.getElementById('heroState');
       const container = document.getElementById('messagesContainer');
       const count = state.messages.length;
-      document.getElementById('sendBtn').disabled = state.isGenerating;
+      document.getElementById('sendBtn').disabled = state.isGenerating || state.readOnlyShared;
 
       if (count === 0 && !state.isGenerating) {
         hero.classList.remove('hidden');
@@ -765,12 +1084,14 @@
                   </div>
                 ` : `
                   <div class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
-                  <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
-                    ${m.is_edited ? '<span>(edited)</span>' : ''}
-                    <button type="button" data-msg-id="${m.id}" class="edit-msg-btn p-1 rounded-md hover:bg-white/15 opacity-80 hover:opacity-100 transition" title="Edit message" aria-label="Edit message">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                    </button>
-                  </div>
+                  ${!state.readOnlyShared ? `
+                    <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
+                      ${m.is_edited ? '<span>(edited)</span>' : ''}
+                      <button type="button" data-msg-id="${m.id}" class="edit-msg-btn p-1 rounded-md hover:bg-white/15 opacity-80 hover:opacity-100 transition" title="Edit message" aria-label="Edit message">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                      </button>
+                    </div>
+                  ` : ''}
                 `}
               </div>
             </div>
@@ -785,9 +1106,8 @@
             <div class="flex-1 min-w-0">
               <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-200/70 dark:border-purple-900/45 rounded-3xl rounded-tl-md px-4 py-3.5 prose-nix text-sm leading-relaxed">
                 ${m.image_url ? `<img src="${m.image_url}" alt="Generated Image" class="rounded-2xl max-w-full sm:max-w-md mb-2 border border-purple-500/30 shadow-lg" />` : ''}
-                <div>${formatMarkdown(m.content)}</div>
+                <div>${formatMarkdown(m.content, m.id)}</div>
               </div>
-              <!-- Message Bottom Action Bar (Copy, Like, Dislike, Speak, Share, More) -->
               <div class="flex items-center gap-1 mt-1.5 pl-1 text-slate-500 dark:text-slate-400 relative">
                 <button type="button" data-msg-id="${m.id}" class="msg-copy-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 hover:text-purple-600 dark:hover:text-[#00f5d4] transition" title="Copy">
                   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
@@ -819,8 +1139,21 @@
         `;
       }).join('');
 
-      // Thinking Animation Bubble
-      if (state.isGenerating) {
+      if (state.isGeneratingImage) {
+        html += `
+          <div class="flex items-start gap-3">
+            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
+            <div class="w-64 sm:w-80 rounded-3xl rounded-tl-md p-3 bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 space-y-2">
+              <div class="h-48 rounded-2xl bg-gradient-to-br from-purple-900/40 via-purple-600/25 to-[#00f5d4]/20 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-purple-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                <span>Generating image...</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.isGenerating) {
         html += `
           <div class="flex items-start gap-3">
             <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
@@ -840,7 +1173,6 @@
 
       container.innerHTML = html;
 
-      // Dynamic listeners
       container.querySelectorAll('.edit-msg-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = btn.dataset.msgId; renderMessages(); }));
       container.querySelectorAll('.cancel-edit-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = null; renderMessages(); }));
       container.querySelectorAll('.save-edit-btn').forEach((btn) => btn.addEventListener('click', () => handleSaveEdit(btn.dataset.msgId)));
@@ -852,69 +1184,62 @@
         });
       });
       container.querySelectorAll('.copy-code-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {}
-          showToast('Code copied!');
-        });
+        btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {} showToast('Code copied!'); });
       });
       container.querySelectorAll('.open-canvas-btn').forEach((btn) => {
         btn.addEventListener('click', () => openCanvasWithCode(btn.dataset.code, btn.dataset.lang));
       });
 
-      // Bottom message bar actions
       container.querySelectorAll('.msg-copy-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const m = state.messages.find((x) => x.id === btn.dataset.msgId);
-          if (m) {
-            try { await navigator.clipboard.writeText(m.content); } catch (e) {}
-            showToast('Message copied!');
-          }
+          if (m) { try { await navigator.clipboard.writeText(m.content); } catch (e) {} showToast('Message copied!'); }
         });
       });
-      container.querySelectorAll('.msg-like-btn').forEach((btn) => {
-        btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'up'; renderMessages(); });
-      });
-      container.querySelectorAll('.msg-dislike-btn').forEach((btn) => {
-        btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'down'; renderMessages(); });
-      });
+      container.querySelectorAll('.msg-like-btn').forEach((btn) => btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'up'; renderMessages(); }));
+      container.querySelectorAll('.msg-dislike-btn').forEach((btn) => btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'down'; renderMessages(); }));
       container.querySelectorAll('.msg-speak-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const m = state.messages.find((x) => x.id === btn.dataset.msgId);
-          if (m) speakText(m.content);
-        });
+        btn.addEventListener('click', () => { const m = state.messages.find((x) => x.id === btn.dataset.msgId); if (m) speakText(m.content); });
       });
       container.querySelectorAll('.msg-share-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const m = state.messages.find((x) => x.id === btn.dataset.msgId);
           if (!m) return;
-          if (navigator.share) {
-            try { await navigator.share({ title: 'Nixoora Nix 4.1', text: m.content }); return; } catch (e) {}
-          }
+          if (navigator.share) { try { await navigator.share({ title: 'Nixoora Nix 4.1', text: m.content }); return; } catch (e) {} }
           try { await navigator.clipboard.writeText(m.content); } catch (e) {}
           showToast('Response copied for sharing!');
         });
       });
       container.querySelectorAll('.msg-more-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          state.openMoreId = state.openMoreId === btn.dataset.msgId ? null : btn.dataset.msgId;
-          renderMessages();
-        });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); state.openMoreId = state.openMoreId === btn.dataset.msgId ? null : btn.dataset.msgId; renderMessages(); });
       });
       container.querySelectorAll('.more-mem-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          state.openMoreId = null;
-          await saveMemoryFromChat(state.activeChatId, state.messages);
-          showToast('Saved to Memory Vault!');
+        btn.addEventListener('click', async () => { state.openMoreId = null; await saveMemoryFromChat(state.activeChatId, state.messages); showToast('Saved to Memory Vault!'); renderMessages(); });
+      });
+      container.querySelectorAll('.more-regen-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => { state.openMoreId = null; const lastUser = [...state.messages].reverse().find((x) => x.role === 'user'); if (lastUser) await handleSend(lastUser.content); });
+      });
+
+      container.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.quizSelections[btn.dataset.qkey] = Number(btn.dataset.opt);
           renderMessages();
         });
       });
-      container.querySelectorAll('.more-regen-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          state.openMoreId = null;
-          const lastUser = [...state.messages].reverse().find((x) => x.role === 'user');
-          if (lastUser) await handleSend(lastUser.content);
+      container.querySelectorAll('.send-quiz-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.quizKey;
+          const total = Number(btn.dataset.qcount || 0);
+          const picks = [];
+          for (let i = 0; i < total; i++) {
+            const val = state.quizSelections[`${key}_${i}`];
+            picks.push(`Q${i + 1}: Option ${val !== undefined ? val + 1 : 'Unanswered'}`);
+          }
+          handleSend(`Here are my quiz answers: ${picks.join(', ')}. Please grade them and explain!`);
         });
+      });
+      container.querySelectorAll('.smart-suggest-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleSend(btn.dataset.suggest));
       });
 
       const scrollEl = document.getElementById('chatScroll');
@@ -934,7 +1259,6 @@
           <button type="button" data-mem-id="${m.id}" class="del-mem-btn text-slate-400 hover:text-red-400 shrink-0" title="Delete memory">✕</button>
         </div>
       `).join('');
-
       list.querySelectorAll('.del-mem-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const id = btn.dataset.memId;
@@ -949,11 +1273,8 @@
     function renderComposerMeta() {
       const wrap = document.getElementById('composerMetaBar');
       const chips = [];
-      if (state.forcedTool === 'canvas') {
-        chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
-      } else if (state.forcedTool === 'image') {
-        chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
-      }
+      if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
+      else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       state.attachments.forEach((a, i) => {
         chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
       });
@@ -968,15 +1289,19 @@
       document.getElementById('menuImageBadge').textContent = state.forcedTool === 'image' ? 'On' : 'Off';
     }
 
-    function shouldUsePuter(type) {
-      if (state.engineMode === 'puter') return true;
-      if (state.engineMode === 'api') return false;
+    function isLimitReached(type) {
       return type === 'image' ? state.usage.images_used >= DAILY_IMG_LIMIT : state.usage.messages_used >= DAILY_MSG_LIMIT;
     }
 
-    // --- Sending & Puter.js Fallback ---
+    function openLimitModal(pendingPrompt) {
+      const modal = document.getElementById('limitModal');
+      modal.dataset.pendingPrompt = pendingPrompt || '';
+      modal.classList.remove('hidden');
+    }
+
+    // --- Sending & Silent Auto-API -> Puter Prompt on Limit ---
     async function handleSend(overridePrompt = null) {
-      if (state.isGenerating) return;
+      if (state.isGenerating || state.readOnlyShared) return;
       const inputEl = document.getElementById('promptInput');
       const rawText = (overridePrompt !== null ? overridePrompt : inputEl.value).trim();
       if (!rawText && state.attachments.length === 0) return;
@@ -988,18 +1313,15 @@
       }
 
       const autoImageIntent = state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ');
-      const usePuterImg = autoImageIntent && shouldUsePuter('image');
-      const usePuterChat = !autoImageIntent && shouldUsePuter('message');
+      const limitType = autoImageIntent ? 'image' : 'message';
+      const limitHit = isLimitReached(limitType);
 
-      if (autoImageIntent && state.engineMode === 'api' && state.usage.images_used >= DAILY_IMG_LIMIT) {
-        showToast('Daily image limit (5/5) reached. Switch to Auto or Puter.js in Settings.');
-        return;
-      }
-      if (!autoImageIntent && state.engineMode === 'api' && state.usage.messages_used >= DAILY_MSG_LIMIT) {
-        showToast('Daily message limit (30/30) reached. Switch to Auto or Puter.js in Settings.');
+      if (limitHit && !state.puterAuthorized) {
+        openLimitModal(rawText);
         return;
       }
 
+      const usePuterNow = limitHit && state.puterAuthorized;
       state.isGenerating = true;
       if (overridePrompt === null) inputEl.value = '';
       saveDraft('');
@@ -1034,17 +1356,20 @@
         renderAll();
 
         if (autoImageIntent) {
+          state.isGeneratingImage = true;
+          renderMessages();
           const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
-          const imageUrl = usePuterImg ? await callPuterImage(cleanPrompt) : await callImageBackend(cleanPrompt);
-          if (!usePuterImg) await incrementUsage('image');
+          const imageUrl = usePuterNow ? await callPuterImage(cleanPrompt) : await callImageBackend(cleanPrompt);
+          state.isGeneratingImage = false;
+          if (!usePuterNow) await incrementUsage('image');
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl);
         } else {
-          const result = usePuterChat ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments);
+          const result = usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments);
           if (result.tool === 'image' && result.imageUrl) {
-            if (!usePuterChat && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
+            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
             await appendAssistantMessage(result.reply, result.imageUrl);
           } else {
-            if (!usePuterChat && !result.usedPuter) await incrementUsage('message');
+            if (!usePuterNow && !result.usedPuter) await incrementUsage('message');
             await appendAssistantMessage(result.reply);
             autoDetectCanvasCode(result.reply);
           }
@@ -1055,6 +1380,7 @@
         showToast(err.message || 'Something went wrong.');
       } finally {
         state.isGenerating = false;
+        state.isGeneratingImage = false;
         renderAll();
       }
     }
@@ -1074,7 +1400,7 @@
         const text = typeof resp === 'string' ? resp : (resp?.message?.content || String(resp));
         return { tool: 'chat', reply: text, usedPuter: true };
       }
-      return { tool: 'chat', reply: 'Puter.js is unavailable offline. Please check your connection.', usedPuter: true };
+      return { tool: 'chat', reply: 'Puter.js is unavailable offline.', usedPuter: true };
     }
 
     async function callImageBackend(cleanPrompt) {
@@ -1110,9 +1436,6 @@
         if (!res.ok) throw new Error(data.error || 'Chat API error');
         return data;
       } catch (err) {
-        if (state.engineMode === 'auto' && window.puter && window.puter.ai && state.user) {
-          try { return await callPuterChat(msgs); } catch (e) {}
-        }
         const lastUser = msgs[msgs.length - 1]?.content || '';
         if (/^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(lastUser)) {
           const imageUrl = await callImageBackend(lastUser);
@@ -1124,9 +1447,23 @@
             reply: `Here is a component from **Nix 4.1**:\n\n\`\`\`html\n<div style="font-family:Inter,sans-serif;background:linear-gradient(135deg,#0b0714,#1a0f2e);color:#fff;padding:28px;border-radius:20px;border:1px solid #00f5d4;max-width:340px;margin:40px auto;box-shadow:0 0 30px rgba(147,51,234,0.35)">\n  <span style="color:#00f5d4;font-size:12px;font-weight:700;letter-spacing:1px">NIX 4.1</span>\n  <h2 style="margin:8px 0 6px">Nixoora Cyber Card</h2>\n  <p style="color:#cbd5e1;font-size:14px;line-height:1.5">Built for: ${escapeHtml(lastUser.slice(0, 80))}</p>\n</div>\n\`\`\``
           };
         }
+        if (/quiz|test|solar|wikipedia|smart ui/i.test(lastUser)) {
+          let wikiTag = '';
+          try {
+            const wr = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/Solar_System');
+            if (wr.ok) {
+              const wd = await wr.json();
+              if (wd?.thumbnail?.source) wikiTag = `[WIKI_IMG_URL:${wd.thumbnail.source}|Solar System]`;
+            }
+          } catch (e) {}
+          return {
+            tool: 'chat',
+            reply: `${wikiTag}[SMART_UI]<div class="p-3 rounded-2xl bg-purple-600/15 border border-[#00f5d4]/30 text-xs"><strong>Nix 4.1 Smart UI</strong> — Interactive summary &amp; quiz generated!</div>[/SMART_UI]\n[QUIZ]{"title":"Solar System Quick Quiz","questions":[{"q":"Which planet is closest to the Sun?","options":["Venus","Mercury","Mars","Earth"],"answer":1},{"q":"Which planet is known for its prominent rings?","options":["Saturn","Jupiter","Neptune","Uranus"],"answer":0}]}[/QUIZ]\n[SUGGESTIONS]["Tell me about Mars","Create a harder quiz","Build a Solar System card in Canvas"][/SUGGESTIONS]`
+          };
+        }
         return {
           tool: 'chat',
-          reply: `**Nix 4.1** received: "${lastUser}"\n\n*(Preview mode active — deploy on Vercel with \`api/nixoora.js\` or link Puter.js in Settings.)*`
+          reply: `**Nix 4.1** received: "${lastUser}"\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
         };
       }
     }
@@ -1146,10 +1483,7 @@
       state.messages.push(botMsg);
       if (state.previewMode || !sb || !state.user) {
         const chat = state.chats.find((c) => c.id === state.activeChatId);
-        if (chat) {
-          chat.messages = state.messages;
-          chat.message_count = state.messages.length;
-        }
+        if (chat) { chat.messages = state.messages; chat.message_count = state.messages.length; }
         saveLocalFallback();
       }
     }
@@ -1158,7 +1492,6 @@
       const box = document.getElementById(`editBox-${msgId}`);
       const newText = box ? box.value.trim() : '';
       if (!newText) return;
-
       const idx = state.messages.findIndex((m) => m.id === msgId);
       if (idx === -1) return;
 
@@ -1168,9 +1501,7 @@
 
       if (!state.previewMode && sb && state.user) {
         await sb.from('nixoora_messages').update({ content: newText, is_edited: true, updated_at: new Date().toISOString() }).eq('id', msgId);
-      } else {
-        saveLocalFallback();
-      }
+      } else saveLocalFallback();
       renderMessages();
       showToast('Message updated.');
     }
@@ -1198,17 +1529,94 @@
       else frame.srcdoc = `<html><body style="font-family:monospace;background:#0a0612;color:#00f5d4;padding:16px"><pre>${escapeHtml(code)}</pre></body></html>`;
     }
 
+    // --- Limit Modal Actions ---
+    document.getElementById('limitPuterContinueBtn').addEventListener('click', async () => {
+      try {
+        if (window.puter && window.puter.auth) await window.puter.auth.signIn();
+        state.puterAuthorized = true;
+        updatePuterStatus();
+        const modal = document.getElementById('limitModal');
+        const pending = modal.dataset.pendingPrompt;
+        modal.classList.add('hidden');
+        showToast('Puter connected! Continuing...');
+        if (pending) await handleSend(pending);
+      } catch (e) {
+        showToast('Puter sign-in cancelled.');
+      }
+    });
+    document.getElementById('limitWaitBtn').addEventListener('click', () => {
+      document.getElementById('limitModal').classList.add('hidden');
+    });
+
+    // --- Share Conversation (24h + PIN) ---
+    document.getElementById('shareChatHeaderBtn').addEventListener('click', () => {
+      document.getElementById('shareResultBox').classList.add('hidden');
+      document.getElementById('sharePinInput').value = '';
+      document.getElementById('shareModal').classList.remove('hidden');
+    });
+    document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.add('hidden'));
+
+    document.getElementById('createShareLinkBtn').addEventListener('click', async () => {
+      const pin = document.getElementById('sharePinInput').value.trim();
+      if (pin.length < 4) { showToast('Please enter a 4–6 digit PIN.'); return; }
+      const pinHash = await sha256(pin);
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+      let shareId = 'local-share-' + Date.now();
+
+      if (!state.previewMode && sb && state.user) {
+        const { data, error } = await sb.from('nixoora_shared_chats').insert({
+          chat_id: state.activeChatId,
+          user_id: state.user.id,
+          title: chat?.title || 'Shared Conversation',
+          messages: state.messages,
+          pin_hash: pinHash
+        }).select('id').single();
+        if (error) { showToast(error.message); return; }
+        shareId = data.id;
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}?share=${shareId}`;
+      document.getElementById('shareResultUrl').value = shareUrl;
+      document.getElementById('shareResultBox').classList.remove('hidden');
+    });
+
+    document.getElementById('copyShareUrlBtn').addEventListener('click', async () => {
+      const val = document.getElementById('shareResultUrl').value;
+      try { await navigator.clipboard.writeText(val); } catch (e) {}
+      showToast('24h Share Link copied!');
+    });
+
+    document.getElementById('unlockShareBtn').addEventListener('click', async () => {
+      const modal = document.getElementById('unlockShareModal');
+      const shareId = modal.dataset.shareId;
+      const pin = document.getElementById('unlockPinInput').value.trim();
+      const errEl = document.getElementById('unlockErrorText');
+      if (!pin) return;
+      const pinHash = await sha256(pin);
+
+      if (!sb) { errEl.textContent = 'Supabase unavailable.'; errEl.classList.remove('hidden'); return; }
+      const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
+      if (error || !data || data.length === 0) {
+        errEl.textContent = 'Invalid PIN or this 24-hour shared link has expired.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const shared = data[0];
+      state.activeChatId = shared.id;
+      state.messages = shared.messages || [];
+      state.readOnlyShared = true;
+      modal.classList.add('hidden');
+      renderAll();
+      showToast('Shared conversation unlocked (Read-only, 24h expiry).');
+    });
+    document.getElementById('closeUnlockBtn').addEventListener('click', () => document.getElementById('unlockShareModal').classList.add('hidden'));
+
     // --- Plus (+) Menu & Uploads ---
     const plusMenu = document.getElementById('plusMenu');
-    document.getElementById('attachBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      plusMenu.classList.toggle('hidden');
-    });
+    document.getElementById('attachBtn').addEventListener('click', (e) => { e.stopPropagation(); plusMenu.classList.toggle('hidden'); });
     document.addEventListener('click', (e) => {
       if (!plusMenu.contains(e.target) && e.target.id !== 'attachBtn') plusMenu.classList.add('hidden');
       if (state.openMoreId) { state.openMoreId = null; renderMessages(); }
     });
-
     document.getElementById('menuUploadFileBtn').addEventListener('click', () => { plusMenu.classList.add('hidden'); document.getElementById('fileInput').click(); });
     document.getElementById('menuTakeImageBtn').addEventListener('click', () => { plusMenu.classList.add('hidden'); document.getElementById('cameraInput').click(); });
     document.getElementById('menuCanvasBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'canvas' ? 'auto' : 'canvas'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
@@ -1244,7 +1652,7 @@
       orb.classList.add('speaking');
       document.getElementById('voiceStatusText').textContent = 'Nix 4.1 is speaking...';
 
-      const usePuterTts = shouldUsePuter('message');
+      const usePuterTts = isLimitReached('message') && state.puterAuthorized;
       if (!usePuterTts) {
         try {
           const res = await fetch('/api/nixoora', {
@@ -1261,7 +1669,6 @@
         } catch (e) {}
       }
 
-      // Fallback to Puter.js txt2speech when API limit finishes
       try {
         if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
           const puterAudio = await window.puter.ai.txt2speech(clean);
@@ -1276,15 +1683,13 @@
         const utter = new SpeechSynthesisUtterance(clean);
         utter.onend = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
-      } else {
-        orb.classList.remove('speaking');
-      }
+      } else orb.classList.remove('speaking');
     }
 
     document.getElementById('voiceListenBtn').addEventListener('click', () => {
       if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
       recognition = new SpeechRec();
-      recognition.lang = 'en-US';
+      recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
       recognition.interimResults = false;
       document.getElementById('voiceStatusText').textContent = 'Listening...';
       document.getElementById('voiceListenLabel').textContent = 'Listening...';
@@ -1298,10 +1703,7 @@
         const last = state.messages[state.messages.length - 1];
         if (last && last.role === 'assistant') await speakText(last.content);
       };
-      recognition.onerror = () => {
-        document.getElementById('voiceListenLabel').textContent = 'Start Listening';
-        document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
-      };
+      recognition.onerror = () => { document.getElementById('voiceListenLabel').textContent = 'Start Listening'; document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
       recognition.start();
     });
 
@@ -1324,40 +1726,45 @@
       showToast('Listening for dictation...');
     });
 
-    // --- Settings & Puter.js Linking ---
+    // --- Settings & Language ---
     document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-
-    document.getElementById('engineModeSelect').addEventListener('change', (e) => {
-      state.engineMode = e.target.value;
-      try { localStorage.setItem('nixoora_engine_mode', state.engineMode); } catch (err) {}
-      updatePuterStatus();
-      showToast('Engine preference saved.');
-    });
+    document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
     document.getElementById('linkPuterBtn').addEventListener('click', async () => {
-      if (!window.puter || !window.puter.auth) {
-        showToast('Puter.js SDK is still loading or blocked.');
-        return;
-      }
+      if (!window.puter || !window.puter.auth) { showToast('Puter.js is still loading.'); return; }
       try {
         await window.puter.auth.signIn();
+        state.puterAuthorized = true;
         updatePuterStatus();
-        showToast('Puter.js account linked!');
-      } catch (e) {
-        showToast('Puter.js sign-in cancelled.');
-      }
+        showToast('Puter account linked!');
+      } catch (e) { showToast('Puter sign-in cancelled.'); }
     });
 
-    // --- Sidebar & Modals ---
+    // --- Desktop & Mobile Sidebar Toggles ---
     function closeMobileSidebar() {
       document.getElementById('sidebar').classList.add('-translate-x-full');
       document.getElementById('sidebarBackdrop').classList.add('hidden');
     }
-    document.getElementById('openSidebarBtn').addEventListener('click', () => { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('sidebarBackdrop').classList.remove('hidden'); });
+    document.getElementById('openSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    });
     document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
     document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('desktopSidebarCollapseBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('lg:hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.remove('hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.add('lg:inline-flex');
+    });
+    document.getElementById('desktopSidebarOpenBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('lg:hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.add('hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.remove('lg:inline-flex');
+    });
+
     document.getElementById('themeToggleBtn').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
 
     document.getElementById('signOutBtn').addEventListener('click', async () => {
@@ -1366,7 +1773,15 @@
       else showToast('Signed out (Preview Mode)');
     });
 
-    document.getElementById('newChatBtn').addEventListener('click', () => { state.activeChatId = null; state.messages = []; state.editingMessageId = null; closeMobileSidebar(); renderAll(); });
+    document.getElementById('newChatBtn').addEventListener('click', () => {
+      state.activeChatId = null;
+      state.messages = [];
+      state.readOnlyShared = false;
+      state.editingMessageId = null;
+      updateUrlChatId(null);
+      closeMobileSidebar();
+      renderAll();
+    });
     document.getElementById('navImagesBtn').addEventListener('click', () => { state.forcedTool = 'image'; updatePlusBadges(); renderComposerMeta(); document.getElementById('promptInput').focus(); closeMobileSidebar(); showToast('Image Tool active.'); });
     document.getElementById('navCanvasBtn').addEventListener('click', () => { openCanvasWithCode(state.canvasCode, state.canvasLang); closeMobileSidebar(); });
     document.getElementById('canvasCloseBtn').addEventListener('click', () => document.getElementById('canvasPanel').classList.add('hidden'));
