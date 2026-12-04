@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Nixoora AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            nix: {
+              bg: '#07050c',
+              panel: '#100c1b',
+              purple: '#9333ea',
+              purpleLight: '#a855f7',
+              teal: '#00f5d4'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .cyber-glow {
+      box-shadow: 0 0 36px rgba(147, 51, 234, 0.28), 0 0 18px rgba(0, 245, 212, 0.14);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8f6fc] dark:bg-[#07050c] text-slate-900 dark:text-slate-100 flex items-center justify-center p-4 transition-colors">
+  <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-900/50 rounded-3xl p-7 sm:p-8 cyber-glow relative overflow-hidden">
+    <div class="absolute -top-20 -right-20 w-44 h-44 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-[#00f5d4]/15 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="flex items-center justify-between mb-6 relative z-10">
+      <div class="flex items-center gap-3">
+        <img src="images/logo.png" alt="Nixoora Logo" class="w-10 h-10 rounded-xl object-cover border border-purple-500/40"
+          onerror="this.style.display='none';document.getElementById('fallbackLogo').style.display='flex';" />
+        <div id="fallbackLogo" style="display:none" class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-lg">N</div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">Nixoora</h1>
+          <p class="text-xs text-purple-600 dark:text-[#00f5d4] font-medium">Nix 4.1 Intelligence</p>
+        </div>
+      </div>
+      <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium border border-purple-200 dark:border-purple-800 hover:border-[#00f5d4] transition">
+        Toggle Theme
+      </button>
+    </div>
+
+    <div class="flex bg-purple-50 dark:bg-[#181229] p-1 rounded-xl mb-6 relative z-10">
+      <button id="tabSignIn" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white transition">Sign In</button>
+      <button id="tabSignUp" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 transition">Create Account</button>
+    </div>
+
+    <form id="authForm" class="space-y-4 relative z-10">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Email Address</label>
+        <input id="emailInput" type="email" required placeholder="you@example.com"
+          class="w-full px-4 py-3 rounded-xl bg-purple-50/60 dark:bg-[#161026] border border-purple-200 dark:border-purple-800/70 focus:outline-none focus:border-[#00f5d4] text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
+        <input id="passwordInput" type="password" required minlength="6" placeholder="••••••••"
+          class="w-full px-4 py-3 rounded-xl bg-purple-50/60 dark:bg-[#161026] border border-purple-200 dark:border-purple-800/70 focus:outline-none focus:border-[#00f5d4] text-sm" />
+      </div>
+      <div id="statusMsg" class="hidden text-xs p-3 rounded-xl"></div>
+      <button id="submitBtn" type="submit"
+        class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-purple-500 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition shadow-lg shadow-purple-600/25">
+        Sign In to Nixoora
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400 relative z-10">
+      Daily limits: 30 messages &amp; 5 images · Resets every 24h
+    </p>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let mode = 'signin';
+    const tabSignIn = document.getElementById('tabSignIn');
+    const tabSignUp = document.getElementById('tabSignUp');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('nixoora_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+    try {
+      const saved = localStorage.getItem('nixoora_theme');
+      setTheme(saved ? saved === 'dark' : true);
+    } catch (e) {}
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      setTheme(!document.documentElement.classList.contains('dark'));
+    });
+
+    sb.auth.getSession().then(({ data }) => {
+      if (data && data.session) {
+        window.location.href = 'index.html';
+      }
+    });
+
+    tabSignIn.addEventListener('click', () => {
+      mode = 'signin';
+      tabSignIn.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white transition';
+      tabSignUp.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 transition';
+      submitBtn.textContent = 'Sign In to Nixoora';
+      statusMsg.classList.add('hidden');
+    });
+
+    tabSignUp.addEventListener('click', () => {
+      mode = 'signup';
+      tabSignUp.className = 'flex-1 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white transition';
+      tabSignIn.className = 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 transition';
+      submitBtn.textContent = 'Create Nixoora Account';
+      statusMsg.classList.add('hidden');
+    });
+
+    function showStatus(text, isError) {
+      statusMsg.textContent = text;
+      statusMsg.className = isError
+        ? 'text-xs p-3 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30'
+        : 'text-xs p-3 rounded-xl bg-teal-500/15 text-teal-400 border border-teal-500/30';
+      statusMsg.classList.remove('hidden');
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      submitBtn.disabled = true;
+      submitBtn.textContent = mode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+      try {
+        if (mode === 'signin') {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          window.location.href = 'index.html';
+        } else {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) throw error;
+          if (data.session) {
+            window.location.href = 'index.html';
+          } else {
+            showStatus('Account created! Check your email to confirm, then sign in.', false);
+          }
+        }
+      } catch (err) {
+        showStatus(err.message || 'Authentication failed.', true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = mode === 'signin' ? 'Sign In to Nixoora' : 'Create Nixoora Account';
+      }
+    });
+  </script>
+</body>
+</html>
