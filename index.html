@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIXOORA — Coming Soon</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel for luxury serif & Plus Jakarta Sans for clean UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#07080B',
+            charcoal: '#0E1016',
+            amberGlow: '#F59E0B',
+            goldLight: '#FDE68A',
+            goldMid: '#D97706',
+          },
+          animation: {
+            'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'float': 'float 7s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Atmospheric & Hourglass Animations */
+    body {
+      background-color: #07080B;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Subtle noise texture overlay for premium tactile feel */
+    .noise-bg {
+      background-image: radial-gradient(rgba(245, 158, 11, 0.08) 1px, transparent 0);
+      background-size: 32px 32px;
+    }
+
+    /* Glassmorphism panel */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 22, 30, 0.72) 0%, rgba(10, 11, 16, 0.85) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(253, 230, 138, 0.12);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 40px -10px rgba(245, 158, 11, 0.12);
+    }
+
+    /* Hourglass Master Rotation Cycle (10s total: 8.6s draining, 1.4s smooth 180deg flip) */
+    .hourglass-assembly {
+      transform-origin: 100px 130px;
+      animation: flipHourglass 10s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    @keyframes flipHourglass {
+      0%, 84% {
+        transform: rotate(0deg);
+      }
+      96%, 100% {
+        transform: rotate(180deg);
+      }
+    }
+
+    /* Top Bulb Sand Draining */
+    .top-sand {
+      transform-origin: 100px 126px;
+      animation: drainTopSand 10s linear infinite;
+    }
+
+    @keyframes drainTopSand {
+      0% {
+        transform: scaleY(1) scaleX(1);
+        opacity: 1;
+      }
+      82% {
+        transform: scaleY(0.02) scaleX(0.15);
+        opacity: 0.9;
+      }
+      84%, 100% {
+        transform: scaleY(0) scaleX(0);
+        opacity: 0;
+      }
+    }
+
+    /* Bottom Bulb Sand Accumulating */
+    .bottom-sand {
+      transform-origin: 100px 214px;
+      animation: fillBottomSand 10s linear infinite;
+    }
+
+    @keyframes fillBottomSand {
+      0% {
+        transform: scaleY(0.04) scaleX(0.25);
+      }
+      82% {
+        transform: scaleY(1) scaleX(1);
+      }
+      84%, 100% {
+        transform: scaleY(1) scaleX(1);
+      }
+    }
+
+    /* Falling Sand Stream */
+    .sand-stream {
+      stroke-dasharray: 4 3;
+      animation: streamFlow 0.45s linear infinite, streamVisibility 10s linear infinite;
+    }
+
+    @keyframes streamFlow {
+      to {
+        stroke-dashoffset: -14;
+      }
+    }
+
+    @keyframes streamVisibility {
+      0%, 2% {
+        opacity: 0;
+      }
+      4%, 80% {
+        opacity: 1;
+      }
+      83%, 100% {
+        opacity: 0;
+      }
+    }
+
+    /* Shimmering Gold Gradient Text */
+    .gold-shimmer {
+      background: linear-gradient(90deg, #FDE68A 0%, #F59E0B 35%, #FFFBEB 50%, #D97706 75%, #FDE68A 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shine 6s linear infinite;
+    }
+
+    @keyframes shine {
+      to {
+        background-position: 200% center;
+      }
+    }
+
+    /* Sparkle particles rising softly */
+    .sparkle {
+      animation: sparkleFloat 4s ease-in-out infinite;
+    }
+    @keyframes sparkleFloat {
+      0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.25; }
+      50% { transform: translateY(-10px) scale(1.2); opacity: 0.85; }
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-between items-center relative selection:bg-amber-500/30 selection:text-amber-200 noise-bg">
+
+  <!-- Ambient Background Radial Glows -->
+  <div aria-hidden="true" class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+    <div class="absolute top-[-15%] left-1/2 -translate-x-1/2 w-[520px] sm:w-[760px] h-[520px] sm:h-[760px] rounded-full bg-amber-500/10 blur-[130px] animate-pulse-slow"></div>
+    <div class="absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] rounded-full bg-amber-700/10 blur-[110px]"></div>
+    <div class="absolute top-[30%] left-[-10%] w-[320px] h-[320px] rounded-full bg-yellow-500/5 blur-[100px]"></div>
+  </div>
+
+  <!-- Top Minimal Header / Status Pill -->
+  <header class="w-full max-w-5xl mx-auto px-6 pt-8 pb-4 flex items-center justify-between z-10">
+    <div class="flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_#F59E0B] animate-ping"></span>
+      <span class="text-xs uppercase tracking-[0.28em] text-amber-200/70 font-medium">In Craft</span>
+    </div>
+    <div class="text-xs tracking-[0.22em] text-slate-400 uppercase hidden sm:block">
+      Est. 2026 &bull; Global Launch
+    </div>
+  </header>
+
+  <!-- Main Centerpiece Content -->
+  <main class="w-full max-w-2xl mx-auto px-4 sm:px-6 my-auto py-8 z-10 flex flex-col items-center text-center">
+    
+    <!-- Glassmorphism Showcase Container -->
+    <div class="glass-card w-full rounded-3xl px-6 py-10 sm:px-12 sm:py-14 relative overflow-hidden">
+      
+      <!-- Subtle Top Edge Highlight -->
+      <div aria-hidden="true" class="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[1px] bg-gradient-to-r from-transparent via-amber-300/50 to-transparent"></div>
+
+      <!-- Brand Title -->
+      <div class="mb-4">
+        <span class="font-display text-sm sm:text-base tracking-[0.45em] uppercase text-amber-300/90 font-semibold pl-[0.45em]">
+          NIXOORA
+        </span>
+      </div>
+
+      <!-- Centerpiece Animated Sand Watch (Hourglass) -->
+      <div class="relative w-44 h-56 sm:w-52 sm:h-64 mx-auto my-2 flex items-center justify-center animate-float">
+        <!-- Radial Backlight behind hourglass -->
+        <div aria-hidden="true" class="absolute w-32 h-32 rounded-full bg-amber-500/20 blur-2xl"></div>
+
+        <!-- Custom SVG Hourglass -->
+        <svg viewBox="0 0 200 260" class="w-full h-full drop-shadow-[0_12px_28px_rgba(245,158,11,0.22)]" role="img" aria-label="Animated golden sand watch">
+          <defs>
+            <!-- Metallic Gold Frame Gradient -->
+            <linearGradient id="goldFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FEF3C7" />
+              <stop offset="30%" stop-color="#F59E0B" />
+              <stop offset="70%" stop-color="#92400E" />
+              <stop offset="100%" stop-color="#FDE68A" />
+            </linearGradient>
+
+            <!-- Rich Warm Sand Gradient -->
+            <linearGradient id="sandGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FDE68A" />
+              <stop offset="50%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#B45309" />
+            </linearGradient>
+
+            <!-- Glass Specular Reflection Gradient -->
+            <linearGradient id="glassShine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.28)" />
+              <stop offset="35%" stop-color="rgba(255,255,255,0.04)" />
+              <stop offset="85%" stop-color="rgba(255,255,255,0.02)" />
+              <stop offset="100%" stop-color="rgba(253,230,138,0.18)" />
+            </linearGradient>
+
+            <!-- Clip Path for Top Glass Bulb -->
+            <clipPath id="topBulbClip">
+              <path d="M 54 44 C 54 88, 92 114, 97 127 L 103 127 C 108 114, 146 88, 146 44 Z" />
+            </clipPath>
+
+            <!-- Clip Path for Bottom Glass Bulb -->
+            <clipPath id="bottomBulbClip">
+              <path d="M 97 133 C 92 146, 54 172, 54 216 L 146 216 C 146 172, 108 146, 103 133 Z" />
+            </clipPath>
+          </defs>
+
+          <!-- Ambient Floating Gold Dust Particles -->
+          <circle cx="36" cy="90" r="1.6" fill="#FDE68A" class="sparkle" style="animation-delay: 0s;" />
+          <circle cx="166" cy="110" r="2" fill="#F59E0B" class="sparkle" style="animation-delay: 1.2s;" />
+          <circle cx="42" cy="175" r="1.4" fill="#FDE68A" class="sparkle" style="animation-delay: 2.3s;" />
+          <circle cx="160" cy="168" r="1.8" fill="#FBBF24" class="sparkle" style="animation-delay: 0.7s;" />
+
+          <!-- Rotating Hourglass Group -->
+          <g class="hourglass-assembly">
+            <!-- Outer Side Pillars -->
+            <rect x="44" y="38" width="4" height="184" rx="2" fill="url(#goldFrame)" opacity="0.85" />
+            <rect x="152" y="38" width="4" height="184" rx="2" fill="url(#goldFrame)" opacity="0.85" />
+
+            <!-- Glass Interior Background -->
+            <path d="M 54 44 C 54 88, 92 114, 97 127 L 97 133 C 92 146, 54 172, 54 216 L 146 216 C 146 172, 108 146, 103 133 L 103 127 C 108 114, 146 88, 146 44 Z"
+                  fill="rgba(255, 255, 255, 0.03)" />
+
+            <!-- Top Bulb Sand (Draining) -->
+            <g clip-path="url(#topBulbClip)">
+              <path class="top-sand"
+                    d="M 45 56 Q 100 63 155 56 L 155 130 L 45 130 Z"
+                    fill="url(#sandGradient)" />
+            </g>
+
+            <!-- Trickling Sand Stream through Neck -->
+            <line x1="100" y1="126" x2="100" y2="215"
+                  stroke="#FDE68A"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  class="sand-stream" />
+
+            <!-- Bottom Bulb Sand (Accumulating Mound) -->
+            <g clip-path="url(#bottomBulbClip)">
+              <path class="bottom-sand"
+                    d="M 45 216 L 45 174 Q 100 156 155 174 L 155 216 Z"
+                    fill="url(#sandGradient)" />
+            </g>
+
+            <!-- Glass Outline & Specular Highlight -->
+            <path d="M 54 44 C 54 88, 92 114, 97 127 L 97 133 C 92 146, 54 172, 54 216 L 146 216 C 146 172, 108 146, 103 133 L 103 127 C 108 114, 146 88, 146 44 Z"
+                  fill="url(#glassShine)"
+                  stroke="rgba(253, 230, 138, 0.45)"
+                  stroke-width="1.6" />
+
+            <!-- Left Glass Curvature Highlight -->
+            <path d="M 63 52 C 63 84, 90 107, 95 120"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.4)"
+                  stroke-width="2"
+                  stroke-linecap="round" />
+            <path d="M 95 140 C 90 153, 63 176, 63 208"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.3)"
+                  stroke-width="2"
+                  stroke-linecap="round" />
+
+            <!-- Top Cap Base & Finial -->
+            <rect x="38" y="30" width="124" height="8" rx="4" fill="url(#goldFrame)" />
+            <rect x="46" y="38" width="108" height="5" rx="2.5" fill="#B45309" />
+            <circle cx="100" cy="25" r="4" fill="url(#goldFrame)" />
+
+            <!-- Bottom Cap Base & Finial -->
+            <rect x="46" y="217" width="108" height="5" rx="2.5" fill="#B45309" />
+            <rect x="38" y="222" width="124" height="8" rx="4" fill="url(#goldFrame)" />
+            <circle cx="100" cy="235" r="4" fill="url(#goldFrame)" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Main Headline -->
+      <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight gold-shimmer mt-2 mb-4">
+        Coming Soon
+      </h1>
+
+      <!-- Refined Subheading -->
+      <p class="text-slate-300/90 text-sm sm:text-base max-w-md mx-auto leading-relaxed font-light mb-8">
+        Something extraordinary is taking shape. Every grain of detail is being crafted for an unforgettable debut. Stay tuned.
+      </p>
+
+      <!-- Sleek Email Notification Form -->
+      <form id="notifyForm" class="w-full max-w-md mx-auto relative" novalidate>
+        <div id="inputWrapper" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 p-1.5 rounded-2xl bg-obsidian/80 border border-amber-200/15 focus-within:border-amber-400/60 focus-within:shadow-[0_0_25px_rgba(245,158,11,0.18)] transition-all duration-300">
+          <label for="emailInput" class="sr-only">Email address</label>
+          <input
+            id="emailInput"
+            type="email"
+            required
+            placeholder="Enter your email for early access..."
+            class="w-full bg-transparent text-slate-100 placeholder-slate-500 text-sm px-4 py-3 rounded-xl focus:outline-none"
+          />
+          <button
+            type="submit"
+            id="submitBtn"
+            class="shrink-0 bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 active:scale-[0.98] text-obsidian font-semibold text-sm px-6 py-3 rounded-xl shadow-[0_4px_20px_rgba(245,158,11,0.35)] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Notify Me</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Interactive Status Feedback Message Box -->
+        <div id="feedbackMessage" role="status" aria-live="polite" class="mt-3.5 min-h-[24px] text-xs sm:text-sm font-medium transition-all duration-300 opacity-0 transform translate-y-1"></div>
+      </form>
+
+    </div>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="w-full max-w-5xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 z-10">
+    <p>&copy; <span id="currentYear"></span> Nixoora. All rights reserved.</p>
+    <div class="flex items-center gap-6">
+      <a href="#privacy" onclick="showInfoToast(event, 'Privacy Policy: Your email is strictly used for the Nixoora launch announcement.')" class="hover:text-amber-300 transition-colors">Privacy</a>
+      <a href="#contact" onclick="showInfoToast(event, 'Direct inquiries: hello@nixoora.com')" class="hover:text-amber-300 transition-colors">Contact</a>
+    </div>
+  </footer>
+
+  <!-- Custom Non-Blocking Toast Notification for Footer Links -->
+  <div id="infoToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl bg-charcoal/95 border border-amber-400/30 text-amber-100 text-xs sm:text-sm shadow-2xl backdrop-blur-md opacity-0 pointer-events-none transition-all duration-300 z-50 text-center max-w-[90vw]">
+  </div>
+
+  <script>
+    // Set current copyright year dynamically
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    // Email Signup Interaction & Validation
+    const notifyForm = document.getElementById('notifyForm');
+    const emailInput = document.getElementById('emailInput');
+    const feedbackMessage = document.getElementById('feedbackMessage');
+    const submitBtn = document.getElementById('submitBtn');
+    const inputWrapper = document.getElementById('inputWrapper');
+
+    function displayFeedback(text, type) {
+      feedbackMessage.textContent = text;
+      feedbackMessage.classList.remove('opacity-0', 'translate-y-1', 'text-amber-300', 'text-rose-400');
+      
+      if (type === 'success') {
+        feedbackMessage.classList.add('text-amber-300', 'opacity-100', 'translate-y-0');
+        inputWrapper.classList.remove('border-rose-500/60');
+        inputWrapper.classList.add('border-amber-400/50');
+      } else {
+        feedbackMessage.classList.add('text-rose-400', 'opacity-100', 'translate-y-0');
+        inputWrapper.classList.remove('border-amber-400/50');
+        inputWrapper.classList.add('border-rose-500/60');
+      }
+    }
+
+    notifyForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const emailValue = emailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!emailValue) {
+        displayFeedback('Please enter your email address to join the waitlist.', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      if (!emailRegex.test(emailValue)) {
+        displayFeedback('Please enter a valid email address (e.g., name@domain.com).', 'error');
+        emailInput.focus();
+        return;
+      }
+
+      // Simulate instant confirmation state
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <svg class="w-4 h-4 text-obsidian" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+        </svg>
+        <span>On the List</span>
+      `;
+      emailInput.value = '';
+      displayFeedback(`Thank you! ${emailValue} will be the first to know when Nixoora launches.`, 'success');
+
+      // Reset button text smoothly after a few seconds so another email could be added if desired
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `
+          <span>Notify Me</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        `;
+      }, 4500);
+    });
+
+    // Subtle toast helper for footer links
+    let toastTimeout;
+    function showInfoToast(event, message) {
+      event.preventDefault();
+      const toast = document.getElementById('infoToast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      toast.classList.add('opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3800);
+    }
+  </script>
+</body>
+</html>
