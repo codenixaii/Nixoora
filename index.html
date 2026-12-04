@@ -1919,10 +1919,15 @@
     });
     document.getElementById('installAppBtn').addEventListener('click', async () => {
       if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.prompt();
         const choice = await deferredInstallPrompt.userChoice;
         deferredInstallPrompt = null;
         if (choice.outcome === 'accepted') showToast('Nixoora app installed!');
+        return;
+      }
+      const isChrome = /Chrome/.test(navigator.userAgent) && !/Edg/.test(navigator.userAgent);
+      if (isChrome) {
+        showToast('In Chrome, click the Install icon in the address bar or Menu -> Cast, save, and share -> Install Nixoora.');
       } else {
         showToast('In your browser menu, choose "Install Nixoora" or "Add to Home Screen".');
       }
