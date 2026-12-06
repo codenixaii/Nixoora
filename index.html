@@ -189,13 +189,6 @@
         <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
           <div id="imgQuotaBar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
         </div>
-        <div class="flex justify-between items-center pt-1">
-          <span class="text-slate-600 dark:text-slate-400">Daily Para (Agentic)</span>
-          <span id="paraQuotaText" class="font-semibold text-purple-700 dark:text-[#00f5d4]">0 / 1</span>
-        </div>
-        <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
-          <div id="paraQuotaBar" class="h-full bg-gradient-to-r from-[#00f5d4] to-purple-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
         <div data-i18n="resets24h" class="text-[10px] text-slate-400 text-right">Resets every 24h</div>
       </div>
 
@@ -549,7 +542,6 @@
 
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
-    const DAILY_PARA_LIMIT = 1;
     const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI';
 
     const I18N = {
@@ -598,7 +590,7 @@
       activeChatId: null,
       messages: [],
       memories: [],
-      usage: { messages_used: 0, images_used: 0, para_used: 0, last_reset_at: new Date().toISOString() },
+      usage: { messages_used: 0, images_used: 0, last_reset_at: new Date().toISOString() },
       attachments: [],
       forcedTool: 'auto',
       puterAuthorized: false,
@@ -772,31 +764,10 @@
       statusEl.textContent = linked ? 'Puter linked & ready' : 'Unlocks automatically when daily limit finishes';
     }
 
-    function loadParaUsageLocal() {
-      try {
-        const p = JSON.parse(localStorage.getItem('nixoora_para_usage') || 'null');
-        if (p && (Date.now() - new Date(p.last_reset_at).getTime()) < 86400000) {
-          state.usage.para_used = p.para_used || 0;
-        } else {
-          state.usage.para_used = 0;
-        }
-      } catch (e) { state.usage.para_used = 0; }
-    }
-
-    function saveParaUsageLocal() {
-      try {
-        localStorage.setItem('nixoora_para_usage', JSON.stringify({
-          para_used: state.usage.para_used || 0,
-          last_reset_at: state.usage.last_reset_at || new Date().toISOString()
-        }));
-      } catch (e) {}
-    }
-
     function loadLocalFallback() {
       try {
         const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
         if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) state.usage = u;
-        loadParaUsageLocal();
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
       } catch (e) {}
@@ -814,16 +785,11 @@
       if (state.previewMode || !sb) return;
       const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
       if (!error && data) state.usage = data;
-      loadParaUsageLocal();
     }
 
     async function incrementUsage(type) {
       if (type === 'image') state.usage.images_used += 1;
-      else if (type === 'para') {
-        state.usage.para_used = (state.usage.para_used || 0) + 1;
-        state.usage.messages_used += 1;
-        saveParaUsageLocal();
-      } else state.usage.messages_used += 1;
+      else state.usage.messages_used += 1;
 
       if (state.previewMode || !sb || !state.user) {
         saveLocalFallback();
@@ -951,13 +917,10 @@
     function renderQuota() {
       const m = state.usage.messages_used || 0;
       const im = state.usage.images_used || 0;
-      const p = state.usage.para_used || 0;
       document.getElementById('msgQuotaText').textContent = `${m} / ${DAILY_MSG_LIMIT}`;
       document.getElementById('msgQuotaBar').style.width = `${Math.min(100, (m / DAILY_MSG_LIMIT) * 100)}%`;
       document.getElementById('imgQuotaText').textContent = `${im} / ${DAILY_IMG_LIMIT}`;
       document.getElementById('imgQuotaBar').style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
-      document.getElementById('paraQuotaText').textContent = `${p} / ${DAILY_PARA_LIMIT}`;
-      document.getElementById('paraQuotaBar').style.width = `${Math.min(100, (p / DAILY_PARA_LIMIT) * 100)}%`;
     }
 
     function renderChatList() {
@@ -1433,9 +1396,7 @@
     }
 
     function isLimitReached(type) {
-      if (type === 'image') return state.usage.images_used >= DAILY_IMG_LIMIT;
-      if (type === 'para') return (state.usage.para_used || 0) >= DAILY_PARA_LIMIT || state.usage.messages_used >= DAILY_MSG_LIMIT;
-      return state.usage.messages_used >= DAILY_MSG_LIMIT;
+      return type === 'image' ? state.usage.images_used >= DAILY_IMG_LIMIT : state.usage.messages_used >= DAILY_MSG_LIMIT;
     }
 
     function openLimitModal(pendingPrompt) {
@@ -1458,7 +1419,7 @@
       }
 
       const autoImageIntent = state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ') || /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText);
-      const limitType = autoImageIntent ? 'image' : (state.model === 'Para' ? 'para' : 'message');
+      const limitType = autoImageIntent ? 'image' : 'message';
       const limitHit = isLimitReached(limitType);
 
       if (limitHit && !state.puterAuthorized) {
@@ -1514,7 +1475,7 @@
             if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
             await appendAssistantMessage(result.reply, result.imageUrl);
           } else {
-            if (!usePuterNow && !result.usedPuter) await incrementUsage(state.model === 'Para' ? 'para' : 'message');
+            if (!usePuterNow && !result.usedPuter) await incrementUsage('message');
             await appendAssistantMessage(result.reply);
             autoDetectCanvasCode(result.reply);
           }
