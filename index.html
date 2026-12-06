@@ -542,7 +542,7 @@
 
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
-    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI/sync';
+    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI';
 
     const I18N = {
       en: {
@@ -1574,6 +1574,35 @@
       try { parsedJson = JSON.parse(rawText); } catch (e) {}
       const imageUrl = parsedJson && (parsedJson.imageUrl || parsedJson.image_url) ? (parsedJson.imageUrl || parsedJson.image_url) : null;
       const tool = parsedJson && parsedJson.tool ? parsedJson.tool : (imageUrl ? 'image' : 'chat');
+      const formattedJson = parsedJson ? JSON.stringify(parsedJson, null, 2) : rawText;
+
+      try {
+        const analysisRes = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'chat',
+            messages: [
+              {
+                role: 'user',
+                content: `Analyze this Para agentic JSON response for the user's request and decide what to show to the user and what to hide (hide internal IDs, raw debug/system metadata, tokens, or technical noise, and present only the clean, helpful answer).\n\nUser request: ${lastUser}\n\nPara JSON response:\n${formattedJson}`
+              }
+            ],
+            memories,
+            forcedTool: state.forcedTool,
+            attachments
+          })
+        });
+        const analysisData = await analysisRes.json();
+        if (analysisRes.ok && analysisData && analysisData.reply) {
+          return {
+            tool: analysisData.tool || tool,
+            reply: analysisData.reply,
+            imageUrl: analysisData.imageUrl || imageUrl
+          };
+        }
+      } catch (e) {}
+
       const reply = extractParaReply(rawText, contentType);
       return { tool, reply, imageUrl };
     }
