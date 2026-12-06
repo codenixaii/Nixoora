@@ -542,7 +542,7 @@
 
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
-    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI';
+    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI/sync';
 
     const I18N = {
       en: {
@@ -1567,6 +1567,7 @@
         })
       });
       const rawText = await res.text();
+      if (res.status === 408) throw new Error('Para timed out after 30s waiting for a Return Response step.');
       if (!res.ok) throw new Error(rawText || `Para webhook error (${res.status})`);
       const contentType = res.headers.get('content-type') || '';
       let parsedJson = null;
