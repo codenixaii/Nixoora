@@ -186,7 +186,7 @@
           <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
           <div class="min-w-0">
             <div id="userEmailLabel" class="text-xs font-medium truncate">Guest</div>
-            <div class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1</div>
+            <div id="sidebarModelLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1</div>
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -214,8 +214,11 @@
         </button>
 
         <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
-          <span class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
-          <span>Nix 4.1</span>
+          <span id="modelDot" class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
+          <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
+            <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
+            <option value="Para" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Para (Agentic)</option>
+          </select>
         </div>
       </div>
 
@@ -528,6 +531,7 @@
 
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
+    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/3vakVEgOgfYJcx4aG4eWK';
 
     const I18N = {
       en: {
@@ -579,6 +583,7 @@
       attachments: [],
       forcedTool: 'auto',
       puterAuthorized: false,
+      model: 'Nix 4.1',
       lang: 'en',
       sidebarOpenDesktop: true,
       readOnlyShared: false,
@@ -618,7 +623,7 @@
         const key = el.dataset.i18n;
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('promptInput').placeholder = dict.placeholder;
+      document.getElementById('promptInput').placeholder = state.model === 'Para' ? 'Ask Para (Agentic) anything...' : dict.placeholder;
       document.getElementById('languageSelect').value = state.lang;
       try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
     }
@@ -628,6 +633,8 @@
       setTheme(savedTheme ? savedTheme === 'dark' : true);
       const savedLang = localStorage.getItem('nixoora_lang');
       if (savedLang) state.lang = savedLang;
+      const savedModel = localStorage.getItem('nixoora_model');
+      if (savedModel === 'Para' || savedModel === 'Nix 4.1') state.model = savedModel;
     } catch (e) {}
 
     function saveDraft(text) {
@@ -642,8 +649,22 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
+    function setModel(model) {
+      state.model = model === 'Para' ? 'Para' : 'Nix 4.1';
+      try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
+      const sel = document.getElementById('modelSelect');
+      if (sel) sel.value = state.model;
+      const dot = document.getElementById('modelDot');
+      if (dot) dot.className = state.model === 'Para' ? 'w-2 h-2 rounded-full bg-purple-500' : 'w-2 h-2 rounded-full bg-[#00f5d4]';
+      const lbl = document.getElementById('sidebarModelLabel');
+      if (lbl) lbl.textContent = state.model === 'Para' ? 'Para · Agentic' : 'Nix 4.1';
+      const inp = document.getElementById('promptInput');
+      if (inp) inp.placeholder = state.model === 'Para' ? 'Ask Para (Agentic) anything...' : (I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...');
+    }
+
     async function initApp() {
       applyLanguage(state.lang);
+      setModel(state.model);
       if (window.lucide) lucide.createIcons();
       const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
 
@@ -823,7 +844,7 @@
         const newChat = {
           id: 'local-' + Date.now(),
           title: firstTitle.slice(0, 42),
-          model: 'Nix 4.1',
+          model: state.model,
           message_count: 0,
           messages: [],
           updated_at: new Date().toISOString()
@@ -838,7 +859,7 @@
       const { data, error } = await sb.from('nixoora_chats').insert({
         user_id: state.user.id,
         title: firstTitle.slice(0, 42),
-        model: 'Nix 4.1'
+        model: state.model
       }).select().single();
       if (error) throw error;
       state.chats.unshift(data);
@@ -1234,7 +1255,7 @@
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-[#00f5d4]">
-              <span>Nix 4.1 is thinking</span>
+              <span>${state.model === 'Para' ? 'Para (Agentic) is working...' : 'Nix 4.1 is thinking'}</span>
               <span class="flex items-center gap-1">
                 <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-500"></span>
                 <span class="think-dot w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span>
@@ -1438,7 +1459,7 @@
           if (!usePuterNow) await incrementUsage('image');
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl);
         } else {
-          const result = usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments);
+          const result = state.model === 'Para' ? await callParaBackend(state.messages, userMsg.attachments) : (usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments));
           if (result.tool === 'image' && result.imageUrl) {
             if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
             await appendAssistantMessage(result.reply, result.imageUrl);
@@ -1490,6 +1511,59 @@
       } catch (e) {
         return await callPuterImage(cleanPrompt);
       }
+    }
+
+    function extractParaReply(rawText, contentType = '') {
+      const trimmed = (rawText || '').trim();
+      if (!trimmed) return 'Para agentic workflow completed.';
+      if (contentType.includes('application/json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (typeof parsed === 'string') return parsed;
+          const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+          if (obj && typeof obj === 'object') {
+            const candidate = obj.reply ?? obj.response ?? obj.output ?? obj.message ?? obj.text ?? obj.answer ?? obj.result ?? obj.content ?? obj.data;
+            if (typeof candidate === 'string') return candidate;
+            if (candidate && typeof candidate === 'object') {
+              const nested = candidate.reply ?? candidate.response ?? candidate.output ?? candidate.message ?? candidate.text ?? candidate.content;
+              if (typeof nested === 'string') return nested;
+              return JSON.stringify(candidate, null, 2);
+            }
+            return JSON.stringify(parsed, null, 2);
+          }
+        } catch (e) {}
+      }
+      return trimmed;
+    }
+
+    async function callParaBackend(msgs, attachments = []) {
+      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const lastUser = msgs[msgs.length - 1]?.content || '';
+      const res = await fetch(PARA_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'Para',
+          agentic: true,
+          prompt: lastUser,
+          message: lastUser,
+          messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+          memories,
+          attachments,
+          forcedTool: state.forcedTool,
+          lang: state.lang,
+          chatId: state.activeChatId
+        })
+      });
+      const rawText = await res.text();
+      if (!res.ok) throw new Error(rawText || `Para webhook error (${res.status})`);
+      const contentType = res.headers.get('content-type') || '';
+      let parsedJson = null;
+      try { parsedJson = JSON.parse(rawText); } catch (e) {}
+      const imageUrl = parsedJson && (parsedJson.imageUrl || parsedJson.image_url) ? (parsedJson.imageUrl || parsedJson.image_url) : null;
+      const tool = parsedJson && parsedJson.tool ? parsedJson.tool : (imageUrl ? 'image' : 'chat');
+      const reply = extractParaReply(rawText, contentType);
+      return { tool, reply, imageUrl };
     }
 
     async function callChatBackend(msgs, attachments = []) {
@@ -1799,6 +1873,7 @@
     document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value); showToast(`Switched to ${state.model === 'Para' ? 'Para (Agentic)' : 'Nix 4.1'}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
     document.getElementById('linkPuterBtn').addEventListener('click', async () => {
