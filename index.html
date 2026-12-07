@@ -14,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://js.puter.com/v2/"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -83,6 +84,22 @@
     .voice-eq-active .voice-eq-bar:nth-child(5) { animation-delay: 0.2s; }
     .voice-eq-active .voice-eq-bar:nth-child(6) { animation-delay: 0.1s; }
     .voice-eq-active .voice-eq-bar:nth-child(7) { animation-delay: 0.05s; }
+    @keyframes imgScan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(220%); }
+    }
+    @keyframes imgShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .img-loading-shimmer {
+      background: linear-gradient(110deg, rgba(22,14,41,0.95) 20%, rgba(147,51,234,0.35) 45%, rgba(0,245,212,0.22) 55%, rgba(22,14,41,0.95) 80%);
+      background-size: 200% 100%;
+      animation: imgShimmer 1.8s linear infinite;
+    }
+    .img-scan-beam {
+      animation: imgScan 2s ease-in-out infinite;
+    }
 
     .prose-nix pre {
       background: #0b0813;
@@ -951,24 +968,49 @@
       return data;
     }
 
-    async function saveMemoryFromChat(chatId, msgs) {
-      if (msgs.length < 2) return;
-      const userSnippets = msgs.filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' | ');
-      const summary = `Chat topic: ${userSnippets.slice(0, 220)}`;
+    function extractMemoryFacts(msgs) {
+      const facts = [];
+      const userMsgs = msgs.filter((m) => m.role === 'user').map((m) => m.content || '');
+      const fullText = userMsgs.join('\n');
 
-      if (state.previewMode || !sb || !state.user) {
-        if (!state.memories.some((m) => m.summary === summary)) {
-          state.memories.unshift({ id: 'mem-' + Date.now(), summary, created_at: new Date().toISOString() });
+      const nameMatch = fullText.match(/(?:my name is|i am called|call me|اسمي)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s'-]{1,28})/i);
+      if (nameMatch) facts.push(`User Name: ${nameMatch[1].trim().split(/[.,!?\n]/)[0].trim()}`);
+
+      const interestRegex = /(?:i like|i love|i'm interested in|i am interested in|my favorite\s+\w+\s+is|أحب|أهتم بـ)\s+([^.,!?\n]{2,60})/gi;
+      let im;
+      while ((im = interestRegex.exec(fullText)) !== null) {
+        facts.push(`User Interest: ${im[1].trim()}`);
+      }
+
+      const locMatch = fullText.match(/(?:i live in|i am from|i'm from|أعيش في|أنا من)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s,-]{1,35})/i);
+      if (locMatch) facts.push(`User Location: ${locMatch[1].trim().split(/[.,!?\n]/)[0].trim()}`);
+
+      const roleMatch = fullText.match(/(?:i work as|i am a|i'm a|أعمل كـ)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s-]{1,35})/i);
+      if (roleMatch && !/^(test|bot|question|chat)/i.test(roleMatch[1].trim())) {
+        facts.push(`User Role: ${roleMatch[1].trim().split(/[.,!?\n]/)[0].trim()}`);
+      }
+
+      const recentSnippets = userMsgs.slice(-2).join(' | ').trim();
+      if (recentSnippets && facts.length === 0) {
+        facts.push(`Recent Chat Topic: ${recentSnippets.slice(0, 180)}`);
+      }
+      return [...new Set(facts)];
+    }
+
+    async function saveMemoryFromChat(chatId, msgs) {
+      if (msgs.length < 1) return;
+      const facts = extractMemoryFacts(msgs);
+      for (const summary of facts) {
+        if (state.memories.some((m) => m.summary.toLowerCase() === summary.toLowerCase())) continue;
+        if (state.previewMode || !sb || !state.user) {
+          state.memories.unshift({ id: 'mem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), summary, created_at: new Date().toISOString() });
           saveLocalFallback();
-          renderMemories();
+        } else {
+          const { data } = await sb.from('Nixora_memories').insert({ user_id: state.user.id, source_chat_id: chatId, summary }).select().single();
+          if (data) state.memories.unshift(data);
         }
-        return;
       }
-      const { data } = await sb.from('Nixora_memories').insert({ user_id: state.user.id, source_chat_id: chatId, summary }).select().single();
-      if (data) {
-        state.memories.unshift(data);
-        renderMemories();
-      }
+      renderMemories();
     }
 
     function renderAll() {
@@ -1041,6 +1083,7 @@
       const quizBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
+      const weatherChartBlocks = [];
 
       let working = String(text)
         .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
@@ -1092,6 +1135,11 @@
           const idx = wikiBlocks.length;
           wikiBlocks.push({ url: url.trim(), title: title.trim() });
           return `@@WIKI_${idx}@@`;
+        })
+        .replace(/\[WEATHER_CHART\]([\s\S]*?)\[\/WEATHER_CHART\]/gi, (_, inner) => {
+          const idx = weatherChartBlocks.length;
+          weatherChartBlocks.push(inner.trim());
+          return `@@WCHART_${idx}@@`;
         });
 
       let html = escapeHtml(working);
@@ -1127,6 +1175,22 @@
           `;
         } catch (e) { tHtml = ''; }
         html = html.replace(`@@TABLE_${idx}@@`, tHtml);
+      });
+
+      weatherChartBlocks.forEach((wcRaw, idx) => {
+        const chartId = `wchart_${msgId}_${idx}`;
+        const encoded = escapeHtml(wcRaw);
+        html = html.replace(`@@WCHART_${idx}@@`, `
+          <div class="my-3 p-3.5 rounded-2xl border border-[#00f5d4]/35 bg-[#0e0a19] shadow-lg">
+            <div class="text-xs font-semibold text-[#00f5d4] mb-2 flex items-center justify-between">
+              <span>Temperature Forecast Chart</span>
+              <span class="text-[10px] text-slate-400">Open-Meteo</span>
+            </div>
+            <div class="relative h-56 w-full">
+              <canvas id="${chartId}" data-weather-chart="${encoded}"></canvas>
+            </div>
+          </div>
+        `);
       });
 
       wikiBlocks.forEach((w, idx) => {
@@ -1318,19 +1382,20 @@
             <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
-            <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/40 space-y-2.5 shadow-xl">
-              <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#160e29] via-purple-900/45 to-[#082428] border border-purple-500/35 flex flex-col items-center justify-center gap-3">
-                <div class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#00f5d4] rounded-tl"></div>
-                <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#00f5d4] rounded-tr"></div>
-                <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-purple-400 rounded-bl"></div>
-                <div class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-purple-400 rounded-br"></div>
-                <div class="w-12 h-12 rounded-2xl bg-purple-600/30 border border-[#00f5d4]/40 flex items-center justify-center animate-pulse">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/45 space-y-2 shadow-xl">
+              <div class="relative h-60 rounded-2xl overflow-hidden img-loading-shimmer border border-purple-500/40 flex flex-col items-center justify-center gap-3">
+                <div class="img-scan-beam absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-transparent via-[#00f5d4]/25 to-transparent pointer-events-none"></div>
+                <div class="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-[#00f5d4] rounded-tl"></div>
+                <div class="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-[#00f5d4] rounded-tr"></div>
+                <div class="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-purple-400 rounded-bl"></div>
+                <div class="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-purple-400 rounded-br"></div>
+                <div class="w-14 h-14 rounded-2xl bg-black/40 backdrop-blur-md border border-[#00f5d4]/45 flex items-center justify-center shadow-lg">
+                  <svg class="animate-spin w-7 h-7 text-[#00f5d4]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                    <path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                  </svg>
                 </div>
-                <div class="text-xs font-semibold text-[#00f5d4] tracking-wide animate-pulse">Generating image...</div>
-                <div class="w-36 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div class="h-full w-2/3 bg-gradient-to-r from-purple-500 to-[#00f5d4] animate-pulse rounded-full"></div>
-                </div>
+                <div class="px-3 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 text-[11px] font-semibold text-[#00f5d4] tracking-wide">Loading image...</div>
               </div>
             </div>
           </div>
@@ -1423,6 +1488,41 @@
       container.querySelectorAll('.smart-suggest-btn').forEach((btn) => {
         btn.addEventListener('click', () => handleSend(btn.dataset.suggest));
       });
+
+      if (window.Chart) {
+        container.querySelectorAll('canvas[data-weather-chart]').forEach((canvas) => {
+          try {
+            const cfg = JSON.parse(canvas.dataset.weatherChart);
+            new Chart(canvas.getContext('2d'), {
+              type: cfg.type || 'line',
+              data: {
+                labels: cfg.labels || [],
+                datasets: (cfg.datasets || []).map((ds, i) => ({
+                  label: ds.label || 'Temp (°C)',
+                  data: ds.data || [],
+                  borderColor: i === 0 ? '#00f5d4' : '#a855f7',
+                  backgroundColor: i === 0 ? 'rgba(0, 245, 212, 0.16)' : 'rgba(168, 85, 247, 0.16)',
+                  borderWidth: 2.5,
+                  tension: 0.35,
+                  fill: true,
+                  pointRadius: 3
+                }))
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { labels: { color: '#cbd5e1', font: { size: 11 } } }
+                },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } },
+                  y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } }
+                }
+              }
+            });
+          } catch (e) {}
+        });
+      }
 
       const scrollEl = document.getElementById('chatScroll');
       scrollEl.scrollTop = scrollEl.scrollHeight;
@@ -1584,7 +1684,9 @@
           }
         }
 
-        if (state.messages.length % 4 === 0) await saveMemoryFromChat(state.activeChatId, state.messages);
+        if (extractMemoryFacts([userMsg]).length > 0 || state.messages.length % 2 === 0) {
+          await saveMemoryFromChat(state.activeChatId, state.messages);
+        }
       } catch (err) {
         showToast(err.message || 'Something went wrong.');
       } finally {
@@ -1619,10 +1721,57 @@
       return `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=768&height=768&nologo=true`;
     }
 
+    function extractWeatherLocation(promptText) {
+      const m = (promptText || '').match(/(?:weather|forecast|temperature|climate|in|for|at|في)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s,-]{1,32})/i);
+      if (m) {
+        const cleaned = m[1].replace(/\b(today|tomorrow|now|please|chart|graph|forecast|weather|with)\b/gi, '').trim();
+        if (cleaned.length >= 2) return cleaned;
+      }
+      const locMem = state.memories.find((x) => x.summary.startsWith('User Location:'));
+      if (locMem) return locMem.summary.replace('User Location:', '').trim();
+      return 'Cairo';
+    }
+
+    async function fetchWeatherForNix4(promptText) {
+      const city = extractWeatherLocation(promptText);
+      const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+      const geoData = await geoRes.json();
+      const place = geoData?.results?.[0];
+      if (!place) throw new Error(`Could not find location "${city}".`);
+
+      const wxRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,apparent_temperature&hourly=temperature_2m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);
+      const wx = await wxRes.json();
+      const cur = wx.current || {};
+      const daily = wx.daily || {};
+      const wantsChart = /\b(chart|graph|plot|visual|trend|weekly|days|مخطط|رسم)\b/i.test(promptText) || true;
+
+      const labels = (daily.time || []).map((d) => d.slice(5));
+      const maxTemps = daily.temperature_2m_max || [];
+      const minTemps = daily.temperature_2m_min || [];
+      const chartTag = wantsChart ? `[WEATHER_CHART]${JSON.stringify({
+        type: 'line',
+        labels,
+        datasets: [
+          { label: 'Max Temp (°C)', data: maxTemps },
+          { label: 'Min Temp (°C)', data: minTemps }
+        ]
+      })}[/WEATHER_CHART]` : '';
+
+      const tableRows = labels.map((d, i) => [d, `${minTemps[i]}°C`, `${maxTemps[i]}°C`]);
+      const reply = `[SMART_UI]<div class="p-4 rounded-2xl bg-gradient-to-br from-purple-600/20 to-[#00f5d4]/15 border border-[#00f5d4]/35 space-y-2"><div class="flex items-center justify-between"><span class="font-bold text-sm text-[#00f5d4]">${escapeHtml(place.name)}, ${escapeHtml(place.country || '')}</span><span class="text-xs px-2 py-0.5 rounded-full bg-purple-600/30 text-purple-200">Live Weather</span></div><div class="text-2xl font-bold text-white">${cur.temperature_2m ?? '--'}°C <span class="text-xs font-normal text-slate-300">(Feels like ${cur.apparent_temperature ?? '--'}°C)</span></div><div class="flex gap-4 text-xs text-slate-300"><span>Humidity: <strong>${cur.relative_humidity_2m ?? '--'}%</strong></span><span>Wind: <strong>${cur.wind_speed_10m ?? '--'} km/h</strong></span></div></div>[/SMART_UI]${chartTag}[TABLE]${JSON.stringify({ title: '5-Day Forecast', headers: ['Date', 'Min', 'Max'], rows: tableRows })}[/TABLE]`;
+      return { tool: 'chat', reply };
+    }
+
     async function callPuterChat(msgs) {
+      const last = msgs[msgs.length - 1]?.content || '';
+      if (/\b(weather|temperature|forecast|climate|طقس|درجة الحرارة|الجو)\b/i.test(last)) {
+        try { return await fetchWeatherForNix4(last); } catch (e) {}
+      }
       if (window.puter && window.puter.ai && window.puter.ai.chat) {
-        const last = msgs[msgs.length - 1]?.content || '';
-        const resp = await window.puter.ai.chat(last);
+        const memText = state.memories.slice(0, 12).map((m) => '- ' + m.summary).join('\n');
+        const historyText = msgs.slice(-6).map((m) => `${m.role === 'user' ? 'User' : 'Nix 4.1'}: ${m.content}`).join('\n');
+        const promptWithMem = `${memText ? `Remembered user facts & old chat memories:\n${memText}\n\n` : ''}Recent conversation:\n${historyText}\n\nRespond helpfully as Nix 4.1, using the remembered facts when relevant.`;
+        const resp = await window.puter.ai.chat(promptWithMem);
         const text = typeof resp === 'string' ? resp : (resp?.message?.content || String(resp));
         return { tool: 'chat', reply: text, usedPuter: true };
       }
@@ -1736,7 +1885,11 @@
     }
 
     async function callChatBackend(msgs, attachments = []) {
-      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const memories = state.memories.slice(0, 15).map((m) => m.summary);
+      const lastUserText = msgs[msgs.length - 1]?.content || '';
+      if (/\b(weather|temperature|forecast|climate|طقس|درجة الحرارة|الجو)\b/i.test(lastUserText)) {
+        try { return await fetchWeatherForNix4(lastUserText); } catch (e) {}
+      }
       try {
         const res = await fetch('/api/nixoora', {
           method: 'POST',
@@ -1778,9 +1931,15 @@
             reply: `${wikiTag}[SMART_UI]<div class="p-3 rounded-2xl bg-purple-600/15 border border-[#00f5d4]/30 text-xs"><strong>Nix 4.1 Smart UI</strong> — Interactive summary &amp; quiz generated!</div>[/SMART_UI]\n[QUIZ]{"title":"Solar System Quick Quiz","questions":[{"q":"Which planet is closest to the Sun?","options":["Venus","Mercury","Mars","Earth"],"answer":1},{"q":"Which planet is known for its prominent rings?","options":["Saturn","Jupiter","Neptune","Uranus"],"answer":0}]}[/QUIZ]\n[SUGGESTIONS]["Tell me about Mars","Create a harder quiz","Build a Solar System card in Canvas"][/SUGGESTIONS]`
           };
         }
+        if (/\b(remember|my name|who am i|interests|what do i like|اسمي|تتذكر)\b/i.test(lastUser) && memories.length > 0) {
+          return {
+            tool: 'chat',
+            reply: `Here is what I remember from our chats:\n\n${memories.map((m) => `- **${escapeHtml(m)}**`).join('\n')}`
+          };
+        }
         return {
           tool: 'chat',
-          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]\n[TABLE]{"title":"Smart UI Overview","headers":["Component","Status"],"rows":[["Smart HTML Cards","Active"],["JSON Tables","Active"],["Wikipedia & Quizzes","Active"]]}[/TABLE]\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
+          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]\n[TABLE]{"title":"Smart UI Overview","headers":["Component","Status"],"rows":[["Smart HTML Cards","Active"],["Weather & Charts","Active"],["Memory Recall","Active"]]}[/TABLE]\n[SUGGESTIONS]["What is the weather today?","What do you remember about me?","Build an HTML example in Canvas"][/SUGGESTIONS]`
         };
       }
     }
