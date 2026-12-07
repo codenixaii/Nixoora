@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nixoora — Nix 4.1 AI Workspace</title>
+  <title>Nixoora — Nix 5 AI Workspace</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -70,6 +70,19 @@
 
     .voice-orb { animation: orbPulse 2.4s ease-in-out infinite; }
     .voice-orb.speaking { animation: orbSpeak 1.1s ease-in-out infinite; }
+    .voice-orb.listening { animation: orbPulse 0.95s ease-in-out infinite; box-shadow: 0 0 70px rgba(0, 245, 212, 0.85), 0 0 120px rgba(147, 51, 234, 0.65); }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.28); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .voice-eq-bar { transform-origin: center; transition: transform 0.2s ease, opacity 0.2s ease; transform: scaleY(0.28); opacity: 0.45; }
+    .voice-eq-active .voice-eq-bar { animation: eqBounce 0.75s ease-in-out infinite; }
+    .voice-eq-active .voice-eq-bar:nth-child(2) { animation-delay: 0.1s; }
+    .voice-eq-active .voice-eq-bar:nth-child(3) { animation-delay: 0.2s; }
+    .voice-eq-active .voice-eq-bar:nth-child(4) { animation-delay: 0.3s; }
+    .voice-eq-active .voice-eq-bar:nth-child(5) { animation-delay: 0.2s; }
+    .voice-eq-active .voice-eq-bar:nth-child(6) { animation-delay: 0.1s; }
+    .voice-eq-active .voice-eq-bar:nth-child(7) { animation-delay: 0.05s; }
 
     .prose-nix pre {
       background: #0b0813;
@@ -110,7 +123,7 @@
         <div id="sidebarLogoFallback" style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-sm shadow-md">N</div>
         <div>
           <span class="font-bold text-base tracking-tight">Nixoora</span>
-          <span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 4.1</span>
+          <span id="sidebarHeaderModelBadge" class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 5</span>
         </div>
       </div>
       <div class="flex items-center gap-1">
@@ -176,8 +189,8 @@
     <div class="p-3 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/70 dark:bg-[#0b0812] space-y-3">
       <div class="space-y-1.5 text-xs">
         <div class="flex justify-between items-center">
-          <span data-i18n="dailyMessages" class="text-slate-600 dark:text-slate-400">Daily Messages</span>
-          <span id="msgQuotaText" class="font-semibold text-purple-700 dark:text-[#00f5d4]">0 / 30</span>
+          <span data-i18n="dailyTokens" class="text-slate-600 dark:text-slate-400">Daily Tokens</span>
+          <span id="msgQuotaText" class="font-semibold text-purple-700 dark:text-[#00f5d4]">0 / 500</span>
         </div>
         <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
           <div id="msgQuotaBar" class="h-full bg-gradient-to-r from-purple-600 to-[#00f5d4] transition-all duration-300" style="width: 0%"></div>
@@ -197,7 +210,7 @@
           <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
           <div class="min-w-0">
             <div id="userEmailLabel" class="text-xs font-medium truncate">Guest</div>
-            <div id="sidebarModelLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1</div>
+            <div id="sidebarModelLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 5</div>
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -227,8 +240,8 @@
         <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
           <span id="modelDot" class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
           <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
+            <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5</option>
             <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
-            <option value="Para" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Para (Agentic)</option>
           </select>
         </div>
       </div>
@@ -260,7 +273,7 @@
             </div>
             <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
             <p data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
-              Powered by Nix 4.1. Chat, generate code in Canvas, or create images — Nix 4.1 chooses the right tool automatically.
+              Powered by Nix 5 &amp; Nix 4.1. Chat, upload files, generate code in Canvas, or create and edit images seamlessly.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
               <button type="button" data-prompt="Build a responsive cyber-teal & purple portfolio card in HTML/CSS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
@@ -324,7 +337,7 @@
                   <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
 
-                <textarea id="promptInput" rows="1" placeholder="Ask Nix 4.1 anything..."
+                <textarea id="promptInput" rows="1" placeholder="Ask Nix 5 anything..."
                   class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
 
                 <div class="flex items-center gap-1 shrink-0">
@@ -377,33 +390,57 @@
   </div>
 
   <!-- Live Voice Mode Overlay -->
-  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-[#06050a]/95 backdrop-blur-xl flex flex-col items-center justify-between p-6 text-white">
-    <div class="w-full max-w-lg flex items-center justify-between">
-      <div class="flex items-center gap-2">
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-[#06050a]/95 backdrop-blur-2xl flex flex-col items-center justify-between p-5 sm:p-8 text-white overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(147,51,234,0.22),rgba(0,245,212,0.08)_42%,transparent_72%)]"></div>
+
+    <div class="relative z-10 w-full max-w-xl flex items-center justify-between">
+      <div class="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-purple-500/30 backdrop-blur-md">
         <span class="w-2.5 h-2.5 rounded-full bg-[#00f5d4] animate-pulse"></span>
-        <span class="text-sm font-semibold tracking-wide">Nixoora Live Voice · Nix 4.1</span>
+        <span class="text-xs sm:text-sm font-semibold tracking-wide">Nixoora Live Voice</span>
+        <span id="voiceModelBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-600/35 text-[#00f5d4] border border-[#00f5d4]/30">Nix 5</span>
       </div>
-      <button id="closeVoiceBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition">
+      <button id="closeVoiceBtn" type="button" class="p-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition" title="Close Voice Mode">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
     </div>
 
-    <div class="flex flex-col items-center text-center max-w-md my-auto">
-      <div id="voiceOrb" class="voice-orb w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-tr from-purple-700 via-purple-500 to-[#00f5d4] flex items-center justify-center mb-8">
-        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#06050a]/45 backdrop-blur-md flex items-center justify-center border border-white/20">
-          <i data-lucide="audio-waveform" class="w-12 h-12 text-[#00f5d4]"></i>
+    <div class="relative z-10 flex flex-col items-center text-center max-w-lg w-full my-auto px-2">
+      <div class="relative flex items-center justify-center mb-7">
+        <div class="absolute w-56 h-56 sm:w-64 sm:h-64 rounded-full border border-purple-500/25 animate-ping" style="animation-duration: 3.2s;"></div>
+        <div class="absolute w-48 h-48 sm:w-56 sm:h-56 rounded-full border border-[#00f5d4]/25"></div>
+        <div id="voiceOrb" class="voice-orb w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-purple-700 via-purple-500 to-[#00f5d4] flex items-center justify-center p-1.5">
+          <div class="w-full h-full rounded-full bg-[#090611]/75 backdrop-blur-md flex flex-col items-center justify-center border border-white/20 gap-2">
+            <i data-lucide="audio-waveform" class="w-10 h-10 text-[#00f5d4]"></i>
+            <div id="voiceEqualizer" class="flex items-center gap-1 h-5">
+              <span class="voice-eq-bar w-1 h-3 rounded-full bg-[#00f5d4]"></span>
+              <span class="voice-eq-bar w-1 h-5 rounded-full bg-purple-300"></span>
+              <span class="voice-eq-bar w-1 h-4 rounded-full bg-[#00f5d4]"></span>
+              <span class="voice-eq-bar w-1 h-5 rounded-full bg-white"></span>
+              <span class="voice-eq-bar w-1 h-4 rounded-full bg-[#00f5d4]"></span>
+              <span class="voice-eq-bar w-1 h-5 rounded-full bg-purple-300"></span>
+              <span class="voice-eq-bar w-1 h-3 rounded-full bg-[#00f5d4]"></span>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="voiceStatusText" class="text-lg font-semibold mb-2">Tap the mic to speak</div>
-      <p id="voiceTranscriptText" class="text-sm text-slate-300 min-h-[3rem] leading-relaxed"></p>
+
+      <div id="voiceStatusText" class="text-lg sm:text-xl font-bold tracking-tight mb-3 bg-gradient-to-r from-white via-purple-200 to-[#00f5d4] bg-clip-text text-transparent">Tap the mic to speak</div>
+
+      <div class="w-full rounded-2xl bg-white/[0.04] border border-purple-500/25 backdrop-blur-md p-4 min-h-[5.5rem] max-h-40 overflow-y-auto text-left space-y-2">
+        <p id="voiceTranscriptText" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Ready when you are. Speak naturally in any supported language.</p>
+        <p id="voiceReplyPreview" class="hidden text-xs sm:text-sm text-[#00f5d4] leading-relaxed border-t border-white/10 pt-2"></p>
+      </div>
     </div>
 
-    <div class="flex items-center gap-4">
-      <button id="voiceListenBtn" type="button" class="px-6 py-3.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 font-semibold text-sm flex items-center gap-2 shadow-lg shadow-purple-600/30 hover:opacity-95 transition">
+    <div class="relative z-10 flex items-center gap-3 px-4 py-2.5 rounded-full bg-white/[0.06] border border-purple-500/30 backdrop-blur-xl shadow-2xl">
+      <button id="voiceSwitchModelBtn" type="button" class="px-3.5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-purple-200 transition" title="Switch Model">
+        Switch Model
+      </button>
+      <button id="voiceListenBtn" type="button" class="px-6 py-3 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 font-semibold text-sm flex items-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 transition">
         <i data-lucide="mic" class="w-5 h-5"></i>
         <span id="voiceListenLabel">Start Listening</span>
       </button>
-      <button id="voiceStopAudioBtn" type="button" class="p-3.5 rounded-full bg-white/10 hover:bg-white/20 transition" title="Stop speaking">
+      <button id="voiceStopAudioBtn" type="button" class="p-3 rounded-full bg-white/10 hover:bg-red-500/25 hover:text-red-300 transition" title="Stop speaking">
         <i data-lucide="volume-x" class="w-5 h-5"></i>
       </button>
     </div>
@@ -540,45 +577,45 @@
     const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    const DAILY_MSG_LIMIT = 30;
+    const DAILY_TOKEN_LIMIT = 500;
     const DAILY_IMG_LIMIT = 5;
-    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI/sync';
+    const NIX5_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/WXMp4ISfFwJ5IhaUslKsh/sync';
 
     const I18N = {
       en: {
         newChat: 'New Chat', images: 'Images', canvasStudio: 'Canvas Studio', memoryVault: 'Memory Vault',
-        settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Messages',
+        settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyTokens: 'Daily Tokens',
         dailyImages: 'Daily Images', resets24h: 'Resets every 24h', share: 'Share',
         heroTitle: 'Where should we start?',
-        heroSub: 'Powered by Nix 4.1. Chat, generate code in Canvas, or create images — Nix 4.1 chooses the right tool automatically.',
-        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload File',
+        heroSub: 'Powered by Nix 5 & Nix 4.1. Chat, upload files, generate code in Canvas, or create and edit images seamlessly.',
+        placeholder: 'Ask Nix 5 anything...', takeImage: 'Take Image', uploadFile: 'Upload File',
         canvasTool: 'Canvas Tool', imageTool: 'Image Tool', limitTitle: 'Daily Limit Reached', languageLabel: 'Language'
       },
       ar: {
         newChat: 'محادثة جديدة', images: 'الصور', canvasStudio: 'استوديو كانفاس', memoryVault: 'خزنة الذاكرة',
-        settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرسائل اليومية',
+        settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyTokens: 'التوكنز اليومية',
         dailyImages: 'الصور اليومية', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
         heroTitle: 'من أين نبدأ؟',
-        heroSub: 'مدعوم بنموذج Nix 4.1. دردش، اكتب الأكواد في كانفاس، أو أنشئ الصور تلقائياً.',
-        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع ملف',
+        heroSub: 'مدعوم بنموذجي Nix 5 و Nix 4.1. دردش، ارفع الملفات، اكتب الأكواد في كانفاس، أو أنشئ وعدّل الصور.',
+        placeholder: 'اسأل Nix 5 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع ملف',
         canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', limitTitle: 'تم الوصول للحد اليومي', languageLabel: 'اللغة'
       },
       es: {
         newChat: 'Nuevo Chat', images: 'Imágenes', canvasStudio: 'Estudio Canvas', memoryVault: 'Memoria',
-        settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Mensajes diarios',
+        settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyTokens: 'Tokens diarios',
         dailyImages: 'Imágenes diarias', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
         heroTitle: '¿Por dónde empezamos?',
-        heroSub: 'Impulsado por Nix 4.1. Chatea, genera código en Canvas o crea imágenes automáticamente.',
-        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir archivo',
+        heroSub: 'Impulsado por Nix 5 y Nix 4.1. Chatea, sube archivos, genera código o crea y edita imágenes.',
+        placeholder: 'Pregunta cualquier cosa a Nix 5...', takeImage: 'Tomar foto', uploadFile: 'Subir archivo',
         canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', limitTitle: 'Límite diario alcanzado', languageLabel: 'Idioma'
       },
       fr: {
         newChat: 'Nouveau Chat', images: 'Images', canvasStudio: 'Studio Canvas', memoryVault: 'Mémoire',
-        settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Messages quotidiens',
+        settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyTokens: 'Jetons quotidiens',
         dailyImages: 'Images quotidiennes', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
         heroTitle: 'Par où commençons-nous ?',
-        heroSub: 'Propulsé par Nix 4.1. Discutez, générez du code dans Canvas ou créez des images.',
-        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer un fichier',
+        heroSub: 'Propulsé par Nix 5 et Nix 4.1. Discutez, importez des fichiers, créez du code ou éditez des images.',
+        placeholder: 'Demandez n’importe quoi à Nix 5...', takeImage: 'Prendre une photo', uploadFile: 'Importer un fichier',
         canvasTool: 'Outil Canvas', imageTool: 'Outil Image', limitTitle: 'Limite quotidienne atteinte', languageLabel: 'Langue'
       }
     };
@@ -590,11 +627,11 @@
       activeChatId: null,
       messages: [],
       memories: [],
-      usage: { messages_used: 0, images_used: 0, last_reset_at: new Date().toISOString() },
+      usage: { tokens_used: 0, token_limit: 500, images_used: 0, last_reset_at: new Date().toISOString() },
       attachments: [],
       forcedTool: 'auto',
       puterAuthorized: false,
-      model: 'Nix 4.1',
+      model: 'Nix 5',
       lang: 'en',
       sidebarOpenDesktop: true,
       readOnlyShared: false,
@@ -634,7 +671,7 @@
         const key = el.dataset.i18n;
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('promptInput').placeholder = state.model === 'Para' ? 'Ask Para (Agentic) anything...' : dict.placeholder;
+      document.getElementById('promptInput').placeholder = state.model === 'Nix 4.1' ? 'Ask Nix 4.1 anything...' : dict.placeholder;
       document.getElementById('languageSelect').value = state.lang;
       try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
     }
@@ -645,7 +682,8 @@
       const savedLang = localStorage.getItem('nixoora_lang');
       if (savedLang) state.lang = savedLang;
       const savedModel = localStorage.getItem('nixoora_model');
-      if (savedModel === 'Para' || savedModel === 'Nix 4.1') state.model = savedModel;
+      if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1') state.model = savedModel;
+      else if (savedModel === 'Para') state.model = 'Nix 5';
     } catch (e) {}
 
     function saveDraft(text) {
@@ -661,16 +699,30 @@
     }
 
     function setModel(model) {
-      state.model = model === 'Para' ? 'Para' : 'Nix 4.1';
+      state.model = model === 'Nix 4.1' ? 'Nix 4.1' : 'Nix 5';
       try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
       const sel = document.getElementById('modelSelect');
       if (sel) sel.value = state.model;
       const dot = document.getElementById('modelDot');
-      if (dot) dot.className = state.model === 'Para' ? 'w-2 h-2 rounded-full bg-purple-500' : 'w-2 h-2 rounded-full bg-[#00f5d4]';
+      if (dot) dot.className = state.model === 'Nix 5' ? 'w-2 h-2 rounded-full bg-[#00f5d4]' : 'w-2 h-2 rounded-full bg-purple-500';
       const lbl = document.getElementById('sidebarModelLabel');
-      if (lbl) lbl.textContent = state.model === 'Para' ? 'Para · Agentic' : 'Nix 4.1';
+      if (lbl) lbl.textContent = state.model;
+      const badge = document.getElementById('sidebarHeaderModelBadge');
+      if (badge) badge.textContent = state.model;
+      const vBadge = document.getElementById('voiceModelBadge');
+      if (vBadge) vBadge.textContent = state.model;
       const inp = document.getElementById('promptInput');
-      if (inp) inp.placeholder = state.model === 'Para' ? 'Ask Para (Agentic) anything...' : (I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...');
+      if (inp) inp.placeholder = state.model === 'Nix 4.1' ? 'Ask Nix 4.1 anything...' : (I18N[state.lang]?.placeholder || 'Ask Nix 5 anything...');
+    }
+
+    function calculateMessageTokens(text, model, attachments = []) {
+      const attChars = (attachments || []).reduce((sum, a) => sum + (a.textContent ? a.textContent.length : (a.base64 ? 120 : 24)), 0);
+      const totalChars = (text || '').trim().length + attChars;
+      const baseTokens = Math.max(4, Math.ceil(totalChars / 4));
+      if (model === 'Nix 5') {
+        return Math.ceil(baseTokens * 2.5) + 12;
+      }
+      return baseTokens + 2;
     }
 
     async function initApp() {
@@ -737,7 +789,7 @@
         else showToast('Access denied or conversation not found.');
         return;
       }
-      const { data: chat } = await sb.from('nixoora_chats')
+      const { data: chat } = await sb.from('Nixora_chats')
         .select('id')
         .eq('id', chatId)
         .eq('user_id', state.user.id)
@@ -783,38 +835,55 @@
 
     async function loadUsage() {
       if (state.previewMode || !sb) return;
-      const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
-      if (!error && data) state.usage = data;
+      const { data, error } = await sb.rpc('Nixora_get_or_reset_usage');
+      if (!error && data) {
+        state.usage = {
+          tokens_used: data.tokens_used || 0,
+          token_limit: data.token_limit || DAILY_TOKEN_LIMIT,
+          images_used: data.images_used || 0,
+          last_reset_at: data.last_reset_at || new Date().toISOString()
+        };
+      }
     }
 
-    async function incrementUsage(type) {
+    async function incrementUsage(type, tokenAmount = 0, meta = {}) {
       if (type === 'image') state.usage.images_used += 1;
-      else state.usage.messages_used += 1;
+      if (tokenAmount > 0) state.usage.tokens_used = (state.usage.tokens_used || 0) + tokenAmount;
 
       if (state.previewMode || !sb || !state.user) {
         saveLocalFallback();
         renderQuota();
         return;
       }
-      await sb.from('nixoora_usage').upsert({
+      await sb.from('Nixora_usage').upsert({
         user_id: state.user.id,
-        messages_used: state.usage.messages_used,
-        images_used: state.usage.images_used,
+        tokens_used: state.usage.tokens_used || 0,
+        token_limit: DAILY_TOKEN_LIMIT,
+        images_used: state.usage.images_used || 0,
         last_reset_at: state.usage.last_reset_at,
         updated_at: new Date().toISOString()
       });
+      if (tokenAmount > 0) {
+        await sb.from('Nixora_token_logs').insert({
+          user_id: state.user.id,
+          chat_id: state.activeChatId ? String(state.activeChatId) : null,
+          model: meta.model || state.model,
+          message_length: meta.messageLength || 0,
+          tokens_spent: tokenAmount
+        });
+      }
       renderQuota();
     }
 
     async function loadChats() {
       if (state.previewMode || !sb) return;
-      const { data } = await sb.from('nixoora_chats').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false });
+      const { data } = await sb.from('Nixora_chats').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false });
       state.chats = data || [];
     }
 
     async function loadMemories() {
       if (state.previewMode || !sb) return;
-      const { data } = await sb.from('nixoora_memories').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false }).limit(25);
+      const { data } = await sb.from('Nixora_memories').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false }).limit(25);
       state.memories = data || [];
     }
 
@@ -827,7 +896,7 @@
         const chat = state.chats.find((c) => c.id === chatId);
         state.messages = chat ? (chat.messages || []) : [];
       } else {
-        const { data } = await sb.from('nixoora_messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true });
+        const { data } = await sb.from('Nixora_messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true });
         state.messages = data || [];
       }
       closeMobileSidebar();
@@ -844,7 +913,7 @@
       if (state.previewMode || !sb || !state.user) {
         saveLocalFallback();
       } else {
-        await sb.from('nixoora_chats').delete().eq('id', chatId).eq('user_id', state.user.id);
+        await sb.from('Nixora_chats').delete().eq('id', chatId).eq('user_id', state.user.id);
       }
       renderAll();
       showToast('Conversation deleted.');
@@ -867,7 +936,7 @@
         saveLocalFallback();
         return newChat;
       }
-      const { data, error } = await sb.from('nixoora_chats').insert({
+      const { data, error } = await sb.from('Nixora_chats').insert({
         user_id: state.user.id,
         title: firstTitle.slice(0, 42),
         model: state.model
@@ -893,7 +962,7 @@
         }
         return;
       }
-      const { data } = await sb.from('nixoora_memories').insert({ user_id: state.user.id, source_chat_id: chatId, summary }).select().single();
+      const { data } = await sb.from('Nixora_memories').insert({ user_id: state.user.id, source_chat_id: chatId, summary }).select().single();
       if (data) {
         state.memories.unshift(data);
         renderMemories();
@@ -915,10 +984,10 @@
     }
 
     function renderQuota() {
-      const m = state.usage.messages_used || 0;
+      const t = state.usage.tokens_used || 0;
       const im = state.usage.images_used || 0;
-      document.getElementById('msgQuotaText').textContent = `${m} / ${DAILY_MSG_LIMIT}`;
-      document.getElementById('msgQuotaBar').style.width = `${Math.min(100, (m / DAILY_MSG_LIMIT) * 100)}%`;
+      document.getElementById('msgQuotaText').textContent = `${t} / ${DAILY_TOKEN_LIMIT}`;
+      document.getElementById('msgQuotaBar').style.width = `${Math.min(100, (t / DAILY_TOKEN_LIMIT) * 100)}%`;
       document.getElementById('imgQuotaText').textContent = `${im} / ${DAILY_IMG_LIMIT}`;
       document.getElementById('imgQuotaBar').style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
     }
@@ -1172,6 +1241,11 @@
                     <button type="button" data-msg-id="${m.id}" class="save-edit-btn text-xs px-3 py-1 rounded-lg bg-[#00f5d4] text-black font-semibold">Save</button>
                   </div>
                 ` : `
+                  ${Array.isArray(m.attachments) && m.attachments.some(a => a.type && a.type.startsWith('image/') && a.dataUrl) ? `
+                    <div class="flex flex-wrap gap-2 mb-2">
+                      ${m.attachments.filter(a => a.type && a.type.startsWith('image/') && a.dataUrl).map(a => `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="max-h-40 rounded-xl border border-white/25 object-cover" />`).join('')}
+                    </div>
+                  ` : ''}
                   <div class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
                   ${!state.readOnlyShared ? `
                     <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
@@ -1266,7 +1340,7 @@
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-[#00f5d4]">
-              <span>${state.model === 'Para' ? 'Para (Agentic) is working...' : 'Nix 4.1 is thinking'}</span>
+              <span>${state.model === 'Nix 5' ? 'Nix 5 is working...' : 'Nix 4.1 is thinking'}</span>
               <span class="flex items-center gap-1">
                 <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-500"></span>
                 <span class="think-dot w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span>
@@ -1370,7 +1444,7 @@
           const id = btn.dataset.memId;
           state.memories = state.memories.filter((x) => x.id !== id);
           if (state.previewMode || !sb) saveLocalFallback();
-          else await sb.from('nixoora_memories').delete().eq('id', id);
+          else await sb.from('Nixora_memories').delete().eq('id', id);
           renderMemories();
         });
       });
@@ -1382,7 +1456,10 @@
       if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       state.attachments.forEach((a, i) => {
-        chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+        const thumb = a.type && a.type.startsWith('image/') && a.dataUrl
+          ? `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-4 h-4 rounded-full object-cover shrink-0" />`
+          : '';
+        chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60">${thumb}<span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
       });
       wrap.innerHTML = chips.join('');
       const clearBtn = document.getElementById('clearToolBtn');
@@ -1395,8 +1472,9 @@
       document.getElementById('menuImageBadge').textContent = state.forcedTool === 'image' ? 'On' : 'Off';
     }
 
-    function isLimitReached(type) {
-      return type === 'image' ? state.usage.images_used >= DAILY_IMG_LIMIT : state.usage.messages_used >= DAILY_MSG_LIMIT;
+    function isLimitReached(type, upcomingTokens = 0) {
+      if (type === 'image') return state.usage.images_used >= DAILY_IMG_LIMIT;
+      return (state.usage.tokens_used || 0) >= DAILY_TOKEN_LIMIT || ((state.usage.tokens_used || 0) + upcomingTokens > DAILY_TOKEN_LIMIT && (state.usage.tokens_used || 0) > 0);
     }
 
     function openLimitModal(pendingPrompt) {
@@ -1418,16 +1496,19 @@
         return;
       }
 
-      const autoImageIntent = state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ') || /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText);
-      const limitType = autoImageIntent ? 'image' : 'message';
-      const limitHit = isLimitReached(limitType);
+      const uploadedImage = state.attachments.find((a) => a.type && a.type.startsWith('image/') && a.dataUrl);
+      const imageEditIntent = Boolean(uploadedImage && state.model === 'Nix 4.1' && (state.forcedTool === 'image' || /\b(edit|modify|change|remove|add|replace|transform|restyle|background|color|draw|make|create|generate)\b/i.test(rawText)));
+      const autoImageIntent = state.model === 'Nix 4.1' && (state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ') || imageEditIntent || /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText));
+      const tokensSpent = calculateMessageTokens(rawText, state.model, state.attachments);
+      const limitType = autoImageIntent ? 'image' : 'token';
+      const limitHit = isLimitReached(limitType, tokensSpent);
 
-      if (limitHit && !state.puterAuthorized) {
+      if (limitHit && (!state.puterAuthorized || state.model === 'Nix 5')) {
         openLimitModal(rawText);
         return;
       }
 
-      const usePuterNow = limitHit && state.puterAuthorized;
+      const usePuterNow = limitHit && state.puterAuthorized && state.model !== 'Nix 5';
       state.isGenerating = true;
       if (overridePrompt === null) inputEl.value = '';
       saveDraft('');
@@ -1442,18 +1523,22 @@
           role: 'user',
           content: rawText,
           attachments: [...state.attachments],
+          model: state.model,
+          tokens_spent: tokensSpent,
           is_edited: false
         };
         state.attachments = [];
         renderComposerMeta();
 
         if (!state.previewMode && sb && state.user) {
-          const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
+          const { data: savedUser, error: uErr } = await sb.from('Nixora_messages').insert({
             chat_id: state.activeChatId,
             user_id: state.user.id,
             role: 'user',
             content: userMsg.content,
-            attachments: userMsg.attachments
+            attachments: userMsg.attachments,
+            model: state.model,
+            tokens_spent: tokensSpent
           }).select().single();
           if (uErr) throw uErr;
           userMsg.id = savedUser.id;
@@ -1465,17 +1550,29 @@
           state.isGeneratingImage = true;
           renderMessages();
           const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
-          const imageUrl = usePuterNow ? await callPuterImage(cleanPrompt) : await callImageBackend(cleanPrompt);
+          const imageUrl = usePuterNow
+            ? await callPuterImage(cleanPrompt, uploadedImage)
+            : await callImageBackend(cleanPrompt, uploadedImage);
           state.isGeneratingImage = false;
-          if (!usePuterNow) await incrementUsage('image');
-          await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl);
-        } else {
-          const result = (state.model === 'Para' && !usePuterNow) ? await callParaBackend(state.messages, userMsg.attachments) : (usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments));
+          if (!usePuterNow) await incrementUsage('image', tokensSpent, { model: state.model, messageLength: rawText.length });
+          const label = uploadedImage ? `Edited image from **${uploadedImage.name}** for: **${cleanPrompt}**` : `Generated image for: **${cleanPrompt}**`;
+          await appendAssistantMessage(label, imageUrl);
+        } else if (state.model === 'Nix 5') {
+          const result = await callNix5Webhook(state.messages, userMsg.attachments, tokensSpent);
+          await incrementUsage('token', tokensSpent, { model: 'Nix 5', messageLength: rawText.length });
           if (result.tool === 'image' && result.imageUrl) {
-            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
             await appendAssistantMessage(result.reply, result.imageUrl);
           } else {
-            if (!usePuterNow && !result.usedPuter) await incrementUsage('message');
+            await appendAssistantMessage(result.reply);
+            autoDetectCanvasCode(result.reply);
+          }
+        } else {
+          const result = usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments);
+          if (result.tool === 'image' && result.imageUrl) {
+            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image', tokensSpent, { model: 'Nix 4.1', messageLength: rawText.length });
+            await appendAssistantMessage(result.reply, result.imageUrl);
+          } else {
+            if (!usePuterNow && !result.usedPuter) await incrementUsage('token', tokensSpent, { model: 'Nix 4.1', messageLength: rawText.length });
             await appendAssistantMessage(result.reply);
             autoDetectCanvasCode(result.reply);
           }
@@ -1491,12 +1588,29 @@
       }
     }
 
-    async function callPuterImage(prompt) {
+    async function callPuterImage(prompt, uploadedImage = null) {
+      let finalPrompt = prompt;
+      if (uploadedImage && uploadedImage.dataUrl && window.puter && window.puter.ai && window.puter.ai.chat) {
+        try {
+          const visionResp = await window.puter.ai.chat(
+            `Describe the uploaded image in concise visual detail and merge it with this requested edit so an image generator can recreate the edited version accurately. Requested edit: "${prompt}". Return only the final image generation prompt.`,
+            uploadedImage.dataUrl
+          );
+          const understood = typeof visionResp === 'string' ? visionResp : (visionResp?.message?.content || '');
+          if (understood && understood.trim()) finalPrompt = understood.trim();
+        } catch (e) {}
+      }
       if (window.puter && window.puter.ai && window.puter.ai.txt2img) {
-        const imgEl = await window.puter.ai.txt2img(prompt);
+        try {
+          if (uploadedImage && uploadedImage.dataUrl) {
+            const imgEl = await window.puter.ai.txt2img(finalPrompt, { input_image: uploadedImage.dataUrl });
+            return imgEl.src;
+          }
+        } catch (e) {}
+        const imgEl = await window.puter.ai.txt2img(finalPrompt);
         return imgEl.src;
       }
-      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true`;
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=768&height=768&nologo=true`;
     }
 
     async function callPuterChat(msgs) {
@@ -1509,101 +1623,109 @@
       return { tool: 'chat', reply: 'Puter.js is unavailable offline.', usedPuter: true };
     }
 
-    async function callImageBackend(cleanPrompt) {
+    async function callImageBackend(cleanPrompt, uploadedImage = null) {
       try {
         const res = await fetch('/api/nixoora', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'image', prompt: cleanPrompt })
+          body: JSON.stringify({
+            action: 'image',
+            model: 'Nix 4.1',
+            prompt: cleanPrompt,
+            image: uploadedImage ? uploadedImage.dataUrl : null,
+            imageName: uploadedImage ? uploadedImage.name : null
+          })
         });
         if (!res.ok) throw new Error('Backend unavailable');
         const data = await res.json();
         return data.imageUrl;
       } catch (e) {
-        return await callPuterImage(cleanPrompt);
+        return await callPuterImage(cleanPrompt, uploadedImage);
       }
     }
 
-    function extractParaReply(rawText, contentType = '') {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return 'Para agentic workflow completed.';
-      if (contentType.includes('application/json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-        try {
-          const parsed = JSON.parse(trimmed);
-          if (typeof parsed === 'string') return parsed;
-          const obj = Array.isArray(parsed) ? parsed[0] : parsed;
-          if (obj && typeof obj === 'object') {
-            const candidate = obj.reply ?? obj.response ?? obj.output ?? obj.message ?? obj.text ?? obj.answer ?? obj.result ?? obj.content ?? obj.data;
-            if (typeof candidate === 'string') return candidate;
-            if (candidate && typeof candidate === 'object') {
-              const nested = candidate.reply ?? candidate.response ?? candidate.output ?? candidate.message ?? candidate.text ?? candidate.content;
-              if (typeof nested === 'string') return nested;
-              return JSON.stringify(candidate, null, 2);
+    function parseWebhookJson(rawText) {
+      let current = (rawText || '').trim();
+      if (!current) return null;
+      for (let depth = 0; depth < 3; depth++) {
+        if (typeof current === 'string') {
+          const t = current.trim();
+          if ((t.startsWith('{') && t.endsWith('}')) || (t.startsWith('[') && t.endsWith(']')) || (t.startsWith('"') && t.endsWith('"'))) {
+            try {
+              current = JSON.parse(t);
+              continue;
+            } catch (e) {
+              break;
             }
-            return JSON.stringify(parsed, null, 2);
           }
-        } catch (e) {}
+        }
+        break;
       }
-      return trimmed;
+      return current;
     }
 
-    async function callParaBackend(msgs, attachments = []) {
+    function extractNix5Reply(parsed, rawText = '') {
+      if (parsed === null || parsed === undefined) {
+        return (rawText || '').trim() || 'Nix 5 workflow completed.';
+      }
+      if (typeof parsed === 'string') return parsed;
+      const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+      if (obj && typeof obj === 'object') {
+        const candidate = obj.answer ?? obj.reply ?? obj.response ?? obj.output ?? obj.message ?? obj.text ?? obj.result ?? obj.content ?? obj.body ?? obj.data;
+        if (typeof candidate === 'string') return candidate;
+        if (candidate && typeof candidate === 'object') {
+          const nested = candidate.answer ?? candidate.reply ?? candidate.response ?? candidate.output ?? candidate.message ?? candidate.text ?? candidate.content ?? candidate.result;
+          if (typeof nested === 'string') return nested;
+          return '```json\n' + JSON.stringify(candidate, null, 2) + '\n```';
+        }
+        return '```json\n' + JSON.stringify(parsed, null, 2) + '\n```';
+      }
+      return String(parsed);
+    }
+
+    async function callNix5Webhook(msgs, attachments = [], tokensSpent = 0) {
       const memories = state.memories.slice(0, 10).map((m) => m.summary);
       const lastUser = msgs[msgs.length - 1]?.content || '';
-      const res = await fetch(PARA_WEBHOOK_URL, {
+      const payload = {
+        model: 'Nix 5',
+        prompt: lastUser,
+        message: lastUser,
+        messageLength: lastUser.length,
+        tokensSpent,
+        messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+        memories,
+        hasFiles: attachments.length > 0,
+        attachments: attachments.map((a) => ({
+          name: a.name,
+          type: a.type,
+          size: a.size || 0,
+          textContent: a.textContent || '',
+          base64: a.base64 || '',
+          dataUrl: a.dataUrl || ''
+        })),
+        forcedTool: state.forcedTool,
+        lang: state.lang,
+        chatId: state.activeChatId
+      };
+
+      const res = await fetch(NIX5_WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'Para',
-          agentic: true,
-          prompt: lastUser,
-          message: lastUser,
-          messages: msgs.map((m) => ({ role: m.role, content: m.content })),
-          memories,
-          attachments,
-          forcedTool: state.forcedTool,
-          lang: state.lang,
-          chatId: state.activeChatId
-        })
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
       });
+
       const rawText = await res.text();
-      if (res.status === 408) throw new Error('Para timed out after 30s waiting for a Return Response step.');
-      if (!res.ok) throw new Error(rawText || `Para webhook error (${res.status})`);
-      const contentType = res.headers.get('content-type') || '';
-      let parsedJson = null;
-      try { parsedJson = JSON.parse(rawText); } catch (e) {}
-      const imageUrl = parsedJson && (parsedJson.imageUrl || parsedJson.image_url) ? (parsedJson.imageUrl || parsedJson.image_url) : null;
-      const tool = parsedJson && parsedJson.tool ? parsedJson.tool : (imageUrl ? 'image' : 'chat');
-      const formattedJson = parsedJson ? JSON.stringify(parsedJson, null, 2) : rawText;
+      if (res.status === 408) throw new Error('Nix 5 webhook timed out after 30s waiting for a Return Response step.');
+      if (!res.ok) throw new Error(rawText || `Nix 5 webhook error (${res.status})`);
 
-      try {
-        const analysisRes = await fetch('/api/nixoora', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'chat',
-            messages: [
-              {
-                role: 'user',
-                content: `Analyze this Para agentic JSON response for the user's request and decide what to show to the user and what to hide (hide internal IDs, raw debug/system metadata, tokens, or technical noise, and present only the clean, helpful answer).\n\nUser request: ${lastUser}\n\nPara JSON response:\n${formattedJson}`
-              }
-            ],
-            memories,
-            forcedTool: state.forcedTool,
-            attachments
-          })
-        });
-        const analysisData = await analysisRes.json();
-        if (analysisRes.ok && analysisData && analysisData.reply) {
-          return {
-            tool: analysisData.tool || tool,
-            reply: analysisData.reply,
-            imageUrl: analysisData.imageUrl || imageUrl
-          };
-        }
-      } catch (e) {}
-
-      const reply = extractParaReply(rawText, contentType);
+      const parsedJson = parseWebhookJson(rawText);
+      const obj = Array.isArray(parsedJson) ? parsedJson[0] : parsedJson;
+      const imageUrl = obj && typeof obj === 'object' ? (obj.imageUrl || obj.image_url || obj.image || null) : null;
+      const tool = obj && typeof obj === 'object' && obj.tool ? obj.tool : (imageUrl ? 'image' : 'chat');
+      const reply = extractNix5Reply(parsedJson, rawText);
       return { tool, reply, imageUrl };
     }
 
@@ -1660,7 +1782,7 @@
     async function appendAssistantMessage(content, imageUrl = null) {
       const botMsg = { id: 'bot-' + Date.now(), chat_id: state.activeChatId, role: 'assistant', content, image_url: imageUrl, is_edited: false };
       if (!state.previewMode && sb && state.user) {
-        const { data: savedBot } = await sb.from('nixoora_messages').insert({
+        const { data: savedBot } = await sb.from('Nixora_messages').insert({
           chat_id: state.activeChatId,
           user_id: state.user.id,
           role: 'assistant',
@@ -1689,7 +1811,7 @@
       state.editingMessageId = null;
 
       if (!state.previewMode && sb && state.user) {
-        await sb.from('nixoora_messages').update({ content: newText, is_edited: true, updated_at: new Date().toISOString() }).eq('id', msgId);
+        await sb.from('Nixora_messages').update({ content: newText, is_edited: true, updated_at: new Date().toISOString() }).eq('id', msgId);
       } else saveLocalFallback();
       renderMessages();
       showToast('Message updated.');
@@ -1751,7 +1873,7 @@
       let shareId = 'local-share-' + Date.now();
 
       if (!state.previewMode && sb && state.user) {
-        const { data, error } = await sb.from('nixoora_shared_chats').insert({
+        const { data, error } = await sb.from('Nixora_shared_chats').insert({
           chat_id: state.activeChatId,
           user_id: state.user.id,
           title: chat?.title || 'Shared Conversation',
@@ -1781,7 +1903,7 @@
       const pinHash = await sha256(pin);
 
       if (!sb) { errEl.textContent = 'Supabase unavailable.'; errEl.classList.remove('hidden'); return; }
-      const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
+      const { data, error } = await sb.rpc('Nixora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
       if (error || !data || data.length === 0) {
         errEl.textContent = 'Invalid PIN or this 24-hour shared link has expired.';
         errEl.classList.remove('hidden');
@@ -1808,12 +1930,35 @@
     document.getElementById('menuCanvasBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'canvas' ? 'auto' : 'canvas'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
     document.getElementById('menuImageBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'image' ? 'auto' : 'image'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
 
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function handleFileSelection(e) {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
-        const isText = file.type.startsWith('text/') || /\.(md|js|ts|html|css|py|json|csv)$/i.test(file.name);
-        let textContent = isText ? await file.text() : '';
-        state.attachments.push({ name: file.name, type: file.type || 'file', textContent });
+        const isText = file.type.startsWith('text/') || /\.(md|js|ts|jsx|tsx|html|css|py|json|csv|txt)$/i.test(file.name);
+        const textContent = isText ? await file.text() : '';
+        let dataUrl = '';
+        let base64 = '';
+        try {
+          dataUrl = await readFileAsDataUrl(file);
+          const commaIdx = dataUrl.indexOf(',');
+          base64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : '';
+        } catch (err) {}
+        state.attachments.push({
+          name: file.name,
+          type: file.type || 'application/octet-stream',
+          size: file.size || 0,
+          textContent,
+          base64,
+          dataUrl
+        });
       }
       renderComposerMeta();
       e.target.value = '';
@@ -1825,17 +1970,38 @@
     let recognition = null;
     let currentAudio = null;
 
+    function setVoiceVisualState(mode) {
+      const orb = document.getElementById('voiceOrb');
+      const eq = document.getElementById('voiceEqualizer');
+      if (!orb || !eq) return;
+      orb.classList.remove('speaking', 'listening');
+      eq.classList.remove('voice-eq-active');
+      if (mode === 'speaking') {
+        orb.classList.add('speaking');
+        eq.classList.add('voice-eq-active');
+      } else if (mode === 'listening') {
+        orb.classList.add('listening');
+        eq.classList.add('voice-eq-active');
+      }
+    }
+
     function openVoiceModal() {
       document.getElementById('voiceModal').classList.remove('hidden');
       document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
-      document.getElementById('voiceTranscriptText').textContent = '';
+      document.getElementById('voiceTranscriptText').textContent = 'Ready when you are. Speak naturally in any supported language.';
+      const rp = document.getElementById('voiceReplyPreview');
+      if (rp) { rp.textContent = ''; rp.classList.add('hidden'); }
+      const vBadge = document.getElementById('voiceModelBadge');
+      if (vBadge) vBadge.textContent = state.model;
+      setVoiceVisualState('idle');
     }
 
     async function speakText(text) {
       const clean = text.replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/[*#`]/g, '').slice(0, 600);
-      const orb = document.getElementById('voiceOrb');
-      orb.classList.add('speaking');
-      document.getElementById('voiceStatusText').textContent = 'Nix 4.1 is speaking...';
+      const rp = document.getElementById('voiceReplyPreview');
+      if (rp) { rp.textContent = clean; rp.classList.remove('hidden'); }
+      setVoiceVisualState('speaking');
+      document.getElementById('voiceStatusText').textContent = `${state.model} is speaking...`;
 
       const usePuterTts = isLimitReached('message') && state.puterAuthorized;
       if (!usePuterTts) {
@@ -1848,7 +2014,7 @@
           if (!res.ok) throw new Error('ElevenLabs limit/error');
           const data = await res.json();
           currentAudio = new Audio(data.audioUrl);
-          currentAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+          currentAudio.onended = () => { setVoiceVisualState('idle'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
           await currentAudio.play();
           return;
         } catch (e) {}
@@ -1858,7 +2024,7 @@
         if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
           const puterAudio = await window.puter.ai.txt2speech(clean);
           currentAudio = puterAudio;
-          puterAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+          puterAudio.onended = () => { setVoiceVisualState('idle'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
           await puterAudio.play();
           return;
         }
@@ -1866,36 +2032,47 @@
 
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.onend = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+        utter.onend = () => { setVoiceVisualState('idle'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
-      } else orb.classList.remove('speaking');
+      } else setVoiceVisualState('idle');
     }
+
+    document.getElementById('voiceSwitchModelBtn').addEventListener('click', () => {
+      setModel(state.model === 'Nix 5' ? 'Nix 4.1' : 'Nix 5');
+      showToast(`Switched to ${state.model}`);
+    });
 
     document.getElementById('voiceListenBtn').addEventListener('click', () => {
       if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
       recognition = new SpeechRec();
       recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
       recognition.interimResults = false;
+      setVoiceVisualState('listening');
       document.getElementById('voiceStatusText').textContent = 'Listening...';
       document.getElementById('voiceListenLabel').textContent = 'Listening...';
 
       recognition.onresult = async (event) => {
         const transcript = event.results[0][0].transcript;
         document.getElementById('voiceTranscriptText').textContent = `"${transcript}"`;
-        document.getElementById('voiceStatusText').textContent = 'Thinking with Nix 4.1...';
+        document.getElementById('voiceStatusText').textContent = `Thinking with ${state.model}...`;
         document.getElementById('voiceListenLabel').textContent = 'Start Listening';
+        setVoiceVisualState('idle');
         await handleSend(transcript);
         const last = state.messages[state.messages.length - 1];
         if (last && last.role === 'assistant') await speakText(last.content);
       };
-      recognition.onerror = () => { document.getElementById('voiceListenLabel').textContent = 'Start Listening'; document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+      recognition.onerror = () => {
+        setVoiceVisualState('idle');
+        document.getElementById('voiceListenLabel').textContent = 'Start Listening';
+        document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
+      };
       recognition.start();
     });
 
     document.getElementById('voiceStopAudioBtn').addEventListener('click', () => {
       if (currentAudio) { currentAudio.pause(); currentAudio = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      document.getElementById('voiceOrb').classList.remove('speaking');
+      setVoiceVisualState('idle');
       document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
     });
 
@@ -1914,7 +2091,7 @@
     document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value); showToast(`Switched to ${state.model === 'Para' ? 'Para (Agentic)' : 'Nix 4.1'}`); });
+    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value); showToast(`Switched to ${state.model}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
     document.getElementById('linkPuterBtn').addEventListener('click', async () => {
