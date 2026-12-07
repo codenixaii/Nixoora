@@ -715,9 +715,11 @@
       if (inp) inp.placeholder = state.model === 'Nix 4.1' ? 'Ask Nix 4.1 anything...' : (I18N[state.lang]?.placeholder || 'Ask Nix 5 anything...');
     }
 
-    function calculateMessageTokens(text, model, attachments = []) {
+    function calculateMessageTokens(userText, model, attachments = [], responseText = '') {
       const attChars = (attachments || []).reduce((sum, a) => sum + (a.textContent ? a.textContent.length : (a.base64 ? 120 : 24)), 0);
-      const totalChars = (text || '').trim().length + attChars;
+      const userChars = (userText || '').trim().length + attChars;
+      const responseChars = (responseText || '').trim().length;
+      const totalChars = responseChars > 0 ? (responseChars + Math.ceil(userChars * 0.25)) : userChars;
       const baseTokens = Math.max(4, Math.ceil(totalChars / 4));
       if (model === 'Nix 5') {
         return Math.ceil(baseTokens * 2.5) + 12;
@@ -1499,9 +1501,8 @@
       const uploadedImage = state.attachments.find((a) => a.type && a.type.startsWith('image/') && a.dataUrl);
       const imageEditIntent = Boolean(uploadedImage && state.model === 'Nix 4.1' && (state.forcedTool === 'image' || /\b(edit|modify|change|remove|add|replace|transform|restyle|background|color|draw|make|create|generate)\b/i.test(rawText)));
       const autoImageIntent = state.model === 'Nix 4.1' && (state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ') || imageEditIntent || /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText));
-      const tokensSpent = calculateMessageTokens(rawText, state.model, state.attachments);
       const limitType = autoImageIntent ? 'image' : 'token';
-      const limitHit = isLimitReached(limitType, tokensSpent);
+      const limitHit = isLimitReached(limitType, 0);
 
       if (limitHit && (!state.puterAuthorized || state.model === 'Nix 5')) {
         openLimitModal(rawText);
@@ -1517,14 +1518,15 @@
       try {
         if (!state.activeChatId) await createNewChat(rawText || 'New Chat');
 
+        const sentAttachments = [...state.attachments];
         const userMsg = {
           id: 'msg-' + Date.now(),
           chat_id: state.activeChatId,
           role: 'user',
           content: rawText,
-          attachments: [...state.attachments],
+          attachments: sentAttachments,
           model: state.model,
-          tokens_spent: tokensSpent,
+          tokens_spent: 0,
           is_edited: false
         };
         state.attachments = [];
@@ -1538,7 +1540,7 @@
             content: userMsg.content,
             attachments: userMsg.attachments,
             model: state.model,
-            tokens_spent: tokensSpent
+            tokens_spent: 0
           }).select().single();
           if (uErr) throw uErr;
           userMsg.id = savedUser.id;
@@ -1554,26 +1556,30 @@
             ? await callPuterImage(cleanPrompt, uploadedImage)
             : await callImageBackend(cleanPrompt, uploadedImage);
           state.isGeneratingImage = false;
-          if (!usePuterNow) await incrementUsage('image', tokensSpent, { model: state.model, messageLength: rawText.length });
           const label = uploadedImage ? `Edited image from **${uploadedImage.name}** for: **${cleanPrompt}**` : `Generated image for: **${cleanPrompt}**`;
-          await appendAssistantMessage(label, imageUrl);
+          const tokensSpent = calculateMessageTokens(rawText, state.model, sentAttachments, label);
+          if (!usePuterNow) await incrementUsage('image', tokensSpent, { model: state.model, messageLength: label.length });
+          await appendAssistantMessage(label, imageUrl, tokensSpent);
         } else if (state.model === 'Nix 5') {
-          const result = await callNix5Webhook(state.messages, userMsg.attachments, tokensSpent);
-          await incrementUsage('token', tokensSpent, { model: 'Nix 5', messageLength: rawText.length });
+          const preEstimate = calculateMessageTokens(rawText, 'Nix 5', sentAttachments);
+          const result = await callNix5Webhook(state.messages, sentAttachments, preEstimate);
+          const tokensSpent = calculateMessageTokens(rawText, 'Nix 5', sentAttachments, result.reply || '');
+          await incrementUsage('token', tokensSpent, { model: 'Nix 5', messageLength: (result.reply || '').length });
           if (result.tool === 'image' && result.imageUrl) {
-            await appendAssistantMessage(result.reply, result.imageUrl);
+            await appendAssistantMessage(result.reply, result.imageUrl, tokensSpent);
           } else {
-            await appendAssistantMessage(result.reply);
+            await appendAssistantMessage(result.reply, null, tokensSpent);
             autoDetectCanvasCode(result.reply);
           }
         } else {
-          const result = usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments);
+          const result = usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, sentAttachments);
+          const tokensSpent = calculateMessageTokens(rawText, 'Nix 4.1', sentAttachments, result.reply || '');
           if (result.tool === 'image' && result.imageUrl) {
-            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image', tokensSpent, { model: 'Nix 4.1', messageLength: rawText.length });
-            await appendAssistantMessage(result.reply, result.imageUrl);
+            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image', tokensSpent, { model: 'Nix 4.1', messageLength: (result.reply || '').length });
+            await appendAssistantMessage(result.reply, result.imageUrl, tokensSpent);
           } else {
-            if (!usePuterNow && !result.usedPuter) await incrementUsage('token', tokensSpent, { model: 'Nix 4.1', messageLength: rawText.length });
-            await appendAssistantMessage(result.reply);
+            if (!usePuterNow && !result.usedPuter) await incrementUsage('token', tokensSpent, { model: 'Nix 4.1', messageLength: (result.reply || '').length });
+            await appendAssistantMessage(result.reply, null, tokensSpent);
             autoDetectCanvasCode(result.reply);
           }
         }
@@ -1779,15 +1785,17 @@
       }
     }
 
-    async function appendAssistantMessage(content, imageUrl = null) {
-      const botMsg = { id: 'bot-' + Date.now(), chat_id: state.activeChatId, role: 'assistant', content, image_url: imageUrl, is_edited: false };
+    async function appendAssistantMessage(content, imageUrl = null, tokensSpent = 0) {
+      const botMsg = { id: 'bot-' + Date.now(), chat_id: state.activeChatId, role: 'assistant', content, image_url: imageUrl, model: state.model, tokens_spent: tokensSpent, is_edited: false };
       if (!state.previewMode && sb && state.user) {
         const { data: savedBot } = await sb.from('Nixora_messages').insert({
           chat_id: state.activeChatId,
           user_id: state.user.id,
           role: 'assistant',
           content,
-          image_url: imageUrl
+          image_url: imageUrl,
+          model: state.model,
+          tokens_spent: tokensSpent
         }).select().single();
         if (savedBot) botMsg.id = savedBot.id;
       }
