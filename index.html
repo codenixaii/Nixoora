@@ -733,15 +733,15 @@
     }
 
     function calculateMessageTokens(userText, model, attachments = [], responseText = '') {
-      const attChars = (attachments || []).reduce((sum, a) => sum + (a.textContent ? a.textContent.length : (a.base64 ? 120 : 24)), 0);
+      const attChars = (attachments || []).reduce((sum, a) => sum + (a.textContent ? a.textContent.length : (a.base64 ? 80 : 16)), 0);
       const userChars = (userText || '').trim().length + attChars;
       const responseChars = (responseText || '').trim().length;
-      const totalChars = responseChars > 0 ? (responseChars + Math.ceil(userChars * 0.25)) : userChars;
-      const baseTokens = Math.max(4, Math.ceil(totalChars / 4));
+      const totalChars = responseChars > 0 ? (responseChars + Math.ceil(userChars * 0.2)) : userChars;
+      const baseTokens = Math.max(2, Math.ceil(totalChars / 6));
       if (model === 'Nix 5') {
-        return Math.ceil(baseTokens * 2.5) + 12;
+        return Math.ceil(baseTokens * 1.8) + 6;
       }
-      return baseTokens + 2;
+      return baseTokens + 1;
     }
 
     async function initApp() {
@@ -1657,8 +1657,8 @@
             : await callImageBackend(cleanPrompt, uploadedImage);
           state.isGeneratingImage = false;
           const label = uploadedImage ? `Edited image from **${uploadedImage.name}** for: **${cleanPrompt}**` : `Generated image for: **${cleanPrompt}**`;
-          const tokensSpent = calculateMessageTokens(rawText, state.model, sentAttachments, label);
-          if (!usePuterNow) await incrementUsage('image', tokensSpent, { model: state.model, messageLength: label.length });
+          const tokensSpent = 5;
+          if (!usePuterNow) await incrementUsage('image', tokensSpent, { model: state.model, messageLength: rawText.length });
           await appendAssistantMessage(label, imageUrl, tokensSpent);
         } else if (state.model === 'Nix 5') {
           const preEstimate = calculateMessageTokens(rawText, 'Nix 5', sentAttachments);
@@ -1675,8 +1675,9 @@
           const result = usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, sentAttachments);
           const tokensSpent = calculateMessageTokens(rawText, 'Nix 4.1', sentAttachments, result.reply || '');
           if (result.tool === 'image' && result.imageUrl) {
-            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image', tokensSpent, { model: 'Nix 4.1', messageLength: (result.reply || '').length });
-            await appendAssistantMessage(result.reply, result.imageUrl, tokensSpent);
+            const imgTokens = 5;
+            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image', imgTokens, { model: 'Nix 4.1', messageLength: rawText.length });
+            await appendAssistantMessage(result.reply, result.imageUrl, imgTokens);
           } else {
             if (!usePuterNow && !result.usedPuter) await incrementUsage('token', tokensSpent, { model: 'Nix 4.1', messageLength: (result.reply || '').length });
             await appendAssistantMessage(result.reply, null, tokensSpent);
@@ -1863,17 +1864,30 @@
         chatId: state.activeChatId
       };
 
-      const res = await fetch(NIX5_WEBHOOK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify(payload)
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 150000);
+      let res;
+      try {
+        res = await fetch(NIX5_WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Nix 5 webhook timed out after 2.5 minutes.');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
 
       const rawText = await res.text();
-      if (res.status === 408) throw new Error('Nix 5 webhook timed out after 30s waiting for a Return Response step.');
+      if (res.status === 408) throw new Error('Nix 5 webhook timed out on Activepieces waiting for a Return Response step.');
       if (!res.ok) throw new Error(rawText || `Nix 5 webhook error (${res.status})`);
 
       const parsedJson = parseWebhookJson(rawText);
