@@ -40,47 +40,13 @@ async function generatePollinationsImage(prompt, width = 1024, height = 1024, mo
   return `data:${contentType};base64,${base64}`;
 }
 
-async function understandImageForEdit(imageDataUrl, editPrompt) {
-  const match = String(imageDataUrl || '').match(/^data:([^;]+);base64,(.+)$/);
-  if (!match) return editPrompt;
-  const [, mimeType, base64Data] = match;
-
-  if (process.env.GEMINI_API) {
-    try {
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              role: 'user',
-              parts: [
-                {
-                  text: `Describe this uploaded image in vivid, concrete visual detail (subject, composition, lighting, colors, style) and seamlessly apply this user edit request: "${editPrompt}". Output ONLY a single concise image-generation prompt describing the final edited image.`
-                },
-                { inlineData: { mimeType, data: base64Data } }
-              ]
-            }]
-          })
-        }
-      );
-      const d = await r.json();
-      const text = d?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (r.ok && text && text.trim()) return text.trim();
-    } catch (e) {}
-  }
-  return editPrompt;
-}
-
 async function handleImage(req, res) {
-  const { prompt, image = null, width = 1024, height = 1024, model = 'flux' } = req.body || {};
+  const { prompt, width = 1024, height = 1024, model = 'flux' } = req.body || {};
   if (!prompt || !prompt.trim()) {
     return res.status(400).json({ error: 'Image prompt is required' });
   }
-  const finalPrompt = image ? await understandImageForEdit(image, prompt.trim()) : prompt.trim();
-  const imageUrl = await generatePollinationsImage(finalPrompt, width, height, model);
-  return res.status(200).json({ imageUrl, prompt: finalPrompt });
+  const imageUrl = await generatePollinationsImage(prompt, width, height, model);
+  return res.status(200).json({ imageUrl, prompt: prompt.trim() });
 }
 
 async function handleTts(req, res) {
@@ -127,7 +93,7 @@ async function handleChat(req, res) {
   } = req.body || {};
 
   const memoryBlock = memories.length
-    ? `\n\nUser Long-Term Memory (from previous chats — always remember and use these facts naturally):\n${memories.map((m) => `- ${m}`).join('\n')}`
+    ? `\n\nUser Long-Term Memory (from previous chats):\n${memories.map((m) => `- ${m}`).join('\n')}`
     : '';
 
   const toolRules = forcedTool === 'canvas'
