@@ -1901,8 +1901,10 @@
     async function callChatBackend(msgs, attachments = []) {
       const memories = state.memories.slice(0, 15).map((m) => m.summary);
       const lastUserText = msgs[msgs.length - 1]?.content || '';
-      if (/\b(weather|temperature|forecast|climate|طقس|درجة الحرارة|الجو)\b/i.test(lastUserText)) {
-        try { return await fetchWeatherForNix4(lastUserText); } catch (e) {}
+      const isWeatherQuery = /\b(weather|temperature|forecast|climate|طقس|درجة الحرارة|الجو)\b/i.test(lastUserText);
+      let weatherFallback = null;
+      if (isWeatherQuery) {
+        try { weatherFallback = await fetchWeatherForNix4(lastUserText); } catch (e) {}
       }
       try {
         const res = await fetch('/api/nixoora', {
@@ -1918,8 +1920,12 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Chat API error');
+        if (isWeatherQuery && weatherFallback && data && typeof data.reply === 'string' && !data.reply.includes('[WEATHER_CHART]')) {
+          return { tool: data.tool || 'chat', reply: `${data.reply}\n\n${weatherFallback.reply}`, imageUrl: data.imageUrl };
+        }
         return data;
       } catch (err) {
+        if (weatherFallback) return weatherFallback;
         const lastUser = msgs[msgs.length - 1]?.content || '';
         if (/^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(lastUser)) {
           const imageUrl = await callImageBackend(lastUser);
@@ -2383,7 +2389,7 @@
 
     let deferredInstallPrompt = null;
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => reg.update().catch(() => {})).catch(() => {});
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
