@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nixoora — Nix 4.1 AI Workspace</title>
+  <title>Nixoora — Nix 5 &amp; Nix 4.1 AI Workspace</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -14,9 +14,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://js.puter.com/v2/"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -24,6 +26,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           },
           colors: {
@@ -41,7 +44,7 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Inter', sans-serif; transition: background 0.55s ease, color 0.35s ease; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.35); border-radius: 9999px; }
@@ -93,9 +96,182 @@
       color: #00f5d4;
       background: rgba(0, 245, 212, 0.10);
     }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 0.85; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .recording-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background-color: #ef4444;
+      animation: pulse-ring 1.4s infinite;
+    }
+
+    /* ============ NIX 5 STUDIO DESIGN & ANIMATIONS (DARK + LIGHT MODE) ============ */
+    @keyframes nix5Aurora {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes nix5Float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+    @keyframes nix5GridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+    @keyframes nix5SwitchSweep {
+      0% { opacity: 0; transform: scale(0.92); }
+      35% { opacity: 0.95; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.12); }
+    }
+    @keyframes nix5CardIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #nix5BackdropFX {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    body.nix5-mode #nix5BackdropFX {
+      opacity: 1;
+    }
+    .nix5-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 184, 166, 0.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: nix5GridMove 14s linear infinite;
+    }
+    html.dark .nix5-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 72, 153, 0.07) 1px, transparent 1px);
+    }
+    .nix5-aurora-orb {
+      background: radial-gradient(circle at center, rgba(20, 184, 166, 0.16), rgba(99, 102, 241, 0.13) 45%, rgba(236, 72, 153, 0.08) 75%, transparent 100%);
+      filter: blur(55px);
+      animation: nix5Float 7s ease-in-out infinite;
+    }
+    html.dark .nix5-aurora-orb {
+      background: radial-gradient(circle at center, rgba(0, 245, 212, 0.24), rgba(99, 102, 241, 0.18) 45%, rgba(236, 72, 153, 0.12) 75%, transparent 100%);
+    }
+
+    body.nix5-mode {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+    /* Nix 5 Light Mode */
+    html:not(.dark) body.nix5-mode {
+      background: #f4f7ff !important;
+      color: #0f172a !important;
+    }
+    html:not(.dark) body.nix5-mode aside#sidebar {
+      background: rgba(246, 248, 255, 0.90) !important;
+      backdrop-filter: blur(22px);
+      border-right-color: rgba(99, 102, 241, 0.22) !important;
+    }
+    html:not(.dark) body.nix5-mode header {
+      background: rgba(255, 255, 255, 0.85) !important;
+      border-bottom-color: rgba(99, 102, 241, 0.20) !important;
+    }
+    html:not(.dark) body.nix5-mode .cyber-border {
+      border-color: rgba(99, 102, 241, 0.35) !important;
+      background: rgba(255, 255, 255, 0.94) !important;
+      box-shadow: 0 8px 30px rgba(79, 70, 229, 0.10) !important;
+    }
+    html:not(.dark) body.nix5-mode .quick-prompt {
+      background: rgba(255, 255, 255, 0.90) !important;
+      border-color: rgba(99, 102, 241, 0.25) !important;
+      backdrop-filter: blur(12px);
+    }
+    html:not(.dark) body.nix5-mode .quick-prompt:hover {
+      transform: translateY(-3px);
+      border-color: #0d9488 !important;
+      box-shadow: 0 10px 26px rgba(13, 148, 136, 0.14);
+    }
+
+    /* Nix 5 Dark Mode */
+    html.dark body.nix5-mode {
+      background: #03040c !important;
+      color: #eef2ff !important;
+    }
+    html.dark body.nix5-mode aside#sidebar {
+      background: rgba(8, 10, 26, 0.86) !important;
+      backdrop-filter: blur(22px);
+      border-right-color: rgba(56, 189, 248, 0.24) !important;
+    }
+    html.dark body.nix5-mode header {
+      background: rgba(5, 7, 20, 0.78) !important;
+      border-bottom-color: rgba(56, 189, 248, 0.25) !important;
+      box-shadow: 0 4px 30px rgba(0, 245, 212, 0.07);
+    }
+    html.dark body.nix5-mode .cyber-border {
+      border-color: rgba(56, 189, 248, 0.42) !important;
+      background: rgba(10, 14, 34, 0.88) !important;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    html.dark body.nix5-mode .quick-prompt {
+      background: rgba(13, 18, 42, 0.75) !important;
+      border-color: rgba(99, 102, 241, 0.35) !important;
+      backdrop-filter: blur(12px);
+    }
+    html.dark body.nix5-mode .quick-prompt:hover {
+      transform: translateY(-3px);
+      border-color: #00f5d4 !important;
+      box-shadow: 0 10px 30px rgba(0, 245, 212, 0.18);
+    }
+
+    body.nix5-mode #newChatBtn {
+      background: linear-gradient(135deg, #06b6d4, #6366f1, #ec4899) !important;
+      background-size: 200% 200%;
+      animation: nix5Aurora 5s ease infinite;
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.30);
+    }
+    body.nix5-mode #heroState h1 {
+      background: linear-gradient(90deg, #0d9488, #4f46e5, #db2777, #0d9488);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: nix5Aurora 5s linear infinite;
+    }
+    html.dark body.nix5-mode #heroState h1 {
+      background: linear-gradient(90deg, #00f5d4, #60a5fa, #ec4899, #00f5d4);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    body.nix5-mode .nix5-artifact-card {
+      animation: nix5CardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nix5-sweep-active {
+      animation: nix5SwitchSweep 0.75s ease-out forwards;
+    }
+    @keyframes orbit-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes orbit-spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes shimmer-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+    @keyframes eq-bar { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+    @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+    .animate-orbit { animation: orbit-spin 3.2s linear infinite; }
+    .animate-orbit-rev { animation: orbit-spin-reverse 2.4s linear infinite; }
+    .animate-shimmer { animation: shimmer-sweep 2.2s ease-in-out infinite; }
+    .recording-dot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background-color: #ef4444; animation: pulse-ring 1.5s infinite; }
   </style>
 </head>
 <body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
+
+  <!-- Nix 5 Animated Studio Backdrop -->
+  <div id="nix5BackdropFX" class="fixed inset-0 z-0 overflow-hidden">
+    <div class="absolute inset-0 nix5-grid-bg"></div>
+    <div class="nix5-aurora-orb absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full"></div>
+    <div class="nix5-aurora-orb absolute -bottom-28 right-10 w-[520px] h-[520px] rounded-full" style="animation-delay: -3.5s;"></div>
+  </div>
+  <div id="nix5TransitionOverlay" class="hidden fixed inset-0 z-50 pointer-events-none bg-gradient-to-tr from-[#00f5d4]/25 via-indigo-500/20 to-pink-500/25 backdrop-blur-sm"></div>
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
@@ -110,7 +286,7 @@
         <div id="sidebarLogoFallback" style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-sm shadow-md">N</div>
         <div>
           <span class="font-bold text-base tracking-tight">Nixoora</span>
-          <span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 4.1</span>
+          <span id="sidebarBrandBadge" class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 4.1</span>
         </div>
       </div>
       <div class="flex items-center gap-1">
@@ -176,6 +352,13 @@
     <div class="p-3 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/70 dark:bg-[#0b0812] space-y-3">
       <div class="space-y-1.5 text-xs">
         <div class="flex justify-between items-center">
+          <span class="text-slate-600 dark:text-slate-400">Nix 5 Daily</span>
+          <span id="nix5QuotaText" class="font-semibold text-teal-600 dark:text-[#00f5d4]">0 / 10</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
+          <div id="nix5QuotaBar" class="h-full bg-gradient-to-r from-[#00f5d4] to-purple-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between items-center pt-1">
           <span data-i18n="dailyMessages" class="text-slate-600 dark:text-slate-400">Daily Messages</span>
           <span id="msgQuotaText" class="font-semibold text-purple-700 dark:text-[#00f5d4]">0 / 30</span>
         </div>
@@ -213,7 +396,7 @@
   </aside>
 
   <!-- Main Workspace -->
-  <div class="flex-1 flex flex-col min-w-0 h-full relative">
+  <div class="flex-1 flex flex-col min-w-0 h-full relative z-10">
     <!-- Clean Top Header -->
     <header class="h-14 px-3 sm:px-5 border-b border-purple-200/70 dark:border-purple-900/35 flex items-center justify-between bg-white/80 dark:bg-[#06050a]/85 backdrop-blur-md z-20 shrink-0">
       <div class="flex items-center gap-2 sm:gap-3">
@@ -227,8 +410,9 @@
         <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
           <span id="modelDot" class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
           <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
+            <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5 (HTML · Motion · Artifacts)</option>
             <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
-            <option value="Para" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Para (Agentic)</option>
+            <option value="Nix 4 Lite" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4 Lite (Puter)</option>
           </select>
         </div>
       </div>
@@ -258,22 +442,25 @@
                 onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='flex';" />
               <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
             </div>
+            <div id="nix5HeroBadge" class="hidden mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#00f5d4]/15 via-indigo-500/20 to-pink-500/15 border border-[#00f5d4]/40 text-xs font-semibold text-teal-700 dark:text-[#00f5d4]">
+              <span>✨ Nix 5 Creative Studio</span>
+            </div>
             <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
-            <p data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
-              Powered by Nix 4.1. Chat, generate code in Canvas, or create images — Nix 4.1 chooses the right tool automatically.
+            <p id="heroSubText" data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
+              Powered by Nix 5 &amp; Nix 4.1. Build full HTML websites, studio-grade Canvas images, and 60fps looping MP4 motion graphics.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
-              <button type="button" data-prompt="Build a responsive cyber-teal & purple portfolio card in HTML/CSS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-purple-600 dark:text-[#00f5d4] mb-0.5">Canvas Code</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Build a cyber-teal portfolio card</div>
+              <button type="button" data-prompt="Build a full responsive cyber-teal & purple SaaS landing page project with hero, pricing, and interactive animations in HTML, CSS, and JS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-purple-600 dark:text-[#00f5d4] mb-0.5">Full HTML Website</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Build a complete SaaS landing page</div>
               </button>
-              <button type="button" data-prompt="Draw a futuristic neon purple and cyber teal cyberpunk city at night" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">Image Generation</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Neon purple cyberpunk skyline</div>
+              <button type="button" data-prompt="Design a photorealistic Apple-style glassmorphic cyberpunk city poster with glowing neon reflections and crisp typography on HTML5 Canvas" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">HD Canvas Image</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Photorealistic glassmorphic poster</div>
               </button>
-              <button type="button" data-prompt="Create an interactive quiz about the Solar System with Wikipedia images" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-[#00f5d4] mb-0.5">Smart UI · Interactive Quiz &amp; Wikipedia</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Test Smart UI cards, Wikipedia photos &amp; interactive questions</div>
+              <button type="button" data-prompt="Create a cinematic 60fps looping fintech wealth & portfolio growth motion graphic video on HTML5 Canvas with glowing spline curves and glassmorphic KPI cards" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-teal-600 dark:text-[#00f5d4] mb-0.5">60fps Motion Graphic Video</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Generate seamless looping HD Canvas video &amp; export MP4</div>
               </button>
             </div>
           </div>
@@ -295,7 +482,7 @@
               </button>
               <button id="menuUploadFileBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <i data-lucide="file-up" class="w-4 h-4 text-purple-500"></i>
-                <span data-i18n="uploadFile">Upload File</span>
+                <span data-i18n="uploadFile">Upload Image / File</span>
               </button>
               <div class="my-1 border-t border-purple-200/60 dark:border-purple-800/50"></div>
               <button id="menuCanvasBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
@@ -311,6 +498,13 @@
                   <span data-i18n="imageTool">Image Tool</span>
                 </span>
                 <span id="menuImageBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">Off</span>
+              </button>
+              <button id="menuVideoBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="film" class="w-4 h-4 text-pink-400"></i>
+                  <span data-i18n="videoTool">Generate Video</span>
+                </span>
+                <span id="menuVideoBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">Off</span>
               </button>
             </div>
 
@@ -344,32 +538,112 @@
         </div>
       </main>
 
-      <!-- Gemini-Style Canvas Panel -->
-      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[48%] xl:w-[46%] bg-white dark:bg-[#0b0813] border-l border-purple-200 dark:border-purple-900/50 flex flex-col">
-        <div class="h-14 px-4 border-b border-purple-200/80 dark:border-purple-900/40 flex items-center justify-between shrink-0">
+      <!-- Gemini-Style Canvas & Motion Artifact Studio Panel -->
+      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[50%] xl:w-[48%] bg-white dark:bg-[#0b0813] border-l border-purple-200 dark:border-purple-900/50 flex flex-col transition-all duration-200">
+        <div class="h-14 px-3 sm:px-4 border-b border-purple-200/80 dark:border-purple-900/40 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="file-code-2" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-            <span id="canvasTitle" class="font-semibold text-sm truncate">Nixoora Canvas</span>
+            <i data-lucide="file-code-2" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4] shrink-0"></i>
+            <span id="canvasTitle" class="font-semibold text-sm truncate">Artifact Studio</span>
             <span id="canvasLangBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-[#00f5d4] font-mono">html</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-0.5 bg-purple-100/80 dark:bg-[#171126] p-0.5 rounded-lg text-[11px]" title="Browse Result Versions">
+              <button id="canvasUndoBtn" type="button" disabled class="px-2 py-1 rounded-md text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-purple-900/40 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 transition" title="Undo / Previous Version">
+                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Undo</span>
+              </button>
+              <span id="canvasVersionLabel" class="px-1.5 font-mono text-[10px] text-purple-700 dark:text-[#00f5d4] select-none">v0/0</span>
+              <button id="canvasNextBtn" type="button" disabled class="px-2 py-1 rounded-md text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-purple-900/40 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 transition" title="Next Version">
+                <span class="hidden sm:inline">Next</span>
+                <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
             <div class="flex bg-purple-100 dark:bg-[#171126] p-0.5 rounded-lg text-xs">
               <button id="canvasTabPreview" type="button" class="px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium">Preview</button>
               <button id="canvasTabCode" type="button" class="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium">Code</button>
             </div>
+            <button id="canvasSmartExportBtn" type="button" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 text-white text-[11px] font-semibold hover:opacity-95 transition" title="Export in recommended format">
+              Export HTML
+            </button>
+            <button id="canvasInsertAssetBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-600 dark:text-purple-300 border border-purple-500/35 text-[11px] font-semibold transition" title="Insert Uploaded Image">+Img</button>
+            <button id="canvasFullscreenBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Full Screen Preview">
+              <i id="canvasFullscreenIcon" data-lucide="maximize-2" class="w-4 h-4"></i>
+            </button>
             <button id="canvasCopyBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Copy code">
               <i data-lucide="copy" class="w-4 h-4"></i>
-            </button>
-            <button id="canvasDownloadBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Download">
-              <i data-lucide="download" class="w-4 h-4"></i>
             </button>
             <button id="canvasCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Close Canvas">
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
-        <div class="flex-1 relative overflow-hidden">
-          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-forms"></iframe>
+
+        <div class="flex-1 relative overflow-hidden flex flex-col min-h-0">
+          <!-- HTML Website Iframe Preview -->
+          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
+
+          <!-- Vidy-Style 60fps Motion & HD Image Canvas Stage -->
+          <div id="canvasMotionStage" class="hidden flex-1 flex flex-col min-h-0 bg-[#09090B] text-white">
+            <div class="flex-1 flex items-center justify-center p-3 sm:p-5 overflow-hidden relative min-h-0" style="background-color:#09090B;background-image:radial-gradient(rgba(168,85,247,0.14) 1px,transparent 0);background-size:20px 20px;">
+              <div id="motionAspectBox" class="relative shadow-2xl rounded-xl overflow-hidden border border-purple-500/35 bg-[#0D0B14] transition-all duration-300" style="aspect-ratio: 16/9; width: 100%; max-width: 780px; max-height: 100%;">
+                <canvas id="motionCanvas" class="w-full h-full block"></canvas>
+                <div id="motionRecordingOverlay" class="hidden absolute top-3 left-3 bg-black/85 backdrop-blur-md border border-red-500/40 px-3 py-1.5 rounded-full flex items-center gap-2 z-10">
+                  <span class="relative w-2.5 h-2.5 rounded-full bg-red-500 recording-dot"></span>
+                  <span id="motionRecordingStatus" class="text-[11px] font-medium text-white">Rendering MP4 Loop... 0%</span>
+                </div>
+                <div id="motionGeneratingOverlay" class="hidden absolute inset-0 bg-[#09080E]/88 backdrop-blur-md flex flex-col items-center justify-center p-6 z-20">
+                  <div class="relative w-16 h-16 flex items-center justify-center mb-4">
+                    <div class="absolute inset-0 rounded-full border-2 border-dashed border-purple-400/60 animate-orbit"></div>
+                    <div class="absolute inset-2 rounded-full border-2 border-t-purple-500 border-r-[#00f5d4] border-b-transparent border-l-transparent animate-orbit-rev"></div>
+                    <div class="flex items-end gap-1 h-5">
+                      <span class="w-1 h-full bg-purple-500 rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.0s"></span>
+                      <span class="w-1 h-full bg-purple-300 rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.2s"></span>
+                      <span class="w-1 h-full bg-white rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.4s"></span>
+                      <span class="w-1 h-full bg-[#00f5d4] rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.1s"></span>
+                    </div>
+                  </div>
+                  <div id="motionGenTitle" class="text-sm font-semibold text-white tracking-tight text-center">Directing Scene Choreography...</div>
+                  <div id="motionGenSub" class="text-xs text-white/65 mt-1 text-center max-w-xs">Planning camera framing, depth layers & motion arcs</div>
+                  <div class="w-52 h-1.5 bg-white/10 rounded-full overflow-hidden mt-4 relative">
+                    <div class="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-purple-400 to-[#00f5d4] rounded-full animate-shimmer"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Transport & Scrubber Bar -->
+            <div id="motionTransportBar" class="h-13 px-3 py-2 bg-[#111015] border-t border-purple-900/40 flex items-center gap-2 shrink-0">
+              <button id="motionPlayPauseBtn" type="button" class="w-8 h-8 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/35 flex items-center justify-center text-white shrink-0">
+                <i id="motionPlayPauseIcon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="motionRestartBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/75 shrink-0" title="Restart Loop">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              </button>
+              <span id="motionTimeCurrent" class="text-[11px] font-mono text-white/75 w-10 text-right shrink-0">0.00s</span>
+              <input id="motionScrubber" type="range" min="0" max="1000" value="0" class="flex-1 h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-purple-500 min-w-0" />
+              <span id="motionTimeTotal" class="text-[11px] font-mono text-white/50 w-10 shrink-0">4.00s</span>
+              <select id="motionAspectSelect" class="bg-black/60 border border-purple-800/60 rounded-lg px-2 py-1 text-[11px] font-mono text-white/85 focus:outline-none shrink-0">
+                <option value="16:9">16:9</option>
+                <option value="1:1">1:1</option>
+                <option value="9:16">9:16</option>
+              </select>
+              <select id="motionDurationSelect" class="bg-black/60 border border-purple-800/60 rounded-lg px-2 py-1 text-[11px] font-mono text-white/85 focus:outline-none shrink-0">
+                <option value="3">3.0s</option>
+                <option value="4" selected>4.0s</option>
+                <option value="6">6.0s</option>
+                <option value="8">8.0s</option>
+                <option value="10">10.0s</option>
+                <option value="12">12.0s</option>
+                <option value="15">15.0s</option>
+                <option value="20">20.0s</option>
+                <option value="30">30.0s</option>
+                <option value="45">45.0s</option>
+                <option value="60">1:00</option>
+                <option value="90">1:30</option>
+                <option value="120">2:00</option>
+              </select>
+            </div>
+          </div>
+
           <textarea id="canvasCodeEditor" class="hidden w-full h-full p-4 bg-[#08060e] text-slate-100 font-mono text-xs sm:text-sm resize-none focus:outline-none" spellcheck="false"></textarea>
         </div>
       </aside>
@@ -409,19 +683,19 @@
     </div>
   </div>
 
-  <!-- Daily Limit Reached Modal (Sign in with Puter & Continue OR Wait 24h) -->
+  <!-- Daily Limit Reached Modal (Redirect to Nix 4 Lite via Puter.js OR Wait 24h) -->
   <div id="limitModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-300 dark:border-purple-700/70 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white mx-auto">
         <i data-lucide="zap" class="w-6 h-6"></i>
       </div>
-      <h2 data-i18n="limitTitle" class="text-lg font-bold">Daily Limit Reached</h2>
+      <h2 data-i18n="limitTitle" class="text-lg font-bold">Nix 4.1 Credits Finished</h2>
       <p id="limitDescText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-        You've reached your daily limit. Sign in with Puter to continue chatting, generating images, and using Voice Mode right away, or wait 24 hours for your quota to reset.
+        Your Nix 4.1 daily credits are finished. Sign in with Puter to continue immediately on Nix 4 Lite, or wait 24 hours for your quota to reset.
       </p>
       <div class="flex flex-col gap-2.5 pt-2">
         <button id="limitPuterContinueBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition">
-          Sign in with Puter &amp; Continue
+          Continue with Nix 4 Lite (Puter)
         </button>
         <button id="limitWaitBtn" type="button" class="w-full py-2.5 rounded-xl bg-purple-100 dark:bg-[#1a132b] text-slate-700 dark:text-slate-300 font-medium text-xs hover:opacity-90 transition">
           Wait 24 Hours
@@ -430,7 +704,7 @@
     </div>
   </div>
 
-  <!-- Settings Modal (Language & Theme — No manual API/Puter toggle) -->
+  <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
@@ -455,8 +729,8 @@
 
       <div class="p-4 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 flex items-center justify-between">
         <div>
-          <div class="text-sm font-semibold">Puter Account</div>
-          <div id="puterStatusText" class="text-xs text-slate-500 dark:text-slate-400">Unlocks automatically when daily limit finishes</div>
+          <div class="text-sm font-semibold">Puter Account (Nix 4 Lite)</div>
+          <div id="puterStatusText" class="text-xs text-slate-500 dark:text-slate-400">Unlocks Nix 4 Lite automatically when Nix 4.1 credits finish</div>
         </div>
         <button id="linkPuterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition">
           Link Puter
@@ -526,7 +800,7 @@
         </button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
-        Nix 4.1 automatically remembers key facts from your previous chats so context carries across sessions.
+        Nixoora automatically remembers key facts from your previous chats so context carries across sessions.
       </p>
       <div id="memoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
     </div>
@@ -542,7 +816,167 @@
 
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
-    const PARA_WEBHOOK_URL = 'https://cloud.activepieces.com/api/v1/webhooks/vJFyfvCur3mcjcqOOfAPI/sync';
+    const NIX5_DAILY_LIMIT = 10;
+    const PUTER_SUPPORTED_MODEL = 'gpt-4o-mini';
+
+    // Vidy-style Deterministic Math, Easing & Canvas 2D Prelude
+    if (typeof CanvasGradient !== 'undefined' && !CanvasGradient.prototype.__nixSafe) {
+      const _origAddColorStop = CanvasGradient.prototype.addColorStop;
+      CanvasGradient.prototype.addColorStop = function(offset, color) {
+        let safeColor = String(color || '#ffffff').replace(/^rgbaa\(/i, 'rgba(');
+        try {
+          return _origAddColorStop.call(this, offset, safeColor);
+        } catch (e) {
+          return _origAddColorStop.call(this, offset, 'rgba(255,255,255,0.5)');
+        }
+      };
+      CanvasGradient.prototype.__nixSafe = true;
+    }
+
+    const ENGINE_PRELUDE = `
+      const TAU = Math.PI * 2;
+      const PI = Math.PI;
+      const dur = (typeof duration === 'number' && duration > 0) ? duration : 4.0;
+      const sec = (typeof elapsed === 'number') ? elapsed : (t * dur);
+      let cx = w * 0.5, cy = h * 0.5, rs = Math.min(w, h) / 720, time = t * TAU;
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const seg = (t, start, end) => clamp01((t - start) / Math.max(0.0001, end - start));
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+      const easeInCubic = (x) => Math.pow(clamp01(x), 3);
+      const easeInOutCubic = (x) => {
+        x = clamp01(x);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      };
+      const easeOutBack = (x) => {
+        x = clamp01(x);
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+      };
+      const easeOutElastic = (x) => {
+        x = clamp01(x);
+        if (x === 0 || x === 1) return x;
+        const c4 = (2 * Math.PI) / 3;
+        return Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * c4) + 1;
+      };
+      const pulseWave = (t, freq = 1) => 0.5 - 0.5 * Math.cos(t * TAU * freq);
+      const smoothstep = (e0, e1, x) => {
+        const u = clamp01((x - e0) / Math.max(0.0001, e1 - e0));
+        return u * u * (3 - 2 * u);
+      };
+      const seededNoise = (i) => {
+        const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const drawGlow = (c, x, y, r, color, alpha = 0.45) => {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = alpha;
+        const g = c.createRadialGradient(x, y, 0, x, y, Math.max(1, r));
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, Math.max(1, r), 0, TAU);
+        c.fill();
+        c.restore();
+      };
+      const drawGlassCard = (c, x, y, cw, ch, r = 18, fillAlpha = 0.08, borderAlpha = 0.22) => {
+        c.save();
+        c.beginPath();
+        c.roundRect(x, y, cw, ch, r);
+        c.fillStyle = 'rgba(255,255,255,' + fillAlpha + ')';
+        c.fill();
+        c.lineWidth = 1.25;
+        c.strokeStyle = 'rgba(255,255,255,' + borderAlpha + ')';
+        c.stroke();
+        c.beginPath();
+        c.moveTo(x + r, y + 1);
+        c.lineTo(x + cw - r, y + 1);
+        c.strokeStyle = 'rgba(255,255,255,' + Math.min(0.65, borderAlpha * 1.9) + ')';
+        c.stroke();
+        c.restore();
+      };
+      const drawVignette = (c, vw, vh, strength = 0.38) => {
+        c.save();
+        const vg = c.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.25, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.75);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(0,0,0,' + clamp01(strength) + ')');
+        c.fillStyle = vg;
+        c.fillRect(0, 0, vw, vh);
+        c.restore();
+      };
+      const drawVolumetricBeam = (c, x1, y1, x2, y2, w1, w2, color = '#ffdca8', alpha = 0.16) => {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = alpha;
+        const g = c.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(x1 - w1 * 0.5, y1);
+        c.lineTo(x1 + w1 * 0.5, y1);
+        c.lineTo(x2 + w2 * 0.5, y2);
+        c.lineTo(x2 - w2 * 0.5, y2);
+        c.closePath();
+        c.fill();
+        c.restore();
+      };
+      const drawBokehField = (c, bw, bh, bt, count = 24, color = 'rgba(255,255,255,0.22)') => {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < count; i++) {
+          const sx = seededNoise(i * 3.1 + 1);
+          const sy = seededNoise(i * 7.3 + 2);
+          const sr = (2 + seededNoise(i * 5.7) * 6) * (Math.min(bw, bh) / 720);
+          const px = ((sx * bw + Math.sin(bt * TAU + i) * 28) % bw + bw) % bw;
+          const py = ((sy * bh + Math.cos(bt * TAU + i * 1.3) * 20) % bh + bh) % bh;
+          c.globalAlpha = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(bt * TAU * 2 + i * 1.7));
+          c.fillStyle = color;
+          c.beginPath();
+          c.arc(px, py, sr, 0, TAU);
+          c.fill();
+        }
+        c.restore();
+      };
+      const drawShadowedText = (c, txt, x, y, font, fill = '#ffffff', align = 'center', blur = 18) => {
+        c.save();
+        c.font = font;
+        c.fillStyle = fill;
+        c.textAlign = align;
+        c.shadowColor = 'rgba(0,0,0,0.55)';
+        c.shadowBlur = blur;
+        c.shadowOffsetY = 4;
+        c.fillText(txt, x, y);
+        c.restore();
+      };
+      const drawGrid = (c, gw, gh, step = 64, color = 'rgba(255,255,255,0.035)') => {
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = 1;
+        for (let gx = 0; gx <= gw; gx += step) {
+          c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, gh); c.stroke();
+        }
+        for (let gy = 0; gy <= gh; gy += step) {
+          c.beginPath(); c.moveTo(0, gy); c.lineTo(gw, gy); c.stroke();
+        }
+        c.restore();
+      };
+      if (ctx && !ctx.roundRect) {
+        ctx.roundRect = function(x, y, w, h, r) {
+          const rad = Array.isArray(r) ? r[0] : (r || 0);
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+        };
+      }
+    `;
 
     const I18N = {
       en: {
@@ -550,36 +984,36 @@
         settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Messages',
         dailyImages: 'Daily Images', resets24h: 'Resets every 24h', share: 'Share',
         heroTitle: 'Where should we start?',
-        heroSub: 'Powered by Nix 4.1. Chat, generate code in Canvas, or create images — Nix 4.1 chooses the right tool automatically.',
-        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload File',
-        canvasTool: 'Canvas Tool', imageTool: 'Image Tool', limitTitle: 'Daily Limit Reached', languageLabel: 'Language'
+        heroSub: 'Powered by Nix 5 & Nix 4.1. Build full HTML websites, studio-grade Canvas images, and 60fps looping MP4 motion graphics.',
+        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload Image / File',
+        canvasTool: 'Canvas Tool', imageTool: 'Image Tool', videoTool: 'Generate Video', limitTitle: 'Nix 4.1 Credits Finished', languageLabel: 'Language'
       },
       ar: {
         newChat: 'محادثة جديدة', images: 'الصور', canvasStudio: 'استوديو كانفاس', memoryVault: 'خزنة الذاكرة',
         settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرسائل اليومية',
         dailyImages: 'الصور اليومية', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
         heroTitle: 'من أين نبدأ؟',
-        heroSub: 'مدعوم بنموذج Nix 4.1. دردش، اكتب الأكواد في كانفاس، أو أنشئ الصور تلقائياً.',
-        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع ملف',
-        canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', limitTitle: 'تم الوصول للحد اليومي', languageLabel: 'اللغة'
+        heroSub: 'مدعوم بنموذج Nix 5 و Nix 4.1. أنشئ مواقع HTML كاملة وصور كانفاس احترافية وفيديوهات MP4 بتردد 60 إطاراً.',
+        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع صورة / ملف',
+        canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', videoTool: 'إنشاء فيديو', limitTitle: 'انتهت نقاط Nix 4.1', languageLabel: 'اللغة'
       },
       es: {
         newChat: 'Nuevo Chat', images: 'Imágenes', canvasStudio: 'Estudio Canvas', memoryVault: 'Memoria',
         settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Mensajes diarios',
         dailyImages: 'Imágenes diarias', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
         heroTitle: '¿Por dónde empezamos?',
-        heroSub: 'Impulsado por Nix 4.1. Chatea, genera código en Canvas o crea imágenes automáticamente.',
-        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir archivo',
-        canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', limitTitle: 'Límite diario alcanzado', languageLabel: 'Idioma'
+        heroSub: 'Impulsado por Nix 5 y Nix 4.1. Crea sitios HTML completos, imágenes Canvas HD y videos MP4 a 60fps.',
+        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir imagen / archivo',
+        canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', videoTool: 'Generar Video', limitTitle: 'Créditos de Nix 4.1 agotados', languageLabel: 'Idioma'
       },
       fr: {
         newChat: 'Nouveau Chat', images: 'Images', canvasStudio: 'Studio Canvas', memoryVault: 'Mémoire',
         settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Messages quotidiens',
         dailyImages: 'Images quotidiennes', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
         heroTitle: 'Par où commençons-nous ?',
-        heroSub: 'Propulsé par Nix 4.1. Discutez, générez du code dans Canvas ou créez des images.',
-        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer un fichier',
-        canvasTool: 'Outil Canvas', imageTool: 'Outil Image', limitTitle: 'Limite quotidienne atteinte', languageLabel: 'Langue'
+        heroSub: 'Propulsé par Nix 5 et Nix 4.1. Créez des sites HTML, des images Canvas HD et des vidéos MP4 à 60fps.',
+        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer image / fichier',
+        canvasTool: 'Outil Canvas', imageTool: 'Outil Image', videoTool: 'Générer Vidéo', limitTitle: 'Crédits Nix 4.1 épuisés', languageLabel: 'Langue'
       }
     };
 
@@ -591,15 +1025,33 @@
       messages: [],
       memories: [],
       usage: { messages_used: 0, images_used: 0, last_reset_at: new Date().toISOString() },
+      nix5Usage: { messages_used: 0, last_reset_at: new Date().toISOString() },
+      nix5ConversationIds: {},
       attachments: [],
+      uploadedAssets: [],
+      uploadedImagesMap: {},
+      artifactStore: {},
       forcedTool: 'auto',
       puterAuthorized: false,
       model: 'Nix 4.1',
       lang: 'en',
       sidebarOpenDesktop: true,
       readOnlyShared: false,
-      canvasCode: '<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0a0612;color:#fff;display:grid;place-items:center;height:100vh;margin:0">\n  <h2 style="color:#00f5d4">Nixoora Canvas Ready</h2>\n</body>\n</html>',
+      canvasCode: '<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0a0612;color:#fff;display:grid;place-items:center;height:100vh;margin:0">\n  <h2 style="color:#00f5d4">Nixoora Artifact Studio Ready</h2>\n</body>\n</html>',
       canvasLang: 'html',
+      canvasExportFormat: 'html',
+      canvasMode: 'html',
+      canvasFullscreen: false,
+      canvasVersions: [],
+      canvasVersionIndex: -1,
+      motionCompiledFn: null,
+      motionPlaying: true,
+      motionDuration: 4.0,
+      motionCurrentTime: 0,
+      motionLastTs: null,
+      motionAspect: '16:9',
+      motionRecording: false,
+      motionRafId: null,
       editingMessageId: null,
       isGenerating: false,
       isGeneratingImage: false,
@@ -613,7 +1065,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3400);
     }
 
     function escapeHtml(str) {
@@ -634,7 +1086,7 @@
         const key = el.dataset.i18n;
         if (dict[key]) el.textContent = dict[key];
       });
-      document.getElementById('promptInput').placeholder = state.model === 'Para' ? 'Ask Para (Agentic) anything...' : dict.placeholder;
+      setModel(state.model, false);
       document.getElementById('languageSelect').value = state.lang;
       try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
     }
@@ -645,7 +1097,7 @@
       const savedLang = localStorage.getItem('nixoora_lang');
       if (savedLang) state.lang = savedLang;
       const savedModel = localStorage.getItem('nixoora_model');
-      if (savedModel === 'Para' || savedModel === 'Nix 4.1') state.model = savedModel;
+      if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1' || savedModel === 'Nix 4 Lite') state.model = savedModel;
     } catch (e) {}
 
     function saveDraft(text) {
@@ -660,22 +1112,429 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function setModel(model) {
-      state.model = model === 'Para' ? 'Para' : 'Nix 4.1';
+    function setModel(model, animateSwitch = true) {
+      const prevModel = state.model;
+      if (model === 'Nix 5' || model === 'Nix 4 Lite') state.model = model;
+      else state.model = 'Nix 4.1';
       try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
+
+      const isNix5 = state.model === 'Nix 5';
+      document.body.classList.toggle('nix5-mode', isNix5);
+      document.getElementById('nix5HeroBadge').classList.toggle('hidden', !isNix5);
+
+      if (animateSwitch && isNix5 && prevModel !== 'Nix 5') {
+        const overlay = document.getElementById('nix5TransitionOverlay');
+        overlay.classList.remove('hidden', 'nix5-sweep-active');
+        void overlay.offsetWidth;
+        overlay.classList.add('nix5-sweep-active');
+        setTimeout(() => overlay.classList.add('hidden'), 760);
+      }
+
       const sel = document.getElementById('modelSelect');
       if (sel) sel.value = state.model;
       const dot = document.getElementById('modelDot');
-      if (dot) dot.className = state.model === 'Para' ? 'w-2 h-2 rounded-full bg-purple-500' : 'w-2 h-2 rounded-full bg-[#00f5d4]';
+      if (dot) {
+        dot.className = isNix5
+          ? 'w-2 h-2 rounded-full bg-[#00f5d4] animate-ping'
+          : state.model === 'Nix 4 Lite'
+            ? 'w-2 h-2 rounded-full bg-amber-400'
+            : 'w-2 h-2 rounded-full bg-[#00f5d4]';
+      }
       const lbl = document.getElementById('sidebarModelLabel');
-      if (lbl) lbl.textContent = state.model === 'Para' ? 'Para · Agentic' : 'Nix 4.1';
+      if (lbl) lbl.textContent = isNix5 ? 'Nix 5 · Studio' : state.model === 'Nix 4 Lite' ? 'Nix 4 Lite · Puter' : 'Nix 4.1';
+      const badge = document.getElementById('sidebarBrandBadge');
+      if (badge) badge.textContent = state.model;
       const inp = document.getElementById('promptInput');
-      if (inp) inp.placeholder = state.model === 'Para' ? 'Ask Para (Agentic) anything...' : (I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...');
+      if (inp) {
+        if (isNix5) inp.placeholder = 'Ask Nix 5 to build HTML websites, HD Canvas images, or 60fps MP4 videos...';
+        else if (state.model === 'Nix 4 Lite') inp.placeholder = 'Ask Nix 4 Lite (Puter.js) anything...';
+        else inp.placeholder = I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...';
+      }
+    }
+
+    function resolveAssetPlaceholders(rawCode) {
+      let out = String(rawCode || '');
+      state.uploadedAssets.forEach((asset, idx) => {
+        if (!asset.dataUrl) return;
+        out = out.split(`{{ASSET_${idx}}}`).join(asset.dataUrl);
+        if (asset.name) {
+          out = out.split(`assets/${asset.name}`).join(asset.dataUrl);
+          out = out.split(`"./${asset.name}"`).join(`"${asset.dataUrl}"`);
+          out = out.split(`'${asset.name}'`).join(`'${asset.dataUrl}'`);
+          out = out.split(`"${asset.name}"`).join(`"${asset.dataUrl}"`);
+        }
+      });
+      return out;
+    }
+
+    function compileMotionScript(codeStr) {
+      try {
+        let body = String(codeStr || '').trim();
+        const fnWrapperMatch = body.match(/^(?:export\s+)?function\s+renderFrame\s*\([^)]*\)\s*\{([\s\S]*)\}\s*$/);
+        if (fnWrapperMatch) body = fnWrapperMatch[1];
+
+        const fullBody = ENGINE_PRELUDE + '\n{\n' + body + '\n}';
+        const fn = new Function('ctx', 'w', 'h', 't', 'assets', 'elapsed', 'duration', fullBody);
+
+        const testCanvas = document.createElement('canvas');
+        testCanvas.width = 64;
+        testCanvas.height = 64;
+        const testCtx = testCanvas.getContext('2d');
+        testCtx.fillStyle = '#0D0B14';
+        testCtx.fillRect(0, 0, 64, 64);
+        fn(testCtx, 64, 64, 0.25, state.uploadedImagesMap || {}, 1.0, 4.0);
+        testCtx.fillStyle = '#0D0B14';
+        testCtx.fillRect(0, 0, 64, 64);
+        fn(testCtx, 64, 64, 0.5, state.uploadedImagesMap || {}, 2.0, 4.0);
+
+        const imgData = testCtx.getImageData(0, 0, 64, 64).data;
+        let hasVisiblePixels = false;
+        for (let i = 0; i < imgData.length; i += 16) {
+          if (imgData[i + 3] > 10 && (imgData[i] > 5 || imgData[i + 1] > 5 || imgData[i + 2] > 5)) {
+            hasVisiblePixels = true;
+            break;
+          }
+        }
+        if (!hasVisiblePixels) throw new Error('Canvas rendered a blank/black frame.');
+        return { fn, error: null };
+      } catch (err) {
+        return { fn: null, error: err.message };
+      }
+    }
+
+    function renderMotionAtProgress(fn, ctx, width, height, progress, durationSec = state.motionDuration || 4.0) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#0D0B14';
+      ctx.fillRect(0, 0, width, height);
+      if (fn) {
+        try {
+          const durVal = Number(durationSec) > 0 ? Number(durationSec) : 4.0;
+          fn(ctx, width, height, progress, state.uploadedImagesMap, progress * durVal, durVal);
+        } catch (err) {
+          ctx.fillStyle = '#191514';
+          ctx.fillRect(0, 0, width, height);
+          ctx.fillStyle = '#F87171';
+          ctx.font = '600 18px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Render Error: ' + err.message, width / 2, height / 2);
+        }
+      }
+      ctx.restore();
+    }
+
+    function resizeMotionCanvas() {
+      const canvas = document.getElementById('motionCanvas');
+      const box = document.getElementById('motionAspectBox');
+      if (state.motionAspect === '16:9') {
+        canvas.width = 1280; canvas.height = 720;
+        box.style.aspectRatio = '16 / 9'; box.style.maxWidth = '780px';
+      } else if (state.motionAspect === '1:1') {
+        canvas.width = 1080; canvas.height = 1080;
+        box.style.aspectRatio = '1 / 1'; box.style.maxWidth = '500px';
+      } else {
+        canvas.width = 720; canvas.height = 1280;
+        box.style.aspectRatio = '9 / 16'; box.style.maxWidth = '320px';
+      }
+    }
+
+    function startMotionLoop() {
+      if (state.motionRafId) cancelAnimationFrame(state.motionRafId);
+      const tick = (ts) => {
+        if (state.canvasMode !== 'motion') {
+          state.motionRafId = null;
+          return;
+        }
+        if (!state.motionLastTs) state.motionLastTs = ts;
+        const dt = (ts - state.motionLastTs) / 1000;
+        state.motionLastTs = ts;
+
+        if (state.motionPlaying && !state.motionRecording) {
+          state.motionCurrentTime = (state.motionCurrentTime + dt) % state.motionDuration;
+          const norm = state.motionDuration > 0 ? state.motionCurrentTime / state.motionDuration : 0;
+          document.getElementById('motionScrubber').value = Math.round(norm * 1000);
+          document.getElementById('motionTimeCurrent').textContent = state.motionCurrentTime.toFixed(2) + 's';
+        }
+
+        const canvas = document.getElementById('motionCanvas');
+        const ctx = canvas.getContext('2d');
+        const progress = state.motionDuration > 0 ? state.motionCurrentTime / state.motionDuration : 0;
+        renderMotionAtProgress(state.motionCompiledFn, ctx, canvas.width, canvas.height, progress);
+
+        state.motionRafId = requestAnimationFrame(tick);
+      };
+      state.motionRafId = requestAnimationFrame(tick);
+    }
+
+    async function exportMotionToMP4(fn, durationSec = 4.0) {
+      if (state.motionRecording) return;
+      const canvas = document.getElementById('motionCanvas');
+      const ctx = canvas.getContext('2d');
+      const overlay = document.getElementById('motionRecordingOverlay');
+      const statusText = document.getElementById('motionRecordingStatus');
+
+      const mimeCandidates = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+      const selectedMime = mimeCandidates.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || '';
+      if (!selectedMime || typeof canvas.captureStream !== 'function') {
+        showToast('Video recording is not supported in this browser.');
+        return;
+      }
+
+      state.motionRecording = true;
+      overlay.classList.remove('hidden');
+
+      try {
+        const stream = canvas.captureStream(60);
+        const recorder = new MediaRecorder(stream, { mimeType: selectedMime, videoBitsPerSecond: 10_000_000 });
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+        const ext = selectedMime.includes('mp4') ? 'mp4' : 'webm';
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: selectedMime });
+          triggerDownload(URL.createObjectURL(blob), `nix5-motion-${Date.now()}.${ext}`);
+          state.motionRecording = false;
+          overlay.classList.add('hidden');
+          showToast(`Exported ${durationSec}s 60fps ${ext.toUpperCase()}!`);
+        };
+
+        const totalMs = durationSec * 1000;
+        const startTime = performance.now();
+        recorder.start();
+
+        function stepRecord(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / totalMs);
+          renderMotionAtProgress(fn, ctx, canvas.width, canvas.height, progress, durationSec);
+          statusText.textContent = `Rendering ${ext.toUpperCase()} Loop... ${Math.round(progress * 100)}%`;
+          if (progress < 1) requestAnimationFrame(stepRecord);
+          else setTimeout(() => recorder.stop(), 80);
+        }
+        requestAnimationFrame(stepRecord);
+      } catch (err) {
+        state.motionRecording = false;
+        overlay.classList.add('hidden');
+        showToast(err.message || 'Video export failed.');
+      }
+    }
+
+    function exportMotionToPNG(fn) {
+      const canvas = document.createElement('canvas');
+      const src = document.getElementById('motionCanvas');
+      canvas.width = src.width || 1280;
+      canvas.height = src.height || 720;
+      const ctx = canvas.getContext('2d');
+      const targetProgress = (state.canvasExportFormat === 'png' || state.motionCurrentTime <= 0.05)
+        ? 0.5
+        : (state.motionDuration > 0 ? state.motionCurrentTime / state.motionDuration : 0.5);
+      renderMotionAtProgress(fn, ctx, canvas.width, canvas.height, targetProgress);
+      triggerDownload(canvas.toDataURL('image/png'), `nix5-image-${Date.now()}.png`);
+      showToast('Exported HD PNG!');
+    }
+
+    function detectExportFormat(text, lang = 'html') {
+      const m = String(text || '').match(/\[EXPORT_FORMAT:(png|mp4|webm|zip|html|svg)\]/i);
+      if (m) return m[1].toLowerCase();
+      if (['javascript', 'js', 'motion'].includes(lang.toLowerCase())) return 'mp4';
+      return lang.toLowerCase() === 'svg' ? 'svg' : 'html';
+    }
+
+    function buildStandaloneMotionHtml(rawCode, title = 'Nix 5 Motion Graphic', duration = 4.0) {
+      return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(title)}</title>
+<style>body{margin:0;background:#09090B;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}canvas{max-width:100%;max-height:100%}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const duration = ${Number(duration) || 4.0};
+function renderFrame(ctx, w, h, t, assets, elapsed, duration) {
+${ENGINE_PRELUDE}
+${rawCode}
+}
+function loop(ts) {
+  const elapsed = (ts / 1000) % duration;
+  const t = elapsed / duration;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#0D0B14';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  renderFrame(ctx, canvas.width, canvas.height, t, {}, elapsed, duration);
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+<\/script>
+</body>
+</html>`;
+    }
+
+    async function runSmartExport(format, iframeEl, rawCode, lang = 'html', compiledFn = null) {
+      const fmt = (format || 'html').toLowerCase();
+      const isJsMotion = ['javascript', 'js', 'motion'].includes(lang.toLowerCase()) || Boolean(compiledFn);
+
+      if (isJsMotion) {
+        const fn = compiledFn || compileMotionScript(rawCode).fn;
+        if (!fn) { showToast('Cannot export: render script has errors.'); return; }
+        if (fmt === 'png') {
+          exportMotionToPNG(fn);
+          return;
+        }
+        if (fmt === 'mp4' || fmt === 'webm') {
+          if (state.canvasMode !== 'motion') openCanvasWithCode(rawCode, lang, fmt);
+          await exportMotionToMP4(fn, state.motionDuration);
+          return;
+        }
+        if (fmt === 'html') {
+          const standalone = buildStandaloneMotionHtml(rawCode, 'Nix 5 Motion', state.motionDuration);
+          triggerDownload(URL.createObjectURL(new Blob([standalone], { type: 'text/html' })), `nix5-motion-${Date.now()}.html`);
+          showToast('Exported standalone 60fps HTML!');
+          return;
+        }
+        if (fmt === 'zip') {
+          const standalone = buildStandaloneMotionHtml(rawCode, 'Nix 5 Motion', state.motionDuration);
+          await exportFullProjectZip(standalone, 'html');
+          return;
+        }
+      }
+
+      if (fmt === 'png') {
+        await exportIframeAsPng(iframeEl, `nix5-artifact-${Date.now()}.png`);
+      } else if (fmt === 'mp4') {
+        await exportIframeAsVideo(iframeEl, `nix5-motion-${Date.now()}`);
+      } else if (fmt === 'zip') {
+        await exportFullProjectZip(rawCode, lang);
+      } else {
+        const blob = new Blob([rawCode], { type: 'text/html' });
+        triggerDownload(URL.createObjectURL(blob), extForLang(lang));
+        showToast(`Exported ${extForLang(lang)}!`);
+      }
+    }
+
+    async function exportIframeAsPng(iframeEl, filename = 'nix5-artifact.png') {
+      try {
+        showToast('Rendering PNG artifact...');
+        const doc = iframeEl.contentDocument || iframeEl.contentWindow?.document;
+        if (!doc) throw new Error('Cannot access artifact frame');
+        const canvasInFrame = doc.querySelector('canvas');
+        if (canvasInFrame && canvasInFrame.width > 0 && canvasInFrame.height > 0) {
+          triggerDownload(canvasInFrame.toDataURL('image/png'), filename);
+          showToast('Exported PNG from Canvas!');
+          return;
+        }
+        if (typeof window.html2canvas === 'function') {
+          const target = doc.body || doc.documentElement;
+          const rendered = await window.html2canvas(target, { backgroundColor: null, useCORS: true, allowTaint: true, scale: 2 });
+          triggerDownload(rendered.toDataURL('image/png'), filename);
+          showToast('Exported HTML artifact as PNG!');
+          return;
+        }
+        throw new Error('PNG exporter unavailable');
+      } catch (e) {
+        showToast(e.message || 'PNG export failed.');
+      }
+    }
+
+    async function exportIframeAsVideo(iframeEl, filenameBase = 'nix5-motion') {
+      try {
+        const doc = iframeEl.contentDocument || iframeEl.contentWindow?.document;
+        if (!doc) throw new Error('Cannot access artifact frame');
+        const canvasInFrame = doc.querySelector('canvas');
+        let streamCanvas = canvasInFrame;
+        let stopHtmlCapture = false;
+
+        if (!streamCanvas) {
+          if (typeof window.html2canvas !== 'function') throw new Error('Video exporter requires Canvas or html2canvas');
+          streamCanvas = document.createElement('canvas');
+          streamCanvas.width = Math.min(960, iframeEl.clientWidth || 720);
+          streamCanvas.height = Math.min(600, iframeEl.clientHeight || 480);
+        }
+        if (typeof streamCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+          throw new Error('Video recording is not supported in this browser.');
+        }
+
+        const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+          ? 'video/mp4'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+        const stream = streamCanvas.captureStream(30);
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, { mimeType });
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+        showToast(`Recording 4s motion video (${ext.toUpperCase()})...`);
+        recorder.start(100);
+
+        if (!canvasInFrame) {
+          const ctx = streamCanvas.getContext('2d');
+          const loop = async () => {
+            while (!stopHtmlCapture) {
+              try {
+                const snap = await window.html2canvas(doc.body, { backgroundColor: '#06050a', useCORS: true, allowTaint: true, scale: 1 });
+                ctx.clearRect(0, 0, streamCanvas.width, streamCanvas.height);
+                ctx.drawImage(snap, 0, 0, streamCanvas.width, streamCanvas.height);
+              } catch (err) {}
+              await new Promise((r) => setTimeout(r, 120));
+            }
+          };
+          loop();
+        }
+
+        await new Promise((r) => setTimeout(r, 4000));
+        stopHtmlCapture = true;
+        await new Promise((resolve) => { recorder.onstop = resolve; recorder.stop(); });
+        const blob = new Blob(chunks, { type: mimeType });
+        triggerDownload(URL.createObjectURL(blob), `${filenameBase}.${ext}`);
+        showToast(`Motion video exported (${ext.toUpperCase()})!`);
+      } catch (e) {
+        showToast(e.message || 'Video export failed.');
+      }
+    }
+
+    async function exportFullProjectZip(rawCode, lang = 'html') {
+      try {
+        if (typeof window.JSZip !== 'function') throw new Error('JSZip is still loading.');
+        const zip = new window.JSZip();
+        let htmlCode = String(rawCode || '');
+
+        state.uploadedAssets.forEach((asset, idx) => {
+          if (!asset.dataUrl) return;
+          const safeName = asset.name || `asset_${idx}.png`;
+          const base64 = asset.dataUrl.split(',')[1];
+          if (base64) zip.file(`assets/${safeName}`, base64, { base64: true });
+          htmlCode = htmlCode.split(`{{ASSET_${idx}}}`).join(`assets/${safeName}`);
+        });
+
+        zip.file(lang.toLowerCase() === 'html' ? 'index.html' : extForLang(lang), htmlCode);
+        zip.file('README.md', '# Nix 5 Generated Project\n\nOpen `index.html` in any browser to run this project.\n');
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(URL.createObjectURL(blob), 'nix5-project.zip');
+        showToast('Full project exported as nix5-project.zip!');
+      } catch (e) {
+        showToast(e.message || 'ZIP export failed.');
+      }
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
     async function initApp() {
       applyLanguage(state.lang);
-      setModel(state.model);
+      setModel(state.model, false);
       if (window.lucide) lucide.createIcons();
       const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
 
@@ -717,7 +1576,7 @@
           state.user = data.session.user;
           document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
           document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
-          await Promise.all([loadUsage(), loadChats(), loadMemories()]);
+          await Promise.all([loadUsage(), loadNix5Usage(), loadChats(), loadMemories()]);
           if (directChatId) {
             await openDirectChat(directChatId);
           }
@@ -761,13 +1620,15 @@
     function updatePuterStatus() {
       const statusEl = document.getElementById('puterStatusText');
       const linked = state.puterAuthorized || (window.puter && window.puter.auth && window.puter.auth.isSignedIn());
-      statusEl.textContent = linked ? 'Puter linked & ready' : 'Unlocks automatically when daily limit finishes';
+      statusEl.textContent = linked ? 'Puter linked & Nix 4 Lite ready' : 'Unlocks Nix 4 Lite automatically when Nix 4.1 credits finish';
     }
 
     function loadLocalFallback() {
       try {
         const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
         if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) state.usage = u;
+        const u5 = JSON.parse(localStorage.getItem('nix5_usage_local') || 'null');
+        if (u5 && (Date.now() - new Date(u5.last_reset_at).getTime()) < 86400000) state.nix5Usage = u5;
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
       } catch (e) {}
@@ -776,6 +1637,7 @@
     function saveLocalFallback() {
       try {
         localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
+        localStorage.setItem('nix5_usage_local', JSON.stringify(state.nix5Usage));
         localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
         localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
       } catch (e) {}
@@ -785,6 +1647,12 @@
       if (state.previewMode || !sb) return;
       const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
       if (!error && data) state.usage = data;
+    }
+
+    async function loadNix5Usage() {
+      if (state.previewMode || !sb) return;
+      const { data, error } = await sb.rpc('nix5_get_or_reset_usage');
+      if (!error && data) state.nix5Usage = data;
     }
 
     async function incrementUsage(type) {
@@ -801,6 +1669,23 @@
         messages_used: state.usage.messages_used,
         images_used: state.usage.images_used,
         last_reset_at: state.usage.last_reset_at,
+        updated_at: new Date().toISOString()
+      });
+      renderQuota();
+    }
+
+    async function incrementNix5Usage() {
+      state.nix5Usage.messages_used = (state.nix5Usage.messages_used || 0) + 1;
+
+      if (state.previewMode || !sb || !state.user) {
+        saveLocalFallback();
+        renderQuota();
+        return;
+      }
+      await sb.from('nix5_usage').upsert({
+        user_id: state.user.id,
+        messages_used: state.nix5Usage.messages_used,
+        last_reset_at: state.nix5Usage.last_reset_at,
         updated_at: new Date().toISOString()
       });
       renderQuota();
@@ -911,12 +1796,17 @@
       const showShare = Boolean(state.activeChatId && state.messages.length > 0 && !state.readOnlyShared);
       shareBtn.classList.toggle('hidden', !showShare);
       shareBtn.classList.toggle('inline-flex', showShare);
+      const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
+      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode === 'motion');
       if (window.lucide) lucide.createIcons();
     }
 
     function renderQuota() {
+      const m5 = state.nix5Usage.messages_used || 0;
       const m = state.usage.messages_used || 0;
       const im = state.usage.images_used || 0;
+      document.getElementById('nix5QuotaText').textContent = `${m5} / ${NIX5_DAILY_LIMIT}`;
+      document.getElementById('nix5QuotaBar').style.width = `${Math.min(100, (m5 / NIX5_DAILY_LIMIT) * 100)}%`;
       document.getElementById('msgQuotaText').textContent = `${m} / ${DAILY_MSG_LIMIT}`;
       document.getElementById('msgQuotaBar').style.width = `${Math.min(100, (m / DAILY_MSG_LIMIT) * 100)}%`;
       document.getElementById('imgQuotaText').textContent = `${im} / ${DAILY_IMG_LIMIT}`;
@@ -953,7 +1843,7 @@
     }
 
     function extForLang(lang) {
-      const map = { html: 'index.html', javascript: 'script.js', js: 'script.js', css: 'styles.css', python: 'main.py', py: 'main.py', json: 'data.json', sql: 'schema.sql' };
+      const map = { html: 'index.html', javascript: 'renderFrame.js', js: 'renderFrame.js', css: 'styles.css', python: 'main.py', py: 'main.py', json: 'data.json', sql: 'schema.sql', svg: 'graphic.svg' };
       return map[lang.toLowerCase()] || `canvas.${lang || 'txt'}`;
     }
 
@@ -970,15 +1860,23 @@
       const quizBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
+      const thinkBlocks = [];
+      const detectedFmt = detectExportFormat(text, 'html');
 
       let working = String(text)
+        .replace(/<think>([\s\S]*?)<\/think>/gi, (_, inner) => {
+          const idx = thinkBlocks.length;
+          thinkBlocks.push(inner.trim());
+          return `@@THINK_${idx}@@\n`;
+        })
+        .replace(/\[(?:EXPORT_FORMAT:(?:png|mp4|webm|zip|html|svg)|VIDEO_DURATION:\d+(?:\.\d+)?)\]/gi, '')
         .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
           return `@@SMARTUI_${idx}@@`;
         });
 
-      if (state.forcedTool !== 'canvas' && !/\b(code|canvas|script|html file|source)\b/i.test(state.lastUserPrompt || '')) {
+      if (state.model !== 'Nix 5' && state.forcedTool !== 'canvas' && !/\b(code|canvas|script|html file|source|artifact|project)\b/i.test(state.lastUserPrompt || '')) {
         working = working.replace(/```html\s*\n([\s\S]*?)```/gi, (_, inner) => {
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
@@ -1023,9 +1921,9 @@
           return `@@WIKI_${idx}@@`;
         });
 
-      let html = escapeHtml(working);
+      let html = escapeHtml(working.trim());
       const codeBlocks = [];
-      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      html = html.replace(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
         const safeLang = lang || 'text';
         codeBlocks.push({ lang: safeLang, raw: code });
@@ -1035,6 +1933,13 @@
       html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
       html = html.replace(/\n/g, '<br>');
+
+      thinkBlocks.forEach((tText, idx) => {
+        const thinkHtml = tText
+          ? `<details class="my-2 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3 py-2 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span>🧠</span><span>Agent Thinking</span></summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-60 overflow-y-auto">${escapeHtml(tText)}</div></details>`
+          : '';
+        html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
+      });
 
       smartBlocks.forEach((sHtml, idx) => {
         html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
@@ -1095,7 +2000,7 @@
               </div>
               ${qs}
               <button type="button" data-quiz-key="${quizKey}" data-qcount="${(qObj.questions || []).length}" class="send-quiz-btn w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">
-                Send My Answers to Nix 4.1
+                Send My Answers to Nixoora
               </button>
             </div>
           `;
@@ -1116,21 +2021,45 @@
 
       codeBlocks.forEach((blk, idx) => {
         const decoded = blk.raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        const resolved = resolveAssetPlaceholders(decoded);
         const filename = extForLang(blk.lang);
+        const artifactId = `${msgId}_art_${idx}`;
+        const lowerLang = blk.lang.toLowerCase();
+        const isJsMotion = ['javascript', 'js', 'motion'].includes(lowerLang);
+        const exportFmt = detectedFmt || (isJsMotion ? 'mp4' : (lowerLang === 'svg' ? 'png' : 'html'));
+
+        let compiled = null;
+        if (isJsMotion) {
+          compiled = compileMotionScript(decoded).fn;
+        }
+
+        state.artifactStore[artifactId] = { code: resolved, rawCode: decoded, lang: blk.lang, exportFormat: exportFmt, compiledFn: compiled };
+        const isHtmlArtifact = ['html', 'svg'].includes(lowerLang);
+
         const blockHtml = `
-          <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/40 bg-[#0b0813] shadow-lg">
-            <div class="code-file-header flex items-center justify-between px-3.5 py-2.5 bg-[#151024] text-xs text-slate-200 border-b border-purple-500/25 cursor-pointer select-none hover:bg-[#1c1530] transition" title="Tap to collapse/expand code">
+          <div class="nix5-artifact-card my-3 rounded-2xl overflow-hidden border border-purple-400/35 dark:border-[#00f5d4]/35 bg-[#080a18] shadow-xl">
+            <div class="code-file-header flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#10142b] text-xs text-slate-200 border-b border-[#00f5d4]/20 cursor-pointer select-none hover:bg-[#171c3a] transition" title="Tap to toggle code">
               <div class="flex items-center gap-2 min-w-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></svg>
+                <span class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
                 <span class="font-mono font-semibold truncate">${escapeHtml(filename)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-[#00f5d4] font-mono">${escapeHtml(blk.lang)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-[#00f5d4] font-mono">Artifact · ${escapeHtml(exportFmt.toUpperCase())}</span>
               </div>
-              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" class="art-smart-export-btn px-2.5 py-1 rounded-lg bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-[#00f5d4] text-[11px] font-semibold transition" data-art-id="${artifactId}">Export ${escapeHtml(exportFmt.toUpperCase())}</button>
                 <button type="button" class="copy-code-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
-                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-code="${escapeHtml(decoded)}">Preview</button>
+                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 hover:opacity-95 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
               </div>
             </div>
-            <div class="code-file-body">
+            ${isJsMotion && compiled ? `
+              <div class="bg-[#0D0B14] border-b border-[#00f5d4]/15 flex items-center justify-center p-2">
+                <canvas id="inline-canvas-${artifactId}" width="640" height="360" class="w-full max-w-full rounded-lg block" data-art-id="${artifactId}"></canvas>
+              </div>
+            ` : isHtmlArtifact ? `
+              <div class="bg-white border-b border-[#00f5d4]/15">
+                <iframe id="frame-${artifactId}" class="w-full h-72 border-0" sandbox="allow-scripts allow-forms allow-same-origin" srcdoc="${escapeHtml(resolved)}"></iframe>
+              </div>
+            ` : ''}
+            <div class="code-file-body ${(isHtmlArtifact || (isJsMotion && compiled)) ? 'hidden' : ''}">
               <pre><code>${blk.raw}</code></pre>
             </div>
           </div>
@@ -1162,9 +2091,15 @@
         const fb = state.feedback[m.id];
 
         if (isUser) {
+          const imgAtts = (m.attachments || []).filter((a) => a.dataUrl);
           return `
             <div class="flex justify-end group">
               <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
+                ${imgAtts.length > 0 ? `
+                  <div class="flex flex-wrap gap-2 mb-2">
+                    ${imgAtts.map((a) => `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-24 h-24 object-cover rounded-xl border border-white/25" />`).join('')}
+                  </div>
+                ` : ''}
                 ${isEditing ? `
                   <textarea id="editBox-${m.id}" rows="3" class="w-full bg-black/25 text-white rounded-xl p-2 text-sm focus:outline-none border border-[#00f5d4]">${escapeHtml(m.content)}</textarea>
                   <div class="flex justify-end gap-2 mt-2">
@@ -1189,7 +2124,7 @@
 
         return `
           <div class="flex items-start gap-3">
-            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
+            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
             <div class="flex-1 min-w-0">
@@ -1244,17 +2179,10 @@
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/40 space-y-2.5 shadow-xl">
               <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#160e29] via-purple-900/45 to-[#082428] border border-purple-500/35 flex flex-col items-center justify-center gap-3">
-                <div class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#00f5d4] rounded-tl"></div>
-                <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#00f5d4] rounded-tr"></div>
-                <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-purple-400 rounded-bl"></div>
-                <div class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-purple-400 rounded-br"></div>
                 <div class="w-12 h-12 rounded-2xl bg-purple-600/30 border border-[#00f5d4]/40 flex items-center justify-center animate-pulse">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                 </div>
                 <div class="text-xs font-semibold text-[#00f5d4] tracking-wide animate-pulse">Generating image...</div>
-                <div class="w-36 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div class="h-full w-2/3 bg-gradient-to-r from-purple-500 to-[#00f5d4] animate-pulse rounded-full"></div>
-                </div>
               </div>
             </div>
           </div>
@@ -1262,11 +2190,11 @@
       } else if (state.isGenerating) {
         html += `
           <div class="flex items-start gap-3">
-            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
+            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-[#00f5d4]">
-              <span>${state.model === 'Para' ? 'Para (Agentic) is working...' : 'Nix 4.1 is thinking'}</span>
+              <span>${state.model} is crafting</span>
               <span class="flex items-center gap-1">
                 <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-500"></span>
                 <span class="think-dot w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span>
@@ -1279,13 +2207,31 @@
 
       container.innerHTML = html;
 
+      // Render & animate inline motion canvases
+      container.querySelectorAll('canvas[id^="inline-canvas-"]').forEach((cvs) => {
+        const art = state.artifactStore[cvs.dataset.artId];
+        if (!art || !art.compiledFn) return;
+        const ctx = cvs.getContext('2d');
+        if (art.exportFormat === 'png') {
+          renderMotionAtProgress(art.compiledFn, ctx, cvs.width, cvs.height, 0.5);
+        } else {
+          const stepInline = (ts) => {
+            if (!document.body.contains(cvs)) return;
+            const prog = ((ts / 1000) % state.motionDuration) / state.motionDuration;
+            renderMotionAtProgress(art.compiledFn, ctx, cvs.width, cvs.height, prog);
+            requestAnimationFrame(stepInline);
+          };
+          requestAnimationFrame(stepInline);
+        }
+      });
+
       container.querySelectorAll('.edit-msg-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = btn.dataset.msgId; renderMessages(); }));
       container.querySelectorAll('.cancel-edit-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = null; renderMessages(); }));
       container.querySelectorAll('.save-edit-btn').forEach((btn) => btn.addEventListener('click', () => handleSaveEdit(btn.dataset.msgId)));
 
       container.querySelectorAll('.code-file-header').forEach((hdr) => {
         hdr.addEventListener('click', () => {
-          const body = hdr.nextElementSibling;
+          const body = hdr.parentElement?.querySelector('.code-file-body');
           if (body) body.classList.toggle('hidden');
         });
       });
@@ -1293,7 +2239,17 @@
         btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {} showToast('Code copied!'); });
       });
       container.querySelectorAll('.open-canvas-btn').forEach((btn) => {
-        btn.addEventListener('click', () => openCanvasWithCode(btn.dataset.code, btn.dataset.lang));
+        btn.addEventListener('click', () => {
+          const art = state.artifactStore[btn.dataset.artId];
+          if (art) openCanvasWithCode(art.code, art.lang, art.exportFormat);
+        });
+      });
+      container.querySelectorAll('.art-smart-export-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const art = state.artifactStore[btn.dataset.artId];
+          const frame = document.getElementById(`frame-${btn.dataset.artId}`);
+          if (art) runSmartExport(art.exportFormat, frame || document.getElementById('canvasPreviewFrame'), art.rawCode || art.code, art.lang, art.compiledFn);
+        });
       });
 
       container.querySelectorAll('.msg-copy-btn').forEach((btn) => {
@@ -1311,7 +2267,7 @@
         btn.addEventListener('click', async () => {
           const m = state.messages.find((x) => x.id === btn.dataset.msgId);
           if (!m) return;
-          if (navigator.share) { try { await navigator.share({ title: 'Nixoora Nix 4.1', text: m.content }); return; } catch (e) {} }
+          if (navigator.share) { try { await navigator.share({ title: 'Nixoora', text: m.content }); return; } catch (e) {} }
           try { await navigator.clipboard.writeText(m.content); } catch (e) {}
           showToast('Response copied for sharing!');
         });
@@ -1356,7 +2312,7 @@
       document.getElementById('memoryCountBadge').textContent = state.memories.length;
       const list = document.getElementById('memoryList');
       if (state.memories.length === 0) {
-        list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No saved memories yet. Nix 4.1 builds memories automatically as you chat.</div>';
+        list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No saved memories yet. Nixoora builds memories automatically as you chat.</div>';
         return;
       }
       list.innerHTML = state.memories.map((m) => `
@@ -1381,8 +2337,13 @@
       const chips = [];
       if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
+      else if (state.forcedTool === 'video') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40"><span>Generate Video Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       state.attachments.forEach((a, i) => {
-        chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+        if (a.dataUrl) {
+          chips.push(`<span class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/45"><img src="${a.dataUrl}" class="w-5 h-5 rounded-full object-cover" /><span class="truncate max-w-[120px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400">✕</button></span>`);
+        } else {
+          chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+        }
       });
       wrap.innerHTML = chips.join('');
       const clearBtn = document.getElementById('clearToolBtn');
@@ -1393,10 +2354,15 @@
     function updatePlusBadges() {
       document.getElementById('menuCanvasBadge').textContent = state.forcedTool === 'canvas' ? 'On' : 'Off';
       document.getElementById('menuImageBadge').textContent = state.forcedTool === 'image' ? 'On' : 'Off';
+      const vidBadge = document.getElementById('menuVideoBadge'); if (vidBadge) vidBadge.textContent = state.forcedTool === 'video' ? 'On' : 'Off';
     }
 
     function isLimitReached(type) {
       return type === 'image' ? state.usage.images_used >= DAILY_IMG_LIMIT : state.usage.messages_used >= DAILY_MSG_LIMIT;
+    }
+
+    function isNix5LimitReached() {
+      return (state.nix5Usage.messages_used || 0) >= NIX5_DAILY_LIMIT;
     }
 
     function openLimitModal(pendingPrompt) {
@@ -1418,16 +2384,36 @@
         return;
       }
 
-      const autoImageIntent = state.forcedTool === 'image' || rawText.toLowerCase().startsWith('/image ') || /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText);
-      const limitType = autoImageIntent ? 'image' : 'message';
-      const limitHit = isLimitReached(limitType);
+      if (state.model === 'Nix 5' && isNix5LimitReached()) {
+        setModel('Nix 4.1');
+        showToast('Nix 5 daily limit (10/10) reached. Redirected to Nix 4.1.');
+      }
 
-      if (limitHit && !state.puterAuthorized) {
+      const isNix5 = state.model === 'Nix 5';
+      const autoImageIntent = !isNix5 && (
+        state.forcedTool === 'image' ||
+        rawText.toLowerCase().startsWith('/image ') ||
+        /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText)
+      );
+      const limitType = autoImageIntent ? 'image' : 'message';
+      const nix41LimitHit = !isNix5 && state.model === 'Nix 4.1' && isLimitReached(limitType);
+
+      if (nix41LimitHit) {
+        if (!state.puterAuthorized && !(window.puter?.auth?.isSignedIn?.())) {
+          openLimitModal(rawText);
+          return;
+        }
+        state.puterAuthorized = true;
+        setModel('Nix 4 Lite');
+        showToast('Nix 4.1 credits finished. Redirected to Nix 4 Lite (Puter.js).');
+      }
+
+      const usePuterNow = state.model === 'Nix 4 Lite';
+      if (usePuterNow && !state.puterAuthorized && !(window.puter?.auth?.isSignedIn?.())) {
         openLimitModal(rawText);
         return;
       }
 
-      const usePuterNow = limitHit && state.puterAuthorized;
       state.isGenerating = true;
       if (overridePrompt === null) inputEl.value = '';
       saveDraft('');
@@ -1448,12 +2434,13 @@
         renderComposerMeta();
 
         if (!state.previewMode && sb && state.user) {
+          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, textContent: a.textContent || '' }));
           const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
             chat_id: state.activeChatId,
             user_id: state.user.id,
             role: 'user',
             content: userMsg.content,
-            attachments: userMsg.attachments
+            attachments: dbAttachments
           }).select().single();
           if (uErr) throw uErr;
           userMsg.id = savedUser.id;
@@ -1461,7 +2448,41 @@
         state.messages.push(userMsg);
         renderAll();
 
-        if (autoImageIntent) {
+        const forceVideoMode = state.forcedTool === 'video';
+        if (isNix5 || forceVideoMode) {
+          if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
+            startNix5LoadingOverlay();
+          }
+          let result = await generateWithNix5Puter(state.messages, userMsg.attachments, null);
+          const replyNoThink = result.reply.replace(/<think>[\s\S]*?<\/think>/gi, '');
+          const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
+          if (codeMatch && ['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase())) {
+            const check = compileMotionScript(codeMatch[2]);
+            if (!check.fn) {
+              const fixFeedback = check.error || 'Code failed to draw visible graphics on canvas.';
+              result = await generateWithNix5Puter(state.messages, userMsg.attachments, fixFeedback);
+            }
+          }
+          if (result.duration && Number(result.duration) > 0) {
+            state.motionDuration = Math.min(120, Math.max(2, Number(result.duration)));
+            const durSel = document.getElementById('motionDurationSelect');
+            if (durSel) {
+              const valStr = String(state.motionDuration);
+              if (![...durSel.options].some((o) => o.value === valStr)) {
+                const opt = document.createElement('option');
+                opt.value = valStr;
+                opt.textContent = state.motionDuration.toFixed(1) + 's';
+                durSel.appendChild(opt);
+              }
+              durSel.value = valStr;
+            }
+            const totEl = document.getElementById('motionTimeTotal');
+            if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
+          }
+          if (isNix5) await incrementNix5Usage(); else if (!usePuterNow) await incrementUsage('message');
+          await appendAssistantMessage(result.reply);
+          autoDetectCanvasCode(result.reply, result.exportFormat, rawText);
+        } else if (autoImageIntent) {
           state.isGeneratingImage = true;
           renderMessages();
           const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
@@ -1470,7 +2491,9 @@
           if (!usePuterNow) await incrementUsage('image');
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl);
         } else {
-          const result = (state.model === 'Para' && !usePuterNow) ? await callParaBackend(state.messages, userMsg.attachments) : (usePuterNow ? await callPuterChat(state.messages) : await callChatBackend(state.messages, userMsg.attachments));
+          const result = usePuterNow
+            ? await callPuterChat(state.messages)
+            : await callChatBackend(state.messages, userMsg.attachments);
           if (result.tool === 'image' && result.imageUrl) {
             if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
             await appendAssistantMessage(result.reply, result.imageUrl);
@@ -1483,11 +2506,259 @@
 
         if (state.messages.length % 4 === 0) await saveMemoryFromChat(state.activeChatId, state.messages);
       } catch (err) {
-        showToast(err.message || 'Something went wrong.');
+        const rawErr = String(err?.message || 'Something went wrong.').replace(/```[\s\S]*?```/g, '').trim();
+        const safeErr = rawErr.length > 140 ? rawErr.slice(0, 140) + '...' : rawErr;
+        showToast(safeErr || 'Request failed. Please try again.');
       } finally {
+        stopNix5LoadingOverlay();
         state.isGenerating = false;
         state.isGeneratingImage = false;
         renderAll();
+      }
+    }
+
+    const NIX5_LOADING_STAGES = [
+      { title: 'Directing Scene Choreography...', sub: 'Planning camera framing, depth layers & motion arcs' },
+      { title: 'Sculpting Vector Geometry & Shaders...', sub: 'Building gradients, glassmorphism & realistic lighting' },
+      { title: 'Synchronizing 60fps Keyframe Curves...', sub: 'Balancing spring physics for a seamless infinite loop' },
+      { title: 'Compiling HD Motion Canvas...', sub: 'Validating frame rendering & anti-aliasing' }
+    ];
+    let _nix5StageTimer = null;
+
+    function startNix5LoadingOverlay() {
+      const panel = document.getElementById('canvasPanel');
+      const motionStage = document.getElementById('canvasMotionStage');
+      const iframe = document.getElementById('canvasPreviewFrame');
+      const overlay = document.getElementById('motionGeneratingOverlay');
+      if (!overlay) return;
+      if (panel) panel.classList.remove('hidden');
+      if (iframe) iframe.classList.add('hidden');
+      if (motionStage) motionStage.classList.remove('hidden');
+      let step = 0;
+      const tEl = document.getElementById('motionGenTitle');
+      const sEl = document.getElementById('motionGenSub');
+      if (tEl) tEl.textContent = NIX5_LOADING_STAGES[0].title;
+      if (sEl) sEl.textContent = NIX5_LOADING_STAGES[0].sub;
+      overlay.classList.remove('hidden');
+      clearInterval(_nix5StageTimer);
+      _nix5StageTimer = setInterval(() => {
+        step = (step + 1) % NIX5_LOADING_STAGES.length;
+        if (tEl) tEl.textContent = NIX5_LOADING_STAGES[step].title;
+        if (sEl) sEl.textContent = NIX5_LOADING_STAGES[step].sub;
+      }, 2200);
+    }
+
+    function stopNix5LoadingOverlay() {
+      clearInterval(_nix5StageTimer);
+      const overlay = document.getElementById('motionGeneratingOverlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function withTimeout(promise, ms = 120000, timeoutMsg = 'Model took longer than 2 minutes to respond. Please try again.') {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error(timeoutMsg)), ms);
+      });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
+    }
+
+    function extractPuterResponseText(response) {
+      if (typeof response === 'string') return response;
+      if (response?.message?.content) {
+        if (Array.isArray(response.message.content)) {
+          return response.message.content.map((c) => c.text || '').join('');
+        }
+        return response.message.content;
+      }
+      if (response?.text) return response.text;
+      if (response?.error) throw new Error(typeof response.error === 'string' ? response.error : (response.error.message || 'AI model error'));
+      return JSON.stringify(response || '');
+    }
+
+    function normalizeNix5Reply(rawText, userPrompt) {
+      let text = String(rawText || '').trim();
+      const thinkMatches = [];
+      let bodyText = text.replace(/<think>([\s\S]*?)<\/think>/gi, (full) => {
+        thinkMatches.push(full.trim());
+        return '';
+      }).trim();
+      const thinkPrefix = thinkMatches.length ? thinkMatches.join('\n') + '\n\n' : '';
+
+      // If model returned raw JSON { title, duration, code } without fences
+      if (!/```\w*[ \t]*\r?\n/.test(bodyText) && /\{[\s\S]*"code"\s*:/.test(bodyText)) {
+        try {
+          const jsonMatch = bodyText.match(/\{[\s\S]*\}/);
+          const cleanedJson = (jsonMatch ? jsonMatch[0] : bodyText)
+            .replace(/^```json\s*/i, '')
+            .replace(/^```\s*/i, '')
+            .replace(/```\s*$/i, '')
+            .trim();
+          const parsed = JSON.parse(cleanedJson);
+          if (parsed && typeof parsed.code === 'string') {
+            const wantsPng = /\b(png|image|photo|picture|poster|logo|edit photo)\b/i.test(userPrompt) && !/\b(video|mp4|animate|animation|motion|loop)\b/i.test(userPrompt);
+            const fmt = state.canvasExportFormat === 'png' && !/\b(video|mp4|animate)\b/i.test(userPrompt) ? 'png' : (wantsPng ? 'png' : 'mp4');
+            const title = parsed.title || 'Motion Sequence';
+            const dur = Number(parsed.duration) || state.motionDuration || 4.0;
+            return {
+              reply: `${thinkPrefix}Generated **${title}** (${fmt === 'png' ? 'HD Studio Canvas' : dur + 's 60fps seamless loop'}).[EXPORT_FORMAT:${fmt}]\n\n\`\`\`javascript\n${parsed.code}\n\`\`\``,
+              exportFormat: fmt,
+              duration: dur
+            };
+          }
+        } catch (jsonErr) {}
+      }
+
+      // If model returned raw un-fenced renderFrame or Canvas 2D drawing code
+      if (!/```\w*[ \t]*\r?\n/.test(bodyText)) {
+        if (/\bfunction\s+renderFrame\s*\(|\bctx\.(?:fillRect|createLinearGradient|createRadialGradient|beginPath|drawImage|arc|ellipse)\s*\(/.test(bodyText)) {
+          const fmt = state.canvasExportFormat === 'png' || (/\b(png|image|photo|picture|poster|logo)\b/i.test(userPrompt) && !/\b(video|mp4|animate|motion)\b/i.test(userPrompt)) ? 'png' : 'mp4';
+          return {
+            reply: `${thinkPrefix}Generated your ${fmt === 'png' ? 'HD image' : '60fps motion video'}.[EXPORT_FORMAT:${fmt}]\n\n\`\`\`javascript\n${bodyText}\n\`\`\``,
+            exportFormat: fmt
+          };
+        }
+        if (/^\s*<!DOCTYPE\s+html|^\s*<html[\s>]/i.test(bodyText)) {
+          return {
+            reply: `${thinkPrefix}Generated your HTML project.[EXPORT_FORMAT:html]\n\n\`\`\`html\n${bodyText}\n\`\`\``,
+            exportFormat: 'html'
+          };
+        }
+      }
+
+      const durMatch = bodyText.match(/\[VIDEO_DURATION:(\d+(?:\.\d+)?)\]/i);
+      return {
+        reply: text,
+        exportFormat: state.forcedTool === 'video' ? 'mp4' : (state.forcedTool === 'image' ? 'png' : detectExportFormat(bodyText)),
+        duration: durMatch ? Number(durMatch[1]) : undefined
+      };
+    }
+
+    async function generateWithNix5Puter(msgs, attachments = [], repairError = null) {
+      if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
+        return await callNix5Backend(msgs, attachments);
+      }
+
+      if (window.puter.auth && !window.puter.auth.isSignedIn()) {
+        try {
+          await window.puter.auth.signIn();
+          state.puterAuthorized = true;
+        } catch (e) {}
+      }
+
+      const lastUserText = msgs[msgs.length - 1]?.content || '';
+      const memories = state.memories.slice(0, 8).map((m) => m.summary).join(' | ');
+      const recentConversation = msgs.map((m) => `${m.role === 'user' ? 'USER' : 'NIX 5'}: ${m.content.replace(/```[\s\S]*?```/g, '[CODE_ARTIFACT]')}`).join('\n');
+
+      // Include both newly attached files AND previously uploaded session images so edits on photos always work
+      const allImageAssets = state.uploadedAssets.filter((a) => a.type === 'image');
+      const assetLines = allImageAssets.map((a, idx) =>
+        `Uploaded Photo/Image #${idx + 1} (filename: "${a.name}"): In Canvas 2D \`renderFrame\`, draw via \`assets["asset_${idx}"]\` or \`assets["${a.name}"]\` (always check \`if (img && img.complete && img.naturalWidth > 0)\` before \`ctx.drawImage(img, ...)\`). In HTML, use \`src="{{ASSET_${idx}}}"\`.`
+      );
+      attachments.filter((a) => a.type !== 'image').forEach((a) => {
+        assetLines.push(`Uploaded File (${a.name}): ${(a.textContent || '').slice(0, 1500)}`);
+      });
+      const assetContext = assetLines.join('\n');
+
+      const hasExistingCanvas = Boolean(state.canvasCode && state.canvasCode.trim().length > 20);
+      const currentModeHint = hasExistingCanvas
+        ? `CURRENT RESULT TYPE: ${state.canvasMode === 'motion' ? (state.canvasExportFormat === 'png' ? 'HD Photo/Image (PNG Canvas 2D)' : 'Motion Video (MP4 60fps Canvas 2D)') : 'HTML Website/Project'} | Format: ${state.canvasExportFormat}`
+        : '';
+
+      const systemPrompt = `You are Nix 5, an award-winning Creative Director, Motion Designer, Photo Editor, and Senior Full-Stack Creative Engineer (Apple Keynote, Stripe, Linear, and Claude Artifacts level).
+You use the Vidy 60fps procedural HTML5 Canvas 2D engine for videos and HD studio photo/image edits, and self-contained HTML5/CSS/JS for websites and full web projects.
+
+${state.forcedTool === 'video'
+  ? 'FORCED OUTPUT MODE — VIDEO (MP4): The user toggled "Generate Video". For EVERY prompt in this mode, you MUST output a 60fps procedural HTML5 Canvas 2D motion video with [EXPORT_FORMAT:mp4] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
+  : state.forcedTool === 'image'
+    ? 'FORCED OUTPUT MODE — HD IMAGE (PNG): The user toggled "Image Tool". Output an HD Canvas 2D image with [EXPORT_FORMAT:png] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
+    : 'GENERAL MODE (AUTO): Decide the best format (video [EXPORT_FORMAT:mp4], HD image [EXPORT_FORMAT:png], HTML website [EXPORT_FORMAT:html], or full project [EXPORT_FORMAT:zip]) based on the user request.'}
+
+CHOOSE THE RIGHT OUTPUT MODE:
+1. **MOTION GRAPHIC / VIDEO / ANIMATION** (export format: \`mp4\`):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
+   - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
+   - \`t\` is normalized progress in \`[0.0, 1.0)\`, \`elapsed\` (also \`sec\`) is real-time seconds \`0..duration\`, and \`duration\` (also \`dur\`) is total video length in seconds.
+   - **VIDEO LENGTH & REAL-TIME SPEED RULE**: Choose a fitting duration up to **120 seconds (2 minutes)** via \`[VIDEO_DURATION:<seconds>]\` whenever the story/content warrants a longer video (e.g., 10s–30s for explainers/scenes, 45s–120s for multi-chapter stories or documentaries). **NEVER slow down motion for longer videos**: drive continuous real-time motion (running/walking cycles, particles, waves, rotation, breathing) using \`elapsed\` in real seconds (e.g., \`Math.sin(elapsed * 4.5)\` or \`elapsed * 2.0\`), and use \`t\` or \`seg(elapsed, startSec, endSec)\` for distinct multi-act scene transitions, camera cuts, and evolving environments!
+   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`ctx.roundRect\`.
+   - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
+     1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
+     2. PHOTOREALISTIC & TACTILE DEPTH: Use multi-stop gradients, realistic soft drop shadows (\`ctx.shadowColor\`, \`ctx.shadowBlur\`, \`ctx.shadowOffsetY\`), 1px translucent specular glass highlights, layered parallax planes (far background, midground, foreground), smooth bezier curves, volumetric rim light & glowing blooms (\`globalCompositeOperation = 'lighter'\` wrapped in \`ctx.save()\`/\`ctx.restore()\`), atmospheric haze/vignette, and crisp \`Inter, sans-serif\` typography.
+     3. DETAILED RECOGNIZABLE SUBJECTS: Draw articulated, realistic subjects matching the prompt—product mockups, dashboards, landscapes, wildlife/characters with articulated joints, 3D-shaded spheres/planets, kinetic headlines, or custom vector illustrations.
+     4. DETERMINISTIC ONLY: NEVER use \`Math.random()\` inside \`renderFrame\`. Use \`seededNoise(i)\`, golden angle \`i * 2.39996\`, or \`Math.sin(i * 12.9898)\`.
+
+2. **HD IMAGE / PHOTO EDIT / POSTER / LOGO / ARTWORK** (export format: \`png\`):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:png]\`, and provide ONE \`\`\`javascript\`\`\` code block containing the \`renderFrame(ctx, w, h, t, assets)\` body engineered for maximum visual craft at \`t = 0.5\`.
+   - If the user uploaded a photo or is editing an existing image/photo, composite \`assets["asset_0"]\` cleanly (preserving aspect ratio, adding lighting, color grading, frames, particles, text overlays, or effects requested).
+
+3. **WEBSITE / WEB APP / INTERACTIVE PROJECT / FULL PROJECT** (export format: \`html\` or \`zip\`):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:html]\` (or \`[EXPORT_FORMAT:zip]\` for multi-file projects), and provide ONE complete self-contained \`\`\`html\`\`\` code block.
+
+4. **EDITING EXISTING VIDEOS, PHOTOS & PROJECTS**:
+   - When CURRENT RESULT TO EDIT is provided below, preserve all existing structure, subjects, colors, and animations that the user did NOT ask to change, and apply their requested edits cleanly on top of the current code.
+   - If the user asks to change the export format (e.g., "export as png", "make it html", "switch to mp4", "export as zip"), update \`[EXPORT_FORMAT:...]\` accordingly.
+${repairError ? `\n⚠️ PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
+${memories ? `\nUSER MEMORIES: ${memories}` : ''}
+${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
+${currentModeHint ? `\n${currentModeHint}` : ''}
+${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
+
+RECENT CONVERSATION:
+${recentConversation}`;
+
+      const fullPrompt = `${systemPrompt}\n\nUSER REQUEST: ${lastUserText}`;
+
+      let response;
+      try {
+        try {
+          response = await withTimeout(window.puter.ai.chat(fullPrompt), 120000);
+        } catch (primaryErr) {
+          response = await withTimeout(window.puter.ai.chat(fullPrompt, { model: 'gpt-4o' }), 120000);
+        }
+      } catch (puterErr) {
+        console.warn('Puter Nix 5 failed, falling back to /api/nix5:', puterErr);
+        return await callNix5Backend(msgs, attachments);
+      }
+
+      const rawText = extractPuterResponseText(response);
+      return normalizeNix5Reply(rawText, lastUserText);
+    }
+
+    async function callNix5Backend(msgs, attachments = []) {
+      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const safeAttachments = attachments.map((a) => ({
+        name: a.name,
+        type: a.type,
+        textContent: a.textContent || '',
+        dataUrl: a.dataUrl ? 'attached' : ''
+      }));
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      try {
+        const res = await fetch('/api/nix5', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+            memories,
+            forcedTool: state.forcedTool,
+            attachments: safeAttachments,
+            lang: state.lang,
+            conversationId: state.nix5ConversationIds[state.activeChatId] || '',
+            userId: state.user?.id || 'guest-user'
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Nix 5 API error');
+        if (data.conversationId && state.activeChatId) {
+          state.nix5ConversationIds[state.activeChatId] = data.conversationId;
+        }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') throw new Error('Nix 5 timed out after 2 minutes. Please try again.');
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
       }
     }
 
@@ -1501,9 +2772,14 @@
 
     async function callPuterChat(msgs) {
       if (window.puter && window.puter.ai && window.puter.ai.chat) {
-        const last = msgs[msgs.length - 1]?.content || '';
-        const resp = await window.puter.ai.chat(last);
-        const text = typeof resp === 'string' ? resp : (resp?.message?.content || String(resp));
+        const historyText = msgs.map((m) => `${m.role === 'user' ? 'User' : 'Nix 4 Lite'}: ${m.content}`).join('\n');
+        let resp;
+        try {
+          resp = await window.puter.ai.chat(historyText, { model: PUTER_SUPPORTED_MODEL });
+        } catch (e) {
+          resp = await window.puter.ai.chat(msgs[msgs.length - 1]?.content || '');
+        }
+        const text = typeof resp === 'string' ? resp : (resp?.message?.content || resp?.text || String(resp));
         return { tool: 'chat', reply: text, usedPuter: true };
       }
       return { tool: 'chat', reply: 'Puter.js is unavailable offline.', usedPuter: true };
@@ -1522,89 +2798,6 @@
       } catch (e) {
         return await callPuterImage(cleanPrompt);
       }
-    }
-
-    function extractParaReply(rawText, contentType = '') {
-      const trimmed = (rawText || '').trim();
-      if (!trimmed) return 'Para agentic workflow completed.';
-      if (contentType.includes('application/json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-        try {
-          const parsed = JSON.parse(trimmed);
-          if (typeof parsed === 'string') return parsed;
-          const obj = Array.isArray(parsed) ? parsed[0] : parsed;
-          if (obj && typeof obj === 'object') {
-            const candidate = obj.reply ?? obj.response ?? obj.output ?? obj.message ?? obj.text ?? obj.answer ?? obj.result ?? obj.content ?? obj.data;
-            if (typeof candidate === 'string') return candidate;
-            if (candidate && typeof candidate === 'object') {
-              const nested = candidate.reply ?? candidate.response ?? candidate.output ?? candidate.message ?? candidate.text ?? candidate.content;
-              if (typeof nested === 'string') return nested;
-              return JSON.stringify(candidate, null, 2);
-            }
-            return JSON.stringify(parsed, null, 2);
-          }
-        } catch (e) {}
-      }
-      return trimmed;
-    }
-
-    async function callParaBackend(msgs, attachments = []) {
-      const memories = state.memories.slice(0, 10).map((m) => m.summary);
-      const lastUser = msgs[msgs.length - 1]?.content || '';
-      const res = await fetch(PARA_WEBHOOK_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'Para',
-          agentic: true,
-          prompt: lastUser,
-          message: lastUser,
-          messages: msgs.map((m) => ({ role: m.role, content: m.content })),
-          memories,
-          attachments,
-          forcedTool: state.forcedTool,
-          lang: state.lang,
-          chatId: state.activeChatId
-        })
-      });
-      const rawText = await res.text();
-      if (res.status === 408) throw new Error('Para timed out after 30s waiting for a Return Response step.');
-      if (!res.ok) throw new Error(rawText || `Para webhook error (${res.status})`);
-      const contentType = res.headers.get('content-type') || '';
-      let parsedJson = null;
-      try { parsedJson = JSON.parse(rawText); } catch (e) {}
-      const imageUrl = parsedJson && (parsedJson.imageUrl || parsedJson.image_url) ? (parsedJson.imageUrl || parsedJson.image_url) : null;
-      const tool = parsedJson && parsedJson.tool ? parsedJson.tool : (imageUrl ? 'image' : 'chat');
-      const formattedJson = parsedJson ? JSON.stringify(parsedJson, null, 2) : rawText;
-
-      try {
-        const analysisRes = await fetch('/api/nixoora', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'chat',
-            messages: [
-              {
-                role: 'user',
-                content: `Analyze this Para agentic JSON response for the user's request and decide what to show to the user and what to hide (hide internal IDs, raw debug/system metadata, tokens, or technical noise, and present only the clean, helpful answer).\n\nUser request: ${lastUser}\n\nPara JSON response:\n${formattedJson}`
-              }
-            ],
-            memories,
-            forcedTool: state.forcedTool,
-            attachments
-          })
-        });
-        const analysisData = await analysisRes.json();
-        if (analysisRes.ok && analysisData && analysisData.reply) {
-          return {
-            tool: analysisData.tool || tool,
-            reply: analysisData.reply,
-            imageUrl: analysisData.imageUrl || imageUrl
-          };
-        }
-      } catch (e) {}
-
-      const reply = extractParaReply(rawText, contentType);
-      return { tool, reply, imageUrl };
     }
 
     async function callChatBackend(msgs, attachments = []) {
@@ -1636,23 +2829,9 @@
             reply: `Here is a component from **Nix 4.1**:\n\n\`\`\`html\n<div style="font-family:Inter,sans-serif;background:linear-gradient(135deg,#0b0714,#1a0f2e);color:#fff;padding:28px;border-radius:20px;border:1px solid #00f5d4;max-width:340px;margin:40px auto;box-shadow:0 0 30px rgba(147,51,234,0.35)">\n  <span style="color:#00f5d4;font-size:12px;font-weight:700;letter-spacing:1px">NIX 4.1</span>\n  <h2 style="margin:8px 0 6px">Nixoora Cyber Card</h2>\n  <p style="color:#cbd5e1;font-size:14px;line-height:1.5">Built for: ${escapeHtml(lastUser.slice(0, 80))}</p>\n</div>\n\`\`\``
           };
         }
-        if (/quiz|test|solar|wikipedia|smart ui/i.test(lastUser)) {
-          let wikiTag = '';
-          try {
-            const wr = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/Solar_System');
-            if (wr.ok) {
-              const wd = await wr.json();
-              if (wd?.thumbnail?.source) wikiTag = `[WIKI_IMG_URL:${wd.thumbnail.source}|Solar System]`;
-            }
-          } catch (e) {}
-          return {
-            tool: 'chat',
-            reply: `${wikiTag}[SMART_UI]<div class="p-3 rounded-2xl bg-purple-600/15 border border-[#00f5d4]/30 text-xs"><strong>Nix 4.1 Smart UI</strong> — Interactive summary &amp; quiz generated!</div>[/SMART_UI]\n[QUIZ]{"title":"Solar System Quick Quiz","questions":[{"q":"Which planet is closest to the Sun?","options":["Venus","Mercury","Mars","Earth"],"answer":1},{"q":"Which planet is known for its prominent rings?","options":["Saturn","Jupiter","Neptune","Uranus"],"answer":0}]}[/QUIZ]\n[SUGGESTIONS]["Tell me about Mars","Create a harder quiz","Build a Solar System card in Canvas"][/SUGGESTIONS]`
-          };
-        }
         return {
           tool: 'chat',
-          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]\n[TABLE]{"title":"Smart UI Overview","headers":["Component","Status"],"rows":[["Smart HTML Cards","Active"],["JSON Tables","Active"],["Wikipedia & Quizzes","Active"]]}[/TABLE]\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
+          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]`
         };
       }
     }
@@ -1695,38 +2874,210 @@
       showToast('Message updated.');
     }
 
-    function autoDetectCanvasCode(reply) {
-      const match = reply.match(/```(\w+)\n([\s\S]*?)```/);
-      if (match && (state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'css'].includes(match[1].toLowerCase()))) {
-        openCanvasWithCode(match[2], match[1]);
+    function updateCanvasVersionUI() {
+      const undoBtn = document.getElementById('canvasUndoBtn');
+      const nextBtn = document.getElementById('canvasNextBtn');
+      const label = document.getElementById('canvasVersionLabel');
+      const total = state.canvasVersions.length;
+      const idx = state.canvasVersionIndex;
+      if (undoBtn) undoBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx < 0 || idx >= total - 1;
+      if (label) label.textContent = total > 0 ? `v${idx + 1}/${total}` : 'v0/0';
+    }
+
+    function pushCanvasVersion(entry) {
+      const last = state.canvasVersions[state.canvasVersionIndex];
+      if (last && last.code === entry.code && last.lang === entry.lang && last.exportFormat === entry.exportFormat) {
+        updateCanvasVersionUI();
+        return;
+      }
+      if (state.canvasVersionIndex < state.canvasVersions.length - 1) {
+        state.canvasVersions = state.canvasVersions.slice(0, state.canvasVersionIndex + 1);
+      }
+      state.canvasVersions.push({
+        id: 'ver-' + Date.now(),
+        code: entry.code,
+        lang: entry.lang,
+        exportFormat: entry.exportFormat,
+        duration: entry.duration || state.motionDuration || 4.0,
+        prompt: entry.prompt || ''
+      });
+      state.canvasVersionIndex = state.canvasVersions.length - 1;
+      updateCanvasVersionUI();
+    }
+
+    function navigateCanvasVersion(delta) {
+      const targetIdx = state.canvasVersionIndex + delta;
+      if (targetIdx < 0 || targetIdx >= state.canvasVersions.length) return;
+      state.canvasVersionIndex = targetIdx;
+      const ver = state.canvasVersions[targetIdx];
+      if (ver.duration) {
+        state.motionDuration = ver.duration;
+        const durSel = document.getElementById('motionDurationSelect');
+        if (durSel) durSel.value = String(ver.duration);
+        const totEl = document.getElementById('motionTimeTotal');
+        if (totEl) totEl.textContent = ver.duration.toFixed(2) + 's';
+      }
+      openCanvasWithCode(ver.code, ver.lang, ver.exportFormat, { skipHistory: true });
+      updateCanvasVersionUI();
+      showToast(`Viewing version ${targetIdx + 1} of ${state.canvasVersions.length}`);
+    }
+
+    function autoDetectCanvasCode(reply, explicitFormat = null, userPrompt = '') {
+      const cleanReply = String(reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '');
+      const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
+      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'css'].includes((match[1] || '').toLowerCase()))) {
+        const lang = match[1] || 'html';
+        const fmt = explicitFormat || detectExportFormat(reply, lang);
+        openCanvasWithCode(match[2], lang, fmt, { prompt: userPrompt });
       }
     }
 
-    function openCanvasWithCode(code, lang = 'html') {
-      state.canvasCode = code;
+    function openCanvasWithCode(code, lang = 'html', exportFormat = null, opts = {}) {
+      const lowerLang = (lang || 'html').toLowerCase();
+      const isJsMotion = ['javascript', 'js', 'motion'].includes(lowerLang);
+      const resolved = resolveAssetPlaceholders(code);
+
+      state.canvasCode = resolved;
       state.canvasLang = lang;
+      state.canvasExportFormat = exportFormat || (isJsMotion ? 'mp4' : (lowerLang === 'svg' ? 'png' : 'html'));
+      state.canvasMode = isJsMotion ? 'motion' : 'html';
+
+      if (!opts.skipHistory) {
+        pushCanvasVersion({
+          code: resolved,
+          lang,
+          exportFormat: state.canvasExportFormat,
+          duration: state.motionDuration,
+          prompt: opts.prompt || ''
+        });
+      } else {
+        updateCanvasVersionUI();
+      }
+
       document.getElementById('canvasLangBadge').textContent = lang;
-      document.getElementById('canvasCodeEditor').value = code;
-      updateCanvasPreview();
+      document.getElementById('canvasSmartExportBtn').textContent = `Export ${state.canvasExportFormat.toUpperCase()}`;
+      document.getElementById('canvasCodeEditor').value = resolved;
+
+      if (state.canvasMode === 'motion') {
+        const { fn, error } = compileMotionScript(code);
+        if (!fn) showToast('Motion script error: ' + error);
+        state.motionCompiledFn = fn;
+        state.motionCurrentTime = 0;
+        state.motionPlaying = state.canvasExportFormat !== 'png';
+        document.getElementById('motionTransportBar').classList.toggle('hidden', state.canvasExportFormat === 'png');
+        document.getElementById('canvasPreviewFrame').classList.add('hidden');
+        document.getElementById('canvasMotionStage').classList.remove('hidden');
+        document.getElementById('canvasCodeEditor').classList.add('hidden');
+        resizeMotionCanvas();
+        startMotionLoop();
+      } else {
+        document.getElementById('canvasMotionStage').classList.add('hidden');
+        document.getElementById('canvasPreviewFrame').classList.remove('hidden');
+        document.getElementById('canvasCodeEditor').classList.add('hidden');
+        updateCanvasPreview();
+      }
+
+      document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
+      document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
       document.getElementById('canvasPanel').classList.remove('hidden');
+      const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
+      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode === 'motion');
     }
 
     function updateCanvasPreview() {
+      if (state.canvasMode === 'motion') {
+        const { fn } = compileMotionScript(document.getElementById('canvasCodeEditor').value);
+        if (fn) state.motionCompiledFn = fn;
+        return;
+      }
       const frame = document.getElementById('canvasPreviewFrame');
-      const code = document.getElementById('canvasCodeEditor').value;
+      const code = resolveAssetPlaceholders(document.getElementById('canvasCodeEditor').value);
       if (state.canvasLang === 'html' || state.canvasLang === 'svg') frame.srcdoc = code;
       else frame.srcdoc = `<html><body style="font-family:monospace;background:#0a0612;color:#00f5d4;padding:16px"><pre>${escapeHtml(code)}</pre></body></html>`;
     }
+
+    function toggleCanvasFullscreen(forceState = null) {
+      const panel = document.getElementById('canvasPanel');
+      state.canvasFullscreen = forceState !== null ? forceState : !state.canvasFullscreen;
+      if (state.canvasFullscreen) {
+        panel.classList.remove('lg:static', 'lg:inset-auto', 'lg:w-[50%]', 'xl:w-[48%]', 'lg:z-10');
+        panel.classList.add('fixed', 'inset-0', 'z-50', 'w-full');
+      } else {
+        panel.classList.remove('z-50');
+        panel.classList.add('lg:static', 'lg:inset-auto', 'lg:w-[50%]', 'xl:w-[48%]', 'lg:z-10');
+      }
+      const icon = document.getElementById('canvasFullscreenIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', state.canvasFullscreen ? 'minimize-2' : 'maximize-2');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    document.getElementById('motionPlayPauseBtn').addEventListener('click', () => {
+      state.motionPlaying = !state.motionPlaying;
+      const icon = document.getElementById('motionPlayPauseIcon');
+      icon.setAttribute('data-lucide', state.motionPlaying ? 'pause' : 'play');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('motionRestartBtn').addEventListener('click', () => {
+      state.motionCurrentTime = 0;
+      state.motionPlaying = true;
+    });
+    document.getElementById('motionScrubber').addEventListener('input', (e) => {
+      state.motionPlaying = false;
+      state.motionCurrentTime = (Number(e.target.value) / 1000) * state.motionDuration;
+      document.getElementById('motionTimeCurrent').textContent = state.motionCurrentTime.toFixed(2) + 's';
+    });
+    document.getElementById('motionAspectSelect').addEventListener('change', (e) => {
+      state.motionAspect = e.target.value;
+      resizeMotionCanvas();
+    });
+    document.getElementById('motionDurationSelect').addEventListener('change', (e) => {
+      state.motionDuration = parseFloat(e.target.value) || 4.0;
+      state.motionCurrentTime = 0;
+      document.getElementById('motionTimeTotal').textContent = state.motionDuration.toFixed(2) + 's';
+    });
+
+    document.getElementById('canvasUndoBtn').addEventListener('click', () => navigateCanvasVersion(-1));
+    document.getElementById('canvasNextBtn').addEventListener('click', () => navigateCanvasVersion(1));
+    document.getElementById('canvasFullscreenBtn').addEventListener('click', () => toggleCanvasFullscreen());
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.canvasFullscreen) toggleCanvasFullscreen(false);
+    });
+
+    document.getElementById('canvasSmartExportBtn').addEventListener('click', () => {
+      runSmartExport(
+        state.canvasExportFormat,
+        document.getElementById('canvasPreviewFrame'),
+        document.getElementById('canvasCodeEditor').value,
+        state.canvasLang,
+        state.motionCompiledFn
+      );
+    });
+
+    document.getElementById('canvasInsertAssetBtn').addEventListener('click', () => {
+      const imgs = state.uploadedAssets.filter((a) => a.dataUrl);
+      if (imgs.length === 0) { showToast('Upload an image first.'); return; }
+      const lastImg = imgs[imgs.length - 1];
+      const editor = document.getElementById('canvasCodeEditor');
+      const imgTag = `\n<img src="${lastImg.dataUrl}" alt="${escapeHtml(lastImg.name)}" style="max-width:100%;border-radius:16px;" />\n`;
+      if (editor.value.includes('</body>')) editor.value = editor.value.replace('</body>', `${imgTag}</body>`);
+      else editor.value += imgTag;
+      updateCanvasPreview();
+      showToast(`Inserted ${lastImg.name} into Canvas HTML!`);
+    });
 
     document.getElementById('limitPuterContinueBtn').addEventListener('click', async () => {
       try {
         if (window.puter && window.puter.auth) await window.puter.auth.signIn();
         state.puterAuthorized = true;
+        setModel('Nix 4 Lite');
         updatePuterStatus();
         const modal = document.getElementById('limitModal');
         const pending = modal.dataset.pendingPrompt;
         modal.classList.add('hidden');
-        showToast('Puter connected! Continuing...');
+        showToast('Puter connected! Switched to Nix 4 Lite.');
         if (pending) await handleSend(pending);
       } catch (e) {
         showToast('Puter sign-in cancelled.');
@@ -1807,15 +3158,39 @@
     document.getElementById('menuTakeImageBtn').addEventListener('click', () => { plusMenu.classList.add('hidden'); document.getElementById('cameraInput').click(); });
     document.getElementById('menuCanvasBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'canvas' ? 'auto' : 'canvas'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
     document.getElementById('menuImageBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'image' ? 'auto' : 'image'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
+    document.getElementById('menuVideoBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'video' ? 'auto' : 'video'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
     async function handleFileSelection(e) {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
+        const isImage = file.type.startsWith('image/');
         const isText = file.type.startsWith('text/') || /\.(md|js|ts|html|css|py|json|csv)$/i.test(file.name);
         let textContent = isText ? await file.text() : '';
-        state.attachments.push({ name: file.name, type: file.type || 'file', textContent });
+        let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
+        const item = { name: file.name, type: file.type || 'file', textContent, dataUrl };
+        state.attachments.push(item);
+        if (isImage && dataUrl) {
+          const idx = state.uploadedAssets.length;
+          state.uploadedAssets.push(item);
+          const img = new Image();
+          img.src = dataUrl;
+          state.uploadedImagesMap[`asset_${idx}`] = img;
+          state.uploadedImagesMap[`{{ASSET_${idx}}}`] = img;
+          state.uploadedImagesMap[file.name] = img;
+        }
       }
       renderComposerMeta();
+      const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
+      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode === 'motion');
       e.target.value = '';
     }
     document.getElementById('fileInput').addEventListener('change', handleFileSelection);
@@ -1835,9 +3210,9 @@
       const clean = text.replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/[*#`]/g, '').slice(0, 600);
       const orb = document.getElementById('voiceOrb');
       orb.classList.add('speaking');
-      document.getElementById('voiceStatusText').textContent = 'Nix 4.1 is speaking...';
+      document.getElementById('voiceStatusText').textContent = `${state.model} is speaking...`;
 
-      const usePuterTts = isLimitReached('message') && state.puterAuthorized;
+      const usePuterTts = (state.model === 'Nix 4 Lite') || (isLimitReached('message') && state.puterAuthorized);
       if (!usePuterTts) {
         try {
           const res = await fetch('/api/nixoora', {
@@ -1882,7 +3257,7 @@
       recognition.onresult = async (event) => {
         const transcript = event.results[0][0].transcript;
         document.getElementById('voiceTranscriptText').textContent = `"${transcript}"`;
-        document.getElementById('voiceStatusText').textContent = 'Thinking with Nix 4.1...';
+        document.getElementById('voiceStatusText').textContent = `Thinking with ${state.model}...`;
         document.getElementById('voiceListenLabel').textContent = 'Start Listening';
         await handleSend(transcript);
         const last = state.messages[state.messages.length - 1];
@@ -1914,7 +3289,7 @@
     document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value); showToast(`Switched to ${state.model === 'Para' ? 'Para (Agentic)' : 'Nix 4.1'}`); });
+    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Switched to ${state.model}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
     document.getElementById('linkPuterBtn').addEventListener('click', async () => {
@@ -1923,7 +3298,7 @@
         await window.puter.auth.signIn();
         state.puterAuthorized = true;
         updatePuterStatus();
-        showToast('Puter account linked!');
+        showToast('Puter account linked for Nix 4 Lite!');
       } catch (e) { showToast('Puter sign-in cancelled.'); }
     });
 
@@ -1976,11 +3351,17 @@
       renderAll();
     });
     document.getElementById('navImagesBtn').addEventListener('click', () => { state.forcedTool = 'image'; updatePlusBadges(); renderComposerMeta(); document.getElementById('promptInput').focus(); closeMobileSidebar(); showToast('Image Tool active.'); });
-    document.getElementById('navCanvasBtn').addEventListener('click', () => { openCanvasWithCode(state.canvasCode, state.canvasLang); closeMobileSidebar(); });
-    document.getElementById('canvasCloseBtn').addEventListener('click', () => document.getElementById('canvasPanel').classList.add('hidden'));
+    document.getElementById('navCanvasBtn').addEventListener('click', () => { openCanvasWithCode(state.canvasCode, state.canvasLang, state.canvasExportFormat); closeMobileSidebar(); });
+    document.getElementById('canvasCloseBtn').addEventListener('click', () => { toggleCanvasFullscreen(false); document.getElementById('canvasPanel').classList.add('hidden'); });
 
     document.getElementById('canvasTabPreview').addEventListener('click', () => {
-      document.getElementById('canvasPreviewFrame').classList.remove('hidden');
+      if (state.canvasMode === 'motion') {
+        document.getElementById('canvasMotionStage').classList.remove('hidden');
+        document.getElementById('canvasPreviewFrame').classList.add('hidden');
+      } else {
+        document.getElementById('canvasPreviewFrame').classList.remove('hidden');
+        document.getElementById('canvasMotionStage').classList.add('hidden');
+      }
       document.getElementById('canvasCodeEditor').classList.add('hidden');
       document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
       document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
@@ -1988,6 +3369,7 @@
     });
     document.getElementById('canvasTabCode').addEventListener('click', () => {
       document.getElementById('canvasPreviewFrame').classList.add('hidden');
+      document.getElementById('canvasMotionStage').classList.add('hidden');
       document.getElementById('canvasCodeEditor').classList.remove('hidden');
       document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
       document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
@@ -1998,15 +3380,6 @@
       const code = document.getElementById('canvasCodeEditor').value;
       try { await navigator.clipboard.writeText(code); } catch (e) { const ta = document.getElementById('canvasCodeEditor'); ta.select(); document.execCommand('copy'); }
       showToast('Canvas code copied!');
-    });
-
-    document.getElementById('canvasDownloadBtn').addEventListener('click', () => {
-      const code = document.getElementById('canvasCodeEditor').value;
-      const blob = new Blob([code], { type: 'text/plain' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = extForLang(state.canvasLang);
-      a.click();
     });
 
     document.getElementById('navMemoryBtn').addEventListener('click', () => { document.getElementById('memoryModal').classList.remove('hidden'); closeMobileSidebar(); });
