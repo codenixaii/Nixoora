@@ -14,9 +14,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://js.puter.com/v2/"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -24,6 +26,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace']
           },
           colors: {
@@ -41,7 +44,7 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
+    body { font-family: 'Inter', sans-serif; transition: background 0.55s ease, color 0.35s ease; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.35); border-radius: 9999px; }
@@ -93,9 +96,113 @@
       color: #00f5d4;
       background: rgba(0, 245, 212, 0.10);
     }
+
+    /* ============ NIX 5 STUDIO DESIGN & ANIMATIONS ============ */
+    @keyframes nix5Aurora {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes nix5Float {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+    @keyframes nix5GridMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 48px 48px; }
+    }
+    @keyframes nix5SwitchSweep {
+      0% { opacity: 0; transform: scale(0.92); }
+      35% { opacity: 0.95; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.12); }
+    }
+    @keyframes nix5CardIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #nix5BackdropFX {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    body.nix5-mode #nix5BackdropFX {
+      opacity: 1;
+    }
+    .nix5-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 72, 153, 0.07) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: nix5GridMove 14s linear infinite;
+    }
+    .nix5-aurora-orb {
+      background: radial-gradient(circle at center, rgba(0, 245, 212, 0.24), rgba(99, 102, 241, 0.18) 45%, rgba(236, 72, 153, 0.12) 75%, transparent 100%);
+      filter: blur(55px);
+      animation: nix5Float 7s ease-in-out infinite;
+    }
+
+    body.nix5-mode {
+      background: #03040c !important;
+      color: #eef2ff !important;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+    body.nix5-mode aside#sidebar {
+      background: rgba(8, 10, 26, 0.86) !important;
+      backdrop-filter: blur(22px);
+      border-right-color: rgba(56, 189, 248, 0.24) !important;
+    }
+    body.nix5-mode header {
+      background: rgba(5, 7, 20, 0.78) !important;
+      border-bottom-color: rgba(56, 189, 248, 0.25) !important;
+      box-shadow: 0 4px 30px rgba(0, 245, 212, 0.07);
+    }
+    body.nix5-mode #newChatBtn {
+      background: linear-gradient(135deg, #06b6d4, #6366f1, #ec4899) !important;
+      background-size: 200% 200%;
+      animation: nix5Aurora 5s ease infinite;
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.35);
+    }
+    body.nix5-mode .cyber-border {
+      border-color: rgba(56, 189, 248, 0.42) !important;
+      background: rgba(10, 14, 34, 0.88) !important;
+      box-shadow: 0 0 36px rgba(56, 189, 248, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    body.nix5-mode #heroState h1 {
+      background: linear-gradient(90deg, #00f5d4, #60a5fa, #ec4899, #00f5d4);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: nix5Aurora 5s linear infinite;
+    }
+    body.nix5-mode .quick-prompt {
+      background: rgba(13, 18, 42, 0.75) !important;
+      border-color: rgba(99, 102, 241, 0.35) !important;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    body.nix5-mode .quick-prompt:hover {
+      transform: translateY(-3px);
+      border-color: #00f5d4 !important;
+      box-shadow: 0 10px 30px rgba(0, 245, 212, 0.18);
+    }
+    body.nix5-mode .nix5-artifact-card {
+      animation: nix5CardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nix5-sweep-active {
+      animation: nix5SwitchSweep 0.75s ease-out forwards;
+    }
   </style>
 </head>
 <body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
+
+  <!-- Nix 5 Animated Studio Backdrop -->
+  <div id="nix5BackdropFX" class="fixed inset-0 z-0 overflow-hidden">
+    <div class="absolute inset-0 nix5-grid-bg"></div>
+    <div class="nix5-aurora-orb absolute -top-24 -left-24 w-[460px] h-[460px] rounded-full"></div>
+    <div class="nix5-aurora-orb absolute -bottom-28 right-10 w-[520px] h-[520px] rounded-full" style="animation-delay: -3.5s;"></div>
+  </div>
+  <div id="nix5TransitionOverlay" class="hidden fixed inset-0 z-50 pointer-events-none bg-gradient-to-tr from-[#00f5d4]/25 via-indigo-500/20 to-pink-500/25 backdrop-blur-sm"></div>
 
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
@@ -220,7 +327,7 @@
   </aside>
 
   <!-- Main Workspace -->
-  <div class="flex-1 flex flex-col min-w-0 h-full relative">
+  <div class="flex-1 flex flex-col min-w-0 h-full relative z-10">
     <!-- Clean Top Header -->
     <header class="h-14 px-3 sm:px-5 border-b border-purple-200/70 dark:border-purple-900/35 flex items-center justify-between bg-white/80 dark:bg-[#06050a]/85 backdrop-blur-md z-20 shrink-0">
       <div class="flex items-center gap-2 sm:gap-3">
@@ -234,11 +341,15 @@
         <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
           <span id="modelDot" class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
           <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
-            <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5 (HTML · Code · Motion)</option>
+            <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5 (HTML · Projects · Artifacts)</option>
             <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
             <option value="Nix 4 Lite" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4 Lite (Puter)</option>
           </select>
         </div>
+        <span id="nix5HeaderPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r from-[#00f5d4]/15 via-indigo-500/15 to-pink-500/15 text-[#00f5d4] border border-[#00f5d4]/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#00f5d4] animate-ping"></span>
+          <span>Studio Mode · PNG / MP4 / ZIP</span>
+        </span>
       </div>
 
       <div class="flex items-center gap-2">
@@ -266,22 +377,27 @@
                 onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='flex';" />
               <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
             </div>
+            <div id="nix5HeroBadge" class="hidden mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#00f5d4]/15 via-indigo-500/20 to-pink-500/15 border border-[#00f5d4]/40 text-xs font-semibold text-[#00f5d4]">
+              <span>✨ Nix 5 Creative Studio</span>
+              <span class="text-slate-400">·</span>
+              <span>Artifacts · PNG · MP4 · Full Projects</span>
+            </div>
             <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
             <p id="heroSubText" data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
               Powered by Nix 5 &amp; Nix 4.1. Chat, generate HTML/CSS/JS designs &amp; motion graphics in Canvas, or create images automatically.
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
-              <button type="button" data-prompt="Build a responsive cyber-teal & purple portfolio card in HTML/CSS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-purple-600 dark:text-[#00f5d4] mb-0.5">Canvas Code</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Build a cyber-teal portfolio card</div>
+              <button type="button" data-prompt="Build a full responsive cyber-teal & purple SaaS landing page project with hero, pricing, and interactive animations in HTML, CSS, and JS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-purple-600 dark:text-[#00f5d4] mb-0.5">Full HTML Project</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Build a complete SaaS landing page</div>
               </button>
-              <button type="button" data-prompt="Design a futuristic neon purple and cyber teal cyberpunk city poster using HTML, CSS, and JS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">HTML Image &amp; Motion</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Neon purple cyberpunk skyline</div>
+              <button type="button" data-prompt="Design a futuristic neon purple and cyber teal cyberpunk city poster using HTML5 Canvas so I can export it as PNG" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">Artifact Image · PNG Export</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Neon cyberpunk poster artifact</div>
               </button>
-              <button type="button" data-prompt="Create an interactive quiz about the Solar System with Wikipedia images" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-[#00f5d4] mb-0.5">Smart UI · Interactive Quiz &amp; Wikipedia</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Test Smart UI cards, Wikipedia photos &amp; interactive questions</div>
+              <button type="button" data-prompt="Create an animated 60fps cyber motion graphic intro video on HTML5 Canvas with Play/Pause and glowing particle waves so I can export it as MP4" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-[#00f5d4] mb-0.5">Motion Graphic Video · MP4 / WebM Export</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Generate animated Canvas motion graphics &amp; export video</div>
               </button>
             </div>
           </div>
@@ -303,7 +419,7 @@
               </button>
               <button id="menuUploadFileBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <i data-lucide="file-up" class="w-4 h-4 text-purple-500"></i>
-                <span data-i18n="uploadFile">Upload File</span>
+                <span data-i18n="uploadFile">Upload Image / File</span>
               </button>
               <div class="my-1 border-t border-purple-200/60 dark:border-purple-800/50"></div>
               <button id="menuCanvasBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
@@ -352,23 +468,27 @@
         </div>
       </main>
 
-      <!-- Gemini-Style Canvas Panel -->
-      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[48%] xl:w-[46%] bg-white dark:bg-[#0b0813] border-l border-purple-200 dark:border-purple-900/50 flex flex-col">
-        <div class="h-14 px-4 border-b border-purple-200/80 dark:border-purple-900/40 flex items-center justify-between shrink-0">
+      <!-- Gemini-Style Canvas & Artifact Studio Panel -->
+      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[50%] xl:w-[48%] bg-white dark:bg-[#0b0813] border-l border-purple-200 dark:border-purple-900/50 flex flex-col">
+        <div class="h-14 px-3 sm:px-4 border-b border-purple-200/80 dark:border-purple-900/40 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="file-code-2" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-            <span id="canvasTitle" class="font-semibold text-sm truncate">Nixoora Canvas</span>
+            <i data-lucide="file-code-2" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4] shrink-0"></i>
+            <span id="canvasTitle" class="font-semibold text-sm truncate">Artifact Studio</span>
             <span id="canvasLangBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-[#00f5d4] font-mono">html</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">
             <div class="flex bg-purple-100 dark:bg-[#171126] p-0.5 rounded-lg text-xs">
-              <button id="canvasTabPreview" type="button" class="px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium">Preview</button>
-              <button id="canvasTabCode" type="button" class="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium">Code</button>
+              <button id="canvasTabPreview" type="button" class="px-2 py-1 rounded-md bg-purple-600 text-white font-medium">Preview</button>
+              <button id="canvasTabCode" type="button" class="px-2 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium">Code</button>
             </div>
+            <button id="canvasExportPngBtn" type="button" class="px-2 py-1 rounded-lg bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-[#00f5d4] border border-[#00f5d4]/30 text-[11px] font-semibold transition" title="Export Artifact as PNG Image">PNG</button>
+            <button id="canvasExportVideoBtn" type="button" class="px-2 py-1 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-400 border border-pink-500/30 text-[11px] font-semibold transition" title="Export Motion Graphic as MP4/WebM Video">MP4</button>
+            <button id="canvasExportZipBtn" type="button" class="px-2 py-1 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-[11px] font-semibold transition" title="Export Full Project ZIP">ZIP</button>
+            <button id="canvasInsertAssetBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/35 text-[11px] font-semibold transition" title="Insert Uploaded Image into HTML">+Img</button>
             <button id="canvasCopyBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Copy code">
               <i data-lucide="copy" class="w-4 h-4"></i>
             </button>
-            <button id="canvasDownloadBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Download">
+            <button id="canvasDownloadBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Download HTML">
               <i data-lucide="download" class="w-4 h-4"></i>
             </button>
             <button id="canvasCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Close Canvas">
@@ -377,7 +497,7 @@
           </div>
         </div>
         <div class="flex-1 relative overflow-hidden">
-          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-forms"></iframe>
+          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-forms allow-same-origin"></iframe>
           <textarea id="canvasCodeEditor" class="hidden w-full h-full p-4 bg-[#08060e] text-slate-100 font-mono text-xs sm:text-sm resize-none focus:outline-none" spellcheck="false"></textarea>
         </div>
       </aside>
@@ -438,7 +558,7 @@
     </div>
   </div>
 
-  <!-- Settings Modal (Language & Theme — No manual API/Puter toggle) -->
+  <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
@@ -559,8 +679,8 @@
         settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Messages',
         dailyImages: 'Daily Images', resets24h: 'Resets every 24h', share: 'Share',
         heroTitle: 'Where should we start?',
-        heroSub: 'Powered by Nix 5 & Nix 4.1. Chat, generate HTML/CSS/JS designs & motion graphics in Canvas, or create images automatically.',
-        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload File',
+        heroSub: 'Powered by Nix 5 & Nix 4.1. Build full HTML projects, exportable PNG/MP4 artifacts, or chat seamlessly.',
+        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload Image / File',
         canvasTool: 'Canvas Tool', imageTool: 'Image Tool', limitTitle: 'Nix 4.1 Credits Finished', languageLabel: 'Language'
       },
       ar: {
@@ -568,8 +688,8 @@
         settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرسائل اليومية',
         dailyImages: 'الصور اليومية', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
         heroTitle: 'من أين نبدأ؟',
-        heroSub: 'مدعوم بنموذج Nix 5 و Nix 4.1. دردش، اكتب الأكواد والرسوم المتحركة في كانفاس، أو أنشئ الصور تلقائياً.',
-        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع ملف',
+        heroSub: 'مدعوم بنموذج Nix 5 و Nix 4.1. أنشئ مشاريع HTML كاملة، وملفات PNG و MP4 قابلة للتصدير.',
+        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع صورة / ملف',
         canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', limitTitle: 'انتهت نقاط Nix 4.1', languageLabel: 'اللغة'
       },
       es: {
@@ -577,8 +697,8 @@
         settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Mensajes diarios',
         dailyImages: 'Imágenes diarias', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
         heroTitle: '¿Por dónde empezamos?',
-        heroSub: 'Impulsado por Nix 5 y Nix 4.1. Chatea, genera diseños HTML/CSS/JS y gráficos en movimiento en Canvas.',
-        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir archivo',
+        heroSub: 'Impulsado por Nix 5 y Nix 4.1. Crea proyectos HTML completos y artefactos exportables en PNG y MP4.',
+        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir imagen / archivo',
         canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', limitTitle: 'Créditos de Nix 4.1 agotados', languageLabel: 'Idioma'
       },
       fr: {
@@ -586,8 +706,8 @@
         settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Messages quotidiens',
         dailyImages: 'Images quotidiennes', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
         heroTitle: 'Par où commençons-nous ?',
-        heroSub: 'Propulsé par Nix 5 et Nix 4.1. Discutez, générez du HTML/CSS/JS et des animations dans Canvas.',
-        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer un fichier',
+        heroSub: 'Propulsé par Nix 5 et Nix 4.1. Créez des projets HTML complets et des artefacts exportables en PNG et MP4.',
+        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer image / fichier',
         canvasTool: 'Outil Canvas', imageTool: 'Outil Image', limitTitle: 'Crédits Nix 4.1 épuisés', languageLabel: 'Langue'
       }
     };
@@ -603,13 +723,15 @@
       nix5Usage: { messages_used: 0, last_reset_at: new Date().toISOString() },
       nix5ConversationIds: {},
       attachments: [],
+      uploadedAssets: [],
+      artifactStore: {},
       forcedTool: 'auto',
       puterAuthorized: false,
       model: 'Nix 4.1',
       lang: 'en',
       sidebarOpenDesktop: true,
       readOnlyShared: false,
-      canvasCode: '<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0a0612;color:#fff;display:grid;place-items:center;height:100vh;margin:0">\n  <h2 style="color:#00f5d4">Nixoora Canvas Ready</h2>\n</body>\n</html>',
+      canvasCode: '<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0a0612;color:#fff;display:grid;place-items:center;height:100vh;margin:0">\n  <h2 style="color:#00f5d4">Nixoora Artifact Studio Ready</h2>\n</body>\n</html>',
       canvasLang: 'html',
       editingMessageId: null,
       isGenerating: false,
@@ -624,7 +746,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3400);
     }
 
     function escapeHtml(str) {
@@ -645,7 +767,7 @@
         const key = el.dataset.i18n;
         if (dict[key]) el.textContent = dict[key];
       });
-      setModel(state.model);
+      setModel(state.model, false);
       document.getElementById('languageSelect').value = state.lang;
       try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
     }
@@ -671,35 +793,197 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function setModel(model) {
+    function setModel(model, animateSwitch = true) {
+      const prevModel = state.model;
       if (model === 'Nix 5' || model === 'Nix 4 Lite') state.model = model;
       else state.model = 'Nix 4.1';
       try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
+
+      const isNix5 = state.model === 'Nix 5';
+      document.body.classList.toggle('nix5-mode', isNix5);
+      document.getElementById('nix5HeaderPill').classList.toggle('hidden', !isNix5);
+      document.getElementById('nix5HeroBadge').classList.toggle('hidden', !isNix5);
+
+      if (animateSwitch && isNix5 && prevModel !== 'Nix 5') {
+        const overlay = document.getElementById('nix5TransitionOverlay');
+        overlay.classList.remove('hidden', 'nix5-sweep-active');
+        void overlay.offsetWidth;
+        overlay.classList.add('nix5-sweep-active');
+        setTimeout(() => overlay.classList.add('hidden'), 760);
+      }
+
       const sel = document.getElementById('modelSelect');
       if (sel) sel.value = state.model;
       const dot = document.getElementById('modelDot');
       if (dot) {
-        dot.className = state.model === 'Nix 5'
-          ? 'w-2 h-2 rounded-full bg-purple-500 animate-pulse'
+        dot.className = isNix5
+          ? 'w-2 h-2 rounded-full bg-[#00f5d4] animate-ping'
           : state.model === 'Nix 4 Lite'
             ? 'w-2 h-2 rounded-full bg-amber-400'
             : 'w-2 h-2 rounded-full bg-[#00f5d4]';
       }
       const lbl = document.getElementById('sidebarModelLabel');
-      if (lbl) lbl.textContent = state.model === 'Nix 5' ? 'Nix 5 · Dify' : state.model === 'Nix 4 Lite' ? 'Nix 4 Lite · Puter' : 'Nix 4.1';
+      if (lbl) lbl.textContent = isNix5 ? 'Nix 5 · Studio' : state.model === 'Nix 4 Lite' ? 'Nix 4 Lite · Puter' : 'Nix 4.1';
       const badge = document.getElementById('sidebarBrandBadge');
       if (badge) badge.textContent = state.model;
       const inp = document.getElementById('promptInput');
       if (inp) {
-        if (state.model === 'Nix 5') inp.placeholder = 'Ask Nix 5 to build HTML, CSS/JS images, or motion graphics...';
+        if (isNix5) inp.placeholder = 'Ask Nix 5 to build full HTML projects, PNG image artifacts, or MP4 motion graphics...';
         else if (state.model === 'Nix 4 Lite') inp.placeholder = 'Ask Nix 4 Lite (Puter.js) anything...';
         else inp.placeholder = I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...';
       }
     }
 
+    function resolveAssetPlaceholders(rawCode) {
+      let out = String(rawCode || '');
+      state.uploadedAssets.forEach((asset, idx) => {
+        if (!asset.dataUrl) return;
+        out = out.split(`{{ASSET_${idx}}}`).join(asset.dataUrl);
+        if (asset.name) {
+          out = out.split(`assets/${asset.name}`).join(asset.dataUrl);
+          out = out.split(`"./${asset.name}"`).join(`"${asset.dataUrl}"`);
+          out = out.split(`'${asset.name}'`).join(`'${asset.dataUrl}'`);
+          out = out.split(`"${asset.name}"`).join(`"${asset.dataUrl}"`);
+        }
+      });
+      return out;
+    }
+
+    async function exportIframeAsPng(iframeEl, filename = 'nix5-artifact.png') {
+      try {
+        showToast('Rendering PNG artifact...');
+        const doc = iframeEl.contentDocument || iframeEl.contentWindow?.document;
+        if (!doc) throw new Error('Cannot access artifact frame');
+        const canvasInFrame = doc.querySelector('canvas');
+        if (canvasInFrame && canvasInFrame.width > 0 && canvasInFrame.height > 0) {
+          const url = canvasInFrame.toDataURL('image/png');
+          triggerDownload(url, filename);
+          showToast('Exported PNG from Canvas!');
+          return;
+        }
+        if (typeof window.html2canvas === 'function') {
+          const target = doc.body || doc.documentElement;
+          const rendered = await window.html2canvas(target, {
+            backgroundColor: null,
+            useCORS: true,
+            allowTaint: true,
+            scale: 2
+          });
+          triggerDownload(rendered.toDataURL('image/png'), filename);
+          showToast('Exported HTML artifact as PNG!');
+          return;
+        }
+        throw new Error('PNG exporter unavailable');
+      } catch (e) {
+        showToast(e.message || 'PNG export failed.');
+      }
+    }
+
+    async function exportIframeAsVideo(iframeEl, filenameBase = 'nix5-motion') {
+      try {
+        const doc = iframeEl.contentDocument || iframeEl.contentWindow?.document;
+        if (!doc) throw new Error('Cannot access artifact frame');
+        const canvasInFrame = doc.querySelector('canvas');
+
+        let streamCanvas = canvasInFrame;
+        let stopHtmlCapture = false;
+
+        if (!streamCanvas) {
+          if (typeof window.html2canvas !== 'function') throw new Error('Video exporter requires Canvas or html2canvas');
+          streamCanvas = document.createElement('canvas');
+          streamCanvas.width = Math.min(960, iframeEl.clientWidth || 720);
+          streamCanvas.height = Math.min(600, iframeEl.clientHeight || 480);
+        }
+
+        if (typeof streamCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+          throw new Error('Video recording is not supported in this browser.');
+        }
+
+        const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+          ? 'video/mp4'
+          : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+        const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+        const stream = streamCanvas.captureStream(30);
+        const chunks = [];
+        const recorder = new MediaRecorder(stream, { mimeType });
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+
+        showToast(`Recording 4s motion video (${ext.toUpperCase()})...`);
+        recorder.start(100);
+
+        if (!canvasInFrame) {
+          const ctx = streamCanvas.getContext('2d');
+          const loop = async () => {
+            while (!stopHtmlCapture) {
+              try {
+                const snap = await window.html2canvas(doc.body, { backgroundColor: '#06050a', useCORS: true, allowTaint: true, scale: 1 });
+                ctx.clearRect(0, 0, streamCanvas.width, streamCanvas.height);
+                ctx.drawImage(snap, 0, 0, streamCanvas.width, streamCanvas.height);
+              } catch (err) {}
+              await new Promise((r) => setTimeout(r, 120));
+            }
+          };
+          loop();
+        }
+
+        await new Promise((r) => setTimeout(r, 4000));
+        stopHtmlCapture = true;
+        await new Promise((resolve) => {
+          recorder.onstop = resolve;
+          recorder.stop();
+        });
+
+        const blob = new Blob(chunks, { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, `${filenameBase}.${ext}`);
+        showToast(`Motion video exported (${ext.toUpperCase()})!`);
+      } catch (e) {
+        showToast(e.message || 'Video export failed.');
+      }
+    }
+
+    async function exportFullProjectZip(rawCode, lang = 'html') {
+      try {
+        if (typeof window.JSZip !== 'function') throw new Error('JSZip is still loading.');
+        const zip = new window.JSZip();
+        let htmlCode = String(rawCode || '');
+
+        state.uploadedAssets.forEach((asset, idx) => {
+          if (!asset.dataUrl) return;
+          const safeName = asset.name || `asset_${idx}.png`;
+          const base64 = asset.dataUrl.split(',')[1];
+          if (base64) zip.file(`assets/${safeName}`, base64, { base64: true });
+          htmlCode = htmlCode.split(`{{ASSET_${idx}}}`).join(`assets/${safeName}`);
+        });
+
+        if (lang.toLowerCase() === 'html') {
+          zip.file('index.html', htmlCode);
+        } else {
+          zip.file(extForLang(lang), htmlCode);
+        }
+        zip.file('README.md', '# Nix 5 Generated Project\n\nOpen `index.html` in any browser to run this project.\n');
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        triggerDownload(URL.createObjectURL(blob), 'nix5-project.zip');
+        showToast('Full project exported as nix5-project.zip!');
+      } catch (e) {
+        showToast(e.message || 'ZIP export failed.');
+      }
+    }
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
     async function initApp() {
       applyLanguage(state.lang);
-      setModel(state.model);
+      setModel(state.model, false);
       if (window.lucide) lucide.createIcons();
       const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
 
@@ -961,6 +1245,8 @@
       const showShare = Boolean(state.activeChatId && state.messages.length > 0 && !state.readOnlyShared);
       shareBtn.classList.toggle('hidden', !showShare);
       shareBtn.classList.toggle('inline-flex', showShare);
+      const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
+      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0);
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1006,7 +1292,7 @@
     }
 
     function extForLang(lang) {
-      const map = { html: 'index.html', javascript: 'script.js', js: 'script.js', css: 'styles.css', python: 'main.py', py: 'main.py', json: 'data.json', sql: 'schema.sql' };
+      const map = { html: 'index.html', javascript: 'script.js', js: 'script.js', css: 'styles.css', python: 'main.py', py: 'main.py', json: 'data.json', sql: 'schema.sql', svg: 'graphic.svg' };
       return map[lang.toLowerCase()] || `canvas.${lang || 'txt'}`;
     }
 
@@ -1031,7 +1317,7 @@
           return `@@SMARTUI_${idx}@@`;
         });
 
-      if (state.model !== 'Nix 5' && state.forcedTool !== 'canvas' && !/\b(code|canvas|script|html file|source)\b/i.test(state.lastUserPrompt || '')) {
+      if (state.model !== 'Nix 5' && state.forcedTool !== 'canvas' && !/\b(code|canvas|script|html file|source|artifact|project)\b/i.test(state.lastUserPrompt || '')) {
         working = working.replace(/```html\s*\n([\s\S]*?)```/gi, (_, inner) => {
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
@@ -1169,21 +1455,36 @@
 
       codeBlocks.forEach((blk, idx) => {
         const decoded = blk.raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        const resolved = resolveAssetPlaceholders(decoded);
         const filename = extForLang(blk.lang);
+        const artifactId = `${msgId}_art_${idx}`;
+        state.artifactStore[artifactId] = { code: resolved, rawCode: decoded, lang: blk.lang };
+        const isRenderableArtifact = ['html', 'svg'].includes(blk.lang.toLowerCase());
+
         const blockHtml = `
-          <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/40 bg-[#0b0813] shadow-lg">
-            <div class="code-file-header flex items-center justify-between px-3.5 py-2.5 bg-[#151024] text-xs text-slate-200 border-b border-purple-500/25 cursor-pointer select-none hover:bg-[#1c1530] transition" title="Tap to collapse/expand code">
+          <div class="nix5-artifact-card my-3 rounded-2xl overflow-hidden border border-[#00f5d4]/35 bg-[#080a18] shadow-xl">
+            <div class="code-file-header flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#10142b] text-xs text-slate-200 border-b border-[#00f5d4]/20 cursor-pointer select-none hover:bg-[#171c3a] transition" title="Tap to toggle code">
               <div class="flex items-center gap-2 min-w-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></svg>
+                <span class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
                 <span class="font-mono font-semibold truncate">${escapeHtml(filename)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-[#00f5d4] font-mono">${escapeHtml(blk.lang)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-[#00f5d4] font-mono">Artifact · ${escapeHtml(blk.lang)}</span>
               </div>
-              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0" onclick="event.stopPropagation()">
+                ${isRenderableArtifact ? `
+                  <button type="button" class="art-png-btn px-2 py-1 rounded-lg bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-[#00f5d4] text-[11px] font-semibold transition" data-art-id="${artifactId}">PNG</button>
+                  <button type="button" class="art-mp4-btn px-2 py-1 rounded-lg bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 text-[11px] font-semibold transition" data-art-id="${artifactId}">MP4</button>
+                ` : ''}
+                <button type="button" class="art-zip-btn px-2 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-[11px] font-semibold transition" data-art-id="${artifactId}">ZIP</button>
                 <button type="button" class="copy-code-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
-                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-code="${escapeHtml(decoded)}">Preview</button>
+                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 hover:opacity-95 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
               </div>
             </div>
-            <div class="code-file-body">
+            ${isRenderableArtifact ? `
+              <div class="bg-white border-b border-[#00f5d4]/15">
+                <iframe id="frame-${artifactId}" class="w-full h-72 border-0" sandbox="allow-scripts allow-forms allow-same-origin" srcdoc="${escapeHtml(resolved)}"></iframe>
+              </div>
+            ` : ''}
+            <div class="code-file-body ${isRenderableArtifact ? 'hidden' : ''}">
               <pre><code>${blk.raw}</code></pre>
             </div>
           </div>
@@ -1215,9 +1516,15 @@
         const fb = state.feedback[m.id];
 
         if (isUser) {
+          const imgAtts = (m.attachments || []).filter((a) => a.dataUrl);
           return `
             <div class="flex justify-end group">
               <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
+                ${imgAtts.length > 0 ? `
+                  <div class="flex flex-wrap gap-2 mb-2">
+                    ${imgAtts.map((a) => `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-24 h-24 object-cover rounded-xl border border-white/25" />`).join('')}
+                  </div>
+                ` : ''}
                 ${isEditing ? `
                   <textarea id="editBox-${m.id}" rows="3" class="w-full bg-black/25 text-white rounded-xl p-2 text-sm focus:outline-none border border-[#00f5d4]">${escapeHtml(m.content)}</textarea>
                   <div class="flex justify-end gap-2 mt-2">
@@ -1297,17 +1604,10 @@
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/40 space-y-2.5 shadow-xl">
               <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#160e29] via-purple-900/45 to-[#082428] border border-purple-500/35 flex flex-col items-center justify-center gap-3">
-                <div class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#00f5d4] rounded-tl"></div>
-                <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#00f5d4] rounded-tr"></div>
-                <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-purple-400 rounded-bl"></div>
-                <div class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-purple-400 rounded-br"></div>
                 <div class="w-12 h-12 rounded-2xl bg-purple-600/30 border border-[#00f5d4]/40 flex items-center justify-center animate-pulse">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                 </div>
                 <div class="text-xs font-semibold text-[#00f5d4] tracking-wide animate-pulse">Generating image...</div>
-                <div class="w-36 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                  <div class="h-full w-2/3 bg-gradient-to-r from-purple-500 to-[#00f5d4] animate-pulse rounded-full"></div>
-                </div>
               </div>
             </div>
           </div>
@@ -1338,7 +1638,7 @@
 
       container.querySelectorAll('.code-file-header').forEach((hdr) => {
         hdr.addEventListener('click', () => {
-          const body = hdr.nextElementSibling;
+          const body = hdr.parentElement?.querySelector('.code-file-body');
           if (body) body.classList.toggle('hidden');
         });
       });
@@ -1346,7 +1646,28 @@
         btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {} showToast('Code copied!'); });
       });
       container.querySelectorAll('.open-canvas-btn').forEach((btn) => {
-        btn.addEventListener('click', () => openCanvasWithCode(btn.dataset.code, btn.dataset.lang));
+        btn.addEventListener('click', () => {
+          const art = state.artifactStore[btn.dataset.artId];
+          if (art) openCanvasWithCode(art.code, art.lang);
+        });
+      });
+      container.querySelectorAll('.art-png-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const frame = document.getElementById(`frame-${btn.dataset.artId}`);
+          if (frame) exportIframeAsPng(frame, `nix5-artifact-${Date.now()}.png`);
+        });
+      });
+      container.querySelectorAll('.art-mp4-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const frame = document.getElementById(`frame-${btn.dataset.artId}`);
+          if (frame) exportIframeAsVideo(frame, `nix5-motion-${Date.now()}`);
+        });
+      });
+      container.querySelectorAll('.art-zip-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const art = state.artifactStore[btn.dataset.artId];
+          if (art) exportFullProjectZip(art.rawCode || art.code, art.lang);
+        });
       });
 
       container.querySelectorAll('.msg-copy-btn').forEach((btn) => {
@@ -1435,7 +1756,11 @@
       if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       state.attachments.forEach((a, i) => {
-        chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+        if (a.dataUrl) {
+          chips.push(`<span class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/45"><img src="${a.dataUrl}" class="w-5 h-5 rounded-full object-cover" /><span class="truncate max-w-[120px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400">✕</button></span>`);
+        } else {
+          chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+        }
       });
       wrap.innerHTML = chips.join('');
       const clearBtn = document.getElementById('clearToolBtn');
@@ -1527,12 +1852,13 @@
         renderComposerMeta();
 
         if (!state.previewMode && sb && state.user) {
+          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, textContent: a.textContent || '' }));
           const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
             chat_id: state.activeChatId,
             user_id: state.user.id,
             role: 'user',
             content: userMsg.content,
-            attachments: userMsg.attachments
+            attachments: dbAttachments
           }).select().single();
           if (uErr) throw uErr;
           userMsg.id = savedUser.id;
@@ -1579,6 +1905,12 @@
 
     async function callNix5Backend(msgs, attachments = []) {
       const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const safeAttachments = attachments.map((a) => ({
+        name: a.name,
+        type: a.type,
+        textContent: a.textContent || '',
+        dataUrl: a.dataUrl ? 'attached' : ''
+      }));
       const res = await fetch('/api/nix5', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1586,7 +1918,7 @@
           messages: msgs.map((m) => ({ role: m.role, content: m.content })),
           memories,
           forcedTool: state.forcedTool,
-          attachments,
+          attachments: safeAttachments,
           lang: state.lang,
           conversationId: state.nix5ConversationIds[state.activeChatId] || '',
           userId: state.user?.id || 'guest-user'
@@ -1667,23 +1999,9 @@
             reply: `Here is a component from **Nix 4.1**:\n\n\`\`\`html\n<div style="font-family:Inter,sans-serif;background:linear-gradient(135deg,#0b0714,#1a0f2e);color:#fff;padding:28px;border-radius:20px;border:1px solid #00f5d4;max-width:340px;margin:40px auto;box-shadow:0 0 30px rgba(147,51,234,0.35)">\n  <span style="color:#00f5d4;font-size:12px;font-weight:700;letter-spacing:1px">NIX 4.1</span>\n  <h2 style="margin:8px 0 6px">Nixoora Cyber Card</h2>\n  <p style="color:#cbd5e1;font-size:14px;line-height:1.5">Built for: ${escapeHtml(lastUser.slice(0, 80))}</p>\n</div>\n\`\`\``
           };
         }
-        if (/quiz|test|solar|wikipedia|smart ui/i.test(lastUser)) {
-          let wikiTag = '';
-          try {
-            const wr = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/Solar_System');
-            if (wr.ok) {
-              const wd = await wr.json();
-              if (wd?.thumbnail?.source) wikiTag = `[WIKI_IMG_URL:${wd.thumbnail.source}|Solar System]`;
-            }
-          } catch (e) {}
-          return {
-            tool: 'chat',
-            reply: `${wikiTag}[SMART_UI]<div class="p-3 rounded-2xl bg-purple-600/15 border border-[#00f5d4]/30 text-xs"><strong>Nix 4.1 Smart UI</strong> — Interactive summary &amp; quiz generated!</div>[/SMART_UI]\n[QUIZ]{"title":"Solar System Quick Quiz","questions":[{"q":"Which planet is closest to the Sun?","options":["Venus","Mercury","Mars","Earth"],"answer":1},{"q":"Which planet is known for its prominent rings?","options":["Saturn","Jupiter","Neptune","Uranus"],"answer":0}]}[/QUIZ]\n[SUGGESTIONS]["Tell me about Mars","Create a harder quiz","Build a Solar System card in Canvas"][/SUGGESTIONS]`
-          };
-        }
         return {
           tool: 'chat',
-          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]\n[TABLE]{"title":"Smart UI Overview","headers":["Component","Status"],"rows":[["Smart HTML Cards","Active"],["JSON Tables","Active"],["Wikipedia & Quizzes","Active"]]}[/TABLE]\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
+          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]`
         };
       }
     }
@@ -1734,20 +2052,42 @@
     }
 
     function openCanvasWithCode(code, lang = 'html') {
-      state.canvasCode = code;
+      const resolved = resolveAssetPlaceholders(code);
+      state.canvasCode = resolved;
       state.canvasLang = lang;
       document.getElementById('canvasLangBadge').textContent = lang;
-      document.getElementById('canvasCodeEditor').value = code;
+      document.getElementById('canvasCodeEditor').value = resolved;
       updateCanvasPreview();
       document.getElementById('canvasPanel').classList.remove('hidden');
     }
 
     function updateCanvasPreview() {
       const frame = document.getElementById('canvasPreviewFrame');
-      const code = document.getElementById('canvasCodeEditor').value;
+      const code = resolveAssetPlaceholders(document.getElementById('canvasCodeEditor').value);
       if (state.canvasLang === 'html' || state.canvasLang === 'svg') frame.srcdoc = code;
       else frame.srcdoc = `<html><body style="font-family:monospace;background:#0a0612;color:#00f5d4;padding:16px"><pre>${escapeHtml(code)}</pre></body></html>`;
     }
+
+    document.getElementById('canvasExportPngBtn').addEventListener('click', () => {
+      exportIframeAsPng(document.getElementById('canvasPreviewFrame'), `nix5-artifact-${Date.now()}.png`);
+    });
+    document.getElementById('canvasExportVideoBtn').addEventListener('click', () => {
+      exportIframeAsVideo(document.getElementById('canvasPreviewFrame'), `nix5-motion-${Date.now()}`);
+    });
+    document.getElementById('canvasExportZipBtn').addEventListener('click', () => {
+      exportFullProjectZip(document.getElementById('canvasCodeEditor').value, state.canvasLang);
+    });
+    document.getElementById('canvasInsertAssetBtn').addEventListener('click', () => {
+      const imgs = state.uploadedAssets.filter((a) => a.dataUrl);
+      if (imgs.length === 0) { showToast('Upload an image first.'); return; }
+      const lastImg = imgs[imgs.length - 1];
+      const editor = document.getElementById('canvasCodeEditor');
+      const imgTag = `\n<img src="${lastImg.dataUrl}" alt="${escapeHtml(lastImg.name)}" style="max-width:100%;border-radius:16px;" />\n`;
+      if (editor.value.includes('</body>')) editor.value = editor.value.replace('</body>', `${imgTag}</body>`);
+      else editor.value += imgTag;
+      updateCanvasPreview();
+      showToast(`Inserted ${lastImg.name} into Canvas HTML!`);
+    });
 
     document.getElementById('limitPuterContinueBtn').addEventListener('click', async () => {
       try {
@@ -1840,14 +2180,31 @@
     document.getElementById('menuCanvasBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'canvas' ? 'auto' : 'canvas'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
     document.getElementById('menuImageBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'image' ? 'auto' : 'image'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
 
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function handleFileSelection(e) {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
+        const isImage = file.type.startsWith('image/');
         const isText = file.type.startsWith('text/') || /\.(md|js|ts|html|css|py|json|csv)$/i.test(file.name);
         let textContent = isText ? await file.text() : '';
-        state.attachments.push({ name: file.name, type: file.type || 'file', textContent });
+        let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
+        const item = { name: file.name, type: file.type || 'file', textContent, dataUrl };
+        state.attachments.push(item);
+        if (isImage && dataUrl) {
+          state.uploadedAssets.push(item);
+        }
       }
       renderComposerMeta();
+      const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
+      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0);
       e.target.value = '';
     }
     document.getElementById('fileInput').addEventListener('change', handleFileSelection);
@@ -1946,7 +2303,7 @@
     document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value); showToast(`Switched to ${state.model}`); });
+    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Switched to ${state.model}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
     document.getElementById('linkPuterBtn').addEventListener('click', async () => {
@@ -2014,15 +2371,15 @@
     document.getElementById('canvasTabPreview').addEventListener('click', () => {
       document.getElementById('canvasPreviewFrame').classList.remove('hidden');
       document.getElementById('canvasCodeEditor').classList.add('hidden');
-      document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
-      document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
+      document.getElementById('canvasTabPreview').className = 'px-2 py-1 rounded-md bg-purple-600 text-white font-medium';
+      document.getElementById('canvasTabCode').className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
       updateCanvasPreview();
     });
     document.getElementById('canvasTabCode').addEventListener('click', () => {
       document.getElementById('canvasPreviewFrame').classList.add('hidden');
       document.getElementById('canvasCodeEditor').classList.remove('hidden');
-      document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
-      document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
+      document.getElementById('canvasTabCode').className = 'px-2 py-1 rounded-md bg-purple-600 text-white font-medium';
+      document.getElementById('canvasTabPreview').className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
     });
     document.getElementById('canvasCodeEditor').addEventListener('input', updateCanvasPreview);
 
@@ -2035,10 +2392,7 @@
     document.getElementById('canvasDownloadBtn').addEventListener('click', () => {
       const code = document.getElementById('canvasCodeEditor').value;
       const blob = new Blob([code], { type: 'text/plain' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = extForLang(state.canvasLang);
-      a.click();
+      triggerDownload(URL.createObjectURL(blob), extForLang(state.canvasLang));
     });
 
     document.getElementById('navMemoryBtn').addEventListener('click', () => { document.getElementById('memoryModal').classList.remove('hidden'); closeMobileSidebar(); });
