@@ -624,6 +624,11 @@
                 <option value="4" selected>4.0s</option>
                 <option value="6">6.0s</option>
                 <option value="8">8.0s</option>
+                <option value="10">10.0s</option>
+                <option value="12">12.0s</option>
+                <option value="15">15.0s</option>
+                <option value="20">20.0s</option>
+                <option value="30">30.0s</option>
               </select>
             </div>
           </div>
@@ -879,6 +884,60 @@
         c.lineTo(x + cw - r, y + 1);
         c.strokeStyle = 'rgba(255,255,255,' + Math.min(0.65, borderAlpha * 1.9) + ')';
         c.stroke();
+        c.restore();
+      };
+      const drawVignette = (c, vw, vh, strength = 0.38) => {
+        c.save();
+        const vg = c.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.25, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.75);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, 'rgba(0,0,0,' + clamp01(strength) + ')');
+        c.fillStyle = vg;
+        c.fillRect(0, 0, vw, vh);
+        c.restore();
+      };
+      const drawVolumetricBeam = (c, x1, y1, x2, y2, w1, w2, color = '#ffdca8', alpha = 0.16) => {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = alpha;
+        const g = c.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.moveTo(x1 - w1 * 0.5, y1);
+        c.lineTo(x1 + w1 * 0.5, y1);
+        c.lineTo(x2 + w2 * 0.5, y2);
+        c.lineTo(x2 - w2 * 0.5, y2);
+        c.closePath();
+        c.fill();
+        c.restore();
+      };
+      const drawBokehField = (c, bw, bh, bt, count = 24, color = 'rgba(255,255,255,0.22)') => {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < count; i++) {
+          const sx = seededNoise(i * 3.1 + 1);
+          const sy = seededNoise(i * 7.3 + 2);
+          const sr = (2 + seededNoise(i * 5.7) * 6) * (Math.min(bw, bh) / 720);
+          const px = ((sx * bw + Math.sin(bt * TAU + i) * 28) % bw + bw) % bw;
+          const py = ((sy * bh + Math.cos(bt * TAU + i * 1.3) * 20) % bh + bh) % bh;
+          c.globalAlpha = 0.15 + 0.35 * (0.5 + 0.5 * Math.sin(bt * TAU * 2 + i * 1.7));
+          c.fillStyle = color;
+          c.beginPath();
+          c.arc(px, py, sr, 0, TAU);
+          c.fill();
+        }
+        c.restore();
+      };
+      const drawShadowedText = (c, txt, x, y, font, fill = '#ffffff', align = 'center', blur = 18) => {
+        c.save();
+        c.font = font;
+        c.fillStyle = fill;
+        c.textAlign = align;
+        c.shadowColor = 'rgba(0,0,0,0.55)';
+        c.shadowBlur = blur;
+        c.shadowOffsetY = 4;
+        c.fillText(txt, x, y);
         c.restore();
       };
       const drawGrid = (c, gw, gh, step = 64, color = 'rgba(255,255,255,0.035)') => {
@@ -1213,7 +1272,7 @@
 
       try {
         const stream = canvas.captureStream(60);
-        const recorder = new MediaRecorder(stream, { mimeType: selectedMime, videoBitsPerSecond: 8_000_000 });
+        const recorder = new MediaRecorder(stream, { mimeType: selectedMime, videoBitsPerSecond: 10_000_000 });
         const chunks = [];
         recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
 
@@ -1261,10 +1320,45 @@
     }
 
     function detectExportFormat(text, lang = 'html') {
-      const m = String(text || '').match(/\[EXPORT_FORMAT:(png|mp4|zip|html)\]/i);
+      const m = String(text || '').match(/\[EXPORT_FORMAT:(png|mp4|webm|zip|html|svg)\]/i);
       if (m) return m[1].toLowerCase();
       if (['javascript', 'js', 'motion'].includes(lang.toLowerCase())) return 'mp4';
-      return lang.toLowerCase() === 'svg' ? 'png' : 'html';
+      return lang.toLowerCase() === 'svg' ? 'svg' : 'html';
+    }
+
+    function buildStandaloneMotionHtml(rawCode, title = 'Nix 5 Motion Graphic', duration = 4.0) {
+      return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(title)}</title>
+<style>body{margin:0;background:#09090B;display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden}canvas{max-width:100%;max-height:100%}</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const duration = ${Number(duration) || 4.0};
+function renderFrame(ctx, w, h, t, assets) {
+${ENGINE_PRELUDE}
+${rawCode}
+}
+function loop(ts) {
+  const t = ((ts / 1000) % duration) / duration;
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#0D0B14';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  renderFrame(ctx, canvas.width, canvas.height, t, {});
+  ctx.restore();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+<\/script>
+</body>
+</html>`;
     }
 
     async function runSmartExport(format, iframeEl, rawCode, lang = 'html', compiledFn = null) {
@@ -1278,9 +1372,20 @@
           exportMotionToPNG(fn);
           return;
         }
-        if (fmt === 'mp4') {
-          if (state.canvasMode !== 'motion') openCanvasWithCode(rawCode, lang, 'mp4');
+        if (fmt === 'mp4' || fmt === 'webm') {
+          if (state.canvasMode !== 'motion') openCanvasWithCode(rawCode, lang, fmt);
           await exportMotionToMP4(fn, state.motionDuration);
+          return;
+        }
+        if (fmt === 'html') {
+          const standalone = buildStandaloneMotionHtml(rawCode, 'Nix 5 Motion', state.motionDuration);
+          triggerDownload(URL.createObjectURL(new Blob([standalone], { type: 'text/html' })), `nix5-motion-${Date.now()}.html`);
+          showToast('Exported standalone 60fps HTML!');
+          return;
+        }
+        if (fmt === 'zip') {
+          const standalone = buildStandaloneMotionHtml(rawCode, 'Nix 5 Motion', state.motionDuration);
+          await exportFullProjectZip(standalone, 'html');
           return;
         }
       }
@@ -1749,7 +1854,7 @@
           thinkBlocks.push(inner.trim());
           return `@@THINK_${idx}@@\n`;
         })
-        .replace(/\[EXPORT_FORMAT:(png|mp4|zip|html)\]/gi, '')
+        .replace(/\[(?:EXPORT_FORMAT:(?:png|mp4|webm|zip|html|svg)|VIDEO_DURATION:\d+(?:\.\d+)?)\]/gi, '')
         .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
@@ -2341,9 +2446,18 @@
             }
           }
           if (result.duration && Number(result.duration) > 0) {
-            state.motionDuration = Number(result.duration);
+            state.motionDuration = Math.min(60, Math.max(2, Number(result.duration)));
             const durSel = document.getElementById('motionDurationSelect');
-            if (durSel) durSel.value = String(state.motionDuration);
+            if (durSel) {
+              const valStr = String(state.motionDuration);
+              if (![...durSel.options].some((o) => o.value === valStr)) {
+                const opt = document.createElement('option');
+                opt.value = valStr;
+                opt.textContent = state.motionDuration.toFixed(1) + 's';
+                durSel.appendChild(opt);
+              }
+              durSel.value = valStr;
+            }
             const totEl = document.getElementById('motionTimeTotal');
             if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
           }
@@ -2493,9 +2607,11 @@
         }
       }
 
+      const durMatch = bodyText.match(/\[VIDEO_DURATION:(\d+(?:\.\d+)?)\]/i);
       return {
         reply: text,
-        exportFormat: detectExportFormat(bodyText)
+        exportFormat: detectExportFormat(bodyText),
+        duration: durMatch ? Number(durMatch[1]) : undefined
       };
     }
 
@@ -2513,7 +2629,7 @@
 
       const lastUserText = msgs[msgs.length - 1]?.content || '';
       const memories = state.memories.slice(0, 8).map((m) => m.summary).join(' | ');
-      const recentConversation = msgs.slice(-6).map((m) => `${m.role === 'user' ? 'USER' : 'NIX 5'}: ${m.content.replace(/```[\s\S]*?```/g, '[CODE_ARTIFACT]')}`).join('\n');
+      const recentConversation = msgs.map((m) => `${m.role === 'user' ? 'USER' : 'NIX 5'}: ${m.content.replace(/```[\s\S]*?```/g, '[CODE_ARTIFACT]')}`).join('\n');
 
       // Include both newly attached files AND previously uploaded session images so edits on photos always work
       const allImageAssets = state.uploadedAssets.filter((a) => a.type === 'image');
@@ -2537,8 +2653,8 @@ CHOOSE THE RIGHT OUTPUT MODE:
 1. **MOTION GRAPHIC / VIDEO / ANIMATION** (export format: \`mp4\`):
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
-   - \`t\` is normalized loop progress in \`[0.0, 1.0)\`. Every animation MUST loop seamlessly from \`t = 1.0\` back to \`t = 0.0\` using periodic math (\`Math.sin(t * TAU)\`, \`Math.cos(t * TAU)\`, full \`TAU\` rotations, or symmetric enter \`[0.04, 0.24]\`, hold \`[0.24, 0.80]\`, exit \`[0.80, 0.96]\`).
-   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`ctx.roundRect\`.
+   - \`t\` is normalized progress in \`[0.0, 1.0)\`. For longer videos (10s–30s when requested), include \`[VIDEO_DURATION:12]\` (or 10, 15, 20, 30) and choreograph multi-act storytelling (Act 1 \`[0.00, 0.22]\` establishing shot & camera push-in, Act 2 \`[0.22, 0.68]\` primary action + parallax & lighting shift, Act 3 \`[0.68, 0.88]\` hero climax, Act 4 \`[0.88, 1.00]\` seamless loop return to \`t = 0.0\`).
+   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`ctx.roundRect\`.
    - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
      1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
      2. PHOTOREALISTIC & TACTILE DEPTH: Use multi-stop gradients, realistic soft drop shadows (\`ctx.shadowColor\`, \`ctx.shadowBlur\`, \`ctx.shadowOffsetY\`), 1px translucent specular glass highlights, layered parallax planes (far background, midground, foreground), smooth bezier curves, volumetric rim light & glowing blooms (\`globalCompositeOperation = 'lighter'\` wrapped in \`ctx.save()\`/\`ctx.restore()\`), atmospheric haze/vignette, and crisp \`Inter, sans-serif\` typography.
@@ -2631,7 +2747,7 @@ ${recentConversation}`;
 
     async function callPuterChat(msgs) {
       if (window.puter && window.puter.ai && window.puter.ai.chat) {
-        const historyText = msgs.slice(-6).map((m) => `${m.role === 'user' ? 'User' : 'Nix 4 Lite'}: ${m.content}`).join('\n');
+        const historyText = msgs.map((m) => `${m.role === 'user' ? 'User' : 'Nix 4 Lite'}: ${m.content}`).join('\n');
         let resp;
         try {
           resp = await window.puter.ai.chat(historyText, { model: PUTER_SUPPORTED_MODEL });
