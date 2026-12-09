@@ -50,7 +50,7 @@ export default async function handler(req, res) {
       ? `\n\nUser memories:\n${memories.slice(0, 8).join('\n')}`
       : '';
 
-    const recentHistory = messages.slice(-6, -1).map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
+    const recentHistory = messages.slice(0, -1).map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
 
     const nix5Directive = [
       'You are Nix 5, an award-winning Creative Director, Motion Designer, and Full-Stack Engineer inside Nixoora.',
