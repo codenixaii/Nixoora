@@ -252,6 +252,15 @@
     .nix5-sweep-active {
       animation: nix5SwitchSweep 0.75s ease-out forwards;
     }
+    @keyframes orbit-spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes orbit-spin-reverse { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    @keyframes shimmer-sweep { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+    @keyframes eq-bar { 0%, 100% { transform: scaleY(0.28); } 50% { transform: scaleY(1); } }
+    @keyframes pulse-ring { 0% { transform: scale(0.8); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
+    .animate-orbit { animation: orbit-spin 3.2s linear infinite; }
+    .animate-orbit-rev { animation: orbit-spin-reverse 2.4s linear infinite; }
+    .animate-shimmer { animation: shimmer-sweep 2.2s ease-in-out infinite; }
+    .recording-dot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background-color: #ef4444; animation: pulse-ring 1.5s infinite; }
   </style>
 </head>
 <body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -574,6 +583,23 @@
                 <div id="motionRecordingOverlay" class="hidden absolute top-3 left-3 bg-black/85 backdrop-blur-md border border-red-500/40 px-3 py-1.5 rounded-full flex items-center gap-2 z-10">
                   <span class="relative w-2.5 h-2.5 rounded-full bg-red-500 recording-dot"></span>
                   <span id="motionRecordingStatus" class="text-[11px] font-medium text-white">Rendering MP4 Loop... 0%</span>
+                </div>
+                <div id="motionGeneratingOverlay" class="hidden absolute inset-0 bg-[#09080E]/88 backdrop-blur-md flex flex-col items-center justify-center p-6 z-20">
+                  <div class="relative w-16 h-16 flex items-center justify-center mb-4">
+                    <div class="absolute inset-0 rounded-full border-2 border-dashed border-purple-400/60 animate-orbit"></div>
+                    <div class="absolute inset-2 rounded-full border-2 border-t-purple-500 border-r-[#00f5d4] border-b-transparent border-l-transparent animate-orbit-rev"></div>
+                    <div class="flex items-end gap-1 h-5">
+                      <span class="w-1 h-full bg-purple-500 rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.0s"></span>
+                      <span class="w-1 h-full bg-purple-300 rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.2s"></span>
+                      <span class="w-1 h-full bg-white rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.4s"></span>
+                      <span class="w-1 h-full bg-[#00f5d4] rounded-full" style="animation: eq-bar 0.9s ease-in-out infinite 0.1s"></span>
+                    </div>
+                  </div>
+                  <div id="motionGenTitle" class="text-sm font-semibold text-white tracking-tight text-center">Directing Scene Choreography...</div>
+                  <div id="motionGenSub" class="text-xs text-white/65 mt-1 text-center max-w-xs">Planning camera framing, depth layers & motion arcs</div>
+                  <div class="w-52 h-1.5 bg-white/10 rounded-full overflow-hidden mt-4 relative">
+                    <div class="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-purple-400 to-[#00f5d4] rounded-full animate-shimmer"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2301,6 +2327,9 @@
         renderAll();
 
         if (isNix5) {
+          if (/(video|mp4|animate|animation|motion|loop|scene|clip)/i.test(rawText) || state.canvasMode === 'motion') {
+            startNix5LoadingOverlay();
+          }
           let result = await generateWithNix5Puter(state.messages, userMsg.attachments, null);
           const replyNoThink = result.reply.replace(/<think>[\s\S]*?<\/think>/gi, '');
           const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
@@ -2349,10 +2378,48 @@
         const safeErr = rawErr.length > 140 ? rawErr.slice(0, 140) + '...' : rawErr;
         showToast(safeErr || 'Request failed. Please try again.');
       } finally {
+        stopNix5LoadingOverlay();
         state.isGenerating = false;
         state.isGeneratingImage = false;
         renderAll();
       }
+    }
+
+    const NIX5_LOADING_STAGES = [
+      { title: 'Directing Scene Choreography...', sub: 'Planning camera framing, depth layers & motion arcs' },
+      { title: 'Sculpting Vector Geometry & Shaders...', sub: 'Building gradients, glassmorphism & realistic lighting' },
+      { title: 'Synchronizing 60fps Keyframe Curves...', sub: 'Balancing spring physics for a seamless infinite loop' },
+      { title: 'Compiling HD Motion Canvas...', sub: 'Validating frame rendering & anti-aliasing' }
+    ];
+    let _nix5StageTimer = null;
+
+    function startNix5LoadingOverlay() {
+      const panel = document.getElementById('canvasPanel');
+      const motionStage = document.getElementById('canvasMotionStage');
+      const iframe = document.getElementById('canvasPreviewFrame');
+      const overlay = document.getElementById('motionGeneratingOverlay');
+      if (!overlay) return;
+      if (panel) panel.classList.remove('hidden');
+      if (iframe) iframe.classList.add('hidden');
+      if (motionStage) motionStage.classList.remove('hidden');
+      let step = 0;
+      const tEl = document.getElementById('motionGenTitle');
+      const sEl = document.getElementById('motionGenSub');
+      if (tEl) tEl.textContent = NIX5_LOADING_STAGES[0].title;
+      if (sEl) sEl.textContent = NIX5_LOADING_STAGES[0].sub;
+      overlay.classList.remove('hidden');
+      clearInterval(_nix5StageTimer);
+      _nix5StageTimer = setInterval(() => {
+        step = (step + 1) % NIX5_LOADING_STAGES.length;
+        if (tEl) tEl.textContent = NIX5_LOADING_STAGES[step].title;
+        if (sEl) sEl.textContent = NIX5_LOADING_STAGES[step].sub;
+      }, 2200);
+    }
+
+    function stopNix5LoadingOverlay() {
+      clearInterval(_nix5StageTimer);
+      const overlay = document.getElementById('motionGeneratingOverlay');
+      if (overlay) overlay.classList.add('hidden');
     }
 
     function withTimeout(promise, ms = 120000, timeoutMsg = 'Model took longer than 2 minutes to respond. Please try again.') {
@@ -2472,7 +2539,11 @@ CHOOSE THE RIGHT OUTPUT MODE:
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
    - \`t\` is normalized loop progress in \`[0.0, 1.0)\`. Every animation MUST loop seamlessly from \`t = 1.0\` back to \`t = 0.0\` using periodic math (\`Math.sin(t * TAU)\`, \`Math.cos(t * TAU)\`, full \`TAU\` rotations, or symmetric enter \`[0.04, 0.24]\`, hold \`[0.24, 0.80]\`, exit \`[0.80, 0.96]\`).
    - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`ctx.roundRect\`.
-   - CRITICAL QUALITY RULES: Always paint a rich multi-stop linear/radial gradient background first (never leave transparent or flat pitch black). Use multi-layered parallax depth, soft drop shadows, specular glass highlights, crisp \`Inter, sans-serif\` typography, and realistic vector/3D-shaded subjects. NEVER use \`Math.random()\` (use \`seededNoise(i)\` or golden angle \`i * 2.39996\`).
+   - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
+     1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
+     2. PHOTOREALISTIC & TACTILE DEPTH: Use multi-stop gradients, realistic soft drop shadows (\`ctx.shadowColor\`, \`ctx.shadowBlur\`, \`ctx.shadowOffsetY\`), 1px translucent specular glass highlights, layered parallax planes (far background, midground, foreground), smooth bezier curves, volumetric rim light & glowing blooms (\`globalCompositeOperation = 'lighter'\` wrapped in \`ctx.save()\`/\`ctx.restore()\`), atmospheric haze/vignette, and crisp \`Inter, sans-serif\` typography.
+     3. DETAILED RECOGNIZABLE SUBJECTS: Draw articulated, realistic subjects matching the prompt—product mockups, dashboards, landscapes, wildlife/characters with articulated joints, 3D-shaded spheres/planets, kinetic headlines, or custom vector illustrations.
+     4. DETERMINISTIC ONLY: NEVER use \`Math.random()\` inside \`renderFrame\`. Use \`seededNoise(i)\`, golden angle \`i * 2.39996\`, or \`Math.sin(i * 12.9898)\`.
 
 2. **HD IMAGE / PHOTO EDIT / POSTER / LOGO / ARTWORK** (export format: \`png\`):
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:png]\`, and provide ONE \`\`\`javascript\`\`\` code block containing the \`renderFrame(ctx, w, h, t, assets)\` body engineered for maximum visual craft at \`t = 0.5\`.
