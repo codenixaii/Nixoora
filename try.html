@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nixoora — Nix 5 &amp; Nix 4.1 AI Workspace</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="images/logo.png" />
+  <meta name="theme-color" content="#9333ea" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://js.puter.com/v2/"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            cyber: {
+              teal: '#00f5d4',
+              purple: '#9333ea',
+              violet: '#a855f7',
+              darkBg: '#06050a',
+              darkPanel: '#0e0b16',
+              darkCard: '#151022'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 245, 212, 0.5); }
+
+    .cyber-border { border: 1px solid rgba(147, 51, 234, 0.28); }
+    .dark .cyber-shadow { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(147, 51, 234, 0.14); }
+    .cyber-shadow { box-shadow: 0 8px 28px rgba(126, 34, 206, 0.10); }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(147, 51, 234, 0.6), 0 0 80px rgba(0, 245, 212, 0.35); }
+      50% { transform: scale(1.12); box-shadow: 0 0 65px rgba(0, 245, 212, 0.75), 0 0 110px rgba(147, 51, 234, 0.55); }
+    }
+    @keyframes orbSpeak {
+      0%, 100% { transform: scale(1.04) rotate(0deg); }
+      33% { transform: scale(1.18) rotate(120deg); }
+      66% { transform: scale(0.96) rotate(240deg); }
+    }
+    @keyframes thinkDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+    .think-dot { animation: thinkDot 1.3s infinite ease-in-out; }
+    .think-dot:nth-child(2) { animation-delay: 0.18s; }
+    .think-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    .voice-orb { animation: orbPulse 2.4s ease-in-out infinite; }
+    .voice-orb.speaking { animation: orbSpeak 1.1s ease-in-out infinite; }
+
+    .prose-nix pre {
+      background: #0b0813;
+      color: #e2e8f0;
+      border-radius: 0;
+      padding: 0.875rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      margin: 0;
+    }
+    .prose-nix code:not(pre code) {
+      background: rgba(147, 51, 234, 0.14);
+      color: #a855f7;
+      padding: 0.12rem 0.38rem;
+      border-radius: 0.375rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+    }
+    .dark .prose-nix code:not(pre code) {
+      color: #00f5d4;
+      background: rgba(0, 245, 212, 0.10);
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
+  <!-- Left Sidebar (Collapsible on both Mobile and PC) -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#f8f6fc] dark:bg-[#0e0b16] border-r border-purple-200/80 dark:border-purple-900/40 flex flex-col transform -translate-x-full lg:translate-x-0 transition-all duration-200 shrink-0">
+    <!-- Brand Header -->
+    <div class="p-4 flex items-center justify-between border-b border-purple-200/60 dark:border-purple-900/30">
+      <div class="flex items-center gap-2.5">
+        <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40"
+          onerror="this.style.display='none';document.getElementById('sidebarLogoFallback').style.display='flex';" />
+        <div id="sidebarLogoFallback" style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-sm shadow-md">N</div>
+        <div>
+          <span class="font-bold text-base tracking-tight">Nixoora</span>
+          <span id="sidebarBrandBadge" class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 4.1</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="desktopSidebarCollapseBtn" type="button" class="hidden lg:inline-flex p-1.5 rounded-lg hover:bg-purple-200/50 dark:hover:bg-purple-900/40" title="Collapse sidebar">
+          <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg hover:bg-purple-200/50 dark:hover:bg-purple-900/40" aria-label="Close sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Actions -->
+    <div class="p-3 space-y-1.5">
+      <button id="newChatBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm transition shadow-sm shadow-purple-600/25">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span data-i18n="newChat">New Chat</span>
+      </button>
+      <div class="relative">
+        <button id="navMenuToggleBtn" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/70 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] text-sm font-medium transition">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+            <span>Workspace Tools</span>
+          </span>
+          <i id="navMenuChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
+        </button>
+        <div id="navMenuDrawer" class="hidden mt-1.5 p-1.5 rounded-2xl bg-white/95 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 shadow-lg space-y-1">
+          <button id="navImagesBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
+            <i data-lucide="image" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+            <span data-i18n="images">Images</span>
+          </button>
+          <button id="navCanvasBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
+            <i data-lucide="code-2" class="w-4 h-4 text-purple-600 dark:text-purple-400"></i>
+            <span data-i18n="canvasStudio">Canvas Studio</span>
+          </button>
+          <button id="navMemoryBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition justify-between">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="brain" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+              <span data-i18n="memoryVault">Memory Vault</span>
+            </span>
+            <span id="memoryCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">0</span>
+          </button>
+          <button id="navSettingsBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
+            <i data-lucide="settings" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+            <span data-i18n="settings">Settings</span>
+          </button>
+          <button id="installAppBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600/15 to-[#00f5d4]/15 border border-purple-500/30 hover:border-[#00f5d4] text-sm font-medium transition">
+            <i data-lucide="download" class="w-4 h-4 text-[#00f5d4]"></i>
+            <span>Install App</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Chats -->
+    <div class="px-3 pt-2 pb-1 flex items-center justify-between">
+      <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
+      <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
+    </div>
+    <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
+
+    <!-- Daily Quota & Profile Footer -->
+    <div class="p-3 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/70 dark:bg-[#0b0812] space-y-3">
+      <div class="space-y-1.5 text-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-slate-600 dark:text-slate-400">Nix 5 Daily</span>
+          <span id="nix5QuotaText" class="font-semibold text-teal-600 dark:text-[#00f5d4]">0 / 10</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
+          <div id="nix5QuotaBar" class="h-full bg-gradient-to-r from-[#00f5d4] to-purple-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <span data-i18n="dailyMessages" class="text-slate-600 dark:text-slate-400">Daily Messages</span>
+          <span id="msgQuotaText" class="font-semibold text-purple-700 dark:text-[#00f5d4]">0 / 30</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
+          <div id="msgQuotaBar" class="h-full bg-gradient-to-r from-purple-600 to-[#00f5d4] transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div class="flex justify-between items-center pt-1">
+          <span data-i18n="dailyImages" class="text-slate-600 dark:text-slate-400">Daily Images</span>
+          <span id="imgQuotaText" class="font-semibold text-purple-700 dark:text-purple-300">0 / 5</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-purple-100 dark:bg-purple-950 overflow-hidden">
+          <div id="imgQuotaBar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div data-i18n="resets24h" class="text-[10px] text-slate-400 text-right">Resets every 24h</div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1 border-t border-purple-200/50 dark:border-purple-900/30">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
+          <div class="min-w-0">
+            <div id="userEmailLabel" class="text-xs font-medium truncate">Guest</div>
+            <div id="sidebarModelLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="themeToggleBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 transition" title="Toggle Dark/Light Theme">
+            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+          </button>
+          <button id="signOutBtn" type="button" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-500 hover:text-red-400 transition" title="Sign Out">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 h-full relative">
+    <!-- Clean Top Header -->
+    <header class="h-14 px-3 sm:px-5 border-b border-purple-200/70 dark:border-purple-900/35 flex items-center justify-between bg-white/80 dark:bg-[#06050a]/85 backdrop-blur-md z-20 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40" aria-label="Open menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <button id="desktopSidebarOpenBtn" type="button" class="hidden p-2 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Open sidebar">
+          <i data-lucide="panel-left-open" class="w-4 h-4"></i>
+        </button>
+
+        <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
+          <span id="modelDot" class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
+          <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
+            <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5 (HTML · Code · Motion)</option>
+            <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
+            <option value="Nix 4 Lite" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4 Lite (Puter)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="shareChatHeaderBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-purple-200 dark:border-purple-800/70 hover:border-[#00f5d4] transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <span data-i18n="share">Share</span>
+        </button>
+        <button id="openSettingsHeaderBtn" type="button" class="p-2 rounded-xl border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] transition" title="Settings">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Content Split: Chat + Optional Canvas -->
+    <div class="flex-1 flex min-h-0 overflow-hidden">
+      <!-- Chat Column -->
+      <main class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+        <!-- Messages Container -->
+        <div id="chatScroll" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6">
+          <!-- Hero Empty State -->
+          <div id="heroState" class="min-h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-2 py-4">
+            <div class="relative mb-5">
+              <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-purple-600 to-[#00f5d4] blur-xl opacity-35"></div>
+              <img src="images/logo.png" alt="Nixoora Logo" class="relative w-16 h-16 rounded-2xl object-cover border border-purple-400/50 shadow-xl"
+                onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='flex';" />
+              <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
+            </div>
+            <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
+            <p id="heroSubText" data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
+              Powered by Nix 5 &amp; Nix 4.1. Chat, generate HTML/CSS/JS designs &amp; motion graphics in Canvas, or create images automatically.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
+              <button type="button" data-prompt="Build a responsive cyber-teal & purple portfolio card in HTML/CSS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-purple-600 dark:text-[#00f5d4] mb-0.5">Canvas Code</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Build a cyber-teal portfolio card</div>
+              </button>
+              <button type="button" data-prompt="Design a futuristic neon purple and cyber teal cyberpunk city poster using HTML, CSS, and JS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">HTML Image &amp; Motion</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Neon purple cyberpunk skyline</div>
+              </button>
+              <button type="button" data-prompt="Create an interactive quiz about the Solar System with Wikipedia images" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
+                <div class="text-xs font-semibold text-[#00f5d4] mb-0.5">Smart UI · Interactive Quiz &amp; Wikipedia</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300">Test Smart UI cards, Wikipedia photos &amp; interactive questions</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Messages List -->
+          <div id="messagesContainer" class="hidden max-w-3xl mx-auto space-y-5 pb-6"></div>
+        </div>
+
+        <!-- Composer Area -->
+        <div class="px-2.5 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 shrink-0 relative bg-white/90 dark:bg-[#06050a]/90 backdrop-blur-md">
+          <div class="max-w-3xl mx-auto relative">
+            <div id="composerMetaBar" class="flex flex-wrap gap-2 mb-2"></div>
+
+            <!-- Plus (+) Popover Menu -->
+            <div id="plusMenu" class="hidden absolute bottom-full left-0 mb-2 w-60 bg-white dark:bg-[#151024] border border-purple-200 dark:border-purple-800/70 rounded-2xl p-1.5 shadow-2xl z-30">
+              <button id="menuTakeImageBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
+                <i data-lucide="camera" class="w-4 h-4 text-[#00f5d4]"></i>
+                <span data-i18n="takeImage">Take Image</span>
+              </button>
+              <button id="menuUploadFileBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
+                <i data-lucide="file-up" class="w-4 h-4 text-purple-500"></i>
+                <span data-i18n="uploadFile">Upload File</span>
+              </button>
+              <div class="my-1 border-t border-purple-200/60 dark:border-purple-800/50"></div>
+              <button id="menuCanvasBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="code-2" class="w-4 h-4 text-[#00f5d4]"></i>
+                  <span data-i18n="canvasTool">Canvas Tool</span>
+                </span>
+                <span id="menuCanvasBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">Off</span>
+              </button>
+              <button id="menuImageBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                  <span data-i18n="imageTool">Image Tool</span>
+                </span>
+                <span id="menuImageBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-400">Off</span>
+              </button>
+            </div>
+
+            <input id="fileInput" type="file" multiple accept="image/*,.txt,.md,.js,.ts,.jsx,.tsx,.html,.css,.py,.json,.csv,.pdf" class="hidden" />
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <!-- Pill Composer -->
+            <div class="bg-[#f6f3fc] dark:bg-[#120e1e] cyber-border cyber-shadow rounded-3xl p-2 sm:p-2.5 transition-all focus-within:border-[#00f5d4]">
+              <div class="flex items-end gap-2">
+                <button id="attachBtn" type="button" class="p-2.5 rounded-full hover:bg-purple-200/60 dark:hover:bg-purple-900/50 text-slate-600 dark:text-slate-300 transition shrink-0" title="Tools & Files">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+
+                <textarea id="promptInput" rows="1" placeholder="Ask Nix 4.1 anything..."
+                  class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
+
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="dictateBtn" type="button" class="p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 transition" title="Voice Dictation">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                  </button>
+                  <button id="voiceModeBtn" type="button" class="p-2 rounded-full bg-purple-600/15 dark:bg-[#00f5d4]/15 text-purple-700 dark:text-[#00f5d4] hover:bg-purple-600/25 transition" title="Live Voice Mode">
+                    <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+                  </button>
+                  <button id="sendBtn" type="button" class="p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 disabled:opacity-40 transition shadow-md shadow-purple-600/20" title="Send">
+                    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Gemini-Style Canvas Panel -->
+      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[48%] xl:w-[46%] bg-white dark:bg-[#0b0813] border-l border-purple-200 dark:border-purple-900/50 flex flex-col">
+        <div class="h-14 px-4 border-b border-purple-200/80 dark:border-purple-900/40 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="file-code-2" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+            <span id="canvasTitle" class="font-semibold text-sm truncate">Nixoora Canvas</span>
+            <span id="canvasLangBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-[#00f5d4] font-mono">html</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="flex bg-purple-100 dark:bg-[#171126] p-0.5 rounded-lg text-xs">
+              <button id="canvasTabPreview" type="button" class="px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium">Preview</button>
+              <button id="canvasTabCode" type="button" class="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium">Code</button>
+            </div>
+            <button id="canvasCopyBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Copy code">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+            </button>
+            <button id="canvasDownloadBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Download">
+              <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+            <button id="canvasCloseBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Close Canvas">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex-1 relative overflow-hidden">
+          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-forms"></iframe>
+          <textarea id="canvasCodeEditor" class="hidden w-full h-full p-4 bg-[#08060e] text-slate-100 font-mono text-xs sm:text-sm resize-none focus:outline-none" spellcheck="false"></textarea>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Live Voice Mode Overlay -->
+  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-[#06050a]/95 backdrop-blur-xl flex flex-col items-center justify-between p-6 text-white">
+    <div class="w-full max-w-lg flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#00f5d4] animate-pulse"></span>
+        <span class="text-sm font-semibold tracking-wide">Nixoora Live Voice · Nix 4.1</span>
+      </div>
+      <button id="closeVoiceBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="flex flex-col items-center text-center max-w-md my-auto">
+      <div id="voiceOrb" class="voice-orb w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-tr from-purple-700 via-purple-500 to-[#00f5d4] flex items-center justify-center mb-8">
+        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#06050a]/45 backdrop-blur-md flex items-center justify-center border border-white/20">
+          <i data-lucide="audio-waveform" class="w-12 h-12 text-[#00f5d4]"></i>
+        </div>
+      </div>
+      <div id="voiceStatusText" class="text-lg font-semibold mb-2">Tap the mic to speak</div>
+      <p id="voiceTranscriptText" class="text-sm text-slate-300 min-h-[3rem] leading-relaxed"></p>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button id="voiceListenBtn" type="button" class="px-6 py-3.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 font-semibold text-sm flex items-center gap-2 shadow-lg shadow-purple-600/30 hover:opacity-95 transition">
+        <i data-lucide="mic" class="w-5 h-5"></i>
+        <span id="voiceListenLabel">Start Listening</span>
+      </button>
+      <button id="voiceStopAudioBtn" type="button" class="p-3.5 rounded-full bg-white/10 hover:bg-white/20 transition" title="Stop speaking">
+        <i data-lucide="volume-x" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Daily Limit Reached Modal (Redirect to Nix 4 Lite via Puter.js OR Wait 24h) -->
+  <div id="limitModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-300 dark:border-purple-700/70 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white mx-auto">
+        <i data-lucide="zap" class="w-6 h-6"></i>
+      </div>
+      <h2 data-i18n="limitTitle" class="text-lg font-bold">Nix 4.1 Credits Finished</h2>
+      <p id="limitDescText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+        Your Nix 4.1 daily credits are finished. Sign in with Puter to continue immediately on Nix 4 Lite, or wait 24 hours for your quota to reset.
+      </p>
+      <div class="flex flex-col gap-2.5 pt-2">
+        <button id="limitPuterContinueBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition">
+          Continue with Nix 4 Lite (Puter)
+        </button>
+        <button id="limitWaitBtn" type="button" class="w-full py-2.5 rounded-xl bg-purple-100 dark:bg-[#1a132b] text-slate-700 dark:text-slate-300 font-medium text-xs hover:opacity-90 transition">
+          Wait 24 Hours
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Language & Theme — No manual API/Puter toggle) -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <h2 data-i18n="settings" class="font-bold text-base">Settings</h2>
+        </div>
+        <button id="closeSettingsModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label data-i18n="languageLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Language</label>
+        <select id="languageSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]">
+          <option value="en">English</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="fr">Français (French)</option>
+        </select>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-semibold">Puter Account (Nix 4 Lite)</div>
+          <div id="puterStatusText" class="text-xs text-slate-500 dark:text-slate-400">Unlocks Nix 4 Lite automatically when Nix 4.1 credits finish</div>
+        </div>
+        <button id="linkPuterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition">
+          Link Puter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Conversation Modal (24h Expiry + PIN) -->
+  <div id="shareModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="lock" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <h2 class="font-bold text-base">Share Conversation (24h)</h2>
+        </div>
+        <button id="closeShareModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Set a PIN to protect this shared conversation. The link and data are automatically removed from the servers after 24 hours.
+      </p>
+      <div>
+        <label class="block text-xs font-medium mb-1">4–6 Digit PIN</label>
+        <input id="sharePinInput" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="e.g. 4829"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]" />
+      </div>
+      <button id="createShareLinkBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm">
+        Create 24h Share Link
+      </button>
+      <div id="shareResultBox" class="hidden space-y-2 pt-2">
+        <input id="shareResultUrl" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-black/20 border border-[#00f5d4]/40 text-xs font-mono" />
+        <button id="copyShareUrlBtn" type="button" class="w-full py-2 rounded-xl bg-purple-600/20 text-[#00f5d4] text-xs font-semibold">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unlock Shared Conversation Modal -->
+  <div id="unlockShareModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-300 dark:border-purple-700/70 rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-2">
+        <i data-lucide="key-round" class="w-5 h-5 text-[#00f5d4]"></i>
+        <h2 class="font-bold text-base">Enter PIN to View Shared Chat</h2>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">This shared conversation is PIN-protected and expires after 24 hours.</p>
+      <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]" />
+      <div id="unlockErrorText" class="hidden text-xs text-red-400"></div>
+      <div class="flex gap-2">
+        <button id="unlockShareBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm">Unlock</button>
+        <button id="closeUnlockBtn" type="button" class="px-4 py-2.5 rounded-xl bg-purple-100 dark:bg-[#181229] text-xs font-medium">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory Vault Modal -->
+  <div id="memoryModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="brain" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <h2 data-i18n="memoryVault" class="font-bold text-base">Memory Vault</h2>
+        </div>
+        <button id="closeMemoryModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+        Nixoora automatically remembers key facts from your previous chats so context carries across sessions.
+      </p>
+      <div id="memoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#151024] text-white border border-[#00f5d4]/40 text-xs font-medium shadow-xl"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    const DAILY_MSG_LIMIT = 30;
+    const DAILY_IMG_LIMIT = 5;
+    const NIX5_DAILY_LIMIT = 10;
+    const PUTER_SUPPORTED_MODEL = 'gpt-4o-mini';
+
+    const I18N = {
+      en: {
+        newChat: 'New Chat', images: 'Images', canvasStudio: 'Canvas Studio', memoryVault: 'Memory Vault',
+        settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Messages',
+        dailyImages: 'Daily Images', resets24h: 'Resets every 24h', share: 'Share',
+        heroTitle: 'Where should we start?',
+        heroSub: 'Powered by Nix 5 & Nix 4.1. Chat, generate HTML/CSS/JS designs & motion graphics in Canvas, or create images automatically.',
+        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload File',
+        canvasTool: 'Canvas Tool', imageTool: 'Image Tool', limitTitle: 'Nix 4.1 Credits Finished', languageLabel: 'Language'
+      },
+      ar: {
+        newChat: 'محادثة جديدة', images: 'الصور', canvasStudio: 'استوديو كانفاس', memoryVault: 'خزنة الذاكرة',
+        settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرسائل اليومية',
+        dailyImages: 'الصور اليومية', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
+        heroTitle: 'من أين نبدأ؟',
+        heroSub: 'مدعوم بنموذج Nix 5 و Nix 4.1. دردش، اكتب الأكواد والرسوم المتحركة في كانفاس، أو أنشئ الصور تلقائياً.',
+        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع ملف',
+        canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', limitTitle: 'انتهت نقاط Nix 4.1', languageLabel: 'اللغة'
+      },
+      es: {
+        newChat: 'Nuevo Chat', images: 'Imágenes', canvasStudio: 'Estudio Canvas', memoryVault: 'Memoria',
+        settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Mensajes diarios',
+        dailyImages: 'Imágenes diarias', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
+        heroTitle: '¿Por dónde empezamos?',
+        heroSub: 'Impulsado por Nix 5 y Nix 4.1. Chatea, genera diseños HTML/CSS/JS y gráficos en movimiento en Canvas.',
+        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir archivo',
+        canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', limitTitle: 'Créditos de Nix 4.1 agotados', languageLabel: 'Idioma'
+      },
+      fr: {
+        newChat: 'Nouveau Chat', images: 'Images', canvasStudio: 'Studio Canvas', memoryVault: 'Mémoire',
+        settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Messages quotidiens',
+        dailyImages: 'Images quotidiennes', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
+        heroTitle: 'Par où commençons-nous ?',
+        heroSub: 'Propulsé par Nix 5 et Nix 4.1. Discutez, générez du HTML/CSS/JS et des animations dans Canvas.',
+        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer un fichier',
+        canvasTool: 'Outil Canvas', imageTool: 'Outil Image', limitTitle: 'Crédits Nix 4.1 épuisés', languageLabel: 'Langue'
+      }
+    };
+
+    const state = {
+      user: null,
+      previewMode: false,
+      chats: [],
+      activeChatId: null,
+      messages: [],
+      memories: [],
+      usage: { messages_used: 0, images_used: 0, last_reset_at: new Date().toISOString() },
+      nix5Usage: { messages_used: 0, last_reset_at: new Date().toISOString() },
+      nix5ConversationIds: {},
+      attachments: [],
+      forcedTool: 'auto',
+      puterAuthorized: false,
+      model: 'Nix 4.1',
+      lang: 'en',
+      sidebarOpenDesktop: true,
+      readOnlyShared: false,
+      canvasCode: '<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0a0612;color:#fff;display:grid;place-items:center;height:100vh;margin:0">\n  <h2 style="color:#00f5d4">Nixoora Canvas Ready</h2>\n</body>\n</html>',
+      canvasLang: 'html',
+      editingMessageId: null,
+      isGenerating: false,
+      isGeneratingImage: false,
+      quizSelections: {},
+      feedback: {},
+      openMoreId: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('nixoora_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+
+    function applyLanguage(lang) {
+      state.lang = I18N[lang] ? lang : 'en';
+      const dict = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      setModel(state.model);
+      document.getElementById('languageSelect').value = state.lang;
+      try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
+    }
+
+    try {
+      const savedTheme = localStorage.getItem('nixoora_theme');
+      setTheme(savedTheme ? savedTheme === 'dark' : true);
+      const savedLang = localStorage.getItem('nixoora_lang');
+      if (savedLang) state.lang = savedLang;
+      const savedModel = localStorage.getItem('nixoora_model');
+      if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1' || savedModel === 'Nix 4 Lite') state.model = savedModel;
+    } catch (e) {}
+
+    function saveDraft(text) {
+      try {
+        if (text) localStorage.setItem('nixoora_message_draft', text);
+        else localStorage.removeItem('nixoora_message_draft');
+      } catch (e) {}
+    }
+
+    async function sha256(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setModel(model) {
+      if (model === 'Nix 5' || model === 'Nix 4 Lite') state.model = model;
+      else state.model = 'Nix 4.1';
+      try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
+      const sel = document.getElementById('modelSelect');
+      if (sel) sel.value = state.model;
+      const dot = document.getElementById('modelDot');
+      if (dot) {
+        dot.className = state.model === 'Nix 5'
+          ? 'w-2 h-2 rounded-full bg-purple-500 animate-pulse'
+          : state.model === 'Nix 4 Lite'
+            ? 'w-2 h-2 rounded-full bg-amber-400'
+            : 'w-2 h-2 rounded-full bg-[#00f5d4]';
+      }
+      const lbl = document.getElementById('sidebarModelLabel');
+      if (lbl) lbl.textContent = state.model === 'Nix 5' ? 'Nix 5 · Dify' : state.model === 'Nix 4 Lite' ? 'Nix 4 Lite · Puter' : 'Nix 4.1';
+      const badge = document.getElementById('sidebarBrandBadge');
+      if (badge) badge.textContent = state.model;
+      const inp = document.getElementById('promptInput');
+      if (inp) {
+        if (state.model === 'Nix 5') inp.placeholder = 'Ask Nix 5 to build HTML, CSS/JS images, or motion graphics...';
+        else if (state.model === 'Nix 4 Lite') inp.placeholder = 'Ask Nix 4 Lite (Puter.js) anything...';
+        else inp.placeholder = I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...';
+      }
+    }
+
+    async function initApp() {
+      applyLanguage(state.lang);
+      setModel(state.model);
+      if (window.lucide) lucide.createIcons();
+      const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
+
+      if (window.puter && window.puter.auth && window.puter.auth.isSignedIn()) {
+        state.puterAuthorized = true;
+      }
+      updatePuterStatus();
+
+      try {
+        const savedDraft = localStorage.getItem('nixoora_message_draft');
+        if (savedDraft) {
+          const inp = document.getElementById('promptInput');
+          inp.value = savedDraft;
+          inp.style.height = Math.min(160, inp.scrollHeight) + 'px';
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const shareId = params.get('share');
+      const directChatId = params.get('chat');
+
+      if (shareId) {
+        document.getElementById('unlockShareModal').dataset.shareId = shareId;
+        document.getElementById('unlockShareModal').classList.remove('hidden');
+      }
+
+      try {
+        if (!sb) throw new Error('Supabase offline');
+        const { data } = await sb.auth.getSession();
+        if (!data || !data.session) {
+          if (directChatId && !isIsolatedPreview) {
+            window.location.href = 'auth.html';
+            return;
+          }
+          state.previewMode = isIsolatedPreview;
+          document.getElementById('userEmailLabel').textContent = isIsolatedPreview ? 'Preview Mode' : 'Guest';
+          loadLocalFallback();
+        } else {
+          state.user = data.session.user;
+          document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
+          document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
+          await Promise.all([loadUsage(), loadNix5Usage(), loadChats(), loadMemories()]);
+          if (directChatId) {
+            await openDirectChat(directChatId);
+          }
+        }
+      } catch (err) {
+        state.previewMode = true;
+        loadLocalFallback();
+        if (directChatId) await openDirectChat(directChatId);
+      }
+      renderAll();
+    }
+
+    async function openDirectChat(chatId) {
+      if (state.previewMode || !sb) {
+        const local = state.chats.find((c) => c.id === chatId);
+        if (local) await selectChat(chatId);
+        else showToast('Access denied or conversation not found.');
+        return;
+      }
+      const { data: chat } = await sb.from('nixoora_chats')
+        .select('id')
+        .eq('id', chatId)
+        .eq('user_id', state.user.id)
+        .maybeSingle();
+      if (!chat) {
+        showToast('Access denied or conversation not found.');
+        window.history.replaceState({}, '', window.location.pathname);
+        return;
+      }
+      await selectChat(chatId);
+    }
+
+    function updateUrlChatId(chatId) {
+      if (window.location.protocol === 'about:' || window.location.href.includes('srcdoc')) return;
+      const url = new URL(window.location.href);
+      if (chatId) url.searchParams.set('chat', chatId);
+      else url.searchParams.delete('chat');
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    function updatePuterStatus() {
+      const statusEl = document.getElementById('puterStatusText');
+      const linked = state.puterAuthorized || (window.puter && window.puter.auth && window.puter.auth.isSignedIn());
+      statusEl.textContent = linked ? 'Puter linked & Nix 4 Lite ready' : 'Unlocks Nix 4 Lite automatically when Nix 4.1 credits finish';
+    }
+
+    function loadLocalFallback() {
+      try {
+        const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
+        if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) state.usage = u;
+        const u5 = JSON.parse(localStorage.getItem('nix5_usage_local') || 'null');
+        if (u5 && (Date.now() - new Date(u5.last_reset_at).getTime()) < 86400000) state.nix5Usage = u5;
+        state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
+        state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
+      } catch (e) {}
+    }
+
+    function saveLocalFallback() {
+      try {
+        localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
+        localStorage.setItem('nix5_usage_local', JSON.stringify(state.nix5Usage));
+        localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
+        localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
+      } catch (e) {}
+    }
+
+    async function loadUsage() {
+      if (state.previewMode || !sb) return;
+      const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
+      if (!error && data) state.usage = data;
+    }
+
+    async function loadNix5Usage() {
+      if (state.previewMode || !sb) return;
+      const { data, error } = await sb.rpc('nix5_get_or_reset_usage');
+      if (!error && data) state.nix5Usage = data;
+    }
+
+    async function incrementUsage(type) {
+      if (type === 'image') state.usage.images_used += 1;
+      else state.usage.messages_used += 1;
+
+      if (state.previewMode || !sb || !state.user) {
+        saveLocalFallback();
+        renderQuota();
+        return;
+      }
+      await sb.from('nixoora_usage').upsert({
+        user_id: state.user.id,
+        messages_used: state.usage.messages_used,
+        images_used: state.usage.images_used,
+        last_reset_at: state.usage.last_reset_at,
+        updated_at: new Date().toISOString()
+      });
+      renderQuota();
+    }
+
+    async function incrementNix5Usage() {
+      state.nix5Usage.messages_used = (state.nix5Usage.messages_used || 0) + 1;
+
+      if (state.previewMode || !sb || !state.user) {
+        saveLocalFallback();
+        renderQuota();
+        return;
+      }
+      await sb.from('nix5_usage').upsert({
+        user_id: state.user.id,
+        messages_used: state.nix5Usage.messages_used,
+        last_reset_at: state.nix5Usage.last_reset_at,
+        updated_at: new Date().toISOString()
+      });
+      renderQuota();
+    }
+
+    async function loadChats() {
+      if (state.previewMode || !sb) return;
+      const { data } = await sb.from('nixoora_chats').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false });
+      state.chats = data || [];
+    }
+
+    async function loadMemories() {
+      if (state.previewMode || !sb) return;
+      const { data } = await sb.from('nixoora_memories').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false }).limit(25);
+      state.memories = data || [];
+    }
+
+    async function selectChat(chatId) {
+      state.activeChatId = chatId;
+      state.readOnlyShared = false;
+      state.editingMessageId = null;
+      updateUrlChatId(chatId);
+      if (state.previewMode || !sb) {
+        const chat = state.chats.find((c) => c.id === chatId);
+        state.messages = chat ? (chat.messages || []) : [];
+      } else {
+        const { data } = await sb.from('nixoora_messages').select('*').eq('chat_id', chatId).order('created_at', { ascending: true });
+        state.messages = data || [];
+      }
+      closeMobileSidebar();
+      renderAll();
+    }
+
+    async function deleteChat(chatId) {
+      state.chats = state.chats.filter((c) => c.id !== chatId);
+      if (state.activeChatId === chatId) {
+        state.activeChatId = null;
+        state.messages = [];
+        updateUrlChatId(null);
+      }
+      if (state.previewMode || !sb || !state.user) {
+        saveLocalFallback();
+      } else {
+        await sb.from('nixoora_chats').delete().eq('id', chatId).eq('user_id', state.user.id);
+      }
+      renderAll();
+      showToast('Conversation deleted.');
+    }
+
+    async function createNewChat(firstTitle = 'New Chat') {
+      if (state.previewMode || !sb || !state.user) {
+        const newChat = {
+          id: 'local-' + Date.now(),
+          title: firstTitle.slice(0, 42),
+          model: state.model,
+          message_count: 0,
+          messages: [],
+          updated_at: new Date().toISOString()
+        };
+        state.chats.unshift(newChat);
+        state.activeChatId = newChat.id;
+        state.messages = [];
+        updateUrlChatId(newChat.id);
+        saveLocalFallback();
+        return newChat;
+      }
+      const { data, error } = await sb.from('nixoora_chats').insert({
+        user_id: state.user.id,
+        title: firstTitle.slice(0, 42),
+        model: state.model
+      }).select().single();
+      if (error) throw error;
+      state.chats.unshift(data);
+      state.activeChatId = data.id;
+      state.messages = [];
+      updateUrlChatId(data.id);
+      return data;
+    }
+
+    async function saveMemoryFromChat(chatId, msgs) {
+      if (msgs.length < 2) return;
+      const userSnippets = msgs.filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join(' | ');
+      const summary = `Chat topic: ${userSnippets.slice(0, 220)}`;
+
+      if (state.previewMode || !sb || !state.user) {
+        if (!state.memories.some((m) => m.summary === summary)) {
+          state.memories.unshift({ id: 'mem-' + Date.now(), summary, created_at: new Date().toISOString() });
+          saveLocalFallback();
+          renderMemories();
+        }
+        return;
+      }
+      const { data } = await sb.from('nixoora_memories').insert({ user_id: state.user.id, source_chat_id: chatId, summary }).select().single();
+      if (data) {
+        state.memories.unshift(data);
+        renderMemories();
+      }
+    }
+
+    function renderAll() {
+      renderQuota();
+      renderChatList();
+      renderMessages();
+      renderMemories();
+      renderComposerMeta();
+      updatePuterStatus();
+      const shareBtn = document.getElementById('shareChatHeaderBtn');
+      const showShare = Boolean(state.activeChatId && state.messages.length > 0 && !state.readOnlyShared);
+      shareBtn.classList.toggle('hidden', !showShare);
+      shareBtn.classList.toggle('inline-flex', showShare);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderQuota() {
+      const m5 = state.nix5Usage.messages_used || 0;
+      const m = state.usage.messages_used || 0;
+      const im = state.usage.images_used || 0;
+      document.getElementById('nix5QuotaText').textContent = `${m5} / ${NIX5_DAILY_LIMIT}`;
+      document.getElementById('nix5QuotaBar').style.width = `${Math.min(100, (m5 / NIX5_DAILY_LIMIT) * 100)}%`;
+      document.getElementById('msgQuotaText').textContent = `${m} / ${DAILY_MSG_LIMIT}`;
+      document.getElementById('msgQuotaBar').style.width = `${Math.min(100, (m / DAILY_MSG_LIMIT) * 100)}%`;
+      document.getElementById('imgQuotaText').textContent = `${im} / ${DAILY_IMG_LIMIT}`;
+      document.getElementById('imgQuotaBar').style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
+    }
+
+    function renderChatList() {
+      const list = document.getElementById('chatList');
+      if (state.chats.length === 0) {
+        list.innerHTML = '<div class="px-3 py-4 text-xs text-slate-400 text-center">No chats yet. Start one above!</div>';
+        return;
+      }
+      list.innerHTML = state.chats.map((c) => {
+        const active = c.id === state.activeChatId;
+        return `
+          <div data-chat-id="${c.id}" class="chat-item group flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
+            <span class="truncate flex-1">${escapeHtml(c.title || 'New Chat')}</span>
+            <button type="button" data-del-id="${c.id}" class="del-chat-btn opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition shrink-0" title="Delete conversation">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.chat-item').forEach((el) => {
+        el.addEventListener('click', () => selectChat(el.dataset.chatId));
+      });
+      list.querySelectorAll('.del-chat-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteChat(btn.dataset.delId);
+        });
+      });
+    }
+
+    function extForLang(lang) {
+      const map = { html: 'index.html', javascript: 'script.js', js: 'script.js', css: 'styles.css', python: 'main.py', py: 'main.py', json: 'data.json', sql: 'schema.sql' };
+      return map[lang.toLowerCase()] || `canvas.${lang || 'txt'}`;
+    }
+
+    function sanitizeSmartHtml(raw) {
+      return raw
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '')
+        .replace(/javascript:/gi, '');
+    }
+
+    function formatMarkdown(text, msgId = 'm') {
+      const smartBlocks = [];
+      const tableBlocks = [];
+      const quizBlocks = [];
+      const suggBlocks = [];
+      const wikiBlocks = [];
+
+      let working = String(text)
+        .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
+          const idx = smartBlocks.length;
+          smartBlocks.push(sanitizeSmartHtml(inner.trim()));
+          return `@@SMARTUI_${idx}@@`;
+        });
+
+      if (state.model !== 'Nix 5' && state.forcedTool !== 'canvas' && !/\b(code|canvas|script|html file|source)\b/i.test(state.lastUserPrompt || '')) {
+        working = working.replace(/```html\s*\n([\s\S]*?)```/gi, (_, inner) => {
+          const idx = smartBlocks.length;
+          smartBlocks.push(sanitizeSmartHtml(inner.trim()));
+          return `@@SMARTUI_${idx}@@`;
+        });
+      }
+
+      const tempCodeSave = [];
+      working = working.replace(/```[\s\S]*?```/g, (m) => {
+        const i = tempCodeSave.length;
+        tempCodeSave.push(m);
+        return `@@SAVEDCODE_${i}@@`;
+      });
+      working = working.replace(/<(div|section|article|table|ul|ol|header|main|aside|nav)\b[^>]*>[\s\S]*?<\/\1>/gi, (rawHtml) => {
+        const idx = smartBlocks.length;
+        smartBlocks.push(sanitizeSmartHtml(rawHtml));
+        return `@@SMARTUI_${idx}@@`;
+      });
+      tempCodeSave.forEach((m, i) => {
+        working = working.replace(`@@SAVEDCODE_${i}@@`, m);
+      });
+
+      working = working
+        .replace(/\[TABLE\]([\s\S]*?)\[\/TABLE\]/gi, (_, inner) => {
+          const idx = tableBlocks.length;
+          tableBlocks.push(inner.trim());
+          return `@@TABLE_${idx}@@`;
+        })
+        .replace(/\[QUIZ\]([\s\S]*?)\[\/QUIZ\]/gi, (_, inner) => {
+          const idx = quizBlocks.length;
+          quizBlocks.push(inner.trim());
+          return `@@QUIZ_${idx}@@`;
+        })
+        .replace(/\[SUGGESTIONS\]([\s\S]*?)\[\/SUGGESTIONS\]/gi, (_, inner) => {
+          const idx = suggBlocks.length;
+          suggBlocks.push(inner.trim());
+          return `@@SUGG_${idx}@@`;
+        })
+        .replace(/\[WIKI_IMG_URL:([^|\]]+)\|([^\]]+)\]/gi, (_, url, title) => {
+          const idx = wikiBlocks.length;
+          wikiBlocks.push({ url: url.trim(), title: title.trim() });
+          return `@@WIKI_${idx}@@`;
+        });
+
+      let html = escapeHtml(working);
+      const codeBlocks = [];
+      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeLang = lang || 'text';
+        codeBlocks.push({ lang: safeLang, raw: code });
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      html = html.replace(/\n/g, '<br>');
+
+      smartBlocks.forEach((sHtml, idx) => {
+        html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
+      });
+
+      tableBlocks.forEach((tRaw, idx) => {
+        let tHtml = '';
+        try {
+          const tbl = JSON.parse(tRaw);
+          const headers = (tbl.headers || []).map((h) => `<th class="px-3.5 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-[#00f5d4] bg-[#171128] border-b border-purple-500/30">${escapeHtml(h)}</th>`).join('');
+          const rows = (tbl.rows || []).map((r) => `<tr class="border-b border-purple-500/15 hover:bg-purple-500/10 transition">${(r || []).map((cell) => `<td class="px-3.5 py-2.5 text-xs text-slate-200">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('');
+          tHtml = `
+            <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/35 bg-[#0e0a19] shadow-lg">
+              ${tbl.title ? `<div class="px-3.5 py-2 bg-[#140f22] border-b border-purple-500/25 text-xs font-semibold text-purple-200 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span><span>${escapeHtml(tbl.title)}</span></div>` : ''}
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse">${headers ? `<thead><tr>${headers}</tr></thead>` : ''}<tbody>${rows}</tbody></table>
+              </div>
+            </div>
+          `;
+        } catch (e) { tHtml = ''; }
+        html = html.replace(`@@TABLE_${idx}@@`, tHtml);
+      });
+
+      wikiBlocks.forEach((w, idx) => {
+        html = html.replace(`@@WIKI_${idx}@@`, `
+          <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/35 bg-black/20 max-w-sm">
+            <img src="${escapeHtml(w.url)}" alt="${escapeHtml(w.title)}" class="w-full h-44 object-cover" />
+            <div class="px-3 py-1.5 text-[11px] text-slate-400 flex items-center justify-between">
+              <span>${escapeHtml(w.title)}</span>
+              <span class="text-[#00f5d4]">Wikipedia</span>
+            </div>
+          </div>
+        `);
+      });
+
+      quizBlocks.forEach((qRaw, idx) => {
+        let qHtml = '';
+        try {
+          const qObj = JSON.parse(qRaw);
+          const quizKey = `${msgId}_q${idx}`;
+          const qs = (qObj.questions || []).map((item, qi) => `
+            <div class="p-3 rounded-xl bg-white/5 border border-purple-500/25 space-y-2">
+              <div class="font-semibold text-xs sm:text-sm">${qi + 1}. ${escapeHtml(item.q)}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                ${(item.options || []).map((opt, oi) => {
+                  const sel = state.quizSelections[`${quizKey}_${qi}`];
+                  const active = sel === oi;
+                  return `<button type="button" data-qkey="${quizKey}_${qi}" data-opt="${oi}" data-ans="${item.answer}" class="quiz-opt-btn text-left px-3 py-2 rounded-lg text-xs border transition ${active ? 'bg-purple-600 text-white border-[#00f5d4]' : 'bg-black/20 border-purple-500/25 hover:border-[#00f5d4]'}">${escapeHtml(opt)}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `).join('');
+          qHtml = `
+            <div class="my-3 p-4 rounded-2xl bg-[#151024] border border-[#00f5d4]/35 space-y-3 text-slate-100">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-[#00f5d4]">${escapeHtml(qObj.title || 'Interactive Quiz')}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-600/30 text-purple-200">Interactive Test</span>
+              </div>
+              ${qs}
+              <button type="button" data-quiz-key="${quizKey}" data-qcount="${(qObj.questions || []).length}" class="send-quiz-btn w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">
+                Send My Answers to Nixoora
+              </button>
+            </div>
+          `;
+        } catch (e) { qHtml = ''; }
+        html = html.replace(`@@QUIZ_${idx}@@`, qHtml);
+      });
+
+      suggBlocks.forEach((sRaw, idx) => {
+        let sHtml = '';
+        try {
+          const items = JSON.parse(sRaw);
+          sHtml = `<div class="mt-3 flex flex-wrap gap-1.5">${items.map((txt) => `
+            <button type="button" data-suggest="${escapeHtml(txt)}" class="smart-suggest-btn px-3 py-1.5 rounded-full text-xs bg-purple-600/15 hover:bg-purple-600/30 text-purple-700 dark:text-[#00f5d4] border border-purple-500/30 transition">${escapeHtml(txt)}</button>
+          `).join('')}</div>`;
+        } catch (e) { sHtml = ''; }
+        html = html.replace(`@@SUGG_${idx}@@`, sHtml);
+      });
+
+      codeBlocks.forEach((blk, idx) => {
+        const decoded = blk.raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+        const filename = extForLang(blk.lang);
+        const blockHtml = `
+          <div class="my-3 rounded-2xl overflow-hidden border border-purple-500/40 bg-[#0b0813] shadow-lg">
+            <div class="code-file-header flex items-center justify-between px-3.5 py-2.5 bg-[#151024] text-xs text-slate-200 border-b border-purple-500/25 cursor-pointer select-none hover:bg-[#1c1530] transition" title="Tap to collapse/expand code">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></svg>
+                <span class="font-mono font-semibold truncate">${escapeHtml(filename)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-[#00f5d4] font-mono">${escapeHtml(blk.lang)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" class="copy-code-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
+                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-code="${escapeHtml(decoded)}">Preview</button>
+              </div>
+            </div>
+            <div class="code-file-body">
+              <pre><code>${blk.raw}</code></pre>
+            </div>
+          </div>
+        `;
+        html = html.replace(`@@CODEBLOCK_${idx}@@`, blockHtml);
+      });
+      return html;
+    }
+
+    function renderMessages() {
+      const hero = document.getElementById('heroState');
+      const container = document.getElementById('messagesContainer');
+      const count = state.messages.length;
+      document.getElementById('sendBtn').disabled = state.isGenerating || state.readOnlyShared;
+
+      if (count === 0 && !state.isGenerating) {
+        hero.classList.remove('hidden');
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      hero.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      let html = state.messages.map((m) => {
+        const isUser = m.role === 'user';
+        const isEditing = state.editingMessageId === m.id;
+        const fb = state.feedback[m.id];
+
+        if (isUser) {
+          return `
+            <div class="flex justify-end group">
+              <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
+                ${isEditing ? `
+                  <textarea id="editBox-${m.id}" rows="3" class="w-full bg-black/25 text-white rounded-xl p-2 text-sm focus:outline-none border border-[#00f5d4]">${escapeHtml(m.content)}</textarea>
+                  <div class="flex justify-end gap-2 mt-2">
+                    <button type="button" class="cancel-edit-btn text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25">Cancel</button>
+                    <button type="button" data-msg-id="${m.id}" class="save-edit-btn text-xs px-3 py-1 rounded-lg bg-[#00f5d4] text-black font-semibold">Save</button>
+                  </div>
+                ` : `
+                  <div class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
+                  ${!state.readOnlyShared ? `
+                    <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
+                      ${m.is_edited ? '<span>(edited)</span>' : ''}
+                      <button type="button" data-msg-id="${m.id}" class="edit-msg-btn p-1 rounded-md hover:bg-white/15 opacity-80 hover:opacity-100 transition" title="Edit message" aria-label="Edit message">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                      </button>
+                    </div>
+                  ` : ''}
+                `}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex items-start gap-3">
+            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
+            <div class="flex-1 min-w-0">
+              <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-200/70 dark:border-purple-900/45 rounded-3xl rounded-tl-md px-4 py-3.5 prose-nix text-sm leading-relaxed">
+                ${m.image_url ? `
+                  <div class="relative mb-3 max-w-full sm:max-w-md rounded-2xl overflow-hidden border border-purple-500/40 bg-[#0b0813] shadow-lg">
+                    <div class="img-template-loader h-52 w-full bg-gradient-to-br from-purple-900/45 via-purple-600/25 to-[#00f5d4]/20 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-[#00f5d4]">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      <span>Loading generated image...</span>
+                    </div>
+                    <img src="${m.image_url}" alt="Generated Image" class="hidden w-full h-auto object-cover" onload="this.classList.remove('hidden');if(this.previousElementSibling)this.previousElementSibling.style.display='none';" />
+                  </div>
+                ` : ''}
+                <div>${formatMarkdown(m.content, m.id)}</div>
+              </div>
+              <div class="flex items-center gap-1 mt-1.5 pl-1 text-slate-500 dark:text-slate-400 relative">
+                <button type="button" data-msg-id="${m.id}" class="msg-copy-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 hover:text-purple-600 dark:hover:text-[#00f5d4] transition" title="Copy">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                </button>
+                <button type="button" data-msg-id="${m.id}" class="msg-like-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 transition ${fb === 'up' ? 'text-[#00f5d4]' : ''}" title="Good response">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+                </button>
+                <button type="button" data-msg-id="${m.id}" class="msg-dislike-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 transition ${fb === 'down' ? 'text-purple-500' : ''}" title="Bad response">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+                </button>
+                <button type="button" data-msg-id="${m.id}" class="msg-speak-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 hover:text-purple-600 dark:hover:text-[#00f5d4] transition" title="Read aloud">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </button>
+                <button type="button" data-msg-id="${m.id}" class="msg-share-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 hover:text-purple-600 dark:hover:text-[#00f5d4] transition" title="Share">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>
+                </button>
+                <button type="button" data-msg-id="${m.id}" class="msg-more-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 transition" title="More">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+                </button>
+                ${state.openMoreId === m.id ? `
+                  <div class="absolute left-28 bottom-8 bg-white dark:bg-[#151024] border border-purple-200 dark:border-purple-800 rounded-xl p-1 shadow-xl z-20 text-xs w-36">
+                    <button type="button" data-msg-id="${m.id}" class="more-regen-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">Regenerate</button>
+                    <button type="button" data-msg-id="${m.id}" class="more-mem-btn w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">Save to Memory</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (state.isGeneratingImage) {
+        html += `
+          <div class="flex items-start gap-3">
+            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
+            <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#f8f6fc] dark:bg-[#110d1d] border border-[#00f5d4]/40 space-y-2.5 shadow-xl">
+              <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#160e29] via-purple-900/45 to-[#082428] border border-purple-500/35 flex flex-col items-center justify-center gap-3">
+                <div class="absolute top-2.5 left-2.5 w-4 h-4 border-t-2 border-l-2 border-[#00f5d4] rounded-tl"></div>
+                <div class="absolute top-2.5 right-2.5 w-4 h-4 border-t-2 border-r-2 border-[#00f5d4] rounded-tr"></div>
+                <div class="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-purple-400 rounded-bl"></div>
+                <div class="absolute bottom-2.5 right-2.5 w-4 h-4 border-b-2 border-r-2 border-purple-400 rounded-br"></div>
+                <div class="w-12 h-12 rounded-2xl bg-purple-600/30 border border-[#00f5d4]/40 flex items-center justify-center animate-pulse">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                </div>
+                <div class="text-xs font-semibold text-[#00f5d4] tracking-wide animate-pulse">Generating image...</div>
+                <div class="w-36 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full w-2/3 bg-gradient-to-r from-purple-500 to-[#00f5d4] animate-pulse rounded-full"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.isGenerating) {
+        html += `
+          <div class="flex items-start gap-3">
+            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5 animate-pulse"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
+            <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-400/40 rounded-3xl rounded-tl-md px-4 py-3 flex items-center gap-2.5 text-xs font-medium text-purple-700 dark:text-[#00f5d4]">
+              <span>${state.model} is thinking</span>
+              <span class="flex items-center gap-1">
+                <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                <span class="think-dot w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span>
+                <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('.edit-msg-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = btn.dataset.msgId; renderMessages(); }));
+      container.querySelectorAll('.cancel-edit-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = null; renderMessages(); }));
+      container.querySelectorAll('.save-edit-btn').forEach((btn) => btn.addEventListener('click', () => handleSaveEdit(btn.dataset.msgId)));
+
+      container.querySelectorAll('.code-file-header').forEach((hdr) => {
+        hdr.addEventListener('click', () => {
+          const body = hdr.nextElementSibling;
+          if (body) body.classList.toggle('hidden');
+        });
+      });
+      container.querySelectorAll('.copy-code-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {} showToast('Code copied!'); });
+      });
+      container.querySelectorAll('.open-canvas-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openCanvasWithCode(btn.dataset.code, btn.dataset.lang));
+      });
+
+      container.querySelectorAll('.msg-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const m = state.messages.find((x) => x.id === btn.dataset.msgId);
+          if (m) { try { await navigator.clipboard.writeText(m.content); } catch (e) {} showToast('Message copied!'); }
+        });
+      });
+      container.querySelectorAll('.msg-like-btn').forEach((btn) => btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'up'; renderMessages(); }));
+      container.querySelectorAll('.msg-dislike-btn').forEach((btn) => btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'down'; renderMessages(); }));
+      container.querySelectorAll('.msg-speak-btn').forEach((btn) => {
+        btn.addEventListener('click', () => { const m = state.messages.find((x) => x.id === btn.dataset.msgId); if (m) speakText(m.content); });
+      });
+      container.querySelectorAll('.msg-share-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const m = state.messages.find((x) => x.id === btn.dataset.msgId);
+          if (!m) return;
+          if (navigator.share) { try { await navigator.share({ title: 'Nixoora', text: m.content }); return; } catch (e) {} }
+          try { await navigator.clipboard.writeText(m.content); } catch (e) {}
+          showToast('Response copied for sharing!');
+        });
+      });
+      container.querySelectorAll('.msg-more-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); state.openMoreId = state.openMoreId === btn.dataset.msgId ? null : btn.dataset.msgId; renderMessages(); });
+      });
+      container.querySelectorAll('.more-mem-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => { state.openMoreId = null; await saveMemoryFromChat(state.activeChatId, state.messages); showToast('Saved to Memory Vault!'); renderMessages(); });
+      });
+      container.querySelectorAll('.more-regen-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => { state.openMoreId = null; const lastUser = [...state.messages].reverse().find((x) => x.role === 'user'); if (lastUser) await handleSend(lastUser.content); });
+      });
+
+      container.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.quizSelections[btn.dataset.qkey] = Number(btn.dataset.opt);
+          renderMessages();
+        });
+      });
+      container.querySelectorAll('.send-quiz-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.quizKey;
+          const total = Number(btn.dataset.qcount || 0);
+          const picks = [];
+          for (let i = 0; i < total; i++) {
+            const val = state.quizSelections[`${key}_${i}`];
+            picks.push(`Q${i + 1}: Option ${val !== undefined ? val + 1 : 'Unanswered'}`);
+          }
+          handleSend(`Here are my quiz answers: ${picks.join(', ')}. Please grade them and explain!`);
+        });
+      });
+      container.querySelectorAll('.smart-suggest-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleSend(btn.dataset.suggest));
+      });
+
+      const scrollEl = document.getElementById('chatScroll');
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+
+    function renderMemories() {
+      document.getElementById('memoryCountBadge').textContent = state.memories.length;
+      const list = document.getElementById('memoryList');
+      if (state.memories.length === 0) {
+        list.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">No saved memories yet. Nixoora builds memories automatically as you chat.</div>';
+        return;
+      }
+      list.innerHTML = state.memories.map((m) => `
+        <div class="p-3 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 flex items-start justify-between gap-2 text-xs">
+          <span>${escapeHtml(m.summary)}</span>
+          <button type="button" data-mem-id="${m.id}" class="del-mem-btn text-slate-400 hover:text-red-400 shrink-0" title="Delete memory">✕</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('.del-mem-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.memId;
+          state.memories = state.memories.filter((x) => x.id !== id);
+          if (state.previewMode || !sb) saveLocalFallback();
+          else await sb.from('nixoora_memories').delete().eq('id', id);
+          renderMemories();
+        });
+      });
+    }
+
+    function renderComposerMeta() {
+      const wrap = document.getElementById('composerMetaBar');
+      const chips = [];
+      if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
+      else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
+      state.attachments.forEach((a, i) => {
+        chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+      });
+      wrap.innerHTML = chips.join('');
+      const clearBtn = document.getElementById('clearToolBtn');
+      if (clearBtn) clearBtn.addEventListener('click', () => { state.forcedTool = 'auto'; updatePlusBadges(); renderComposerMeta(); });
+      wrap.querySelectorAll('.rm-att-btn').forEach((b) => b.addEventListener('click', () => { state.attachments.splice(Number(b.dataset.idx), 1); renderComposerMeta(); }));
+    }
+
+    function updatePlusBadges() {
+      document.getElementById('menuCanvasBadge').textContent = state.forcedTool === 'canvas' ? 'On' : 'Off';
+      document.getElementById('menuImageBadge').textContent = state.forcedTool === 'image' ? 'On' : 'Off';
+    }
+
+    function isLimitReached(type) {
+      return type === 'image' ? state.usage.images_used >= DAILY_IMG_LIMIT : state.usage.messages_used >= DAILY_MSG_LIMIT;
+    }
+
+    function isNix5LimitReached() {
+      return (state.nix5Usage.messages_used || 0) >= NIX5_DAILY_LIMIT;
+    }
+
+    function openLimitModal(pendingPrompt) {
+      const modal = document.getElementById('limitModal');
+      modal.dataset.pendingPrompt = pendingPrompt || '';
+      modal.classList.remove('hidden');
+    }
+
+    async function handleSend(overridePrompt = null) {
+      if (state.isGenerating || state.readOnlyShared) return;
+      const inputEl = document.getElementById('promptInput');
+      const rawText = (overridePrompt !== null ? overridePrompt : inputEl.value).trim();
+      if (!rawText && state.attachments.length === 0) return;
+
+      state.lastUserPrompt = rawText;
+      saveDraft(rawText);
+      if (!state.user && !state.previewMode) {
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      // 1. Nix 5 daily limit check (10 messages/day -> redirect to Nix 4.1)
+      if (state.model === 'Nix 5' && isNix5LimitReached()) {
+        setModel('Nix 4.1');
+        showToast('Nix 5 daily limit (10/10) reached. Redirected to Nix 4.1.');
+      }
+
+      const isNix5 = state.model === 'Nix 5';
+      const autoImageIntent = !isNix5 && (
+        state.forcedTool === 'image' ||
+        rawText.toLowerCase().startsWith('/image ') ||
+        /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText)
+      );
+      const limitType = autoImageIntent ? 'image' : 'message';
+      const nix41LimitHit = !isNix5 && state.model === 'Nix 4.1' && isLimitReached(limitType);
+
+      // 2. Nix 4.1 credits finished -> redirect to Puter.js as Nix 4 Lite
+      if (nix41LimitHit) {
+        if (!state.puterAuthorized && !(window.puter?.auth?.isSignedIn?.())) {
+          openLimitModal(rawText);
+          return;
+        }
+        state.puterAuthorized = true;
+        setModel('Nix 4 Lite');
+        showToast('Nix 4.1 credits finished. Redirected to Nix 4 Lite (Puter.js).');
+      }
+
+      const usePuterNow = state.model === 'Nix 4 Lite';
+      if (usePuterNow && !state.puterAuthorized && !(window.puter?.auth?.isSignedIn?.())) {
+        openLimitModal(rawText);
+        return;
+      }
+
+      state.isGenerating = true;
+      if (overridePrompt === null) inputEl.value = '';
+      saveDraft('');
+      inputEl.style.height = 'auto';
+
+      try {
+        if (!state.activeChatId) await createNewChat(rawText || 'New Chat');
+
+        const userMsg = {
+          id: 'msg-' + Date.now(),
+          chat_id: state.activeChatId,
+          role: 'user',
+          content: rawText,
+          attachments: [...state.attachments],
+          is_edited: false
+        };
+        state.attachments = [];
+        renderComposerMeta();
+
+        if (!state.previewMode && sb && state.user) {
+          const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
+            chat_id: state.activeChatId,
+            user_id: state.user.id,
+            role: 'user',
+            content: userMsg.content,
+            attachments: userMsg.attachments
+          }).select().single();
+          if (uErr) throw uErr;
+          userMsg.id = savedUser.id;
+        }
+        state.messages.push(userMsg);
+        renderAll();
+
+        if (isNix5) {
+          const result = await callNix5Backend(state.messages, userMsg.attachments);
+          await incrementNix5Usage();
+          await appendAssistantMessage(result.reply);
+          autoDetectCanvasCode(result.reply);
+        } else if (autoImageIntent) {
+          state.isGeneratingImage = true;
+          renderMessages();
+          const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
+          const imageUrl = usePuterNow ? await callPuterImage(cleanPrompt) : await callImageBackend(cleanPrompt);
+          state.isGeneratingImage = false;
+          if (!usePuterNow) await incrementUsage('image');
+          await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl);
+        } else {
+          const result = usePuterNow
+            ? await callPuterChat(state.messages)
+            : await callChatBackend(state.messages, userMsg.attachments);
+          if (result.tool === 'image' && result.imageUrl) {
+            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
+            await appendAssistantMessage(result.reply, result.imageUrl);
+          } else {
+            if (!usePuterNow && !result.usedPuter) await incrementUsage('message');
+            await appendAssistantMessage(result.reply);
+            autoDetectCanvasCode(result.reply);
+          }
+        }
+
+        if (state.messages.length % 4 === 0) await saveMemoryFromChat(state.activeChatId, state.messages);
+      } catch (err) {
+        showToast(err.message || 'Something went wrong.');
+      } finally {
+        state.isGenerating = false;
+        state.isGeneratingImage = false;
+        renderAll();
+      }
+    }
+
+    async function callNix5Backend(msgs, attachments = []) {
+      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const res = await fetch('/api/nix5', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+          memories,
+          forcedTool: state.forcedTool,
+          attachments,
+          lang: state.lang,
+          conversationId: state.nix5ConversationIds[state.activeChatId] || '',
+          userId: state.user?.id || 'guest-user'
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Nix 5 API error');
+      if (data.conversationId && state.activeChatId) {
+        state.nix5ConversationIds[state.activeChatId] = data.conversationId;
+      }
+      return data;
+    }
+
+    async function callPuterImage(prompt) {
+      if (window.puter && window.puter.ai && window.puter.ai.txt2img) {
+        const imgEl = await window.puter.ai.txt2img(prompt);
+        return imgEl.src;
+      }
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true`;
+    }
+
+    async function callPuterChat(msgs) {
+      if (window.puter && window.puter.ai && window.puter.ai.chat) {
+        const historyText = msgs.slice(-6).map((m) => `${m.role === 'user' ? 'User' : 'Nix 4 Lite'}: ${m.content}`).join('\n');
+        let resp;
+        try {
+          resp = await window.puter.ai.chat(historyText, { model: PUTER_SUPPORTED_MODEL });
+        } catch (e) {
+          resp = await window.puter.ai.chat(msgs[msgs.length - 1]?.content || '');
+        }
+        const text = typeof resp === 'string' ? resp : (resp?.message?.content || resp?.text || String(resp));
+        return { tool: 'chat', reply: text, usedPuter: true };
+      }
+      return { tool: 'chat', reply: 'Puter.js is unavailable offline.', usedPuter: true };
+    }
+
+    async function callImageBackend(cleanPrompt) {
+      try {
+        const res = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'image', prompt: cleanPrompt })
+        });
+        if (!res.ok) throw new Error('Backend unavailable');
+        const data = await res.json();
+        return data.imageUrl;
+      } catch (e) {
+        return await callPuterImage(cleanPrompt);
+      }
+    }
+
+    async function callChatBackend(msgs, attachments = []) {
+      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      try {
+        const res = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'chat',
+            messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+            memories,
+            forcedTool: state.forcedTool,
+            attachments
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Chat API error');
+        return data;
+      } catch (err) {
+        const lastUser = msgs[msgs.length - 1]?.content || '';
+        if (/^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(lastUser)) {
+          const imageUrl = await callImageBackend(lastUser);
+          return { tool: 'image', reply: `Generated image for: **${lastUser}**`, imageUrl };
+        }
+        if (state.forcedTool === 'canvas' || /\b(html|css|code|card|component|website|app|script)\b/i.test(lastUser)) {
+          return {
+            tool: 'canvas',
+            reply: `Here is a component from **Nix 4.1**:\n\n\`\`\`html\n<div style="font-family:Inter,sans-serif;background:linear-gradient(135deg,#0b0714,#1a0f2e);color:#fff;padding:28px;border-radius:20px;border:1px solid #00f5d4;max-width:340px;margin:40px auto;box-shadow:0 0 30px rgba(147,51,234,0.35)">\n  <span style="color:#00f5d4;font-size:12px;font-weight:700;letter-spacing:1px">NIX 4.1</span>\n  <h2 style="margin:8px 0 6px">Nixoora Cyber Card</h2>\n  <p style="color:#cbd5e1;font-size:14px;line-height:1.5">Built for: ${escapeHtml(lastUser.slice(0, 80))}</p>\n</div>\n\`\`\``
+          };
+        }
+        if (/quiz|test|solar|wikipedia|smart ui/i.test(lastUser)) {
+          let wikiTag = '';
+          try {
+            const wr = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/Solar_System');
+            if (wr.ok) {
+              const wd = await wr.json();
+              if (wd?.thumbnail?.source) wikiTag = `[WIKI_IMG_URL:${wd.thumbnail.source}|Solar System]`;
+            }
+          } catch (e) {}
+          return {
+            tool: 'chat',
+            reply: `${wikiTag}[SMART_UI]<div class="p-3 rounded-2xl bg-purple-600/15 border border-[#00f5d4]/30 text-xs"><strong>Nix 4.1 Smart UI</strong> — Interactive summary &amp; quiz generated!</div>[/SMART_UI]\n[QUIZ]{"title":"Solar System Quick Quiz","questions":[{"q":"Which planet is closest to the Sun?","options":["Venus","Mercury","Mars","Earth"],"answer":1},{"q":"Which planet is known for its prominent rings?","options":["Saturn","Jupiter","Neptune","Uranus"],"answer":0}]}[/QUIZ]\n[SUGGESTIONS]["Tell me about Mars","Create a harder quiz","Build a Solar System card in Canvas"][/SUGGESTIONS]`
+          };
+        }
+        return {
+          tool: 'chat',
+          reply: `[SMART_UI]<div class="p-3.5 rounded-2xl bg-purple-600/15 border border-purple-500/35 space-y-1.5"><div class="flex items-center gap-2 text-xs font-bold text-[#00f5d4]"><span>⚡ Nix 4.1 Smart UI</span></div><div class="text-xs text-slate-200">Processed your request: <strong>${escapeHtml(lastUser)}</strong></div></div>[/SMART_UI]\n[TABLE]{"title":"Smart UI Overview","headers":["Component","Status"],"rows":[["Smart HTML Cards","Active"],["JSON Tables","Active"],["Wikipedia & Quizzes","Active"]]}[/TABLE]\n[SUGGESTIONS]["Explain this in detail","Quiz me on this topic","Build an HTML example in Canvas"][/SUGGESTIONS]`
+        };
+      }
+    }
+
+    async function appendAssistantMessage(content, imageUrl = null) {
+      const botMsg = { id: 'bot-' + Date.now(), chat_id: state.activeChatId, role: 'assistant', content, image_url: imageUrl, is_edited: false };
+      if (!state.previewMode && sb && state.user) {
+        const { data: savedBot } = await sb.from('nixoora_messages').insert({
+          chat_id: state.activeChatId,
+          user_id: state.user.id,
+          role: 'assistant',
+          content,
+          image_url: imageUrl
+        }).select().single();
+        if (savedBot) botMsg.id = savedBot.id;
+      }
+      state.messages.push(botMsg);
+      if (state.previewMode || !sb || !state.user) {
+        const chat = state.chats.find((c) => c.id === state.activeChatId);
+        if (chat) { chat.messages = state.messages; chat.message_count = state.messages.length; }
+        saveLocalFallback();
+      }
+    }
+
+    async function handleSaveEdit(msgId) {
+      const box = document.getElementById(`editBox-${msgId}`);
+      const newText = box ? box.value.trim() : '';
+      if (!newText) return;
+      const idx = state.messages.findIndex((m) => m.id === msgId);
+      if (idx === -1) return;
+
+      state.messages[idx].content = newText;
+      state.messages[idx].is_edited = true;
+      state.editingMessageId = null;
+
+      if (!state.previewMode && sb && state.user) {
+        await sb.from('nixoora_messages').update({ content: newText, is_edited: true, updated_at: new Date().toISOString() }).eq('id', msgId);
+      } else saveLocalFallback();
+      renderMessages();
+      showToast('Message updated.');
+    }
+
+    function autoDetectCanvasCode(reply) {
+      const match = reply.match(/```(\w+)\n([\s\S]*?)```/);
+      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'css'].includes(match[1].toLowerCase()))) {
+        openCanvasWithCode(match[2], match[1]);
+      }
+    }
+
+    function openCanvasWithCode(code, lang = 'html') {
+      state.canvasCode = code;
+      state.canvasLang = lang;
+      document.getElementById('canvasLangBadge').textContent = lang;
+      document.getElementById('canvasCodeEditor').value = code;
+      updateCanvasPreview();
+      document.getElementById('canvasPanel').classList.remove('hidden');
+    }
+
+    function updateCanvasPreview() {
+      const frame = document.getElementById('canvasPreviewFrame');
+      const code = document.getElementById('canvasCodeEditor').value;
+      if (state.canvasLang === 'html' || state.canvasLang === 'svg') frame.srcdoc = code;
+      else frame.srcdoc = `<html><body style="font-family:monospace;background:#0a0612;color:#00f5d4;padding:16px"><pre>${escapeHtml(code)}</pre></body></html>`;
+    }
+
+    document.getElementById('limitPuterContinueBtn').addEventListener('click', async () => {
+      try {
+        if (window.puter && window.puter.auth) await window.puter.auth.signIn();
+        state.puterAuthorized = true;
+        setModel('Nix 4 Lite');
+        updatePuterStatus();
+        const modal = document.getElementById('limitModal');
+        const pending = modal.dataset.pendingPrompt;
+        modal.classList.add('hidden');
+        showToast('Puter connected! Switched to Nix 4 Lite.');
+        if (pending) await handleSend(pending);
+      } catch (e) {
+        showToast('Puter sign-in cancelled.');
+      }
+    });
+    document.getElementById('limitWaitBtn').addEventListener('click', () => {
+      document.getElementById('limitModal').classList.add('hidden');
+    });
+
+    document.getElementById('shareChatHeaderBtn').addEventListener('click', () => {
+      document.getElementById('shareResultBox').classList.add('hidden');
+      document.getElementById('sharePinInput').value = '';
+      document.getElementById('shareModal').classList.remove('hidden');
+    });
+    document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.add('hidden'));
+
+    document.getElementById('createShareLinkBtn').addEventListener('click', async () => {
+      const pin = document.getElementById('sharePinInput').value.trim();
+      if (pin.length < 4) { showToast('Please enter a 4–6 digit PIN.'); return; }
+      const pinHash = await sha256(pin);
+      const chat = state.chats.find((c) => c.id === state.activeChatId);
+      let shareId = 'local-share-' + Date.now();
+
+      if (!state.previewMode && sb && state.user) {
+        const { data, error } = await sb.from('nixoora_shared_chats').insert({
+          chat_id: state.activeChatId,
+          user_id: state.user.id,
+          title: chat?.title || 'Shared Conversation',
+          messages: state.messages,
+          pin_hash: pinHash
+        }).select('id').single();
+        if (error) { showToast(error.message); return; }
+        shareId = data.id;
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}?share=${shareId}`;
+      document.getElementById('shareResultUrl').value = shareUrl;
+      document.getElementById('shareResultBox').classList.remove('hidden');
+    });
+
+    document.getElementById('copyShareUrlBtn').addEventListener('click', async () => {
+      const val = document.getElementById('shareResultUrl').value;
+      try { await navigator.clipboard.writeText(val); } catch (e) {}
+      showToast('24h Share Link copied!');
+    });
+
+    document.getElementById('unlockShareBtn').addEventListener('click', async () => {
+      const modal = document.getElementById('unlockShareModal');
+      const shareId = modal.dataset.shareId;
+      const pin = document.getElementById('unlockPinInput').value.trim();
+      const errEl = document.getElementById('unlockErrorText');
+      if (!pin) return;
+      const pinHash = await sha256(pin);
+
+      if (!sb) { errEl.textContent = 'Supabase unavailable.'; errEl.classList.remove('hidden'); return; }
+      const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
+      if (error || !data || data.length === 0) {
+        errEl.textContent = 'Invalid PIN or this 24-hour shared link has expired.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const shared = data[0];
+      state.activeChatId = shared.id;
+      state.messages = shared.messages || [];
+      state.readOnlyShared = true;
+      modal.classList.add('hidden');
+      renderAll();
+      showToast('Shared conversation unlocked (Read-only, 24h expiry).');
+    });
+    document.getElementById('closeUnlockBtn').addEventListener('click', () => document.getElementById('unlockShareModal').classList.add('hidden'));
+
+    const plusMenu = document.getElementById('plusMenu');
+    document.getElementById('attachBtn').addEventListener('click', (e) => { e.stopPropagation(); plusMenu.classList.toggle('hidden'); });
+    document.addEventListener('click', (e) => {
+      if (!plusMenu.contains(e.target) && e.target.id !== 'attachBtn') plusMenu.classList.add('hidden');
+      if (state.openMoreId) { state.openMoreId = null; renderMessages(); }
+    });
+    document.getElementById('menuUploadFileBtn').addEventListener('click', () => { plusMenu.classList.add('hidden'); document.getElementById('fileInput').click(); });
+    document.getElementById('menuTakeImageBtn').addEventListener('click', () => { plusMenu.classList.add('hidden'); document.getElementById('cameraInput').click(); });
+    document.getElementById('menuCanvasBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'canvas' ? 'auto' : 'canvas'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
+    document.getElementById('menuImageBtn').addEventListener('click', () => { state.forcedTool = state.forcedTool === 'image' ? 'auto' : 'image'; updatePlusBadges(); renderComposerMeta(); plusMenu.classList.add('hidden'); });
+
+    async function handleFileSelection(e) {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const isText = file.type.startsWith('text/') || /\.(md|js|ts|html|css|py|json|csv)$/i.test(file.name);
+        let textContent = isText ? await file.text() : '';
+        state.attachments.push({ name: file.name, type: file.type || 'file', textContent });
+      }
+      renderComposerMeta();
+      e.target.value = '';
+    }
+    document.getElementById('fileInput').addEventListener('change', handleFileSelection);
+    document.getElementById('cameraInput').addEventListener('change', handleFileSelection);
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let currentAudio = null;
+
+    function openVoiceModal() {
+      document.getElementById('voiceModal').classList.remove('hidden');
+      document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
+      document.getElementById('voiceTranscriptText').textContent = '';
+    }
+
+    async function speakText(text) {
+      const clean = text.replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/[*#`]/g, '').slice(0, 600);
+      const orb = document.getElementById('voiceOrb');
+      orb.classList.add('speaking');
+      document.getElementById('voiceStatusText').textContent = `${state.model} is speaking...`;
+
+      const usePuterTts = (state.model === 'Nix 4 Lite') || (isLimitReached('message') && state.puterAuthorized);
+      if (!usePuterTts) {
+        try {
+          const res = await fetch('/api/nixoora', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'tts', text: clean })
+          });
+          if (!res.ok) throw new Error('ElevenLabs limit/error');
+          const data = await res.json();
+          currentAudio = new Audio(data.audioUrl);
+          currentAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+          await currentAudio.play();
+          return;
+        } catch (e) {}
+      }
+
+      try {
+        if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
+          const puterAudio = await window.puter.ai.txt2speech(clean);
+          currentAudio = puterAudio;
+          puterAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+          await puterAudio.play();
+          return;
+        }
+      } catch (e) {}
+
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.onend = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+        window.speechSynthesis.speak(utter);
+      } else orb.classList.remove('speaking');
+    }
+
+    document.getElementById('voiceListenBtn').addEventListener('click', () => {
+      if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
+      recognition = new SpeechRec();
+      recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
+      recognition.interimResults = false;
+      document.getElementById('voiceStatusText').textContent = 'Listening...';
+      document.getElementById('voiceListenLabel').textContent = 'Listening...';
+
+      recognition.onresult = async (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('voiceTranscriptText').textContent = `"${transcript}"`;
+        document.getElementById('voiceStatusText').textContent = `Thinking with ${state.model}...`;
+        document.getElementById('voiceListenLabel').textContent = 'Start Listening';
+        await handleSend(transcript);
+        const last = state.messages[state.messages.length - 1];
+        if (last && last.role === 'assistant') await speakText(last.content);
+      };
+      recognition.onerror = () => { document.getElementById('voiceListenLabel').textContent = 'Start Listening'; document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+      recognition.start();
+    });
+
+    document.getElementById('voiceStopAudioBtn').addEventListener('click', () => {
+      if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('voiceOrb').classList.remove('speaking');
+      document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
+    });
+
+    document.getElementById('dictateBtn').addEventListener('click', () => {
+      if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
+      const rec = new SpeechRec();
+      rec.onresult = (e) => {
+        const input = document.getElementById('promptInput');
+        input.value = (input.value + ' ' + e.results[0][0].transcript).trim();
+        saveDraft(input.value);
+      };
+      rec.start();
+      showToast('Listening for dictation...');
+    });
+
+    document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
+    document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
+    document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value); showToast(`Switched to ${state.model}`); });
+    document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
+
+    document.getElementById('linkPuterBtn').addEventListener('click', async () => {
+      if (!window.puter || !window.puter.auth) { showToast('Puter.js is still loading.'); return; }
+      try {
+        await window.puter.auth.signIn();
+        state.puterAuthorized = true;
+        updatePuterStatus();
+        showToast('Puter account linked for Nix 4 Lite!');
+      } catch (e) { showToast('Puter sign-in cancelled.'); }
+    });
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+    document.getElementById('openSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('desktopSidebarCollapseBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('lg:hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.remove('hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.add('lg:inline-flex');
+    });
+    document.getElementById('desktopSidebarOpenBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('lg:hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.add('hidden');
+      document.getElementById('desktopSidebarOpenBtn').classList.remove('lg:inline-flex');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if (sb) await sb.auth.signOut();
+      if (!state.previewMode) window.location.href = 'auth.html';
+      else showToast('Signed out (Preview Mode)');
+    });
+
+    const navMenuToggleBtn = document.getElementById('navMenuToggleBtn');
+    const navMenuDrawer = document.getElementById('navMenuDrawer');
+    const navMenuChevron = document.getElementById('navMenuChevron');
+    navMenuToggleBtn.addEventListener('click', () => {
+      const isHidden = navMenuDrawer.classList.toggle('hidden');
+      navMenuToggleBtn.setAttribute('aria-expanded', String(!isHidden));
+      if (navMenuChevron) navMenuChevron.classList.toggle('rotate-180', !isHidden);
+    });
+
+    document.getElementById('newChatBtn').addEventListener('click', () => {
+      state.activeChatId = null;
+      state.messages = [];
+      state.readOnlyShared = false;
+      state.editingMessageId = null;
+      updateUrlChatId(null);
+      closeMobileSidebar();
+      renderAll();
+    });
+    document.getElementById('navImagesBtn').addEventListener('click', () => { state.forcedTool = 'image'; updatePlusBadges(); renderComposerMeta(); document.getElementById('promptInput').focus(); closeMobileSidebar(); showToast('Image Tool active.'); });
+    document.getElementById('navCanvasBtn').addEventListener('click', () => { openCanvasWithCode(state.canvasCode, state.canvasLang); closeMobileSidebar(); });
+    document.getElementById('canvasCloseBtn').addEventListener('click', () => document.getElementById('canvasPanel').classList.add('hidden'));
+
+    document.getElementById('canvasTabPreview').addEventListener('click', () => {
+      document.getElementById('canvasPreviewFrame').classList.remove('hidden');
+      document.getElementById('canvasCodeEditor').classList.add('hidden');
+      document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
+      document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
+      updateCanvasPreview();
+    });
+    document.getElementById('canvasTabCode').addEventListener('click', () => {
+      document.getElementById('canvasPreviewFrame').classList.add('hidden');
+      document.getElementById('canvasCodeEditor').classList.remove('hidden');
+      document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium';
+      document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium';
+    });
+    document.getElementById('canvasCodeEditor').addEventListener('input', updateCanvasPreview);
+
+    document.getElementById('canvasCopyBtn').addEventListener('click', async () => {
+      const code = document.getElementById('canvasCodeEditor').value;
+      try { await navigator.clipboard.writeText(code); } catch (e) { const ta = document.getElementById('canvasCodeEditor'); ta.select(); document.execCommand('copy'); }
+      showToast('Canvas code copied!');
+    });
+
+    document.getElementById('canvasDownloadBtn').addEventListener('click', () => {
+      const code = document.getElementById('canvasCodeEditor').value;
+      const blob = new Blob([code], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = extForLang(state.canvasLang);
+      a.click();
+    });
+
+    document.getElementById('navMemoryBtn').addEventListener('click', () => { document.getElementById('memoryModal').classList.remove('hidden'); closeMobileSidebar(); });
+    document.getElementById('closeMemoryModalBtn').addEventListener('click', () => document.getElementById('memoryModal').classList.add('hidden'));
+    document.getElementById('voiceModeBtn').addEventListener('click', openVoiceModal);
+    document.getElementById('closeVoiceBtn').addEventListener('click', () => { document.getElementById('voiceModal').classList.add('hidden'); document.getElementById('voiceStopAudioBtn').click(); });
+
+    document.querySelectorAll('.quick-prompt').forEach((btn) => btn.addEventListener('click', () => handleSend(btn.dataset.prompt)));
+    document.getElementById('sendBtn').addEventListener('click', () => handleSend());
+    document.getElementById('promptInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+    document.getElementById('promptInput').addEventListener('input', (e) => {
+      e.target.style.height = 'auto';
+      e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px';
+      saveDraft(e.target.value);
+    });
+
+    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.querySelector('span').textContent = 'App Installed ✓';
+      showToast('Nixoora installed as a browser app!');
+    });
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        await deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') showToast('Nixoora app installed!');
+        return;
+      }
+      const isChrome = /Chrome/.test(navigator.userAgent) && !/Edg/.test(navigator.userAgent);
+      if (isChrome) {
+        showToast('In Chrome, click the Install icon in the address bar or Menu -> Cast, save, and share -> Install Nixoora.');
+      } else {
+        showToast('In your browser menu, choose "Install Nixoora" or "Add to Home Screen".');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
