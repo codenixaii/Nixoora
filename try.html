@@ -531,6 +531,17 @@
             <span id="canvasLangBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-[#00f5d4] font-mono">html</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-0.5 bg-purple-100/80 dark:bg-[#171126] p-0.5 rounded-lg text-[11px]" title="Browse Result Versions">
+              <button id="canvasUndoBtn" type="button" disabled class="px-2 py-1 rounded-md text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-purple-900/40 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 transition" title="Undo / Previous Version">
+                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">Undo</span>
+              </button>
+              <span id="canvasVersionLabel" class="px-1.5 font-mono text-[10px] text-purple-700 dark:text-[#00f5d4] select-none">v0/0</span>
+              <button id="canvasNextBtn" type="button" disabled class="px-2 py-1 rounded-md text-slate-700 dark:text-slate-200 hover:bg-white/80 dark:hover:bg-purple-900/40 disabled:opacity-35 disabled:pointer-events-none flex items-center gap-1 transition" title="Next Version">
+                <span class="hidden sm:inline">Next</span>
+                <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
             <div class="flex bg-purple-100 dark:bg-[#171126] p-0.5 rounded-lg text-xs">
               <button id="canvasTabPreview" type="button" class="px-2.5 py-1 rounded-md bg-purple-600 text-white font-medium">Preview</button>
               <button id="canvasTabCode" type="button" class="px-2.5 py-1 rounded-md text-slate-600 dark:text-slate-300 font-medium">Code</button>
@@ -767,9 +778,23 @@
     const PUTER_SUPPORTED_MODEL = 'gpt-4o-mini';
 
     // Vidy-style Deterministic Math, Easing & Canvas 2D Prelude
+    if (typeof CanvasGradient !== 'undefined' && !CanvasGradient.prototype.__nixSafe) {
+      const _origAddColorStop = CanvasGradient.prototype.addColorStop;
+      CanvasGradient.prototype.addColorStop = function(offset, color) {
+        let safeColor = String(color || '#ffffff').replace(/^rgbaa\(/i, 'rgba(');
+        try {
+          return _origAddColorStop.call(this, offset, safeColor);
+        } catch (e) {
+          return _origAddColorStop.call(this, offset, 'rgba(255,255,255,0.5)');
+        }
+      };
+      CanvasGradient.prototype.__nixSafe = true;
+    }
+
     const ENGINE_PRELUDE = `
       const TAU = Math.PI * 2;
       const PI = Math.PI;
+      let cx = w * 0.5, cy = h * 0.5, rs = Math.min(w, h) / 720, time = t * TAU;
       const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
       const clamp01 = (x) => Math.max(0, Math.min(1, x));
       const lerp = (a, b, t) => a + (b - a) * t;
@@ -793,6 +818,55 @@
         return Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * c4) + 1;
       };
       const pulseWave = (t, freq = 1) => 0.5 - 0.5 * Math.cos(t * TAU * freq);
+      const smoothstep = (e0, e1, x) => {
+        const u = clamp01((x - e0) / Math.max(0.0001, e1 - e0));
+        return u * u * (3 - 2 * u);
+      };
+      const seededNoise = (i) => {
+        const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      const drawGlow = (c, x, y, r, color, alpha = 0.45) => {
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = alpha;
+        const g = c.createRadialGradient(x, y, 0, x, y, Math.max(1, r));
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g;
+        c.beginPath();
+        c.arc(x, y, Math.max(1, r), 0, TAU);
+        c.fill();
+        c.restore();
+      };
+      const drawGlassCard = (c, x, y, cw, ch, r = 18, fillAlpha = 0.08, borderAlpha = 0.22) => {
+        c.save();
+        c.beginPath();
+        c.roundRect(x, y, cw, ch, r);
+        c.fillStyle = 'rgba(255,255,255,' + fillAlpha + ')';
+        c.fill();
+        c.lineWidth = 1.25;
+        c.strokeStyle = 'rgba(255,255,255,' + borderAlpha + ')';
+        c.stroke();
+        c.beginPath();
+        c.moveTo(x + r, y + 1);
+        c.lineTo(x + cw - r, y + 1);
+        c.strokeStyle = 'rgba(255,255,255,' + Math.min(0.65, borderAlpha * 1.9) + ')';
+        c.stroke();
+        c.restore();
+      };
+      const drawGrid = (c, gw, gh, step = 64, color = 'rgba(255,255,255,0.035)') => {
+        c.save();
+        c.strokeStyle = color;
+        c.lineWidth = 1;
+        for (let gx = 0; gx <= gw; gx += step) {
+          c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, gh); c.stroke();
+        }
+        for (let gy = 0; gy <= gh; gy += step) {
+          c.beginPath(); c.moveTo(0, gy); c.lineTo(gw, gy); c.stroke();
+        }
+        c.restore();
+      };
       if (ctx && !ctx.roundRect) {
         ctx.roundRect = function(x, y, w, h, r) {
           const rad = Array.isArray(r) ? r[0] : (r || 0);
@@ -870,6 +944,8 @@
       canvasExportFormat: 'html',
       canvasMode: 'html',
       canvasFullscreen: false,
+      canvasVersions: [],
+      canvasVersionIndex: -1,
       motionCompiledFn: null,
       motionPlaying: true,
       motionDuration: 4.0,
@@ -1006,8 +1082,12 @@
         testCanvas.width = 64;
         testCanvas.height = 64;
         const testCtx = testCanvas.getContext('2d');
-        fn(testCtx, 64, 64, 0.25, {});
-        fn(testCtx, 64, 64, 0.5, {});
+        testCtx.fillStyle = '#0D0B14';
+        testCtx.fillRect(0, 0, 64, 64);
+        fn(testCtx, 64, 64, 0.25, state.uploadedImagesMap || {});
+        testCtx.fillStyle = '#0D0B14';
+        testCtx.fillRect(0, 0, 64, 64);
+        fn(testCtx, 64, 64, 0.5, state.uploadedImagesMap || {});
 
         const imgData = testCtx.getImageData(0, 0, 64, 64).data;
         let hasVisiblePixels = false;
@@ -1026,6 +1106,8 @@
 
     function renderMotionAtProgress(fn, ctx, width, height, progress) {
       ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = '#0D0B14';
       ctx.fillRect(0, 0, width, height);
       if (fn) {
@@ -1144,7 +1226,10 @@
       canvas.width = src.width || 1280;
       canvas.height = src.height || 720;
       const ctx = canvas.getContext('2d');
-      renderMotionAtProgress(fn, ctx, canvas.width, canvas.height, 0.5);
+      const targetProgress = (state.canvasExportFormat === 'png' || state.motionCurrentTime <= 0.05)
+        ? 0.5
+        : (state.motionDuration > 0 ? state.motionCurrentTime / state.motionDuration : 0.5);
+      renderMotionAtProgress(fn, ctx, canvas.width, canvas.height, targetProgress);
       triggerDownload(canvas.toDataURL('image/png'), `nix5-image-${Date.now()}.png`);
       showToast('Exported HD PNG!');
     }
@@ -1629,9 +1714,15 @@
       const quizBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
+      const thinkBlocks = [];
       const detectedFmt = detectExportFormat(text, 'html');
 
       let working = String(text)
+        .replace(/<think>([\s\S]*?)<\/think>/gi, (_, inner) => {
+          const idx = thinkBlocks.length;
+          thinkBlocks.push(inner.trim());
+          return `@@THINK_${idx}@@\n`;
+        })
         .replace(/\[EXPORT_FORMAT:(png|mp4|zip|html)\]/gi, '')
         .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
           const idx = smartBlocks.length;
@@ -1686,7 +1777,7 @@
 
       let html = escapeHtml(working.trim());
       const codeBlocks = [];
-      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      html = html.replace(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
         const safeLang = lang || 'text';
         codeBlocks.push({ lang: safeLang, raw: code });
@@ -1696,6 +1787,13 @@
       html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
       html = html.replace(/\n/g, '<br>');
+
+      thinkBlocks.forEach((tText, idx) => {
+        const thinkHtml = tText
+          ? `<details class="my-2 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3 py-2 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span>🧠</span><span>Agent Thinking</span></summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-60 overflow-y-auto">${escapeHtml(tText)}</div></details>`
+          : '';
+        html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
+      });
 
       smartBlocks.forEach((sHtml, idx) => {
         html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
@@ -2203,10 +2301,26 @@
         renderAll();
 
         if (isNix5) {
-          const result = await callNix5Backend(state.messages, userMsg.attachments);
+          let result = await generateWithNix5Puter(state.messages, userMsg.attachments, null);
+          const replyNoThink = result.reply.replace(/<think>[\s\S]*?<\/think>/gi, '');
+          const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
+          if (codeMatch && ['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase())) {
+            const check = compileMotionScript(codeMatch[2]);
+            if (!check.fn) {
+              const fixFeedback = check.error || 'Code failed to draw visible graphics on canvas.';
+              result = await generateWithNix5Puter(state.messages, userMsg.attachments, fixFeedback);
+            }
+          }
+          if (result.duration && Number(result.duration) > 0) {
+            state.motionDuration = Number(result.duration);
+            const durSel = document.getElementById('motionDurationSelect');
+            if (durSel) durSel.value = String(state.motionDuration);
+            const totEl = document.getElementById('motionTimeTotal');
+            if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
+          }
           await incrementNix5Usage();
           await appendAssistantMessage(result.reply);
-          autoDetectCanvasCode(result.reply, result.exportFormat);
+          autoDetectCanvasCode(result.reply, result.exportFormat, rawText);
         } else if (autoImageIntent) {
           state.isGeneratingImage = true;
           renderMessages();
@@ -2231,12 +2345,170 @@
 
         if (state.messages.length % 4 === 0) await saveMemoryFromChat(state.activeChatId, state.messages);
       } catch (err) {
-        showToast(err.message || 'Something went wrong.');
+        const rawErr = String(err?.message || 'Something went wrong.').replace(/```[\s\S]*?```/g, '').trim();
+        const safeErr = rawErr.length > 140 ? rawErr.slice(0, 140) + '...' : rawErr;
+        showToast(safeErr || 'Request failed. Please try again.');
       } finally {
         state.isGenerating = false;
         state.isGeneratingImage = false;
         renderAll();
       }
+    }
+
+    function withTimeout(promise, ms = 120000, timeoutMsg = 'Model took longer than 2 minutes to respond. Please try again.') {
+      let timerId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timerId = setTimeout(() => reject(new Error(timeoutMsg)), ms);
+      });
+      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
+    }
+
+    function extractPuterResponseText(response) {
+      if (typeof response === 'string') return response;
+      if (response?.message?.content) {
+        if (Array.isArray(response.message.content)) {
+          return response.message.content.map((c) => c.text || '').join('');
+        }
+        return response.message.content;
+      }
+      if (response?.text) return response.text;
+      if (response?.error) throw new Error(typeof response.error === 'string' ? response.error : (response.error.message || 'AI model error'));
+      return JSON.stringify(response || '');
+    }
+
+    function normalizeNix5Reply(rawText, userPrompt) {
+      let text = String(rawText || '').trim();
+      const thinkMatches = [];
+      let bodyText = text.replace(/<think>([\s\S]*?)<\/think>/gi, (full) => {
+        thinkMatches.push(full.trim());
+        return '';
+      }).trim();
+      const thinkPrefix = thinkMatches.length ? thinkMatches.join('\n') + '\n\n' : '';
+
+      // If model returned raw JSON { title, duration, code } without fences
+      if (!/```\w*[ \t]*\r?\n/.test(bodyText) && /\{[\s\S]*"code"\s*:/.test(bodyText)) {
+        try {
+          const jsonMatch = bodyText.match(/\{[\s\S]*\}/);
+          const cleanedJson = (jsonMatch ? jsonMatch[0] : bodyText)
+            .replace(/^```json\s*/i, '')
+            .replace(/^```\s*/i, '')
+            .replace(/```\s*$/i, '')
+            .trim();
+          const parsed = JSON.parse(cleanedJson);
+          if (parsed && typeof parsed.code === 'string') {
+            const wantsPng = /\b(png|image|photo|picture|poster|logo|edit photo)\b/i.test(userPrompt) && !/\b(video|mp4|animate|animation|motion|loop)\b/i.test(userPrompt);
+            const fmt = state.canvasExportFormat === 'png' && !/\b(video|mp4|animate)\b/i.test(userPrompt) ? 'png' : (wantsPng ? 'png' : 'mp4');
+            const title = parsed.title || 'Motion Sequence';
+            const dur = Number(parsed.duration) || state.motionDuration || 4.0;
+            return {
+              reply: `${thinkPrefix}Generated **${title}** (${fmt === 'png' ? 'HD Studio Canvas' : dur + 's 60fps seamless loop'}).[EXPORT_FORMAT:${fmt}]\n\n\`\`\`javascript\n${parsed.code}\n\`\`\``,
+              exportFormat: fmt,
+              duration: dur
+            };
+          }
+        } catch (jsonErr) {}
+      }
+
+      // If model returned raw un-fenced renderFrame or Canvas 2D drawing code
+      if (!/```\w*[ \t]*\r?\n/.test(bodyText)) {
+        if (/\bfunction\s+renderFrame\s*\(|\bctx\.(?:fillRect|createLinearGradient|createRadialGradient|beginPath|drawImage|arc|ellipse)\s*\(/.test(bodyText)) {
+          const fmt = state.canvasExportFormat === 'png' || (/\b(png|image|photo|picture|poster|logo)\b/i.test(userPrompt) && !/\b(video|mp4|animate|motion)\b/i.test(userPrompt)) ? 'png' : 'mp4';
+          return {
+            reply: `${thinkPrefix}Generated your ${fmt === 'png' ? 'HD image' : '60fps motion video'}.[EXPORT_FORMAT:${fmt}]\n\n\`\`\`javascript\n${bodyText}\n\`\`\``,
+            exportFormat: fmt
+          };
+        }
+        if (/^\s*<!DOCTYPE\s+html|^\s*<html[\s>]/i.test(bodyText)) {
+          return {
+            reply: `${thinkPrefix}Generated your HTML project.[EXPORT_FORMAT:html]\n\n\`\`\`html\n${bodyText}\n\`\`\``,
+            exportFormat: 'html'
+          };
+        }
+      }
+
+      return {
+        reply: text,
+        exportFormat: detectExportFormat(bodyText)
+      };
+    }
+
+    async function generateWithNix5Puter(msgs, attachments = [], repairError = null) {
+      if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
+        return await callNix5Backend(msgs, attachments);
+      }
+
+      if (window.puter.auth && !window.puter.auth.isSignedIn()) {
+        try {
+          await window.puter.auth.signIn();
+          state.puterAuthorized = true;
+        } catch (e) {}
+      }
+
+      const lastUserText = msgs[msgs.length - 1]?.content || '';
+      const memories = state.memories.slice(0, 8).map((m) => m.summary).join(' | ');
+      const recentConversation = msgs.slice(-6).map((m) => `${m.role === 'user' ? 'USER' : 'NIX 5'}: ${m.content.replace(/```[\s\S]*?```/g, '[CODE_ARTIFACT]')}`).join('\n');
+
+      // Include both newly attached files AND previously uploaded session images so edits on photos always work
+      const allImageAssets = state.uploadedAssets.filter((a) => a.type === 'image');
+      const assetLines = allImageAssets.map((a, idx) =>
+        `Uploaded Photo/Image #${idx + 1} (filename: "${a.name}"): In Canvas 2D \`renderFrame\`, draw via \`assets["asset_${idx}"]\` or \`assets["${a.name}"]\` (always check \`if (img && img.complete && img.naturalWidth > 0)\` before \`ctx.drawImage(img, ...)\`). In HTML, use \`src="{{ASSET_${idx}}}"\`.`
+      );
+      attachments.filter((a) => a.type !== 'image').forEach((a) => {
+        assetLines.push(`Uploaded File (${a.name}): ${(a.textContent || '').slice(0, 1500)}`);
+      });
+      const assetContext = assetLines.join('\n');
+
+      const hasExistingCanvas = Boolean(state.canvasCode && state.canvasCode.trim().length > 20);
+      const currentModeHint = hasExistingCanvas
+        ? `CURRENT RESULT TYPE: ${state.canvasMode === 'motion' ? (state.canvasExportFormat === 'png' ? 'HD Photo/Image (PNG Canvas 2D)' : 'Motion Video (MP4 60fps Canvas 2D)') : 'HTML Website/Project'} | Format: ${state.canvasExportFormat}`
+        : '';
+
+      const systemPrompt = `You are Nix 5, an award-winning Creative Director, Motion Designer, Photo Editor, and Senior Full-Stack Creative Engineer (Apple Keynote, Stripe, Linear, and Claude Artifacts level).
+You use the Vidy 60fps procedural HTML5 Canvas 2D engine for videos and HD studio photo/image edits, and self-contained HTML5/CSS/JS for websites and full web projects.
+
+CHOOSE THE RIGHT OUTPUT MODE:
+1. **MOTION GRAPHIC / VIDEO / ANIMATION** (export format: \`mp4\`):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
+   - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
+   - \`t\` is normalized loop progress in \`[0.0, 1.0)\`. Every animation MUST loop seamlessly from \`t = 1.0\` back to \`t = 0.0\` using periodic math (\`Math.sin(t * TAU)\`, \`Math.cos(t * TAU)\`, full \`TAU\` rotations, or symmetric enter \`[0.04, 0.24]\`, hold \`[0.24, 0.80]\`, exit \`[0.80, 0.96]\`).
+   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`ctx.roundRect\`.
+   - CRITICAL QUALITY RULES: Always paint a rich multi-stop linear/radial gradient background first (never leave transparent or flat pitch black). Use multi-layered parallax depth, soft drop shadows, specular glass highlights, crisp \`Inter, sans-serif\` typography, and realistic vector/3D-shaded subjects. NEVER use \`Math.random()\` (use \`seededNoise(i)\` or golden angle \`i * 2.39996\`).
+
+2. **HD IMAGE / PHOTO EDIT / POSTER / LOGO / ARTWORK** (export format: \`png\`):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:png]\`, and provide ONE \`\`\`javascript\`\`\` code block containing the \`renderFrame(ctx, w, h, t, assets)\` body engineered for maximum visual craft at \`t = 0.5\`.
+   - If the user uploaded a photo or is editing an existing image/photo, composite \`assets["asset_0"]\` cleanly (preserving aspect ratio, adding lighting, color grading, frames, particles, text overlays, or effects requested).
+
+3. **WEBSITE / WEB APP / INTERACTIVE PROJECT / FULL PROJECT** (export format: \`html\` or \`zip\`):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:html]\` (or \`[EXPORT_FORMAT:zip]\` for multi-file projects), and provide ONE complete self-contained \`\`\`html\`\`\` code block.
+
+4. **EDITING EXISTING VIDEOS, PHOTOS & PROJECTS**:
+   - When CURRENT RESULT TO EDIT is provided below, preserve all existing structure, subjects, colors, and animations that the user did NOT ask to change, and apply their requested edits cleanly on top of the current code.
+   - If the user asks to change the export format (e.g., "export as png", "make it html", "switch to mp4", "export as zip"), update \`[EXPORT_FORMAT:...]\` accordingly.
+${repairError ? `\n⚠️ PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
+${memories ? `\nUSER MEMORIES: ${memories}` : ''}
+${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
+${currentModeHint ? `\n${currentModeHint}` : ''}
+${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
+
+RECENT CONVERSATION:
+${recentConversation}`;
+
+      const fullPrompt = `${systemPrompt}\n\nUSER REQUEST: ${lastUserText}`;
+
+      let response;
+      try {
+        try {
+          response = await withTimeout(window.puter.ai.chat(fullPrompt), 120000);
+        } catch (primaryErr) {
+          response = await withTimeout(window.puter.ai.chat(fullPrompt, { model: 'gpt-4o' }), 120000);
+        }
+      } catch (puterErr) {
+        console.warn('Puter Nix 5 failed, falling back to /api/nix5:', puterErr);
+        return await callNix5Backend(msgs, attachments);
+      }
+
+      const rawText = extractPuterResponseText(response);
+      return normalizeNix5Reply(rawText, lastUserText);
     }
 
     async function callNix5Backend(msgs, attachments = []) {
@@ -2247,25 +2519,35 @@
         textContent: a.textContent || '',
         dataUrl: a.dataUrl ? 'attached' : ''
       }));
-      const res = await fetch('/api/nix5', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: msgs.map((m) => ({ role: m.role, content: m.content })),
-          memories,
-          forcedTool: state.forcedTool,
-          attachments: safeAttachments,
-          lang: state.lang,
-          conversationId: state.nix5ConversationIds[state.activeChatId] || '',
-          userId: state.user?.id || 'guest-user'
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Nix 5 API error');
-      if (data.conversationId && state.activeChatId) {
-        state.nix5ConversationIds[state.activeChatId] = data.conversationId;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
+      try {
+        const res = await fetch('/api/nix5', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+            memories,
+            forcedTool: state.forcedTool,
+            attachments: safeAttachments,
+            lang: state.lang,
+            conversationId: state.nix5ConversationIds[state.activeChatId] || '',
+            userId: state.user?.id || 'guest-user'
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Nix 5 API error');
+        if (data.conversationId && state.activeChatId) {
+          state.nix5ConversationIds[state.activeChatId] = data.conversationId;
+        }
+        return data;
+      } catch (err) {
+        if (err.name === 'AbortError') throw new Error('Nix 5 timed out after 2 minutes. Please try again.');
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
       }
-      return data;
     }
 
     async function callPuterImage(prompt) {
@@ -2380,16 +2662,67 @@
       showToast('Message updated.');
     }
 
-    function autoDetectCanvasCode(reply, explicitFormat = null) {
-      const match = reply.match(/```(\w+)\n([\s\S]*?)```/);
-      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'css'].includes(match[1].toLowerCase()))) {
-        const fmt = explicitFormat || detectExportFormat(reply, match[1]);
-        openCanvasWithCode(match[2], match[1], fmt);
+    function updateCanvasVersionUI() {
+      const undoBtn = document.getElementById('canvasUndoBtn');
+      const nextBtn = document.getElementById('canvasNextBtn');
+      const label = document.getElementById('canvasVersionLabel');
+      const total = state.canvasVersions.length;
+      const idx = state.canvasVersionIndex;
+      if (undoBtn) undoBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx < 0 || idx >= total - 1;
+      if (label) label.textContent = total > 0 ? `v${idx + 1}/${total}` : 'v0/0';
+    }
+
+    function pushCanvasVersion(entry) {
+      const last = state.canvasVersions[state.canvasVersionIndex];
+      if (last && last.code === entry.code && last.lang === entry.lang && last.exportFormat === entry.exportFormat) {
+        updateCanvasVersionUI();
+        return;
+      }
+      if (state.canvasVersionIndex < state.canvasVersions.length - 1) {
+        state.canvasVersions = state.canvasVersions.slice(0, state.canvasVersionIndex + 1);
+      }
+      state.canvasVersions.push({
+        id: 'ver-' + Date.now(),
+        code: entry.code,
+        lang: entry.lang,
+        exportFormat: entry.exportFormat,
+        duration: entry.duration || state.motionDuration || 4.0,
+        prompt: entry.prompt || ''
+      });
+      state.canvasVersionIndex = state.canvasVersions.length - 1;
+      updateCanvasVersionUI();
+    }
+
+    function navigateCanvasVersion(delta) {
+      const targetIdx = state.canvasVersionIndex + delta;
+      if (targetIdx < 0 || targetIdx >= state.canvasVersions.length) return;
+      state.canvasVersionIndex = targetIdx;
+      const ver = state.canvasVersions[targetIdx];
+      if (ver.duration) {
+        state.motionDuration = ver.duration;
+        const durSel = document.getElementById('motionDurationSelect');
+        if (durSel) durSel.value = String(ver.duration);
+        const totEl = document.getElementById('motionTimeTotal');
+        if (totEl) totEl.textContent = ver.duration.toFixed(2) + 's';
+      }
+      openCanvasWithCode(ver.code, ver.lang, ver.exportFormat, { skipHistory: true });
+      updateCanvasVersionUI();
+      showToast(`Viewing version ${targetIdx + 1} of ${state.canvasVersions.length}`);
+    }
+
+    function autoDetectCanvasCode(reply, explicitFormat = null, userPrompt = '') {
+      const cleanReply = String(reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '');
+      const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
+      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'css'].includes((match[1] || '').toLowerCase()))) {
+        const lang = match[1] || 'html';
+        const fmt = explicitFormat || detectExportFormat(reply, lang);
+        openCanvasWithCode(match[2], lang, fmt, { prompt: userPrompt });
       }
     }
 
-    function openCanvasWithCode(code, lang = 'html', exportFormat = null) {
-      const lowerLang = lang.toLowerCase();
+    function openCanvasWithCode(code, lang = 'html', exportFormat = null, opts = {}) {
+      const lowerLang = (lang || 'html').toLowerCase();
       const isJsMotion = ['javascript', 'js', 'motion'].includes(lowerLang);
       const resolved = resolveAssetPlaceholders(code);
 
@@ -2397,6 +2730,18 @@
       state.canvasLang = lang;
       state.canvasExportFormat = exportFormat || (isJsMotion ? 'mp4' : (lowerLang === 'svg' ? 'png' : 'html'));
       state.canvasMode = isJsMotion ? 'motion' : 'html';
+
+      if (!opts.skipHistory) {
+        pushCanvasVersion({
+          code: resolved,
+          lang,
+          exportFormat: state.canvasExportFormat,
+          duration: state.motionDuration,
+          prompt: opts.prompt || ''
+        });
+      } else {
+        updateCanvasVersionUI();
+      }
 
       document.getElementById('canvasLangBadge').textContent = lang;
       document.getElementById('canvasSmartExportBtn').textContent = `Export ${state.canvasExportFormat.toUpperCase()}`;
@@ -2482,6 +2827,8 @@
       document.getElementById('motionTimeTotal').textContent = state.motionDuration.toFixed(2) + 's';
     });
 
+    document.getElementById('canvasUndoBtn').addEventListener('click', () => navigateCanvasVersion(-1));
+    document.getElementById('canvasNextBtn').addEventListener('click', () => navigateCanvasVersion(1));
     document.getElementById('canvasFullscreenBtn').addEventListener('click', () => toggleCanvasFullscreen());
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.canvasFullscreen) toggleCanvasFullscreen(false);
