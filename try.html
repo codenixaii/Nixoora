@@ -636,6 +636,10 @@
                 <option value="15">15.0s</option>
                 <option value="20">20.0s</option>
                 <option value="30">30.0s</option>
+                <option value="45">45.0s</option>
+                <option value="60">1:00</option>
+                <option value="90">1:30</option>
+                <option value="120">2:00</option>
               </select>
             </div>
           </div>
@@ -832,6 +836,8 @@
     const ENGINE_PRELUDE = `
       const TAU = Math.PI * 2;
       const PI = Math.PI;
+      const dur = (typeof duration === 'number' && duration > 0) ? duration : 4.0;
+      const sec = (typeof elapsed === 'number') ? elapsed : (t * dur);
       let cx = w * 0.5, cy = h * 0.5, rs = Math.min(w, h) / 720, time = t * TAU;
       const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
       const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -1168,7 +1174,7 @@
         if (fnWrapperMatch) body = fnWrapperMatch[1];
 
         const fullBody = ENGINE_PRELUDE + '\n{\n' + body + '\n}';
-        const fn = new Function('ctx', 'w', 'h', 't', 'assets', fullBody);
+        const fn = new Function('ctx', 'w', 'h', 't', 'assets', 'elapsed', 'duration', fullBody);
 
         const testCanvas = document.createElement('canvas');
         testCanvas.width = 64;
@@ -1176,10 +1182,10 @@
         const testCtx = testCanvas.getContext('2d');
         testCtx.fillStyle = '#0D0B14';
         testCtx.fillRect(0, 0, 64, 64);
-        fn(testCtx, 64, 64, 0.25, state.uploadedImagesMap || {});
+        fn(testCtx, 64, 64, 0.25, state.uploadedImagesMap || {}, 1.0, 4.0);
         testCtx.fillStyle = '#0D0B14';
         testCtx.fillRect(0, 0, 64, 64);
-        fn(testCtx, 64, 64, 0.5, state.uploadedImagesMap || {});
+        fn(testCtx, 64, 64, 0.5, state.uploadedImagesMap || {}, 2.0, 4.0);
 
         const imgData = testCtx.getImageData(0, 0, 64, 64).data;
         let hasVisiblePixels = false;
@@ -1196,7 +1202,7 @@
       }
     }
 
-    function renderMotionAtProgress(fn, ctx, width, height, progress) {
+    function renderMotionAtProgress(fn, ctx, width, height, progress, durationSec = state.motionDuration || 4.0) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
@@ -1204,7 +1210,8 @@
       ctx.fillRect(0, 0, width, height);
       if (fn) {
         try {
-          fn(ctx, width, height, progress, state.uploadedImagesMap);
+          const durVal = Number(durationSec) > 0 ? Number(durationSec) : 4.0;
+          fn(ctx, width, height, progress, state.uploadedImagesMap, progress * durVal, durVal);
         } catch (err) {
           ctx.fillStyle = '#191514';
           ctx.fillRect(0, 0, width, height);
@@ -1299,7 +1306,7 @@
         function stepRecord(now) {
           const elapsed = now - startTime;
           const progress = Math.min(1, elapsed / totalMs);
-          renderMotionAtProgress(fn, ctx, canvas.width, canvas.height, progress);
+          renderMotionAtProgress(fn, ctx, canvas.width, canvas.height, progress, durationSec);
           statusText.textContent = `Rendering ${ext.toUpperCase()} Loop... ${Math.round(progress * 100)}%`;
           if (progress < 1) requestAnimationFrame(stepRecord);
           else setTimeout(() => recorder.stop(), 80);
@@ -1347,18 +1354,19 @@
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const duration = ${Number(duration) || 4.0};
-function renderFrame(ctx, w, h, t, assets) {
+function renderFrame(ctx, w, h, t, assets, elapsed, duration) {
 ${ENGINE_PRELUDE}
 ${rawCode}
 }
 function loop(ts) {
-  const t = ((ts / 1000) % duration) / duration;
+  const elapsed = (ts / 1000) % duration;
+  const t = elapsed / duration;
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#0D0B14';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  renderFrame(ctx, canvas.width, canvas.height, t, {});
+  renderFrame(ctx, canvas.width, canvas.height, t, {}, elapsed, duration);
   ctx.restore();
   requestAnimationFrame(loop);
 }
@@ -2456,7 +2464,7 @@ requestAnimationFrame(loop);
             }
           }
           if (result.duration && Number(result.duration) > 0) {
-            state.motionDuration = Math.min(60, Math.max(2, Number(result.duration)));
+            state.motionDuration = Math.min(120, Math.max(2, Number(result.duration)));
             const durSel = document.getElementById('motionDurationSelect');
             if (durSel) {
               const valStr = String(state.motionDuration);
@@ -2669,7 +2677,8 @@ CHOOSE THE RIGHT OUTPUT MODE:
 1. **MOTION GRAPHIC / VIDEO / ANIMATION** (export format: \`mp4\`):
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
-   - \`t\` is normalized progress in \`[0.0, 1.0)\`. For longer videos (10s–30s when requested), include \`[VIDEO_DURATION:12]\` (or 10, 15, 20, 30) and choreograph multi-act storytelling (Act 1 \`[0.00, 0.22]\` establishing shot & camera push-in, Act 2 \`[0.22, 0.68]\` primary action + parallax & lighting shift, Act 3 \`[0.68, 0.88]\` hero climax, Act 4 \`[0.88, 1.00]\` seamless loop return to \`t = 0.0\`).
+   - \`t\` is normalized progress in \`[0.0, 1.0)\`, \`elapsed\` (also \`sec\`) is real-time seconds \`0..duration\`, and \`duration\` (also \`dur\`) is total video length in seconds.
+   - **VIDEO LENGTH & REAL-TIME SPEED RULE**: Choose a fitting duration up to **120 seconds (2 minutes)** via \`[VIDEO_DURATION:<seconds>]\` whenever the story/content warrants a longer video (e.g., 10s–30s for explainers/scenes, 45s–120s for multi-chapter stories or documentaries). **NEVER slow down motion for longer videos**: drive continuous real-time motion (running/walking cycles, particles, waves, rotation, breathing) using \`elapsed\` in real seconds (e.g., \`Math.sin(elapsed * 4.5)\` or \`elapsed * 2.0\`), and use \`t\` or \`seg(elapsed, startSec, endSec)\` for distinct multi-act scene transitions, camera cuts, and evolving environments!
    - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`ctx.roundRect\`.
    - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
      1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
