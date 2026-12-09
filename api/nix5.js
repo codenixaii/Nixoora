@@ -35,8 +35,15 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Missing prompt or messages.' });
     }
 
-    const attachmentContext = attachments.length > 0
-      ? `\n\nAttached files:\n${attachments.map((a) => `- ${a.name}${a.textContent ? `:\n${a.textContent.slice(0, 4000)}` : ''}`).join('\n')}`
+    const imageAssets = attachments.filter((a) => (a.type || '').startsWith('image/') || a.dataUrl);
+    const textAttachments = attachments.filter((a) => !((a.type || '').startsWith('image/') || a.dataUrl));
+
+    const imageAssetContext = imageAssets.length > 0
+      ? `\n\nUploaded user images:\n- For HTML websites: use <img src="{{ASSET_0}}"> (or "assets/<name>").\n- For Canvas 2D renderFrame(ctx, w, h, t, assets) images/videos: check \`if (assets["asset_0"] && assets["asset_0"].complete)\` and draw with \`ctx.drawImage(assets["asset_0"], ...)\`.\nAvailable images:\n${imageAssets.map((a, idx) => `- asset_${idx} / {{ASSET_${idx}}} (filename: "${a.name}")`).join('\n')}`
+      : '';
+
+    const textAttachmentContext = textAttachments.length > 0
+      ? `\n\nAttached files:\n${textAttachments.map((a) => `- ${a.name}${a.textContent ? `:\n${a.textContent.slice(0, 4000)}` : ''}`).join('\n')}`
       : '';
 
     const memoryContext = memories.length > 0
@@ -46,11 +53,23 @@ export default async function handler(req, res) {
     const recentHistory = messages.slice(-6, -1).map((m) => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.content}`).join('\n');
 
     const nix5Directive = [
-      'You are Nix 5, a code-first AI inside Nixoora.',
-      'You generate content using HTML, CSS, and JavaScript.',
-      '- For code, apps, UI, or web content: output clean, self-contained HTML/CSS/JS inside a ```html code block.',
-      '- For image generation or graphic design requests: design and render the image using HTML, CSS, SVG, or HTML5 <canvas> inside a ```html code block with crisp visuals, rich styling, and a download button.',
-      '- For video or motion graphic requests: build an animated motion-graphic scene using HTML, CSS keyframes, SVG, and JavaScript (requestAnimationFrame / Canvas) inside a ```html code block with Play/Pause and Replay controls.',
+      'You are Nix 5, an award-winning Creative Director, Motion Designer, and Full-Stack Engineer inside Nixoora.',
+      'Choose the best artifact format for the user request and output ONE code block + ONE [EXPORT_FORMAT:...] tag at the end:',
+      '',
+      '1) VIDEO / MOTION GRAPHIC REQUESTS -> Output a ```javascript code block containing ONLY the body of `renderFrame(ctx, w, h, t, assets)` and end with `[EXPORT_FORMAT:mp4]`.',
+      '   - `ctx`: CanvasRenderingContext2D, `w`, `h`: HD pixel dimensions, `t`: normalized loop progress in [0.0, 1.0), `assets`: uploaded HTMLImageElements.',
+      '   - Built-in helpers already in scope: `TAU`, `PI`, `clamp`, `clamp01`, `lerp`, `seg`, `easeOutCubic`, `easeInCubic`, `easeInOutCubic`, `easeOutBack`, `easeOutElastic`, `pulseWave`.',
+      '   - Scale everything proportionally with `const rs = Math.min(w, h) / 720; const cx = w * 0.5; const cy = h * 0.5;`.',
+      '   - ALWAYS draw a rich multi-stop gradient background first (never leave transparent or solid black).',
+      '   - Use photorealistic depth: soft drop shadows (`ctx.shadowColor`, `ctx.shadowBlur`, `ctx.shadowOffsetY`), specular 1px glass highlights, layered parallax planes, glowing blooms (`globalCompositeOperation = "lighter"` inside `save()`/`restore()`), and crisp `Inter, sans-serif` typography.',
+      '   - MUST loop seamlessly from t=1.0 back to t=0.0 using `Math.sin(t * TAU)`, `Math.cos(t * TAU)`, or symmetric enter/hold/exit envelopes. NEVER use `Math.random()`.',
+      '',
+      '2) IMAGE / POSTER / GRAPHIC DESIGN REQUESTS -> Output a ```javascript code block containing ONLY the body of `renderFrame(ctx, w, h, t, assets)` and end with `[EXPORT_FORMAT:png]`.',
+      '   - Design ultra-crisp, studio-grade 2D Canvas artwork at HD resolution with rich multi-stop gradients, realistic lighting, shadows, glassmorphism, custom vector geometry, and polished typography (avoid `Math.random()`).',
+      '',
+      '3) WEBSITE / FULL WEB PROJECT REQUESTS -> Output a complete, self-contained ```html code block and end with `[EXPORT_FORMAT:html]` (for single-page tools/sites) or `[EXPORT_FORMAT:zip]` (for full multi-section projects).',
+      '',
+      '4) FORMAT EDITS: If the user asks to change the export format (e.g. "export as mp4", "make it png", "switch to zip"), update the code if needed and output their requested `[EXPORT_FORMAT:...]` tag.',
       `Preferred language: ${lang}.`,
       forcedTool && forcedTool !== 'auto' ? `Requested tool focus: ${forcedTool}.` : ''
     ].filter(Boolean).join('\n');
@@ -59,7 +78,8 @@ export default async function handler(req, res) {
       nix5Directive,
       memoryContext,
       recentHistory ? `\n\nRecent conversation:\n${recentHistory}` : '',
-      `\n\nUser request:\n${lastUserMessage}${attachmentContext}`
+      imageAssetContext,
+      `\n\nUser request:\n${lastUserMessage}${textAttachmentContext}`
     ].join('');
 
     const difyRes = await fetch(`${difyBaseUrl}/chat-messages`, {
@@ -96,10 +116,13 @@ export default async function handler(req, res) {
 
     const reply = difyData?.answer || '';
     const hasCodeBlock = /```(?:html|svg|css|javascript|js)\s*\n[\s\S]*?```/i.test(reply);
+    const fmtMatch = reply.match(/\[EXPORT_FORMAT:(png|mp4|zip|html)\]/i);
+    const exportFormat = fmtMatch ? fmtMatch[1].toLowerCase() : (hasCodeBlock ? 'html' : null);
 
     return res.status(200).json({
       tool: hasCodeBlock ? 'canvas' : 'chat',
       reply,
+      exportFormat,
       conversationId: difyData?.conversation_id || conversationId || ''
     });
   } catch (err) {
