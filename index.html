@@ -18,7 +18,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -154,6 +154,122 @@
         linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(236, 72, 153, 0.07) 1px, transparent 1px);
     }
+    @keyframes msgSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.988); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .msg-animate-in {
+      animation: msgSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .prose-nix {
+      unicode-bidi: plaintext;
+    }
+    .arabic-rtl {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: 'Amiri', 'Cairo', 'Tahoma', sans-serif;
+      font-size: 1.08em;
+      line-height: 1.95;
+    }
+    .arabic-block {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+      font-family: 'Amiri', 'Cairo', 'Tahoma', sans-serif;
+      font-size: 1.12em;
+      line-height: 2.05;
+      letter-spacing: 0;
+    }
+    .ayah-audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(0, 245, 212, 0.08));
+      color: #047857;
+      vertical-align: middle;
+      margin: 3px 4px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    html.dark .ayah-audio-pill {
+      color: #34d399;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(0, 245, 212, 0.09));
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+    .ayah-audio-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+    .ayah-eq span {
+      display: inline-block;
+      width: 2px;
+      height: 4px;
+      border-radius: 999px;
+      background: currentColor;
+      animation: eqBar 0.7s ease-in-out infinite;
+    }
+    .ayah-eq span:nth-child(2) { animation-delay: 0.15s; }
+    .ayah-eq span:nth-child(3) { animation-delay: 0.3s; }
+    .sources-card {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(147, 51, 234, 0.22);
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.06), rgba(0, 245, 212, 0.04));
+      backdrop-filter: blur(10px);
+    }
+    html.dark .sources-card {
+      border-color: rgba(0, 245, 212, 0.22);
+      background: linear-gradient(135deg, rgba(21, 16, 36, 0.85), rgba(11, 22, 34, 0.75));
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(147, 51, 234, 0.25);
+      background: rgba(255, 255, 255, 0.75);
+      color: #5b21b6;
+      text-decoration: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.dark .source-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(0, 245, 212, 0.28);
+      color: #00f5d4;
+    }
+    .source-pill:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.16);
+      border-color: rgba(147, 51, 234, 0.55);
+    }
+    html.dark .source-pill:hover {
+      box-shadow: 0 6px 18px rgba(0, 245, 212, 0.16);
+      border-color: rgba(0, 245, 212, 0.6);
+    }
+    #topHeader, #composerWrap {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    button {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
     .nix5-aurora-orb {
       background: radial-gradient(circle at center, rgba(20, 184, 166, 0.16), rgba(99, 102, 241, 0.13) 45%, rgba(236, 72, 153, 0.08) 75%, transparent 100%);
       filter: blur(55px);
@@ -618,28 +734,26 @@
               <button id="motionRestartBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/75 shrink-0" title="Restart Loop">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
               </button>
+              <button id="motionSoundBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#00f5d4] shrink-0" title="Toggle Video Sound">
+                <i id="motionSoundIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <span id="motionVoiceBadge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-[10px] font-semibold text-purple-200 shrink-0">🎙️ Voice</span>
               <span id="motionTimeCurrent" class="text-[11px] font-mono text-white/75 w-10 text-right shrink-0">0.00s</span>
               <input id="motionScrubber" type="range" min="0" max="1000" value="0" class="flex-1 h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-purple-500 min-w-0" />
               <span id="motionTimeTotal" class="text-[11px] font-mono text-white/50 w-10 shrink-0">4.00s</span>
-              <select id="motionAspectSelect" class="bg-black/60 border border-purple-800/60 rounded-lg px-2 py-1 text-[11px] font-mono text-white/85 focus:outline-none shrink-0">
-                <option value="16:9">16:9</option>
-                <option value="1:1">1:1</option>
-                <option value="9:16">9:16</option>
+              <select id="motionAspectSelect" class="bg-black/60 border border-purple-800/60 rounded-lg px-2 py-1 text-[11px] font-mono text-white/85 focus:outline-none shrink-0" title="Video Size">
+                <option value="16:9">Widescreen 16:9</option>
+                <option value="9:16">Reel 9:16</option>
+                <option value="1:1">Square 1:1</option>
               </select>
-              <select id="motionDurationSelect" class="bg-black/60 border border-purple-800/60 rounded-lg px-2 py-1 text-[11px] font-mono text-white/85 focus:outline-none shrink-0">
-                <option value="3">3.0s</option>
-                <option value="4" selected>4.0s</option>
-                <option value="6">6.0s</option>
-                <option value="8">8.0s</option>
-                <option value="10">10.0s</option>
-                <option value="12">12.0s</option>
-                <option value="15">15.0s</option>
-                <option value="20">20.0s</option>
-                <option value="30">30.0s</option>
-                <option value="45">45.0s</option>
-                <option value="60">1:00</option>
-                <option value="90">1:30</option>
-                <option value="120">2:00</option>
+              <span id="motionDurationBadge" class="px-2 py-1 rounded-lg bg-black/45 border border-purple-800/40 text-[11px] font-mono text-white/75 shrink-0" title="Video duration is set automatically by content">4.0s</span>
+              <select id="motionSpeedSelect" class="bg-black/60 border border-purple-800/60 rounded-lg px-2 py-1 text-[11px] font-mono text-white/85 focus:outline-none shrink-0" title="Playback & Export Speed">
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1.0x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="2">2.0x</option>
               </select>
             </div>
           </div>
@@ -899,6 +1013,412 @@
         c.stroke();
         c.restore();
       };
+      const beatPulse = (s, bpm = 140) => {
+        const phase = (s * (bpm / 60)) % 1;
+        return Math.pow(1 - phase, 3.2);
+      };
+      const snapZoom = (c, cw, ch, prog, fromZoom = 1.45, toZoom = 1.0) => {
+        const z = lerp(fromZoom, toZoom, easeOutCubic(clamp01(prog)));
+        c.translate(cw * 0.5, ch * 0.5);
+        c.scale(z, z);
+        c.translate(-cw * 0.5, -ch * 0.5);
+      };
+      const chromaticFlash = (c, cw, ch, prog) => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        const a = Math.sin(p * PI) * 0.45;
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.fillStyle = 'rgba(0,245,212,' + a + ')';
+        c.fillRect(-12 * p, 0, cw, ch);
+        c.fillStyle = 'rgba(255,0,128,' + a + ')';
+        c.fillRect(12 * p, 0, cw, ch);
+        c.restore();
+      };
+      const applyCamera = (c, cw, ch, zoom = 1, panX = 0, panY = 0, rot = 0) => {
+        c.translate(cw * 0.5 + panX, ch * 0.5 + panY);
+        if (rot) c.rotate(rot);
+        c.scale(zoom, zoom);
+        c.translate(-cw * 0.5, -ch * 0.5);
+      };
+      const cameraShake = (c, s, strength = 10) => {
+        const dx = Math.sin(s * 53.7) * Math.cos(s * 31.1) * strength;
+        const dy = Math.cos(s * 47.3) * Math.sin(s * 29.9) * strength;
+        c.translate(dx, dy);
+      };
+      const whipTransition = (c, cw, ch, prog, dir = 1) => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        const peak = Math.sin(p * PI);
+        const sweep = (p * 1.4 - 0.2) * cw * dir;
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 18; i++) {
+          const sy = (i / 18) * ch;
+          const sh = ch / 14;
+          const sx = ((sweep + seededNoise(i * 4.3) * cw * 0.6) % cw + cw) % cw - cw * 0.25;
+          c.fillStyle = i % 3 === 0 ? 'rgba(0,245,212,' + (peak * 0.38) + ')' : 'rgba(255,255,255,' + (peak * 0.28) + ')';
+          c.fillRect(sx, sy, cw * (0.25 + seededNoise(i) * 0.45), sh * 0.55);
+        }
+        c.fillStyle = 'rgba(255,255,255,' + (peak * 0.35) + ')';
+        c.fillRect(0, 0, cw, ch);
+        c.restore();
+      };
+      const zoomPunchTransition = (c, cw, ch, prog) => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        const peak = Math.sin(p * PI);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.translate(cw * 0.5, ch * 0.5);
+        for (let i = 0; i < 24; i++) {
+          const ang = (i / 24) * TAU;
+          const r1 = (0.18 + (1 - peak) * 0.25) * Math.min(cw, ch);
+          const r2 = Math.max(cw, ch) * 0.85;
+          c.strokeStyle = i % 2 === 0 ? 'rgba(0,245,212,' + (peak * 0.45) + ')' : 'rgba(255,255,255,' + (peak * 0.35) + ')';
+          c.lineWidth = (2 + (i % 3) * 2) * peak;
+          c.beginPath();
+          c.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+          c.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+          c.stroke();
+        }
+        c.restore();
+      };
+      const glitchSliceTransition = (c, cw, ch, prog) => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        const peak = Math.sin(p * PI);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 12; i++) {
+          const y = seededNoise(i * 9.1 + Math.floor(p * 10)) * ch;
+          const hSlice = (8 + seededNoise(i * 2.7) * 34) * (Math.min(cw, ch) / 720);
+          const shift = (seededNoise(i * 5.5 + Math.floor(p * 12)) - 0.5) * cw * 0.35 * peak;
+          c.fillStyle = i % 2 === 0 ? 'rgba(255,0,128,' + (peak * 0.42) + ')' : 'rgba(0,245,212,' + (peak * 0.42) + ')';
+          c.fillRect(shift, y, cw, hSlice);
+        }
+        c.restore();
+      };
+      const irisWipeTransition = (c, cw, ch, prog, color = '#00f5d4') => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        const peak = Math.sin(p * PI);
+        const rad = easeOutCubic(p) * Math.hypot(cw, ch) * 0.65;
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = color;
+        c.globalAlpha = peak * 0.85;
+        c.lineWidth = 18 * peak * (Math.min(cw, ch) / 720);
+        c.beginPath();
+        c.arc(cw * 0.5, ch * 0.5, Math.max(4, rad), 0, TAU);
+        c.stroke();
+        c.restore();
+      };
+      const flashCut = (c, cw, ch, prog, color = '#ffffff') => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        c.save();
+        c.globalAlpha = Math.sin(p * PI) * 0.85;
+        c.fillStyle = color;
+        c.fillRect(0, 0, cw, ch);
+        c.restore();
+      };
+      const drawViralCaption = (c, cw, ch, fullText, highlightWord = '', yRatio = 0.82, popScale = 1) => {
+        const s = Math.min(cw, ch) / 720;
+        const words = String(fullText || '').trim().split(/\s+/);
+        if (!words.length) return;
+        c.save();
+        const fontSize = Math.round(40 * s);
+        c.font = '900 ' + fontSize + 'px Inter, sans-serif';
+        c.textBaseline = 'middle';
+        const spaceW = c.measureText(' ').width;
+        const widths = words.map((w) => c.measureText(w.toUpperCase()).width);
+        const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * (words.length - 1);
+        const cyPos = ch * yRatio;
+        c.translate(cw * 0.5, cyPos);
+        c.scale(popScale, popScale);
+        let curX = -totalW * 0.5;
+        words.forEach((w, idx) => {
+          const up = w.toUpperCase();
+          const isHi = highlightWord && up.includes(highlightWord.toUpperCase());
+          c.lineJoin = 'round';
+          c.lineWidth = 9 * s;
+          c.strokeStyle = 'rgba(0,0,0,0.88)';
+          c.strokeText(up, curX, 0);
+          c.fillStyle = isHi ? '#00f5d4' : '#ffffff';
+          c.fillText(up, curX, 0);
+          curX += widths[idx] + spaceW;
+        });
+        c.restore();
+      };
+      const drawFilmGrain = (c, cw, ch, s, alpha = 0.04) => {
+        c.save();
+        c.globalAlpha = alpha;
+        const step = 18;
+        for (let i = 0; i < 90; i++) {
+          const gx = seededNoise(i * 13.7 + Math.floor(s * 24)) * cw;
+          const gy = seededNoise(i * 29.3 + Math.floor(s * 24)) * ch;
+          c.fillStyle = i % 2 === 0 ? '#ffffff' : '#000000';
+          c.fillRect(gx, gy, step * 0.3, step * 0.3);
+        }
+        c.restore();
+      };
+      const ptr = (typeof pointer === 'object' && pointer) ? pointer : { x: 0.5, y: 0.5, nx: 0, ny: 0, down: false };
+      const drawColorGrade = (c, cw, ch, preset = 'cinematic') => {
+        c.save();
+        if (preset === 'cinematic') {
+          c.globalCompositeOperation = 'soft-light';
+          const g = c.createLinearGradient(0, 0, cw, ch);
+          g.addColorStop(0, 'rgba(0, 180, 216, 0.16)');
+          g.addColorStop(1, 'rgba(255, 136, 0, 0.18)');
+          c.fillStyle = g; c.fillRect(0, 0, cw, ch);
+        } else if (preset === 'cyber') {
+          c.globalCompositeOperation = 'screen';
+          const g = c.createLinearGradient(0, 0, cw, ch);
+          g.addColorStop(0, 'rgba(124, 58, 237, 0.15)');
+          g.addColorStop(1, 'rgba(0, 245, 212, 0.14)');
+          c.fillStyle = g; c.fillRect(0, 0, cw, ch);
+        } else if (preset === 'golden') {
+          c.globalCompositeOperation = 'screen';
+          const g = c.createRadialGradient(cw * 0.5, ch * 0.25, 0, cw * 0.5, ch * 0.3, Math.max(cw, ch) * 0.75);
+          g.addColorStop(0, 'rgba(255, 195, 90, 0.22)');
+          g.addColorStop(1, 'rgba(120, 40, 10, 0.05)');
+          c.fillStyle = g; c.fillRect(0, 0, cw, ch);
+        } else if (preset === 'moody') {
+          c.globalCompositeOperation = 'multiply';
+          c.fillStyle = 'rgba(20, 28, 48, 0.25)';
+          c.fillRect(0, 0, cw, ch);
+        }
+        c.restore();
+      };
+      const drawSceneTransition = (c, cw, ch, drawOut, drawIn, prog, style = 'whip-left') => {
+        const p = easeInOutCubic(clamp01(prog));
+        if (p <= 0) { if (drawOut) drawOut(); return; }
+        if (p >= 1) { if (drawIn) drawIn(); return; }
+        if (style === 'whip-left' || style === 'whip-right') {
+          const dir = style === 'whip-left' ? -1 : 1;
+          c.save();
+          c.translate(dir * cw * p, 0);
+          if (drawOut) drawOut();
+          c.restore();
+          c.save();
+          c.translate(dir * cw * (p - 1), 0);
+          if (drawIn) drawIn();
+          c.restore();
+          whipTransition(c, cw, ch, p, dir);
+        } else if (style === 'zoom-through') {
+          c.save();
+          applyCamera(c, cw, ch, lerp(1.0, 2.2, p), 0, 0, lerp(0, 0.06, p));
+          c.globalAlpha = 1 - p;
+          if (drawOut) drawOut();
+          c.restore();
+          c.save();
+          applyCamera(c, cw, ch, lerp(0.72, 1.0, p), 0, 0, lerp(-0.04, 0, p));
+          c.globalAlpha = p;
+          if (drawIn) drawIn();
+          c.restore();
+          irisWipeTransition(c, cw, ch, p, '#00f5d4');
+        } else if (style === 'circle-iris') {
+          if (drawOut) { c.save(); drawOut(); c.restore(); }
+          const maxR = Math.hypot(cw, ch) * 0.65;
+          const r = Math.max(2, p * maxR);
+          c.save();
+          c.beginPath();
+          c.arc(cw * 0.5, ch * 0.5, r, 0, TAU);
+          c.clip();
+          if (drawIn) drawIn();
+          c.restore();
+          c.save();
+          c.strokeStyle = 'rgba(0,245,212,' + (Math.sin(p * PI) * 0.85) + ')';
+          c.lineWidth = 6;
+          c.beginPath();
+          c.arc(cw * 0.5, ch * 0.5, r, 0, TAU);
+          c.stroke();
+          c.restore();
+        } else if (style === 'split-curtain') {
+          if (drawIn) { c.save(); drawIn(); c.restore(); }
+          const gap = p * cw * 0.52;
+          c.save();
+          c.beginPath(); c.rect(0, 0, Math.max(0, cw * 0.5 - gap), ch); c.clip();
+          c.translate(-gap, 0);
+          if (drawOut) drawOut();
+          c.restore();
+          c.save();
+          c.beginPath(); c.rect(cw * 0.5 + gap, 0, Math.max(0, cw * 0.5 - gap), ch); c.clip();
+          c.translate(gap, 0);
+          if (drawOut) drawOut();
+          c.restore();
+        } else {
+          if (drawOut) { c.save(); c.globalAlpha = 1 - p; drawOut(); c.restore(); }
+          if (drawIn) { c.save(); c.globalAlpha = p; drawIn(); c.restore(); }
+        }
+      };
+      const drawSlideWipe = (c, cw, ch, prog, dir = 1, accent = '#00f5d4') => {
+        const p = clamp01(prog);
+        if (p <= 0 || p >= 1) return;
+        const e = easeInOutCubic(p);
+        const x = dir > 0 ? lerp(-cw * 0.2, cw * 1.1, e) : lerp(cw * 1.2, -cw * 0.1, e);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        const g = c.createLinearGradient(x - 80, 0, x + 80, 0);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(0.5, accent);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.globalAlpha = Math.sin(p * PI) * 0.7;
+        c.fillStyle = g;
+        c.fillRect(x - 90, 0, 180, ch);
+        c.restore();
+      };
+      const drawParticleStream = (c, cw, ch, s, count = 36, color = 'rgba(255,255,255,0.6)', vx = 0, vy = 120) => {
+        c.save();
+        const scale = Math.min(cw, ch) / 720;
+        for (let i = 0; i < count; i++) {
+          const bx = seededNoise(i * 4.7 + 1) * cw;
+          const by = seededNoise(i * 9.3 + 2) * ch;
+          const spd = 0.6 + seededNoise(i * 2.1) * 0.9;
+          const px = ((bx + vx * s * spd) % cw + cw) % cw;
+          const py = ((by + vy * s * spd) % ch + ch) % ch;
+          const r = (1.2 + seededNoise(i * 6.3) * 3.2) * scale;
+          c.globalAlpha = 0.25 + seededNoise(i * 3.3) * 0.55;
+          c.fillStyle = color;
+          c.beginPath();
+          c.arc(px, py, r, 0, TAU);
+          c.fill();
+        }
+        c.restore();
+      };
+      const drawHuman = (c, x, y, scale = 1, pose = {}, style = {}) => {
+        const s = scale;
+        const facing = pose.facing === -1 ? -1 : 1;
+        const lean = pose.lean || 0;
+        const wp = pose.walkPhase || 0;
+        const crouch = pose.crouch || 0;
+        const skin = style.skin || '#e8b896';
+        const skinDark = style.skinDark || '#c48d6a';
+        const shirt = style.shirt || '#2563eb';
+        const shirtDark = style.shirtDark || '#1e3a8a';
+        const pants = style.pants || '#1e293b';
+        const hair = style.hair || '#1f1612';
+        const shoes = style.shoes || '#0f172a';
+
+        const drawLimb = (x1, y1, x2, y2, w1, w2, col) => {
+          const dx = x2 - x1, dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          c.fillStyle = col;
+          c.beginPath();
+          c.moveTo(x1 + nx * w1 * 0.5, y1 + ny * w1 * 0.5);
+          c.lineTo(x2 + nx * w2 * 0.5, y2 + ny * w2 * 0.5);
+          c.arc(x2, y2, w2 * 0.5, Math.atan2(ny, nx), Math.atan2(-ny, -nx));
+          c.lineTo(x1 - nx * w1 * 0.5, y1 - ny * w1 * 0.5);
+          c.arc(x1, y1, w1 * 0.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx));
+          c.closePath();
+          c.fill();
+        };
+
+        c.save();
+        c.translate(x, y);
+        c.scale(facing * s, s);
+
+        // Ground contact shadow
+        c.fillStyle = 'rgba(0,0,0,0.32)';
+        c.beginPath();
+        c.ellipse(0, 96, 34, 8, 0, 0, TAU);
+        c.fill();
+
+        const hipY = 12 + crouch * 14;
+        const torsoH = 54;
+        const shX = Math.sin(lean) * torsoH;
+        const shY = hipY - Math.cos(lean) * torsoH;
+
+        const legSwingL = pose.legL !== undefined ? pose.legL : Math.sin(wp) * 0.55;
+        const legSwingR = pose.legR !== undefined ? pose.legR : Math.sin(wp + PI) * 0.55;
+        const armSwingL = pose.armL !== undefined ? pose.armL : Math.sin(wp + PI) * 0.5;
+        const armSwingR = pose.armR !== undefined ? pose.armR : Math.sin(wp) * 0.5;
+
+        const drawLeg = (ang, isBack) => {
+          const kneeBend = Math.max(0.08, -Math.cos(ang) * 0.45 + 0.25);
+          const kx = Math.sin(ang) * 42;
+          const ky = hipY + Math.cos(ang) * 42;
+          const fx = kx + Math.sin(ang - kneeBend) * 42;
+          const fy = ky + Math.cos(ang - kneeBend) * 42;
+          drawLimb(0, hipY, kx, ky, 18, 13, isBack ? '#0f172a' : pants);
+          drawLimb(kx, ky, fx, fy, 13, 9, isBack ? '#0f172a' : pants);
+          c.fillStyle = shoes;
+          c.beginPath();
+          c.ellipse(fx + 5, fy + 2, 11, 5, 0, 0, TAU);
+          c.fill();
+        };
+
+        const drawArm = (ang, isBack) => {
+          const elbBend = 0.35 + Math.max(0, Math.sin(ang)) * 0.45;
+          const ex = shX + Math.sin(ang) * 30;
+          const ey = shY + Math.cos(ang) * 30;
+          const hx = ex + Math.sin(ang + elbBend) * 28;
+          const hy = ey + Math.cos(ang + elbBend) * 28;
+          drawLimb(shX, shY + 4, ex, ey, 13, 10, isBack ? shirtDark : shirt);
+          drawLimb(ex, ey, hx, hy, 10, 7, isBack ? skinDark : skin);
+          c.fillStyle = isBack ? skinDark : skin;
+          c.beginPath(); c.arc(hx, hy, 4.5, 0, TAU); c.fill();
+        };
+
+        // Back arm & leg
+        drawLeg(legSwingL, true);
+        drawArm(armSwingL, true);
+
+        // Shaded torso
+        const torsoG = c.createLinearGradient(-16, shY, 18, hipY);
+        torsoG.addColorStop(0, shirt);
+        torsoG.addColorStop(1, shirtDark);
+        drawLimb(shX, shY, 0, hipY, 28, 22, torsoG);
+
+        // Neck & Head
+        const headX = shX + Math.sin(lean) * 14;
+        const headY = shY - 22;
+        drawLimb(shX, shY, headX, headY + 10, 10, 9, skinDark);
+        c.save();
+        c.translate(headX, headY);
+        c.rotate(pose.headTilt || lean * 0.4);
+        const headG = c.createRadialGradient(-3, -4, 2, 0, 0, 18);
+        headG.addColorStop(0, skin);
+        headG.addColorStop(1, skinDark);
+        c.fillStyle = headG;
+        c.beginPath();
+        c.ellipse(0, 0, 14, 17, 0, 0, TAU);
+        c.fill();
+        // Hair cap
+        c.fillStyle = hair;
+        c.beginPath();
+        c.ellipse(-1, -7, 15, 11, -0.15, PI * 0.9, TAU + 0.15);
+        c.fill();
+        // Eye & subtle expression
+        c.fillStyle = '#1e1b18';
+        c.beginPath(); c.arc(6, -1, 1.8, 0, TAU); c.fill();
+        c.restore();
+
+        // Front leg & arm
+        drawLeg(legSwingR, false);
+        drawArm(armSwingR, false);
+        c.restore();
+      };
+      const drawHUDChip = (c, x, y, label, value, accent = '#00f5d4') => {
+        const s = Math.min(w, h) / 720;
+        c.save();
+        c.font = '700 ' + Math.round(13 * s) + 'px Inter, sans-serif';
+        const txt = label + (value ? ' · ' + value : '');
+        const tw = c.measureText(txt).width + 28 * s;
+        const th = 32 * s;
+        drawGlassCard(c, x, y, tw, th, 16 * s, 0.12, 0.28);
+        c.fillStyle = accent;
+        c.beginPath();
+        c.arc(x + 14 * s, y + th * 0.5, 4 * s, 0, TAU);
+        c.fill();
+        c.fillStyle = '#ffffff';
+        c.textBaseline = 'middle';
+        c.textAlign = 'left';
+        c.fillText(txt, x + 24 * s, y + th * 0.5);
+        c.restore();
+      };
       const drawVignette = (c, vw, vh, strength = 0.38) => {
         c.save();
         const vg = c.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.25, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.75);
@@ -1047,6 +1567,13 @@
       motionCompiledFn: null,
       motionPlaying: true,
       motionDuration: 4.0,
+      motionSpeed: 1.0,
+      motionSoundEnabled: true,
+      motionAudioCues: [],
+      motionVoiceBuffers: [],
+      motionLastLoopProgress: 1.0,
+      wikiAssets: [],
+      motionPointer: { x: 0.5, y: 0.5, nx: 0, ny: 0, down: false },
       motionCurrentTime: 0,
       motionLastTs: null,
       motionAspect: '16:9',
@@ -1174,7 +1701,7 @@
         if (fnWrapperMatch) body = fnWrapperMatch[1];
 
         const fullBody = ENGINE_PRELUDE + '\n{\n' + body + '\n}';
-        const fn = new Function('ctx', 'w', 'h', 't', 'assets', 'elapsed', 'duration', fullBody);
+        const fn = new Function('ctx', 'w', 'h', 't', 'assets', 'elapsed', 'duration', 'pointer', fullBody);
 
         const testCanvas = document.createElement('canvas');
         testCanvas.width = 64;
@@ -1211,7 +1738,7 @@
       if (fn) {
         try {
           const durVal = Number(durationSec) > 0 ? Number(durationSec) : 4.0;
-          fn(ctx, width, height, progress, state.uploadedImagesMap, progress * durVal, durVal);
+          fn(ctx, width, height, progress, state.uploadedImagesMap, progress * durVal, durVal, state.motionPointer);
         } catch (err) {
           ctx.fillStyle = '#191514';
           ctx.fillRect(0, 0, width, height);
@@ -1239,6 +1766,275 @@
       }
     }
 
+    let _liveAudioCtx = null;
+    let _liveAudioNodes = [];
+
+    function parseVoiceCues(text = '') {
+      const linesMatch = String(text || '').match(/\[VOICE_LINES:(\[[\s\S]*?\])\]/i);
+      if (linesMatch) {
+        try {
+          const arr = JSON.parse(linesMatch[1]);
+          if (Array.isArray(arr) && arr.length) return arr.filter((x) => x && x.text);
+        } catch (e) {}
+      }
+      const singleMatch = String(text || '').match(/\[VOICEOVER:([\s\S]*?)\]/i);
+      if (singleMatch && singleMatch[1].trim()) {
+        return [{ t: 0.25, text: singleMatch[1].trim() }];
+      }
+      return [];
+    }
+
+    let _liveVoiceFallbackEls = [];
+
+    async function synthesizeVoiceoversForVideo(voiceCues = []) {
+      state.motionVoiceBuffers = [];
+      _liveVoiceFallbackEls.forEach((a) => { try { a.pause(); } catch (e) {} });
+      _liveVoiceFallbackEls = [];
+      const badge = document.getElementById('motionVoiceBadge');
+      if (!voiceCues || !voiceCues.length) {
+        if (badge) badge.classList.add('hidden');
+        return;
+      }
+      if (badge) { badge.textContent = '🎙️ Generating Voice...'; badge.classList.remove('hidden'); }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx && !_liveAudioCtx) _liveAudioCtx = new Ctx();
+
+      for (let i = 0; i < voiceCues.length && i < 4; i++) {
+        const cue = voiceCues[i];
+        const cleanText = String(cue.text || '').trim();
+        if (!cleanText) continue;
+        let audioEl = null;
+        let audioUrl = '';
+        try {
+          if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
+            audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
+            audioUrl = audioEl?.src || '';
+          }
+        } catch (e) {}
+
+        if (!audioUrl) {
+          try {
+            const res = await fetch('/api/nixoora', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'tts', text: cleanText })
+            });
+            if (res.ok) {
+              const d = await res.json();
+              audioUrl = d.audioUrl || '';
+            }
+          } catch (e) {}
+        }
+
+        if (audioUrl && _liveAudioCtx) {
+          try {
+            const arrBuf = await fetch(audioUrl).then((r) => { if (!r.ok) throw new Error('fetch failed'); return r.arrayBuffer(); });
+            const decoded = await _liveAudioCtx.decodeAudioData(arrBuf);
+            state.motionVoiceBuffers.push({ t: Number(cue.t || 0.2), buffer: decoded });
+            continue;
+          } catch (decodeErr) {
+            // Fallback: keep HTMLAudioElement for live playback if CORS blocks arrayBuffer decode
+            if (audioEl || audioUrl) {
+              const el = audioEl || new Audio(audioUrl);
+              _liveVoiceFallbackEls.push({ t: Number(cue.t || 0.2), el });
+            }
+          }
+        }
+      }
+
+      const readyCount = state.motionVoiceBuffers.length + _liveVoiceFallbackEls.length;
+      if (badge) {
+        if (readyCount > 0) {
+          badge.textContent = '🎙️ Voiceover On';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      if (readyCount > 0 && state.motionPlaying && state.motionSoundEnabled) {
+        playLiveAudioLoop();
+        showToast('AI voiceover synced to video!');
+      }
+    }
+
+    function parseAudioCues(text = '') {
+      const m = String(text || '').match(/\[AUDIO_CUES:(\[[\s\S]*?\])\]/i);
+      if (m) {
+        try {
+          const parsed = JSON.parse(m[1]);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {}
+      }
+      return [
+        { t: 0, type: 'whoosh', freq: 680, gain: 0.35 },
+        { t: 0.15, type: 'impact', gain: 0.45 },
+        { t: 0, type: 'ambient', mood: 'cinematic', gain: 0.18 }
+      ];
+    }
+
+    function stopAudioScene() {
+      _liveAudioNodes.forEach((n) => { try { n.stop?.(); n.disconnect?.(); } catch (e) {} });
+      _liveAudioNodes = [];
+      _liveVoiceFallbackEls.forEach((v) => { try { v.el.pause(); v.el.currentTime = 0; } catch (e) {} });
+    }
+
+    function scheduleAudioScene(audioCtx, destNode, cues, durationSec = 4.0, speed = 1.0, trackNodes = true) {
+      if (!audioCtx || !destNode) return;
+      const now = audioCtx.currentTime + 0.02;
+      const effectiveDur = Math.max(0.5, durationSec / (speed || 1.0));
+      const list = Array.isArray(cues) && cues.length ? cues : [{ t: 0, type: 'whoosh', freq: 680, gain: 0.3 }];
+
+      const makeNoiseBuffer = (lenSec) => {
+        const len = Math.max(1, Math.floor(audioCtx.sampleRate * lenSec));
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      };
+
+      const reg = (node) => { if (trackNodes) _liveAudioNodes.push(node); return node; };
+
+      list.forEach((cue) => {
+        const startAt = now + (Number(cue.t || 0) / (speed || 1.0));
+        const gVal = Math.min(0.85, Math.max(0.05, Number(cue.gain || 0.35)));
+        const type = String(cue.type || 'whoosh').toLowerCase();
+
+        if (type === 'whoosh' || type === 'riser') {
+          const dur = type === 'riser' ? Math.min(effectiveDur, Number(cue.dur || 1.5)) : 0.45;
+          const src = reg(audioCtx.createBufferSource());
+          src.buffer = makeNoiseBuffer(dur);
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.value = 1.8;
+          const baseF = Number(cue.freq || 650);
+          filter.frequency.setValueAtTime(type === 'riser' ? baseF * 0.4 : baseF * 1.6, startAt);
+          filter.frequency.exponentialRampToValueAtTime(type === 'riser' ? baseF * 2.4 : Math.max(120, baseF * 0.35), startAt + dur);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, startAt);
+          g.gain.exponentialRampToValueAtTime(gVal, startAt + dur * 0.35);
+          g.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+          src.connect(filter); filter.connect(g); g.connect(destNode);
+          src.start(startAt); src.stop(startAt + dur + 0.05);
+        } else if (type === 'impact' || type === 'boom') {
+          const osc = reg(audioCtx.createOscillator());
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, startAt);
+          osc.frequency.exponentialRampToValueAtTime(36, startAt + 0.32);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(gVal, startAt);
+          g.gain.exponentialRampToValueAtTime(0.001, startAt + 0.38);
+          osc.connect(g); g.connect(destNode);
+          osc.start(startAt); osc.stop(startAt + 0.4);
+        } else if (type === 'chime' || type === 'sparkle') {
+          const osc = reg(audioCtx.createOscillator());
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(Number(cue.freq || 880), startAt);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, startAt);
+          g.gain.linearRampToValueAtTime(gVal * 0.7, startAt + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, startAt + 0.6);
+          osc.connect(g); g.connect(destNode);
+          osc.start(startAt); osc.stop(startAt + 0.65);
+        } else if (type === 'beat') {
+          const bpm = Math.min(180, Math.max(70, Number(cue.bpm || 120))) * (speed || 1.0);
+          const stepSec = 60 / bpm;
+          const hasVoice = state.motionVoiceBuffers && state.motionVoiceBuffers.length > 0;
+          const duck = hasVoice ? 0.55 : 1.0;
+          let stepIdx = 0;
+          for (let bt = 0; bt < effectiveDur - 0.1; bt += stepSec) {
+            const tHit = now + bt;
+            const osc = reg(audioCtx.createOscillator());
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(125, tHit);
+            osc.frequency.exponentialRampToValueAtTime(40, tHit + 0.15);
+            const g = audioCtx.createGain();
+            g.gain.setValueAtTime(gVal * 0.55 * duck, tHit);
+            g.gain.exponentialRampToValueAtTime(0.001, tHit + 0.17);
+            osc.connect(g); g.connect(destNode);
+            osc.start(tHit); osc.stop(tHit + 0.19);
+            // Crisp off-beat hi-hat
+            const hatAt = tHit + stepSec * 0.5;
+            if (hatAt < now + effectiveDur - 0.05) {
+              const hatSrc = reg(audioCtx.createBufferSource());
+              hatSrc.buffer = makeNoiseBuffer(0.05);
+              const hp = audioCtx.createBiquadFilter();
+              hp.type = 'highpass'; hp.frequency.value = 6500;
+              const hg = audioCtx.createGain();
+              hg.gain.setValueAtTime(gVal * 0.18 * duck, hatAt);
+              hg.gain.exponentialRampToValueAtTime(0.001, hatAt + 0.045);
+              hatSrc.connect(hp); hp.connect(hg); hg.connect(destNode);
+              hatSrc.start(hatAt); hatSrc.stop(hatAt + 0.05);
+            }
+            stepIdx++;
+          }
+        } else if (type === 'ambient' || type === 'wind' || type === 'rain') {
+          const hasVoice = state.motionVoiceBuffers && state.motionVoiceBuffers.length > 0;
+          const duck = hasVoice ? 0.55 : 1.0;
+          const src = reg(audioCtx.createBufferSource());
+          src.buffer = makeNoiseBuffer(Math.min(effectiveDur, 8.0));
+          src.loop = true;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = cue.mood === 'space' ? 280 : (cue.mood === 'urban' ? 900 : 520);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(gVal * 0.35 * duck, now + 0.35);
+          g.gain.setValueAtTime(gVal * 0.35 * duck, Math.max(now + 0.4, now + effectiveDur - 0.3));
+          g.gain.linearRampToValueAtTime(0.001, now + effectiveDur);
+          src.connect(filter); filter.connect(g); g.connect(destNode);
+          src.start(now); src.stop(now + effectiveDur + 0.05);
+          // Warm harmonic pad chord
+          [220, 277.18, 329.63].forEach((freq) => {
+            const pOsc = reg(audioCtx.createOscillator());
+            pOsc.type = 'sine';
+            pOsc.frequency.value = freq;
+            const pg = audioCtx.createGain();
+            pg.gain.setValueAtTime(0.001, now);
+            pg.gain.linearRampToValueAtTime(gVal * 0.08 * duck, now + 0.6);
+            pg.gain.linearRampToValueAtTime(0.001, now + effectiveDur);
+            pOsc.connect(pg); pg.connect(destNode);
+            pOsc.start(now); pOsc.stop(now + effectiveDur + 0.05);
+          });
+        }
+      });
+
+      // Mix AI-generated voiceover buffers directly into live & exported audio
+      if (state.motionVoiceBuffers && state.motionVoiceBuffers.length > 0) {
+        state.motionVoiceBuffers.forEach((vb) => {
+          if (!vb || !vb.buffer) return;
+          const vSrc = reg(audioCtx.createBufferSource());
+          vSrc.buffer = vb.buffer;
+          vSrc.playbackRate.value = speed || 1.0;
+          const vg = audioCtx.createGain();
+          vg.gain.value = 1.0;
+          vSrc.connect(vg); vg.connect(destNode);
+          const vStart = now + (Number(vb.t || 0) / (speed || 1.0));
+          if (vStart < now + effectiveDur) {
+            vSrc.start(vStart);
+          }
+        });
+      }
+    }
+
+    function playLiveAudioLoop() {
+      stopAudioScene();
+      if (!state.motionSoundEnabled || !state.motionPlaying || state.motionRecording) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!_liveAudioCtx) _liveAudioCtx = new Ctx();
+        if (_liveAudioCtx.state === 'suspended') _liveAudioCtx.resume().catch(() => {});
+        scheduleAudioScene(_liveAudioCtx, _liveAudioCtx.destination, state.motionAudioCues, state.motionDuration, state.motionSpeed || 1.0, true);
+        _liveVoiceFallbackEls.forEach((v) => {
+          setTimeout(() => {
+            if (state.motionPlaying && state.motionSoundEnabled && !state.motionRecording) {
+              try { v.el.currentTime = 0; v.el.playbackRate = state.motionSpeed || 1.0; v.el.play().catch(() => {}); } catch (e) {}
+            }
+          }, Math.max(0, (v.t * 1000) / (state.motionSpeed || 1.0)));
+        });
+      } catch (e) {}
+    }
+
     function startMotionLoop() {
       if (state.motionRafId) cancelAnimationFrame(state.motionRafId);
       const tick = (ts) => {
@@ -1251,7 +2047,9 @@
         state.motionLastTs = ts;
 
         if (state.motionPlaying && !state.motionRecording) {
-          state.motionCurrentTime = (state.motionCurrentTime + dt) % state.motionDuration;
+          const prevT = state.motionCurrentTime;
+          state.motionCurrentTime = (state.motionCurrentTime + dt * (state.motionSpeed || 1.0)) % state.motionDuration;
+          if (state.motionCurrentTime < prevT) playLiveAudioLoop();
           const norm = state.motionDuration > 0 ? state.motionCurrentTime / state.motionDuration : 0;
           document.getElementById('motionScrubber').value = Math.round(norm * 1000);
           document.getElementById('motionTimeCurrent').textContent = state.motionCurrentTime.toFixed(2) + 's';
@@ -1284,8 +2082,23 @@
       state.motionRecording = true;
       overlay.classList.remove('hidden');
 
+      let exportAudioCtx = null;
       try {
-        const stream = canvas.captureStream(60);
+        stopAudioScene();
+        const videoStream = canvas.captureStream(60);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (state.motionSoundEnabled) {
+          try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) {
+              exportAudioCtx = new Ctx();
+              const audioDest = exportAudioCtx.createMediaStreamDestination();
+              scheduleAudioScene(exportAudioCtx, audioDest, state.motionAudioCues, durationSec, state.motionSpeed || 1.0, false);
+              tracks.push(...audioDest.stream.getAudioTracks());
+            }
+          } catch (audioErr) {}
+        }
+        const stream = new MediaStream(tracks);
         const recorder = new MediaRecorder(stream, { mimeType: selectedMime, videoBitsPerSecond: 10_000_000 });
         const chunks = [];
         recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1294,12 +2107,13 @@
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: selectedMime });
           triggerDownload(URL.createObjectURL(blob), `nix5-motion-${Date.now()}.${ext}`);
+          if (exportAudioCtx) { try { exportAudioCtx.close(); } catch (e) {} exportAudioCtx = null; }
           state.motionRecording = false;
           overlay.classList.add('hidden');
           showToast(`Exported ${durationSec}s 60fps ${ext.toUpperCase()}!`);
         };
 
-        const totalMs = durationSec * 1000;
+        const totalMs = (durationSec * 1000) / (state.motionSpeed || 1.0);
         const startTime = performance.now();
         recorder.start();
 
@@ -1334,10 +2148,13 @@
     }
 
     function detectExportFormat(text, lang = 'html') {
-      const m = String(text || '').match(/\[EXPORT_FORMAT:(png|mp4|webm|zip|html|svg)\]/i);
+      const m = String(text || '').match(/\[EXPORT_FORMAT:(png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)\]/i);
       if (m) return m[1].toLowerCase();
-      if (['javascript', 'js', 'motion'].includes(lang.toLowerCase())) return 'mp4';
-      return lang.toLowerCase() === 'svg' ? 'svg' : 'html';
+      const l = String(lang || '').toLowerCase();
+      if (['javascript', 'js', 'motion'].includes(l)) return 'mp4';
+      if (l === 'svg') return 'svg';
+      if (['python', 'py', 'css', 'ts', 'tsx', 'jsx', 'json', 'sql'].includes(l)) return 'code';
+      return 'html';
     }
 
     function buildStandaloneMotionHtml(rawCode, title = 'Nix 5 Motion Graphic', duration = 4.0) {
@@ -1411,6 +2228,11 @@ requestAnimationFrame(loop);
         await exportIframeAsVideo(iframeEl, `nix5-motion-${Date.now()}`);
       } else if (fmt === 'zip') {
         await exportFullProjectZip(rawCode, lang);
+      } else if (fmt === 'code' || ['js', 'py', 'css', 'ts', 'json'].includes(fmt)) {
+        const fname = fmt === 'code' ? extForLang(lang) : `nix5-code-${Date.now()}.${fmt}`;
+        const blob = new Blob([rawCode], { type: 'text/plain;charset=utf-8' });
+        triggerDownload(URL.createObjectURL(blob), fname);
+        showToast(`Exported ${fname}!`);
       } else {
         const blob = new Blob([rawCode], { type: 'text/html' });
         triggerDownload(URL.createObjectURL(blob), extForLang(lang));
@@ -1869,7 +2691,7 @@ requestAnimationFrame(loop);
           thinkBlocks.push(inner.trim());
           return `@@THINK_${idx}@@\n`;
         })
-        .replace(/\[(?:EXPORT_FORMAT:(?:png|mp4|webm|zip|html|svg)|VIDEO_DURATION:\d+(?:\.\d+)?)\]/gi, '')
+        .replace(/\[(?:EXPORT_FORMAT:(?:png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)|VIDEO_DURATION:\d+(?:\.\d+)?|AUDIO_CUES:\[[\s\S]*?\]|VOICEOVER:[\s\S]*?|VOICE_LINES:\[[\s\S]*?\])\]/gi, '')
         .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
@@ -1930,9 +2752,97 @@ requestAnimationFrame(loop);
         return `@@CODEBLOCK_${idx}@@`;
       });
 
+      const ayahAudioBlocks = [];
+      html = html.replace(/\[AYAH_AUDIO:([^|\]]+)\|([^|\]]+)\|([^\]]*)\]/gi, (_, ref, url, label) => {
+        const idx = ayahAudioBlocks.length;
+        ayahAudioBlocks.push({ ref: ref.trim(), url: url.trim(), label: (label || ref).trim() });
+        return `@@AYAHAUDIO_${idx}@@`;
+      });
+
+      const sourceBlocks = [];
+      html = html.replace(/(?:^|\n)(?:\*\*)?Sources?:?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
+        const links = [];
+        lineContent.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (__, name, url) => {
+          links.push({ name: name.trim(), url: url.trim() });
+          return '';
+        });
+        if (!links.length) return _;
+        const idx = sourceBlocks.length;
+        sourceBlocks.push(links);
+        return `\n@@SOURCES_${idx}@@`;
+      });
+
+      html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-purple-600 dark:text-[#00f5d4] underline hover:opacity-80 font-medium">$1</a>');
       html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-      html = html.replace(/\n/g, '<br>');
+
+      const fmtLines = html.split('\n');
+      html = fmtLines.map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<div class="h-2"></div>';
+        if (/^@@(?:CODEBLOCK|THINK|SMARTUI|TABLE|QUIZ|SUGG|WIKI|SOURCES)_\d+@@$/.test(trimmed)) {
+          return trimmed;
+        }
+        const strippedForCount = trimmed.replace(/<[^>]+>/g, '').replace(/@@AYAHAUDIO_\d+@@/g, '');
+        const arMatches = strippedForCount.match(/[\u0600-\u06FF]/g) || [];
+        const enMatches = strippedForCount.match(/[A-Za-z]/g) || [];
+        if (arMatches.length > 0) {
+          if (arMatches.length >= enMatches.length) {
+            return `<div dir="rtl" class="arabic-block my-1">${line}</div>`;
+          }
+          const mixed = line.replace(/(<[^>]+>|@@AYAHAUDIO_\d+@@)|([\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F\u0670\s،؛؟ـ0-9«»()]*[\u0600-\u06FF\u064B-\u065F\u0670]?)/g, (full, tagOrToken, arSeg) => {
+            if (tagOrToken) return tagOrToken;
+            return `<span dir="rtl" class="arabic-rtl px-1">${arSeg}</span>`;
+          });
+          return `<div dir="ltr" class="my-0.5">${mixed}</div>`;
+        }
+        return `<div dir="ltr" class="my-0.5">${line}</div>`;
+      }).join('');
+
+      ayahAudioBlocks.forEach((a, idx) => {
+        const safeUrl = escapeHtml(a.url);
+        const safeRef = escapeHtml(a.ref);
+        const safeLabel = escapeHtml(a.label);
+        const pillHtml = `
+          <span class="ayah-audio-pill" dir="ltr">
+            <button type="button" class="ayah-play-btn inline-flex items-center gap-1.5 font-semibold hover:opacity-80 cursor-pointer" data-audio-url="${safeUrl}" data-ayah-ref="${safeRef}" title="Listen to ${safeLabel}">
+              <span class="ayah-play-icon">▶</span>
+              <span class="ayah-play-label">Listen ${safeLabel}</span>
+            </button>
+            <span class="opacity-30">|</span>
+            <button type="button" class="ayah-dl-btn inline-flex items-center gap-1 font-semibold hover:opacity-80 cursor-pointer" data-audio-url="${safeUrl}" data-ayah-ref="${safeRef}" title="Download MP3">
+              <span>⬇</span>
+              <span class="hidden sm:inline">MP3</span>
+            </button>
+          </span>
+        `;
+        html = html.replace(`@@AYAHAUDIO_${idx}@@`, pillHtml);
+      });
+
+      sourceBlocks.forEach((links, idx) => {
+        const pills = links.map((lnk) => {
+          let domain = '';
+          try { domain = new URL(lnk.url).hostname.replace(/^www\./, ''); } catch (e) {}
+          return `
+            <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="source-pill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              <span>${escapeHtml(lnk.name)}</span>
+              ${domain ? `<span class="text-[10px] opacity-65 font-mono">(${escapeHtml(domain)})</span>` : ''}
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          `;
+        }).join('');
+        const cardHtml = `
+          <div class="sources-card" dir="ltr">
+            <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-purple-700 dark:text-[#00f5d4] mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Verified Sources</span>
+            </div>
+            <div class="flex flex-wrap gap-2">${pills}</div>
+          </div>
+        `;
+        html = html.replace(`@@SOURCES_${idx}@@`, cardHtml);
+      });
 
       thinkBlocks.forEach((tText, idx) => {
         const thinkHtml = tText
@@ -2093,7 +3003,7 @@ requestAnimationFrame(loop);
         if (isUser) {
           const imgAtts = (m.attachments || []).filter((a) => a.dataUrl);
           return `
-            <div class="flex justify-end group">
+            <div class="flex justify-end group msg-animate-in">
               <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
                 ${imgAtts.length > 0 ? `
                   <div class="flex flex-wrap gap-2 mb-2">
@@ -2107,7 +3017,7 @@ requestAnimationFrame(loop);
                     <button type="button" data-msg-id="${m.id}" class="save-edit-btn text-xs px-3 py-1 rounded-lg bg-[#00f5d4] text-black font-semibold">Save</button>
                   </div>
                 ` : `
-                  <div class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
+                  <div dir="auto" style="unicode-bidi: plaintext;" class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
                   ${!state.readOnlyShared ? `
                     <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
                       ${m.is_edited ? '<span>(edited)</span>' : ''}
@@ -2123,7 +3033,7 @@ requestAnimationFrame(loop);
         }
 
         return `
-          <div class="flex items-start gap-3">
+          <div class="flex items-start gap-3 msg-animate-in">
             <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
@@ -2300,6 +3210,63 @@ requestAnimationFrame(loop);
           handleSend(`Here are my quiz answers: ${picks.join(', ')}. Please grade them and explain!`);
         });
       });
+      window._ayahAudioPlayer = window._ayahAudioPlayer || new Audio();
+      window._activeAyahBtn = window._activeAyahBtn || null;
+      if (!window._ayahAudioBound) {
+        window._ayahAudioBound = true;
+        window._ayahAudioPlayer.addEventListener('ended', () => {
+          if (window._activeAyahBtn) {
+            const ic = window._activeAyahBtn.querySelector('.ayah-play-icon');
+            if (ic) ic.textContent = '▶';
+            window._activeAyahBtn = null;
+          }
+        });
+      }
+      container.querySelectorAll('.ayah-play-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const url = btn.dataset.audioUrl;
+          if (!url) return;
+          const player = window._ayahAudioPlayer;
+          const icon = btn.querySelector('.ayah-play-icon');
+          if (window._activeAyahBtn === btn && !player.paused) {
+            player.pause();
+            if (icon) icon.textContent = '▶';
+            return;
+          }
+          if (window._activeAyahBtn && window._activeAyahBtn !== btn) {
+            const prevIcon = window._activeAyahBtn.querySelector('.ayah-play-icon');
+            if (prevIcon) prevIcon.textContent = '▶';
+          }
+          if (player.src !== url) player.src = url;
+          window._activeAyahBtn = btn;
+          if (icon) icon.innerHTML = '<span class="ayah-eq"><span></span><span></span><span></span></span>';
+          player.play().catch(() => {
+            if (icon) icon.textContent = '▶';
+          });
+        };
+      });
+      container.querySelectorAll('.ayah-dl-btn').forEach((btn) => {
+        btn.onclick = async () => {
+          const url = btn.dataset.audioUrl;
+          const ref = (btn.dataset.ayahRef || 'ayah').replace(/[^0-9_-]/g, '_');
+          if (!url) return;
+          try {
+            const res = await fetch(url);
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = `Quran_${ref}.mp3`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+          } catch (err) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        };
+      });
+
       container.querySelectorAll('.smart-suggest-btn').forEach((btn) => {
         btn.addEventListener('click', () => handleSend(btn.dataset.suggest));
       });
@@ -2332,12 +3299,26 @@ requestAnimationFrame(loop);
       });
     }
 
+    function hasVideoPromptIntent(text = '') {
+      return state.forcedTool === 'video' || /\b(generate|create|make|render)\b.*\b(video|clip|movie|animation)\b|\ba\s+video\s+(for|of|about)\b|\bvideo\s+(for|of|about)\b|فيديو/i.test(text);
+    }
+
     function renderComposerMeta() {
       const wrap = document.getElementById('composerMetaBar');
       const chips = [];
       if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
       else if (state.forcedTool === 'video') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40"><span>Generate Video Active</span><button type="button" id="clearToolBtn">✕</button></span>');
+
+      const promptVal = document.getElementById('promptInput')?.value || '';
+      if (hasVideoPromptIntent(promptVal)) {
+        const sizes = [
+          { val: '16:9', label: 'Widescreen 16:9' },
+          { val: '9:16', label: 'Reel 9:16' },
+          { val: '1:1', label: 'Square 1:1' }
+        ];
+        chips.push(`<div class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-purple-100/90 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mr-1">Video Size:</span>${sizes.map((s) => `<button type="button" data-vsize="${s.val}" class="vsize-btn px-2 py-0.5 rounded-full text-[11px] font-semibold transition ${state.motionAspect === s.val ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-purple-500/15'}">${s.label}</button>`).join('')}</div>`);
+      }
       state.attachments.forEach((a, i) => {
         if (a.dataUrl) {
           chips.push(`<span class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/45"><img src="${a.dataUrl}" class="w-5 h-5 rounded-full object-cover" /><span class="truncate max-w-[120px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400">✕</button></span>`);
@@ -2349,6 +3330,13 @@ requestAnimationFrame(loop);
       const clearBtn = document.getElementById('clearToolBtn');
       if (clearBtn) clearBtn.addEventListener('click', () => { state.forcedTool = 'auto'; updatePlusBadges(); renderComposerMeta(); });
       wrap.querySelectorAll('.rm-att-btn').forEach((b) => b.addEventListener('click', () => { state.attachments.splice(Number(b.dataset.idx), 1); renderComposerMeta(); }));
+      wrap.querySelectorAll('.vsize-btn').forEach((b) => b.addEventListener('click', () => {
+        state.motionAspect = b.dataset.vsize;
+        const aspectSel = document.getElementById('motionAspectSelect');
+        if (aspectSel) aspectSel.value = state.motionAspect;
+        if (state.canvasMode === 'motion') resizeMotionCanvas();
+        renderComposerMeta();
+      }));
     }
 
     function updatePlusBadges() {
@@ -2456,7 +3444,14 @@ requestAnimationFrame(loop);
           let result = await generateWithNix5Puter(state.messages, userMsg.attachments, null);
           const replyNoThink = result.reply.replace(/<think>[\s\S]*?<\/think>/gi, '');
           const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
-          if (codeMatch && ['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase())) {
+          const wantsVideoOutput = forceVideoMode || (hasVideoPromptIntent(rawText) && !/\b(website|webpage|landing page|web app|html file)\b/i.test(rawText));
+          if (wantsVideoOutput && (!codeMatch || !['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase()))) {
+            result = await generateWithNix5Puter(
+              state.messages,
+              userMsg.attachments,
+              'You returned HTML or non-JavaScript output for a VIDEO request. Return ONLY a ```javascript``` code block containing the body of renderFrame(ctx, w, h, t, assets, elapsed, duration) and [EXPORT_FORMAT:mp4]. Do NOT return HTML.'
+            );
+          } else if (codeMatch && ['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase())) {
             const check = compileMotionScript(codeMatch[2]);
             if (!check.fn) {
               const fixFeedback = check.error || 'Code failed to draw visible graphics on canvas.';
@@ -2465,17 +3460,8 @@ requestAnimationFrame(loop);
           }
           if (result.duration && Number(result.duration) > 0) {
             state.motionDuration = Math.min(120, Math.max(2, Number(result.duration)));
-            const durSel = document.getElementById('motionDurationSelect');
-            if (durSel) {
-              const valStr = String(state.motionDuration);
-              if (![...durSel.options].some((o) => o.value === valStr)) {
-                const opt = document.createElement('option');
-                opt.value = valStr;
-                opt.textContent = state.motionDuration.toFixed(1) + 's';
-                durSel.appendChild(opt);
-              }
-              durSel.value = valStr;
-            }
+            const durBadge = document.getElementById('motionDurationBadge');
+            if (durBadge) durBadge.textContent = state.motionDuration.toFixed(1) + 's';
             const totEl = document.getElementById('motionTimeTotal');
             if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
           }
@@ -2584,8 +3570,9 @@ requestAnimationFrame(loop);
       }).trim();
       const thinkPrefix = thinkMatches.length ? thinkMatches.join('\n') + '\n\n' : '';
 
-      // If model returned raw JSON { title, duration, code } without fences
-      if (!/```\w*[ \t]*\r?\n/.test(bodyText) && /\{[\s\S]*"code"\s*:/.test(bodyText)) {
+      // Handle both fenced ```json { "code": ... } ``` and raw JSON { title, duration, code }
+      const hasJsonCodeFence = /```json[ \t]*\r?\n/i.test(bodyText);
+      if ((hasJsonCodeFence || !/```\w*[ \t]*\r?\n/.test(bodyText)) && /\{[\s\S]*"code"\s*:/.test(bodyText)) {
         try {
           const jsonMatch = bodyText.match(/\{[\s\S]*\}/);
           const cleanedJson = (jsonMatch ? jsonMatch[0] : bodyText)
@@ -2606,6 +3593,22 @@ requestAnimationFrame(loop);
             };
           }
         } catch (jsonErr) {}
+      }
+
+      // If this is a video request and the model mistakenly wrapped Canvas JS inside ```html```
+      const isVideoIntent = state.forcedTool === 'video' || (/\b(video|mp4|reel|tiktok|short|clip|animation|animate)\b/i.test(userPrompt) && !/\b(website|webpage|landing page|web app|html file)\b/i.test(userPrompt));
+      const htmlFenceMatch = bodyText.match(/```html[ \t]*\r?\n([\s\S]*?)```/i);
+      if (isVideoIntent && htmlFenceMatch) {
+        const innerHtml = htmlFenceMatch[1];
+        const rfMatch = innerHtml.match(/function\s+(?:renderFrame|drawFrame|draw|render)\s*\([^)]*\)\s*\{([\s\S]*)\}(?=\s*(?:function|const|let|var|requestAnimationFrame|<\/script>))/i);
+        if (rfMatch && rfMatch[1].trim().length > 40) {
+          const durM = bodyText.match(/\[VIDEO_DURATION:(\d+(?:\.\d+)?)\]/i);
+          return {
+            reply: `${thinkPrefix}Generated your 60fps MP4 video.[EXPORT_FORMAT:mp4]\n\n\`\`\`javascript\n${rfMatch[1].trim()}\n\`\`\``,
+            exportFormat: 'mp4',
+            duration: durM ? Number(durM[1]) : undefined
+          };
+        }
       }
 
       // If model returned raw un-fenced renderFrame or Canvas 2D drawing code
@@ -2633,6 +3636,370 @@ requestAnimationFrame(loop);
       };
     }
 
+    async function fetchWikipediaImagesForPrompt(promptText) {
+      const cleaned = String(promptText || '')
+        .replace(/\b(generate|create|make|render|draw|build|a|an|the|for|of|about|with|in|on|video|animation|movie|clip|image|photo|picture|realistic|real|hd|mp4|png)\b/gi, ' ')
+        .replace(/[^\w\s\u0600-\u06FF-]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 5)
+        .join(' ');
+      if (!cleaned || cleaned.length < 2) return [];
+      try {
+        const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleaned)}&gsrlimit=4&prop=pageimages&piprop=thumbnail|original&pithumbsize=1080&format=json&origin=*`;
+        const data = await withTimeout(fetch(apiUrl).then((r) => r.json()), 4000, 'Wikipedia lookup timed out');
+        const pages = Object.values(data?.query?.pages || {});
+        const loaded = [];
+        for (let i = 0; i < pages.length && loaded.length < 3; i++) {
+          const p = pages[i];
+          const src = p?.thumbnail?.source || p?.original?.source;
+          if (!src) continue;
+          try {
+            const img = await withTimeout(new Promise((resolve, reject) => {
+              const im = new Image();
+              im.crossOrigin = 'anonymous';
+              im.onload = () => resolve(im);
+              im.onerror = reject;
+              im.src = src;
+            }), 3500, 'Image load timeout');
+            const key = `wiki_${loaded.length}`;
+            state.uploadedImagesMap[key] = img;
+            loaded.push({ key, title: p.title, width: img.naturalWidth, height: img.naturalHeight });
+          } catch (imgErr) {}
+        }
+        state.wikiAssets = loaded;
+        return loaded;
+      } catch (err) {
+        return [];
+      }
+    }
+
+    const WEATHER_WMO_CODES = {
+      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+      45: 'Fog', 48: 'Depositing rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+      61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain', 71: 'Slight snow', 73: 'Moderate snow', 75: 'Heavy snow',
+      80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+      95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail'
+    };
+
+    function extractWeatherLocation(promptText, msgs = []) {
+      const candidates = [promptText, ...(msgs.slice(-4, -1).reverse().map((m) => m.role === 'user' ? m.content : '').filter(Boolean))];
+      for (const text of candidates) {
+        if (!text) continue;
+        const prepMatch = text.match(/(?:weather|forecast|temperature|temp|climate|طقس|الطقس|درجة\s*الحرارة|الحرارة|الجو)\s+(?:in|for|at|of|في|بمدينة|بـ)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s,.-]{1,40})/i);
+        if (prepMatch && prepMatch[1]) {
+          const loc = prepMatch[1].replace(/\b(today|tomorrow|now|this week|please|اليوم|غدا|الآن)\b/gi, '').trim().replace(/[?.!]+$/, '');
+          if (loc.length >= 2) return loc;
+        }
+        const inMatch = text.match(/\b(?:in|for|at|في)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s,-]{1,35})/i);
+        if (inMatch && inMatch[1]) {
+          const loc = inMatch[1].replace(/\b(today|tomorrow|now|weather|forecast|اليوم|غدا|الطقس)\b/gi, '').trim().replace(/[?.!]+$/, '');
+          if (loc.length >= 2) return loc;
+        }
+      }
+      return '';
+    }
+
+    async function fetchWeatherForPrompt(promptText, msgs = []) {
+      const isWeatherQuery = /\b(weather|forecast|temperature|rain|humidity|wind|climate|sunny|cloudy|storm|snow)\b/i.test(promptText)
+        || /(?:الطقس|طقس|درجة\s*الحرارة|الحرارة|الجو|مطر|أمطار|رياح|رطوبة|توقعات\s*الطقس|حالة\s*الطقس)/i.test(promptText);
+      if (!isWeatherQuery) return { isWeatherQuery: false };
+
+      try {
+        let lat = null, lon = null, label = '';
+        const locQuery = extractWeatherLocation(promptText, msgs);
+        if (locQuery) {
+          const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(locQuery)}&count=1&language=en&format=json`;
+          const geoData = await withTimeout(fetch(geoUrl).then((r) => r.json()), 4500, 'Weather geocoding timeout');
+          const place = geoData?.results?.[0];
+          if (place) {
+            lat = place.latitude;
+            lon = place.longitude;
+            label = [place.name, place.admin1, place.country].filter(Boolean).join(', ');
+          }
+        }
+        if ((lat === null || lon === null) && navigator.geolocation) {
+          try {
+            const pos = await withTimeout(new Promise((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2500, maximumAge: 300000 });
+            }), 2800, 'Geolocation timeout');
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+            label = label || 'Your Current Location';
+          } catch (geoErr) {}
+        }
+        if (lat === null || lon === null) {
+          return {
+            isWeatherQuery: true,
+            hasData: false,
+            providerName: 'Open-Meteo',
+            providerUrl: 'https://open-meteo.com/',
+            error: locQuery ? `Location "${locQuery}" was not found.` : 'No city or location was provided.'
+          };
+        }
+
+        const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
+        const wData = await withTimeout(fetch(forecastUrl).then((r) => r.json()), 5000, 'Weather API timeout');
+        const cur = wData?.current || {};
+        const daily = wData?.daily || {};
+        const cond = WEATHER_WMO_CODES[cur.weather_code] || `Code ${cur.weather_code ?? '-'}`;
+        const days = (daily.time || []).map((d, i) => ({
+          date: d,
+          condition: WEATHER_WMO_CODES[daily.weather_code?.[i]] || 'Clear/Variable',
+          maxTemp: daily.temperature_2m_max?.[i],
+          minTemp: daily.temperature_2m_min?.[i],
+          precipProb: daily.precipitation_probability_max?.[i]
+        }));
+
+        const summaryText = [
+          `Location: ${label} (${lat.toFixed(2)}, ${lon.toFixed(2)}, Timezone: ${wData.timezone || 'auto'})`,
+          `Current: ${cur.temperature_2m}°C (Feels like ${cur.apparent_temperature}°C), ${cond}, Humidity: ${cur.relative_humidity_2m}%, Wind: ${cur.wind_speed_10m} km/h, Precipitation: ${cur.precipitation} mm`,
+          `5-Day Forecast: ${days.map((d) => `${d.date}: ${d.condition}, ${d.minTemp}°C–${d.maxTemp}°C (Rain prob: ${d.precipProb ?? 0}%)`).join(' | ')}`,
+          `API Provider: Open-Meteo (https://open-meteo.com/)`
+        ].join('\n');
+
+        return {
+          isWeatherQuery: true,
+          hasData: true,
+          providerName: 'Open-Meteo',
+          providerUrl: 'https://open-meteo.com/',
+          summaryText
+        };
+      } catch (err) {
+        return {
+          isWeatherQuery: true,
+          hasData: false,
+          providerName: 'Open-Meteo',
+          providerUrl: 'https://open-meteo.com/',
+          error: err.message || 'Weather API request failed'
+        };
+      }
+    }
+
+    let _cachedQuranSurahs = null;
+    function normalizeArabicForMatch(str) {
+      return String(str || '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/^(سورة|سوره)\s+/i, '')
+        .replace(/^ال/, '')
+        .trim();
+    }
+
+    async function getQuranSurahDirectory() {
+      if (_cachedQuranSurahs) return _cachedQuranSurahs;
+      const res = await withTimeout(fetch('https://api.alquran.cloud/v1/surah').then((r) => r.json()), 5000, 'Quran directory timeout');
+      if (res?.code === 200 && Array.isArray(res.data)) {
+        _cachedQuranSurahs = res.data;
+      }
+      return _cachedQuranSurahs || [];
+    }
+
+    async function fetchIbnKathirTafsir(surahNum, ayahNum, preferArabic) {
+      const edition = preferArabic ? 'ar-tafsir-ibn-kathir' : 'en-tafisr-ibn-kathir';
+      try {
+        const url = `https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/${edition}/${surahNum}/${ayahNum}.json`;
+        const data = await withTimeout(fetch(url).then((r) => r.ok ? r.json() : null), 3500, 'Tafsir API timeout');
+        return data?.text ? String(data.text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1200) : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function fetchQuranAndTafseerForPrompt(promptText) {
+      const quranRegex = /\b(quran|qur['’]?an|ayah|ayat|aya|surah|sura|tafseer|tafsir|verse|verses|ayat\s+al[\s-]?kursi|al[\s-]?fatiha|al[\s-]?baqarah|al[\s-]?ikhlas|al[\s-]?kahf|al[\s-]?mulk|yasin|ya[\s-]?sin|ar[\s-]?rahman)\b|(?:قرآن|القرآن|القران|قران|آية|اية|آيات|ايات|سورة|سوره|تفسير|المصحف|آية\s*الكرسي|اية\s*الكرسي|الفاتحة|الفاتحه|البقرة|البقره|الإخلاص|الاخلاص|الكهف|الملك|يس|الرحمن|الناس|الفلق|الميسر|ابن\s*كثير)/i;
+      const refMatch = promptText.match(/\b(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\b/);
+      const isQuranQuery = quranRegex.test(promptText) || Boolean(refMatch && /\b(surah|ayah|verse|quran|tafseer|tafsir|read|recite|explain|تفسير|آية|سورة)\b/i.test(promptText));
+      if (!isQuranQuery) return { isQuranQuery: false };
+
+      const hasArabic = /[\u0600-\u06FF]/.test(promptText);
+      const wantsTafsir = /\b(tafseer|tafsir|meaning|explain|explanation|commentary)\b|(?:تفسير|معنى|شرح|تأويل|ابن\s*كثير|الميسر)/i.test(promptText);
+      let usedIbnKathir = false;
+
+      try {
+        const surahs = await getQuranSurahDirectory();
+        let targetSurah = null;
+        let ayahStart = null;
+        let ayahEnd = null;
+
+        // Famous Ayah aliases
+        if (/ayat\s+al[\s-]?kursi|(?:آية|اية)\s*الكرسي/i.test(promptText)) {
+          targetSurah = 2;
+          ayahStart = 255;
+          ayahEnd = 255;
+        } else if (refMatch) {
+          const sNum = parseInt(refMatch[1], 10);
+          const a1 = parseInt(refMatch[2], 10);
+          const a2 = refMatch[3] ? parseInt(refMatch[3], 10) : a1;
+          if (sNum >= 1 && sNum <= 114 && a1 >= 1) {
+            targetSurah = sNum;
+            ayahStart = a1;
+            ayahEnd = Math.min(a2, a1 + 9);
+          }
+        }
+
+        // Check explicit Surah number
+        if (!targetSurah) {
+          const numSurahMatch = promptText.match(/(?:surah|sura|سورة|سوره)\s*(?:#|no\.?|number)?\s*(\d{1,3})\b/i);
+          if (numSurahMatch) {
+            const n = parseInt(numSurahMatch[1], 10);
+            if (n >= 1 && n <= 114) targetSurah = n;
+          }
+        }
+
+        // Match Surah by Arabic or English name
+        if (!targetSurah && surahs.length > 0) {
+          const normPromptAr = normalizeArabicForMatch(promptText);
+          const normPromptEn = promptText.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ');
+          for (const s of surahs) {
+            const arName = normalizeArabicForMatch(s.name);
+            const enName = s.englishName.toLowerCase().replace(/[^a-z]/g, '');
+            const enNameNoAl = enName.replace(/^al|^ar|^as|^ash|^at|^az|^ad|^an/, '');
+            if (arName && normPromptAr.includes(arName)) {
+              targetSurah = s.number;
+              break;
+            }
+            const words = normPromptEn.split(' ').map((w) => w.replace(/[^a-z]/g, ''));
+            if (words.some((w) => w.length >= 3 && (w === enName || w === enNameNoAl)) || normPromptEn.includes(s.englishName.toLowerCase())) {
+              targetSurah = s.number;
+              break;
+            }
+          }
+        }
+
+        // Check if user specified an Ayah number alongside a Surah name
+        if (targetSurah && !ayahStart) {
+          const ayahNumMatch = promptText.match(/(?:ayah|ayat|verse|آية|اية)\s*(?:#|no\.?|number)?\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?/i);
+          if (ayahNumMatch) {
+            const a1 = parseInt(ayahNumMatch[1], 10);
+            const a2 = ayahNumMatch[2] ? parseInt(ayahNumMatch[2], 10) : a1;
+            if (a1 >= 1) {
+              ayahStart = a1;
+              ayahEnd = Math.min(a2, a1 + 9);
+            }
+          }
+        }
+
+        const blocks = [];
+        const ayahAudios = [];
+
+        if (targetSurah && ayahStart) {
+          // Fetch specific Ayah(s) with Uthmani Arabic, English Sahih, and Tafsir Al-Muyassar
+          for (let a = ayahStart; a <= ayahEnd; a++) {
+            const url = `https://api.alquran.cloud/v1/ayah/${targetSurah}:${a}/editions/quran-uthmani,en.sahih,ar.muyassar,ar.alafasy`;
+            const res = await withTimeout(fetch(url).then((r) => r.json()), 5000, 'Quran Ayah API timeout');
+            if (res?.code === 200 && Array.isArray(res.data) && res.data.length >= 2) {
+              const uthmani = res.data[0];
+              const sahih = res.data[1];
+              const muyassar = res.data[2];
+              const alafasy = res.data[3];
+              const audioUrl = alafasy?.audio || (uthmani?.number ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${uthmani.number}.mp3` : '');
+              if (audioUrl) ayahAudios.push({ ref: `${targetSurah}:${a}`, audioUrl, label: `${targetSurah}:${a}` });
+              let ibnKathir = '';
+              if (wantsTafsir && (ayahEnd - ayahStart) <= 3) {
+                ibnKathir = await fetchIbnKathirTafsir(targetSurah, a, hasArabic);
+                if (ibnKathir) usedIbnKathir = true;
+              }
+              blocks.push([
+                `Reference: ${uthmani.surah?.englishName || 'Surah ' + targetSurah} (${uthmani.surah?.name || ''}) — ${targetSurah}:${a}`,
+                `Arabic (Uthmani): ${uthmani.text}`,
+                `English (Sahih International): ${sahih?.text || ''}`,
+                `Tafsir Al-Muyassar (Arabic): ${muyassar?.text || ''}`,
+                ibnKathir ? `Tafsir Ibn Kathir: ${ibnKathir}` : '',
+                audioUrl ? `Audio Tag (place right next to Ayah ${targetSurah}:${a}): [AYAH_AUDIO:${targetSurah}:${a}|${audioUrl}|${targetSurah}:${a}]` : ''
+              ].filter(Boolean).join('\n'));
+            }
+          }
+        } else if (targetSurah) {
+          // Fetch Full Surah
+          const url = `https://api.alquran.cloud/v1/surah/${targetSurah}/editions/quran-uthmani,en.sahih,ar.muyassar,ar.alafasy`;
+          const res = await withTimeout(fetch(url).then((r) => r.json()), 6500, 'Quran Surah API timeout');
+          if (res?.code === 200 && Array.isArray(res.data) && res.data.length >= 2) {
+            const uthmaniS = res.data[0];
+            const sahihS = res.data[1];
+            const muyassarS = res.data[2];
+            const alafasyS = res.data[3];
+            const totalAyahs = uthmaniS.numberOfAyahs || uthmaniS.ayahs?.length || 0;
+            const limit = Math.min(totalAyahs, 35);
+            blocks.push(`Surah ${uthmaniS.number}: ${uthmaniS.englishName} (${uthmaniS.name}) — ${uthmaniS.englishNameTranslation} | ${totalAyahs} Ayahs | ${uthmaniS.revelationType}`);
+            for (let i = 0; i < limit; i++) {
+              const uA = uthmaniS.ayahs?.[i];
+              const eA = sahihS?.ayahs?.[i];
+              const mA = muyassarS?.ayahs?.[i];
+              const aA = alafasyS?.ayahs?.[i];
+              if (!uA) continue;
+              const audioUrl = aA?.audio || (uA.number ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${uA.number}.mp3` : '');
+              const refStr = `${uthmaniS.number}:${uA.numberInSurah}`;
+              if (audioUrl) ayahAudios.push({ ref: refStr, audioUrl, label: refStr });
+              blocks.push(`(${refStr}) ${uA.text} ${audioUrl ? `[AYAH_AUDIO:${refStr}|${audioUrl}|${refStr}]` : ''} | EN: ${eA?.text || ''} | Tafsir Al-Muyassar: ${mA?.text || ''}`);
+            }
+            if (totalAyahs > limit) {
+              blocks.push(`[Note: Showing first ${limit} of ${totalAyahs} ayahs from AlQuran Cloud API. User can ask for a specific ayah range like ${targetSurah}:36-50 for the rest.]`);
+            }
+          }
+        } else {
+          // Keyword search across Quran
+          const cleanKeyword = promptText
+            .replace(/\b(what|does|the|quran|say|about|tell|me|find|ayah|ayat|surah|tafseer|tafsir|explain|in|of|for|please|generate|give)\b/gi, ' ')
+            .replace(/(?:ما|ماذا|يقول|القرآن|القران|قرآن|عن|في|آية|آيات|سورة|تفسير|اشرح|اذكر|هات|اعطني)/g, ' ')
+            .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 3)
+            .join(' ');
+          if (cleanKeyword.length >= 2) {
+            const searchEdition = hasArabic ? 'ar' : 'en.sahih';
+            const searchUrl = `https://api.alquran.cloud/v1/search/${encodeURIComponent(cleanKeyword)}/all/${searchEdition}`;
+            const sRes = await withTimeout(fetch(searchUrl).then((r) => r.json()), 5000, 'Quran Search API timeout');
+            const matches = (sRes?.data?.matches || []).slice(0, 3);
+            for (const m of matches) {
+              const sNum = m.surah?.number;
+              const aNum = m.numberInSurah;
+              if (!sNum || !aNum) continue;
+              const aUrl = `https://api.alquran.cloud/v1/ayah/${sNum}:${aNum}/editions/quran-uthmani,en.sahih,ar.muyassar,ar.alafasy`;
+              const aRes = await withTimeout(fetch(aUrl).then((r) => r.json()), 4000, 'Quran Match API timeout');
+              if (aRes?.code === 200 && Array.isArray(aRes.data)) {
+                const u = aRes.data[0], e = aRes.data[1], tM = aRes.data[2], aA = aRes.data[3];
+                const audioUrl = aA?.audio || (u?.number ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${u.number}.mp3` : '');
+                const refStr = `${sNum}:${aNum}`;
+                if (audioUrl) ayahAudios.push({ ref: refStr, audioUrl, label: refStr });
+                blocks.push([
+                  `Reference: ${u.surah?.englishName || 'Surah ' + sNum} (${u.surah?.name || ''}) — ${refStr}`,
+                  `Arabic (Uthmani): ${u.text}`,
+                  `English (Sahih International): ${e?.text || ''}`,
+                  `Tafsir Al-Muyassar: ${tM?.text || ''}`,
+                  audioUrl ? `Audio Tag (place right next to Ayah ${refStr}): [AYAH_AUDIO:${refStr}|${audioUrl}|${refStr}]` : ''
+                ].filter(Boolean).join('\n'));
+              }
+            }
+          }
+        }
+
+        return {
+          isQuranQuery: true,
+          hasMatches: blocks.length > 0,
+          ayahAudios,
+          usedIbnKathir,
+          providerName: 'AlQuran Cloud API',
+          providerUrl: 'https://alquran.cloud/api',
+          tafsirProviderName: 'Quran Tafsir API (Ibn Kathir)',
+          tafsirProviderUrl: 'https://github.com/spa5k/tafsir_api',
+          summaryText: blocks.join('\n\n')
+        };
+      } catch (err) {
+        return {
+          isQuranQuery: true,
+          hasMatches: false,
+          usedIbnKathir: false,
+          providerName: 'AlQuran Cloud API',
+          providerUrl: 'https://alquran.cloud/api',
+          error: err.message || 'Quran API request failed'
+        };
+      }
+    }
+
     async function generateWithNix5Puter(msgs, attachments = [], repairError = null) {
       if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
         return await callNix5Backend(msgs, attachments);
@@ -2657,6 +4024,14 @@ requestAnimationFrame(loop);
       attachments.filter((a) => a.type !== 'image').forEach((a) => {
         assetLines.push(`Uploaded File (${a.name}): ${(a.textContent || '').slice(0, 1500)}`);
       });
+      const [wikiImgs, weatherData, quranData] = await Promise.all([
+        fetchWikipediaImagesForPrompt(lastUserText),
+        fetchWeatherForPrompt(lastUserText, msgs),
+        fetchQuranAndTafseerForPrompt(lastUserText)
+      ]);
+      wikiImgs.forEach((w) => {
+        assetLines.push(`Wikipedia Real-World Photo ("${w.title}", ${w.width}x${w.height}): Preloaded at \`assets["${w.key}"]\`. Check \`if (assets["${w.key}"] && assets["${w.key}"].complete && assets["${w.key}"].naturalWidth > 0)\` before \`ctx.drawImage(assets["${w.key}"], ...)\` and apply Ken Burns zoom/pan, color grading, and foreground/atmospheric overlays!`);
+      });
       const assetContext = assetLines.join('\n');
 
       const hasExistingCanvas = Boolean(state.canvasCode && state.canvasCode.trim().length > 20);
@@ -2671,19 +4046,37 @@ ${state.forcedTool === 'video'
   ? 'FORCED OUTPUT MODE — VIDEO (MP4): The user toggled "Generate Video". For EVERY prompt in this mode, you MUST output a 60fps procedural HTML5 Canvas 2D motion video with [EXPORT_FORMAT:mp4] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
   : state.forcedTool === 'image'
     ? 'FORCED OUTPUT MODE — HD IMAGE (PNG): The user toggled "Image Tool". Output an HD Canvas 2D image with [EXPORT_FORMAT:png] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
-    : 'GENERAL MODE (AUTO): Decide the best format (video [EXPORT_FORMAT:mp4], HD image [EXPORT_FORMAT:png], HTML website [EXPORT_FORMAT:html], or full project [EXPORT_FORMAT:zip]) based on the user request.'}
+    : 'GENERAL MODE (AUTO): YOU decide the best export format based on the request—`[EXPORT_FORMAT:mp4]` for videos, `[EXPORT_FORMAT:png]` for images/posters, `[EXPORT_FORMAT:html]` or `[EXPORT_FORMAT:zip]` for websites/apps, or `[EXPORT_FORMAT:code]` for standalone code/scripts.'}
 
 CHOOSE THE RIGHT OUTPUT MODE:
-1. **MOTION GRAPHIC / VIDEO / ANIMATION** (export format: \`mp4\`):
+1. **REALISTIC CINEMATIC VIDEO / ACTION SCENE** (export format: \`mp4\`):
+   - Direct this like a **real-world film/camera video**—NOT a static motion-graphic UI card (unless the user explicitly asks for UI/charts/typography).
+   - **ADAPTIVE DIRECTION — MATCH THE NATURE, CONTENT & TARGET AUDIENCE OF THE VIDEO**:
+     - **NEVER force one style on every video**: Match pacing, camera work, transitions, colors, and sound to what the user actually asked for, keeping strong visual balance, readability, and zero distracting clutter:
+       • *Nature, Wildlife, Scenic, Documentary, Calm/Emotional*: Smooth, grounded camera tracking/panning, natural lighting, gentle cross-dissolves or subtle blooms (NO glitch slices, strobe flashes, or chaotic shakes), \`2.5s–5s\` per shot, and soft \`ambient\`/\`wind\` audio.
+       • *Product Showcase, Luxury, Tech, Fintech, Corporate*: Confident, clean \`1.8s–3.5s\` pacing, silky \`easeInOutCubic\` camera glides, crisp depth & specular highlights, subtle \`whoosh\`/\`chime\` audio.
+       • *Social Media Reels, Sports, Gaming, Music, High-Energy Promo*: Catchy \`0.8s–1.5s\` beat-synced cuts, tasteful use of \`whipTransition\`, \`zoomPunchTransition\`, \`snapZoom\`, \`beatPulse\`, \`drawViralCaption\`, and \`beat\`/\`impact\` audio—always balanced so the hero subject stays clear and never visually messy.
+       • *Educational, Explainer, Storytelling*: Clear visual hierarchy, breathing room around subjects, smooth chapter transitions matched to the story's natural rhythm.
+     - **VIDEO FORMAT STRICTNESS**: NEVER output \`\`\`html\`\`\`, \`<html>\`, \`<canvas>\`, or \`<script>\` tags for a video! Videos MUST ALWAYS be a \`\`\`javascript\`\`\` block containing ONLY the \`renderFrame\` body with \`[EXPORT_FORMAT:mp4]\`.
+   - **STRICT PHYSICS & DIRECTIONAL CONSISTENCY**: Apply real gravity/ballistic arcs, squash-and-stretch on impact, momentum/inertia, and wind/drag. Keep ALL directions physically consistent: if a subject moves left-to-right, wheels/legs/wings animate forward, background parallax scrolls right-to-left, dust/sparks/motion-lines trail BEHIND the subject, and cast shadows stay opposite the light source!
+   - **MOVEMENT, ACTION & REALITY**: Include articulated multi-joint movements, dynamic camera tracking/panning/dolly zoom, vibrant filmic color grading, atmospheric depth (clouds, water reflections, rain/dust/sparks), and real Wikipedia photography (\`assets["wiki_0"]\`, etc.) blended seamlessly when provided!
+   - **SOUND EFFECTS, MUSIC & AI VOICEOVER**:
+     - Include \`[AUDIO_CUES:[{"t":0,"type":"whoosh","freq":700,"gain":0.4},{"t":0.2,"type":"impact","gain":0.5},{"t":0,"type":"beat","bpm":120,"gain":0.3},{"t":0,"type":"ambient","mood":"cinematic","gain":0.2}]]\` (types: \`whoosh\`, \`impact\`, \`riser\`, \`chime\`, \`beat\`, \`ambient\`) timed to your video's cuts and mood.
+     - **CONNECTED SCENE TRANSITIONS**: Use \`drawSceneTransition(ctx, w, h, () => drawSceneA(), () => drawSceneB(), seg(sec, cutStart, cutEnd), 'whip-left'|'zoom-through'|'circle-iris'|'split-curtain')\` so scenes physically morph, slide, zoom, and iris-wipe into each other instead of abrupt or boring cuts!
+     - **VOICEOVER GENERATION (ALWAYS INCLUDE UNLESS USER ASKS FOR SILENT)**: Include a natural, engaging spoken voiceover using \`[VOICEOVER:Your crisp spoken narration here.]\` (or \`[VOICE_LINES:[{"t":0.2,"text":"Hook line"},{"t":3.0,"text":"Second line"}]]\`)—Nix 5 synthesizes the AI voice and mixes it directly into the live video and exported MP4!
+   - **CONTENT-DRIVEN DURATION**: Set \`[VIDEO_DURATION:<seconds>]\` strictly to what the video content naturally takes (e.g. \`[VIDEO_DURATION:5]\` for a 5-second action, \`[VIDEO_DURATION:12]\` for a 12-second scene, up to \`120\` seconds for multi-chapter stories). Never pad short content!
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
    - \`t\` is normalized progress in \`[0.0, 1.0)\`, \`elapsed\` (also \`sec\`) is real-time seconds \`0..duration\`, and \`duration\` (also \`dur\`) is total video length in seconds.
    - **VIDEO LENGTH & REAL-TIME SPEED RULE**: Choose a fitting duration up to **120 seconds (2 minutes)** via \`[VIDEO_DURATION:<seconds>]\` whenever the story/content warrants a longer video (e.g., 10s–30s for explainers/scenes, 45s–120s for multi-chapter stories or documentaries). **NEVER slow down motion for longer videos**: drive continuous real-time motion (running/walking cycles, particles, waves, rotation, breathing) using \`elapsed\` in real seconds (e.g., \`Math.sin(elapsed * 4.5)\` or \`elapsed * 2.0\`), and use \`t\` or \`seg(elapsed, startSec, endSec)\` for distinct multi-act scene transitions, camera cuts, and evolving environments!
-   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`ctx.roundRect\`.
+   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`applyCamera(ctx, w, h, zoom, panX, panY, rot)\`, \`cameraShake(ctx, sec, strength)\`, \`whipTransition(ctx, w, h, prog, dir)\`, \`flashCut(ctx, w, h, prog, color)\`, \`drawViralCaption(ctx, w, h, text, highlightWord, yRatio, popScale)\`, \`drawFilmGrain(ctx, w, h, sec, alpha)\`, \`beatPulse(sec, bpm)\`, \`snapZoom(ctx, w, h, prog, fromZoom, toZoom)\`, \`chromaticFlash(ctx, w, h, prog)\`, \`zoomPunchTransition(ctx, w, h, prog)\`, \`glitchSliceTransition(ctx, w, h, prog)\`, \`irisWipeTransition(ctx, w, h, prog, color)\`, \`drawColorGrade(ctx, w, h, preset)\`, \`drawSlideWipe(ctx, w, h, prog, dir, accent)\`, \`drawParticleStream(ctx, w, h, sec, count, color, vx, vy)\`, \`drawHUDChip(ctx, x, y, label, value, accent)\`, \`drawSceneTransition(ctx, w, h, drawOutFn, drawInFn, prog, 'whip-left'|'whip-right'|'zoom-through'|'circle-iris'|'split-curtain')\`, \`drawHuman(ctx, x, y, scale, pose, style)\` (articulated realistic human with pose(lean,walkPhase,armL,armR,legL,legR,headTilt,facing,crouch) and style(skin,shirt,pants,hair,shoes)), \`ptr\` (interactive cursor/touch (x, y, nx, ny, down)), \`ctx.roundRect\`.
    - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
      1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
      2. PHOTOREALISTIC & TACTILE DEPTH: Use multi-stop gradients, realistic soft drop shadows (\`ctx.shadowColor\`, \`ctx.shadowBlur\`, \`ctx.shadowOffsetY\`), 1px translucent specular glass highlights, layered parallax planes (far background, midground, foreground), smooth bezier curves, volumetric rim light & glowing blooms (\`globalCompositeOperation = 'lighter'\` wrapped in \`ctx.save()\`/\`ctx.restore()\`), atmospheric haze/vignette, and crisp \`Inter, sans-serif\` typography.
-     3. DETAILED RECOGNIZABLE SUBJECTS: Draw articulated, realistic subjects matching the prompt—product mockups, dashboards, landscapes, wildlife/characters with articulated joints, 3D-shaded spheres/planets, kinetic headlines, or custom vector illustrations.
+     3. COMPLEX MULTI-LAYERED SCENE ARCHITECTURE & INTERACTIVITY:
+        - Build rich, complex scenes with 5 distinct depth layers: (1) atmospheric multi-stop sky/backdrop, (2) distant parallax silhouettes/architecture/mountains, (3) midground hero subjects with articulated joints, shading & cast shadows, (4) dynamic foreground depth (particles via \`drawParticleStream\`, foliage, reflections, light shafts via \`drawVolumetricBeam\`), and (5) finishing \`drawColorGrade(ctx, w, h, 'cinematic'|'cyber'|'golden'|'moody')\` + \`drawVignette\`.
+        - Use harmonious, vibrant color palettes (complementary warm/cool contrast, glowing rim lights, color shifts across story acts) and smooth, interesting transitions (\`drawSlideWipe\`, \`irisWipeTransition\`, \`whipTransition\`, \`zoomPunchTransition\`).
+        - Add subtle interactive depth using \`ptr.nx\` / \`ptr.ny\` (e.g., \`panX += ptr.nx * 18 * rs\`) so moving the mouse or touching the video creates live parallax!
      4. DETERMINISTIC ONLY: NEVER use \`Math.random()\` inside \`renderFrame\`. Use \`seededNoise(i)\`, golden angle \`i * 2.39996\`, or \`Math.sin(i * 12.9898)\`.
 
 2. **HD IMAGE / PHOTO EDIT / POSTER / LOGO / ARTWORK** (export format: \`png\`):
@@ -2699,6 +4092,12 @@ CHOOSE THE RIGHT OUTPUT MODE:
 ${repairError ? `\n⚠️ PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
 ${memories ? `\nUSER MEMORIES: ${memories}` : ''}
 ${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
+${weatherData?.isWeatherQuery ? (weatherData.hasData
+  ? `\nLIVE WEATHER API DATA (from ${weatherData.providerName} — ${weatherData.providerUrl}):\n${weatherData.summaryText}\nINSTRUCTION: Answer using this exact live weather data and cite the source [${weatherData.providerName}](${weatherData.providerUrl}).`
+  : `\nWEATHER TOOL NOTE: ${weatherData.error || 'Could not resolve location.'} Ask the user to specify a city/location name so you can fetch live weather from ${weatherData.providerName}.`) : ''}
+${quranData?.isQuranQuery ? (quranData.hasMatches
+  ? `\nQURAN & TAFSEER IN-APP SOURCES (STRICT GROUNDING REQUIRED):\n${quranData.summaryText}\n\nSTRICT QURAN & TAFSEER RULES:\n1. You MUST answer ONLY using the exact QURAN & TAFSEER IN-APP SOURCES above fetched by the app. NEVER recall or invent verses, translations, or tafseer from outside memory.\n2. If the user requested an Ayah or Surah, present it clearly (Arabic Uthmani text, translation, and Tafseer when relevant) directly from the in-app sources above, and include its exact \`[AYAH_AUDIO:surah:ayah|url|surah:ayah]\` tag right next to each Ayah so the user can listen and download it.\n3. ALWAYS end your response with a **Sources** section listing the API provider name and clickable link: [${quranData.providerName}](${quranData.providerUrl})${quranData.usedIbnKathir ? ` and [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : ''}.`
+  : `\nQURAN & TAFSEER IN-APP SOURCES: NO MATCHING VERSES FOUND (${quranData.error || 'Query returned no results from AlQuran Cloud API'}).\nSTRICT QURAN RULE: Because you MUST ONLY answer Quran questions from the app's Quran & Tafseer API sources, do NOT quote or recite any Quran verse or tafseer from memory. Inform the user that no match was found in [${quranData.providerName}](${quranData.providerUrl}) and ask them to provide a specific Surah name/number or Surah:Ayah reference (e.g., 2:255 or Al-Fatiha).`) : ''}
 ${currentModeHint ? `\n${currentModeHint}` : ''}
 ${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
 
@@ -2720,7 +4119,21 @@ ${recentConversation}`;
       }
 
       const rawText = extractPuterResponseText(response);
-      return normalizeNix5Reply(rawText, lastUserText);
+      const normalized = normalizeNix5Reply(rawText, lastUserText);
+      if (quranData?.isQuranQuery && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
+        if (quranData.ayahAudios?.length && !/\[AYAH_AUDIO:/i.test(normalized.reply)) {
+          const audioTags = quranData.ayahAudios.slice(0, 12).map((a) => `[AYAH_AUDIO:${a.ref}|${a.audioUrl}|${a.label}]`).join(' ');
+          normalized.reply += `\n\n**Listen & Download Recitation (Mishary Alafasy):**\n${audioTags}`;
+        }
+        if (!/alquran\.cloud/i.test(normalized.reply)) {
+          const extraTafsir = quranData.usedIbnKathir ? ` | [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : '';
+          normalized.reply += `\n\n**Sources:** [${quranData.providerName}](${quranData.providerUrl})${extraTafsir}`;
+        }
+      }
+      if (weatherData?.isWeatherQuery && weatherData.hasData && normalized?.reply && !/open-meteo\.com/i.test(normalized.reply) && !/```(?:javascript|html)/i.test(normalized.reply)) {
+        normalized.reply += `\n\n**Source:** [${weatherData.providerName}](${weatherData.providerUrl})`;
+      }
+      return normalized;
     }
 
     async function callNix5Backend(msgs, attachments = []) {
@@ -2913,8 +4326,8 @@ ${recentConversation}`;
       const ver = state.canvasVersions[targetIdx];
       if (ver.duration) {
         state.motionDuration = ver.duration;
-        const durSel = document.getElementById('motionDurationSelect');
-        if (durSel) durSel.value = String(ver.duration);
+        const durBadge = document.getElementById('motionDurationBadge');
+        if (durBadge) durBadge.textContent = Number(ver.duration).toFixed(1) + 's';
         const totEl = document.getElementById('motionTimeTotal');
         if (totEl) totEl.textContent = ver.duration.toFixed(2) + 's';
       }
@@ -2929,7 +4342,24 @@ ${recentConversation}`;
       if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'css'].includes((match[1] || '').toLowerCase()))) {
         const lang = match[1] || 'html';
         const fmt = explicitFormat || detectExportFormat(reply, lang);
+        state.motionAudioCues = parseAudioCues(cleanReply);
+        let voiceCues = parseVoiceCues(cleanReply);
+        if (voiceCues.length === 0 && fmt === 'mp4' && userPrompt && !/\b(no voice|silent|mute|without voice)\b/i.test(userPrompt)) {
+          const summaryLine = cleanReply.replace(/```[\s\S]*?```/g, '').replace(/\[[^\]]+\]/g, '').replace(/[*#`_]/g, '').trim().split(/[.!?\n]/)[0];
+          if (summaryLine && summaryLine.length > 8) {
+            voiceCues = [{ t: 0.2, text: summaryLine.slice(0, 160) }];
+          }
+        }
         openCanvasWithCode(match[2], lang, fmt, { prompt: userPrompt });
+        if (state.canvasMode === 'motion' && state.canvasExportFormat !== 'png') {
+          playLiveAudioLoop();
+          if (voiceCues.length > 0) synthesizeVoiceoversForVideo(voiceCues);
+          else {
+            state.motionVoiceBuffers = [];
+            const vb = document.getElementById('motionVoiceBadge');
+            if (vb) vb.classList.add('hidden');
+          }
+        }
       }
     }
 
@@ -3014,8 +4444,21 @@ ${recentConversation}`;
       }
     }
 
+    document.getElementById('motionSoundBtn').addEventListener('click', () => {
+      state.motionSoundEnabled = !state.motionSoundEnabled;
+      const icon = document.getElementById('motionSoundIcon');
+      const btn = document.getElementById('motionSoundBtn');
+      if (icon) icon.setAttribute('data-lucide', state.motionSoundEnabled ? 'volume-2' : 'volume-x');
+      if (btn) btn.className = state.motionSoundEnabled
+        ? 'w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#00f5d4] shrink-0'
+        : 'w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/45 shrink-0';
+      if (window.lucide) lucide.createIcons();
+      if (state.motionSoundEnabled) playLiveAudioLoop();
+      else stopAudioScene();
+    });
     document.getElementById('motionPlayPauseBtn').addEventListener('click', () => {
       state.motionPlaying = !state.motionPlaying;
+      if (state.motionPlaying) playLiveAudioLoop(); else stopAudioScene();
       const icon = document.getElementById('motionPlayPauseIcon');
       icon.setAttribute('data-lucide', state.motionPlaying ? 'pause' : 'play');
       if (window.lucide) lucide.createIcons();
@@ -3023,7 +4466,23 @@ ${recentConversation}`;
     document.getElementById('motionRestartBtn').addEventListener('click', () => {
       state.motionCurrentTime = 0;
       state.motionPlaying = true;
+      playLiveAudioLoop();
     });
+    const _mCanvas = document.getElementById('motionCanvas');
+    if (_mCanvas) {
+      const _updPtr = (clientX, clientY, isDown) => {
+        const rect = _mCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = clamp01((clientX - rect.left) / rect.width);
+        const y = clamp01((clientY - rect.top) / rect.height);
+        state.motionPointer = { x, y, nx: (x - 0.5) * 2, ny: (y - 0.5) * 2, down: isDown };
+      };
+      _mCanvas.addEventListener('mousemove', (e) => _updPtr(e.clientX, e.clientY, state.motionPointer.down));
+      _mCanvas.addEventListener('mousedown', (e) => _updPtr(e.clientX, e.clientY, true));
+      window.addEventListener('mouseup', () => { state.motionPointer.down = false; });
+      _mCanvas.addEventListener('touchmove', (e) => { if (e.touches[0]) _updPtr(e.touches[0].clientX, e.touches[0].clientY, true); }, { passive: true });
+      _mCanvas.addEventListener('touchend', () => { state.motionPointer.down = false; });
+    }
     document.getElementById('motionScrubber').addEventListener('input', (e) => {
       state.motionPlaying = false;
       state.motionCurrentTime = (Number(e.target.value) / 1000) * state.motionDuration;
@@ -3033,10 +4492,9 @@ ${recentConversation}`;
       state.motionAspect = e.target.value;
       resizeMotionCanvas();
     });
-    document.getElementById('motionDurationSelect').addEventListener('change', (e) => {
-      state.motionDuration = parseFloat(e.target.value) || 4.0;
-      state.motionCurrentTime = 0;
-      document.getElementById('motionTimeTotal').textContent = state.motionDuration.toFixed(2) + 's';
+    document.getElementById('motionSpeedSelect').addEventListener('change', (e) => {
+      state.motionSpeed = parseFloat(e.target.value) || 1.0;
+      showToast(`Playback & export speed: ${state.motionSpeed}x`);
     });
 
     document.getElementById('canvasUndoBtn').addEventListener('click', () => navigateCanvasVersion(-1));
@@ -3390,10 +4848,16 @@ ${recentConversation}`;
     document.querySelectorAll('.quick-prompt').forEach((btn) => btn.addEventListener('click', () => handleSend(btn.dataset.prompt)));
     document.getElementById('sendBtn').addEventListener('click', () => handleSend());
     document.getElementById('promptInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
+    let _lastHadVideoIntent = false;
     document.getElementById('promptInput').addEventListener('input', (e) => {
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px';
       saveDraft(e.target.value);
+      const nowVideoIntent = hasVideoPromptIntent(e.target.value);
+      if (nowVideoIntent !== _lastHadVideoIntent) {
+        _lastHadVideoIntent = nowVideoIntent;
+        renderComposerMeta();
+      }
     });
 
     let deferredInstallPrompt = null;
