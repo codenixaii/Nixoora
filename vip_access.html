@@ -621,6 +621,7 @@
               <button id="motionSoundBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#00f5d4] shrink-0" title="Toggle Video Sound">
                 <i id="motionSoundIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
+              <span id="motionVoiceBadge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-[10px] font-semibold text-purple-200 shrink-0">🎙️ Voice</span>
               <span id="motionTimeCurrent" class="text-[11px] font-mono text-white/75 w-10 text-right shrink-0">0.00s</span>
               <input id="motionScrubber" type="range" min="0" max="1000" value="0" class="flex-1 h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-purple-500 min-w-0" />
               <span id="motionTimeTotal" class="text-[11px] font-mono text-white/50 w-10 shrink-0">4.00s</span>
@@ -1073,6 +1074,68 @@
           c.fillRect(0, 0, cw, ch);
         }
         c.restore();
+      };
+      const drawSceneTransition = (c, cw, ch, drawOut, drawIn, prog, style = 'whip-left') => {
+        const p = easeInOutCubic(clamp01(prog));
+        if (p <= 0) { if (drawOut) drawOut(); return; }
+        if (p >= 1) { if (drawIn) drawIn(); return; }
+        if (style === 'whip-left' || style === 'whip-right') {
+          const dir = style === 'whip-left' ? -1 : 1;
+          c.save();
+          c.translate(dir * cw * p, 0);
+          if (drawOut) drawOut();
+          c.restore();
+          c.save();
+          c.translate(dir * cw * (p - 1), 0);
+          if (drawIn) drawIn();
+          c.restore();
+          whipTransition(c, cw, ch, p, dir);
+        } else if (style === 'zoom-through') {
+          c.save();
+          applyCamera(c, cw, ch, lerp(1.0, 2.2, p), 0, 0, lerp(0, 0.06, p));
+          c.globalAlpha = 1 - p;
+          if (drawOut) drawOut();
+          c.restore();
+          c.save();
+          applyCamera(c, cw, ch, lerp(0.72, 1.0, p), 0, 0, lerp(-0.04, 0, p));
+          c.globalAlpha = p;
+          if (drawIn) drawIn();
+          c.restore();
+          irisWipeTransition(c, cw, ch, p, '#00f5d4');
+        } else if (style === 'circle-iris') {
+          if (drawOut) { c.save(); drawOut(); c.restore(); }
+          const maxR = Math.hypot(cw, ch) * 0.65;
+          const r = Math.max(2, p * maxR);
+          c.save();
+          c.beginPath();
+          c.arc(cw * 0.5, ch * 0.5, r, 0, TAU);
+          c.clip();
+          if (drawIn) drawIn();
+          c.restore();
+          c.save();
+          c.strokeStyle = 'rgba(0,245,212,' + (Math.sin(p * PI) * 0.85) + ')';
+          c.lineWidth = 6;
+          c.beginPath();
+          c.arc(cw * 0.5, ch * 0.5, r, 0, TAU);
+          c.stroke();
+          c.restore();
+        } else if (style === 'split-curtain') {
+          if (drawIn) { c.save(); drawIn(); c.restore(); }
+          const gap = p * cw * 0.52;
+          c.save();
+          c.beginPath(); c.rect(0, 0, Math.max(0, cw * 0.5 - gap), ch); c.clip();
+          c.translate(-gap, 0);
+          if (drawOut) drawOut();
+          c.restore();
+          c.save();
+          c.beginPath(); c.rect(cw * 0.5 + gap, 0, Math.max(0, cw * 0.5 - gap), ch); c.clip();
+          c.translate(gap, 0);
+          if (drawOut) drawOut();
+          c.restore();
+        } else {
+          if (drawOut) { c.save(); c.globalAlpha = 1 - p; drawOut(); c.restore(); }
+          if (drawIn) { c.save(); c.globalAlpha = p; drawIn(); c.restore(); }
+        }
       };
       const drawSlideWipe = (c, cw, ch, prog, dir = 1, accent = '#00f5d4') => {
         const p = clamp01(prog);
@@ -1605,24 +1668,36 @@
       return [];
     }
 
+    let _liveVoiceFallbackEls = [];
+
     async function synthesizeVoiceoversForVideo(voiceCues = []) {
       state.motionVoiceBuffers = [];
-      if (!voiceCues || !voiceCues.length) return;
+      _liveVoiceFallbackEls.forEach((a) => { try { a.pause(); } catch (e) {} });
+      _liveVoiceFallbackEls = [];
+      const badge = document.getElementById('motionVoiceBadge');
+      if (!voiceCues || !voiceCues.length) {
+        if (badge) badge.classList.add('hidden');
+        return;
+      }
+      if (badge) { badge.textContent = '🎙️ Generating Voice...'; badge.classList.remove('hidden'); }
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!_liveAudioCtx) _liveAudioCtx = new Ctx();
+      if (Ctx && !_liveAudioCtx) _liveAudioCtx = new Ctx();
 
       for (let i = 0; i < voiceCues.length && i < 4; i++) {
         const cue = voiceCues[i];
         const cleanText = String(cue.text || '').trim();
         if (!cleanText) continue;
+        let audioEl = null;
+        let audioUrl = '';
         try {
-          let audioUrl = '';
           if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-            const audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
+            audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
             audioUrl = audioEl?.src || '';
           }
-          if (!audioUrl) {
+        } catch (e) {}
+
+        if (!audioUrl) {
+          try {
             const res = await fetch('/api/nixoora', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1632,16 +1707,35 @@
               const d = await res.json();
               audioUrl = d.audioUrl || '';
             }
+          } catch (e) {}
+        }
+
+        if (audioUrl && _liveAudioCtx) {
+          try {
+            const arrBuf = await fetch(audioUrl).then((r) => { if (!r.ok) throw new Error('fetch failed'); return r.arrayBuffer(); });
+            const decoded = await _liveAudioCtx.decodeAudioData(arrBuf);
+            state.motionVoiceBuffers.push({ t: Number(cue.t || 0.2), buffer: decoded });
+            continue;
+          } catch (decodeErr) {
+            // Fallback: keep HTMLAudioElement for live playback if CORS blocks arrayBuffer decode
+            if (audioEl || audioUrl) {
+              const el = audioEl || new Audio(audioUrl);
+              _liveVoiceFallbackEls.push({ t: Number(cue.t || 0.2), el });
+            }
           }
-          if (!audioUrl) continue;
-          const arrBuf = await fetch(audioUrl).then((r) => r.arrayBuffer());
-          const decoded = await _liveAudioCtx.decodeAudioData(arrBuf);
-          state.motionVoiceBuffers.push({ t: Number(cue.t || 0.2), buffer: decoded });
-        } catch (e) {
-          console.warn('Video voiceover TTS skipped:', e.message);
         }
       }
-      if (state.motionVoiceBuffers.length > 0 && state.motionPlaying && state.motionSoundEnabled) {
+
+      const readyCount = state.motionVoiceBuffers.length + _liveVoiceFallbackEls.length;
+      if (badge) {
+        if (readyCount > 0) {
+          badge.textContent = '🎙️ Voiceover On';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      if (readyCount > 0 && state.motionPlaying && state.motionSoundEnabled) {
         playLiveAudioLoop();
         showToast('AI voiceover synced to video!');
       }
@@ -1665,6 +1759,7 @@
     function stopAudioScene() {
       _liveAudioNodes.forEach((n) => { try { n.stop?.(); n.disconnect?.(); } catch (e) {} });
       _liveAudioNodes = [];
+      _liveVoiceFallbackEls.forEach((v) => { try { v.el.pause(); v.el.currentTime = 0; } catch (e) {} });
     }
 
     function scheduleAudioScene(audioCtx, destNode, cues, durationSec = 4.0, speed = 1.0, trackNodes = true) {
@@ -1814,6 +1909,13 @@
         if (!_liveAudioCtx) _liveAudioCtx = new Ctx();
         if (_liveAudioCtx.state === 'suspended') _liveAudioCtx.resume().catch(() => {});
         scheduleAudioScene(_liveAudioCtx, _liveAudioCtx.destination, state.motionAudioCues, state.motionDuration, state.motionSpeed || 1.0, true);
+        _liveVoiceFallbackEls.forEach((v) => {
+          setTimeout(() => {
+            if (state.motionPlaying && state.motionSoundEnabled && !state.motionRecording) {
+              try { v.el.currentTime = 0; v.el.playbackRate = state.motionSpeed || 1.0; v.el.play().catch(() => {}); } catch (e) {}
+            }
+          }, Math.max(0, (v.t * 1000) / (state.motionSpeed || 1.0)));
+        });
       } catch (e) {}
     }
 
@@ -3369,13 +3471,14 @@ CHOOSE THE RIGHT OUTPUT MODE:
    - **MOVEMENT, ACTION & REALITY**: Include articulated multi-joint movements, dynamic camera tracking/panning/dolly zoom, vibrant filmic color grading, atmospheric depth (clouds, water reflections, rain/dust/sparks), and real Wikipedia photography (\`assets["wiki_0"]\`, etc.) blended seamlessly when provided!
    - **SOUND EFFECTS, MUSIC & AI VOICEOVER**:
      - Include \`[AUDIO_CUES:[{"t":0,"type":"whoosh","freq":700,"gain":0.4},{"t":0.2,"type":"impact","gain":0.5},{"t":0,"type":"beat","bpm":120,"gain":0.3},{"t":0,"type":"ambient","mood":"cinematic","gain":0.2}]]\` (types: \`whoosh\`, \`impact\`, \`riser\`, \`chime\`, \`beat\`, \`ambient\`) timed to your video's cuts and mood.
-     - **VOICEOVER GENERATION**: Whenever the video benefits from narration, storytelling, hook voiceover, or when the user asks for voice/speaking, include \`[VOICEOVER:Short, natural spoken narration matching the video length.]\` (or \`[VOICE_LINES:[{"t":0.2,"text":"Line 1"},{"t":3.5,"text":"Line 2"}]]\`)—Nix 5 will automatically synthesize the AI voice and mix it into the live video and exported MP4!
+     - **CONNECTED SCENE TRANSITIONS**: Use \`drawSceneTransition(ctx, w, h, () => drawSceneA(), () => drawSceneB(), seg(sec, cutStart, cutEnd), 'whip-left'|'zoom-through'|'circle-iris'|'split-curtain')\` so scenes physically morph, slide, zoom, and iris-wipe into each other instead of abrupt or boring cuts!
+     - **VOICEOVER GENERATION (ALWAYS INCLUDE UNLESS USER ASKS FOR SILENT)**: Include a natural, engaging spoken voiceover using \`[VOICEOVER:Your crisp spoken narration here.]\` (or \`[VOICE_LINES:[{"t":0.2,"text":"Hook line"},{"t":3.0,"text":"Second line"}]]\`)—Nix 5 synthesizes the AI voice and mixes it directly into the live video and exported MP4!
    - **CONTENT-DRIVEN DURATION**: Set \`[VIDEO_DURATION:<seconds>]\` strictly to what the video content naturally takes (e.g. \`[VIDEO_DURATION:5]\` for a 5-second action, \`[VIDEO_DURATION:12]\` for a 12-second scene, up to \`120\` seconds for multi-chapter stories). Never pad short content!
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
    - \`t\` is normalized progress in \`[0.0, 1.0)\`, \`elapsed\` (also \`sec\`) is real-time seconds \`0..duration\`, and \`duration\` (also \`dur\`) is total video length in seconds.
    - **VIDEO LENGTH & REAL-TIME SPEED RULE**: Choose a fitting duration up to **120 seconds (2 minutes)** via \`[VIDEO_DURATION:<seconds>]\` whenever the story/content warrants a longer video (e.g., 10s–30s for explainers/scenes, 45s–120s for multi-chapter stories or documentaries). **NEVER slow down motion for longer videos**: drive continuous real-time motion (running/walking cycles, particles, waves, rotation, breathing) using \`elapsed\` in real seconds (e.g., \`Math.sin(elapsed * 4.5)\` or \`elapsed * 2.0\`), and use \`t\` or \`seg(elapsed, startSec, endSec)\` for distinct multi-act scene transitions, camera cuts, and evolving environments!
-   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`applyCamera(ctx, w, h, zoom, panX, panY, rot)\`, \`cameraShake(ctx, sec, strength)\`, \`whipTransition(ctx, w, h, prog, dir)\`, \`flashCut(ctx, w, h, prog, color)\`, \`drawViralCaption(ctx, w, h, text, highlightWord, yRatio, popScale)\`, \`drawFilmGrain(ctx, w, h, sec, alpha)\`, \`beatPulse(sec, bpm)\`, \`snapZoom(ctx, w, h, prog, fromZoom, toZoom)\`, \`chromaticFlash(ctx, w, h, prog)\`, \`zoomPunchTransition(ctx, w, h, prog)\`, \`glitchSliceTransition(ctx, w, h, prog)\`, \`irisWipeTransition(ctx, w, h, prog, color)\`, \`drawColorGrade(ctx, w, h, preset)\`, \`drawSlideWipe(ctx, w, h, prog, dir, accent)\`, \`drawParticleStream(ctx, w, h, sec, count, color, vx, vy)\`, \`drawHUDChip(ctx, x, y, label, value, accent)\`, \`drawHuman(ctx, x, y, scale, pose, style)\` (articulated realistic human with pose(lean,walkPhase,armL,armR,legL,legR,headTilt,facing,crouch) and style(skin,shirt,pants,hair,shoes)), \`ptr\` (interactive cursor/touch (x, y, nx, ny, down)), \`ctx.roundRect\`.
+   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`applyCamera(ctx, w, h, zoom, panX, panY, rot)\`, \`cameraShake(ctx, sec, strength)\`, \`whipTransition(ctx, w, h, prog, dir)\`, \`flashCut(ctx, w, h, prog, color)\`, \`drawViralCaption(ctx, w, h, text, highlightWord, yRatio, popScale)\`, \`drawFilmGrain(ctx, w, h, sec, alpha)\`, \`beatPulse(sec, bpm)\`, \`snapZoom(ctx, w, h, prog, fromZoom, toZoom)\`, \`chromaticFlash(ctx, w, h, prog)\`, \`zoomPunchTransition(ctx, w, h, prog)\`, \`glitchSliceTransition(ctx, w, h, prog)\`, \`irisWipeTransition(ctx, w, h, prog, color)\`, \`drawColorGrade(ctx, w, h, preset)\`, \`drawSlideWipe(ctx, w, h, prog, dir, accent)\`, \`drawParticleStream(ctx, w, h, sec, count, color, vx, vy)\`, \`drawHUDChip(ctx, x, y, label, value, accent)\`, \`drawSceneTransition(ctx, w, h, drawOutFn, drawInFn, prog, 'whip-left'|'whip-right'|'zoom-through'|'circle-iris'|'split-curtain')\`, \`drawHuman(ctx, x, y, scale, pose, style)\` (articulated realistic human with pose(lean,walkPhase,armL,armR,legL,legR,headTilt,facing,crouch) and style(skin,shirt,pants,hair,shoes)), \`ptr\` (interactive cursor/touch (x, y, nx, ny, down)), \`ctx.roundRect\`.
    - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
      1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
      2. PHOTOREALISTIC & TACTILE DEPTH: Use multi-stop gradients, realistic soft drop shadows (\`ctx.shadowColor\`, \`ctx.shadowBlur\`, \`ctx.shadowOffsetY\`), 1px translucent specular glass highlights, layered parallax planes (far background, midground, foreground), smooth bezier curves, volumetric rim light & glowing blooms (\`globalCompositeOperation = 'lighter'\` wrapped in \`ctx.save()\`/\`ctx.restore()\`), atmospheric haze/vignette, and crisp \`Inter, sans-serif\` typography.
@@ -3629,12 +3732,22 @@ ${recentConversation}`;
         const lang = match[1] || 'html';
         const fmt = explicitFormat || detectExportFormat(reply, lang);
         state.motionAudioCues = parseAudioCues(cleanReply);
-        const voiceCues = parseVoiceCues(cleanReply);
+        let voiceCues = parseVoiceCues(cleanReply);
+        if (voiceCues.length === 0 && fmt === 'mp4' && userPrompt && !/\b(no voice|silent|mute|without voice)\b/i.test(userPrompt)) {
+          const summaryLine = cleanReply.replace(/```[\s\S]*?```/g, '').replace(/\[[^\]]+\]/g, '').replace(/[*#`_]/g, '').trim().split(/[.!?\n]/)[0];
+          if (summaryLine && summaryLine.length > 8) {
+            voiceCues = [{ t: 0.2, text: summaryLine.slice(0, 160) }];
+          }
+        }
         openCanvasWithCode(match[2], lang, fmt, { prompt: userPrompt });
         if (state.canvasMode === 'motion' && state.canvasExportFormat !== 'png') {
           playLiveAudioLoop();
           if (voiceCues.length > 0) synthesizeVoiceoversForVideo(voiceCues);
-          else state.motionVoiceBuffers = [];
+          else {
+            state.motionVoiceBuffers = [];
+            const vb = document.getElementById('motionVoiceBadge');
+            if (vb) vb.classList.add('hidden');
+          }
         }
       }
     }
