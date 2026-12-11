@@ -18,7 +18,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -154,6 +154,122 @@
         linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(236, 72, 153, 0.07) 1px, transparent 1px);
     }
+    @keyframes msgSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.988); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes eqBar {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .msg-animate-in {
+      animation: msgSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .prose-nix {
+      unicode-bidi: plaintext;
+    }
+    .arabic-rtl {
+      direction: rtl;
+      unicode-bidi: isolate;
+      font-family: 'Amiri', 'Cairo', 'Tahoma', sans-serif;
+      font-size: 1.08em;
+      line-height: 1.95;
+    }
+    .arabic-block {
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
+      font-family: 'Amiri', 'Cairo', 'Tahoma', sans-serif;
+      font-size: 1.12em;
+      line-height: 2.05;
+      letter-spacing: 0;
+    }
+    .ayah-audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(0, 245, 212, 0.08));
+      color: #047857;
+      vertical-align: middle;
+      margin: 3px 4px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    html.dark .ayah-audio-pill {
+      color: #34d399;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(0, 245, 212, 0.09));
+      border-color: rgba(52, 211, 153, 0.32);
+    }
+    .ayah-audio-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+    .ayah-eq span {
+      display: inline-block;
+      width: 2px;
+      height: 4px;
+      border-radius: 999px;
+      background: currentColor;
+      animation: eqBar 0.7s ease-in-out infinite;
+    }
+    .ayah-eq span:nth-child(2) { animation-delay: 0.15s; }
+    .ayah-eq span:nth-child(3) { animation-delay: 0.3s; }
+    .sources-card {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(147, 51, 234, 0.22);
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.06), rgba(0, 245, 212, 0.04));
+      backdrop-filter: blur(10px);
+    }
+    html.dark .sources-card {
+      border-color: rgba(0, 245, 212, 0.22);
+      background: linear-gradient(135deg, rgba(21, 16, 36, 0.85), rgba(11, 22, 34, 0.75));
+    }
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(147, 51, 234, 0.25);
+      background: rgba(255, 255, 255, 0.75);
+      color: #5b21b6;
+      text-decoration: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.dark .source-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(0, 245, 212, 0.28);
+      color: #00f5d4;
+    }
+    .source-pill:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.16);
+      border-color: rgba(147, 51, 234, 0.55);
+    }
+    html.dark .source-pill:hover {
+      box-shadow: 0 6px 18px rgba(0, 245, 212, 0.16);
+      border-color: rgba(0, 245, 212, 0.6);
+    }
+    #topHeader, #composerWrap {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    button {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
     .nix5-aurora-orb {
       background: radial-gradient(circle at center, rgba(20, 184, 166, 0.16), rgba(99, 102, 241, 0.13) 45%, rgba(236, 72, 153, 0.08) 75%, transparent 100%);
       filter: blur(55px);
@@ -2636,10 +2752,97 @@ requestAnimationFrame(loop);
         return `@@CODEBLOCK_${idx}@@`;
       });
 
+      const ayahAudioBlocks = [];
+      html = html.replace(/\[AYAH_AUDIO:([^|\]]+)\|([^|\]]+)\|([^\]]*)\]/gi, (_, ref, url, label) => {
+        const idx = ayahAudioBlocks.length;
+        ayahAudioBlocks.push({ ref: ref.trim(), url: url.trim(), label: (label || ref).trim() });
+        return `@@AYAHAUDIO_${idx}@@`;
+      });
+
+      const sourceBlocks = [];
+      html = html.replace(/(?:^|\n)(?:\*\*)?Sources?:?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
+        const links = [];
+        lineContent.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (__, name, url) => {
+          links.push({ name: name.trim(), url: url.trim() });
+          return '';
+        });
+        if (!links.length) return _;
+        const idx = sourceBlocks.length;
+        sourceBlocks.push(links);
+        return `\n@@SOURCES_${idx}@@`;
+      });
+
       html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-purple-600 dark:text-[#00f5d4] underline hover:opacity-80 font-medium">$1</a>');
       html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-      html = html.replace(/\n/g, '<br>');
+
+      const fmtLines = html.split('\n');
+      html = fmtLines.map((line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '<div class="h-2"></div>';
+        if (/^@@(?:CODEBLOCK|THINK|SMARTUI|TABLE|QUIZ|SUGG|WIKI|SOURCES)_\d+@@$/.test(trimmed)) {
+          return trimmed;
+        }
+        const strippedForCount = trimmed.replace(/<[^>]+>/g, '').replace(/@@AYAHAUDIO_\d+@@/g, '');
+        const arMatches = strippedForCount.match(/[\u0600-\u06FF]/g) || [];
+        const enMatches = strippedForCount.match(/[A-Za-z]/g) || [];
+        if (arMatches.length > 0) {
+          if (arMatches.length >= enMatches.length) {
+            return `<div dir="rtl" class="arabic-block my-1">${line}</div>`;
+          }
+          const mixed = line.replace(/(<[^>]+>|@@AYAHAUDIO_\d+@@)|([\u0600-\u06FF][\u0600-\u06FF\u064B-\u065F\u0670\s،؛؟ـ0-9«»()]*[\u0600-\u06FF\u064B-\u065F\u0670]?)/g, (full, tagOrToken, arSeg) => {
+            if (tagOrToken) return tagOrToken;
+            return `<span dir="rtl" class="arabic-rtl px-1">${arSeg}</span>`;
+          });
+          return `<div dir="ltr" class="my-0.5">${mixed}</div>`;
+        }
+        return `<div dir="ltr" class="my-0.5">${line}</div>`;
+      }).join('');
+
+      ayahAudioBlocks.forEach((a, idx) => {
+        const safeUrl = escapeHtml(a.url);
+        const safeRef = escapeHtml(a.ref);
+        const safeLabel = escapeHtml(a.label);
+        const pillHtml = `
+          <span class="ayah-audio-pill" dir="ltr">
+            <button type="button" class="ayah-play-btn inline-flex items-center gap-1.5 font-semibold hover:opacity-80 cursor-pointer" data-audio-url="${safeUrl}" data-ayah-ref="${safeRef}" title="Listen to ${safeLabel}">
+              <span class="ayah-play-icon">▶</span>
+              <span class="ayah-play-label">Listen ${safeLabel}</span>
+            </button>
+            <span class="opacity-30">|</span>
+            <button type="button" class="ayah-dl-btn inline-flex items-center gap-1 font-semibold hover:opacity-80 cursor-pointer" data-audio-url="${safeUrl}" data-ayah-ref="${safeRef}" title="Download MP3">
+              <span>⬇</span>
+              <span class="hidden sm:inline">MP3</span>
+            </button>
+          </span>
+        `;
+        html = html.replace(`@@AYAHAUDIO_${idx}@@`, pillHtml);
+      });
+
+      sourceBlocks.forEach((links, idx) => {
+        const pills = links.map((lnk) => {
+          let domain = '';
+          try { domain = new URL(lnk.url).hostname.replace(/^www\./, ''); } catch (e) {}
+          return `
+            <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="source-pill">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              <span>${escapeHtml(lnk.name)}</span>
+              ${domain ? `<span class="text-[10px] opacity-65 font-mono">(${escapeHtml(domain)})</span>` : ''}
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+            </a>
+          `;
+        }).join('');
+        const cardHtml = `
+          <div class="sources-card" dir="ltr">
+            <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-purple-700 dark:text-[#00f5d4] mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>Verified Sources</span>
+            </div>
+            <div class="flex flex-wrap gap-2">${pills}</div>
+          </div>
+        `;
+        html = html.replace(`@@SOURCES_${idx}@@`, cardHtml);
+      });
 
       thinkBlocks.forEach((tText, idx) => {
         const thinkHtml = tText
@@ -2800,7 +3003,7 @@ requestAnimationFrame(loop);
         if (isUser) {
           const imgAtts = (m.attachments || []).filter((a) => a.dataUrl);
           return `
-            <div class="flex justify-end group">
+            <div class="flex justify-end group msg-animate-in">
               <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
                 ${imgAtts.length > 0 ? `
                   <div class="flex flex-wrap gap-2 mb-2">
@@ -2814,7 +3017,7 @@ requestAnimationFrame(loop);
                     <button type="button" data-msg-id="${m.id}" class="save-edit-btn text-xs px-3 py-1 rounded-lg bg-[#00f5d4] text-black font-semibold">Save</button>
                   </div>
                 ` : `
-                  <div class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
+                  <div dir="auto" style="unicode-bidi: plaintext;" class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
                   ${!state.readOnlyShared ? `
                     <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
                       ${m.is_edited ? '<span>(edited)</span>' : ''}
@@ -2830,7 +3033,7 @@ requestAnimationFrame(loop);
         }
 
         return `
-          <div class="flex items-start gap-3">
+          <div class="flex items-start gap-3 msg-animate-in">
             <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
@@ -3007,6 +3210,63 @@ requestAnimationFrame(loop);
           handleSend(`Here are my quiz answers: ${picks.join(', ')}. Please grade them and explain!`);
         });
       });
+      window._ayahAudioPlayer = window._ayahAudioPlayer || new Audio();
+      window._activeAyahBtn = window._activeAyahBtn || null;
+      if (!window._ayahAudioBound) {
+        window._ayahAudioBound = true;
+        window._ayahAudioPlayer.addEventListener('ended', () => {
+          if (window._activeAyahBtn) {
+            const ic = window._activeAyahBtn.querySelector('.ayah-play-icon');
+            if (ic) ic.textContent = '▶';
+            window._activeAyahBtn = null;
+          }
+        });
+      }
+      container.querySelectorAll('.ayah-play-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const url = btn.dataset.audioUrl;
+          if (!url) return;
+          const player = window._ayahAudioPlayer;
+          const icon = btn.querySelector('.ayah-play-icon');
+          if (window._activeAyahBtn === btn && !player.paused) {
+            player.pause();
+            if (icon) icon.textContent = '▶';
+            return;
+          }
+          if (window._activeAyahBtn && window._activeAyahBtn !== btn) {
+            const prevIcon = window._activeAyahBtn.querySelector('.ayah-play-icon');
+            if (prevIcon) prevIcon.textContent = '▶';
+          }
+          if (player.src !== url) player.src = url;
+          window._activeAyahBtn = btn;
+          if (icon) icon.innerHTML = '<span class="ayah-eq"><span></span><span></span><span></span></span>';
+          player.play().catch(() => {
+            if (icon) icon.textContent = '▶';
+          });
+        };
+      });
+      container.querySelectorAll('.ayah-dl-btn').forEach((btn) => {
+        btn.onclick = async () => {
+          const url = btn.dataset.audioUrl;
+          const ref = (btn.dataset.ayahRef || 'ayah').replace(/[^0-9_-]/g, '_');
+          if (!url) return;
+          try {
+            const res = await fetch(url);
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = `Quran_${ref}.mp3`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+          } catch (err) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }
+        };
+      });
+
       container.querySelectorAll('.smart-suggest-btn').forEach((btn) => {
         btn.addEventListener('click', () => handleSend(btn.dataset.suggest));
       });
@@ -3623,16 +3883,20 @@ requestAnimationFrame(loop);
         }
 
         const blocks = [];
+        const ayahAudios = [];
 
         if (targetSurah && ayahStart) {
           // Fetch specific Ayah(s) with Uthmani Arabic, English Sahih, and Tafsir Al-Muyassar
           for (let a = ayahStart; a <= ayahEnd; a++) {
-            const url = `https://api.alquran.cloud/v1/ayah/${targetSurah}:${a}/editions/quran-uthmani,en.sahih,ar.muyassar`;
+            const url = `https://api.alquran.cloud/v1/ayah/${targetSurah}:${a}/editions/quran-uthmani,en.sahih,ar.muyassar,ar.alafasy`;
             const res = await withTimeout(fetch(url).then((r) => r.json()), 5000, 'Quran Ayah API timeout');
             if (res?.code === 200 && Array.isArray(res.data) && res.data.length >= 2) {
               const uthmani = res.data[0];
               const sahih = res.data[1];
               const muyassar = res.data[2];
+              const alafasy = res.data[3];
+              const audioUrl = alafasy?.audio || (uthmani?.number ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${uthmani.number}.mp3` : '');
+              if (audioUrl) ayahAudios.push({ ref: `${targetSurah}:${a}`, audioUrl, label: `${targetSurah}:${a}` });
               let ibnKathir = '';
               if (wantsTafsir && (ayahEnd - ayahStart) <= 3) {
                 ibnKathir = await fetchIbnKathirTafsir(targetSurah, a, hasArabic);
@@ -3643,18 +3907,20 @@ requestAnimationFrame(loop);
                 `Arabic (Uthmani): ${uthmani.text}`,
                 `English (Sahih International): ${sahih?.text || ''}`,
                 `Tafsir Al-Muyassar (Arabic): ${muyassar?.text || ''}`,
-                ibnKathir ? `Tafsir Ibn Kathir: ${ibnKathir}` : ''
+                ibnKathir ? `Tafsir Ibn Kathir: ${ibnKathir}` : '',
+                audioUrl ? `Audio Tag (place right next to Ayah ${targetSurah}:${a}): [AYAH_AUDIO:${targetSurah}:${a}|${audioUrl}|${targetSurah}:${a}]` : ''
               ].filter(Boolean).join('\n'));
             }
           }
         } else if (targetSurah) {
           // Fetch Full Surah
-          const url = `https://api.alquran.cloud/v1/surah/${targetSurah}/editions/quran-uthmani,en.sahih,ar.muyassar`;
+          const url = `https://api.alquran.cloud/v1/surah/${targetSurah}/editions/quran-uthmani,en.sahih,ar.muyassar,ar.alafasy`;
           const res = await withTimeout(fetch(url).then((r) => r.json()), 6500, 'Quran Surah API timeout');
           if (res?.code === 200 && Array.isArray(res.data) && res.data.length >= 2) {
             const uthmaniS = res.data[0];
             const sahihS = res.data[1];
             const muyassarS = res.data[2];
+            const alafasyS = res.data[3];
             const totalAyahs = uthmaniS.numberOfAyahs || uthmaniS.ayahs?.length || 0;
             const limit = Math.min(totalAyahs, 35);
             blocks.push(`Surah ${uthmaniS.number}: ${uthmaniS.englishName} (${uthmaniS.name}) — ${uthmaniS.englishNameTranslation} | ${totalAyahs} Ayahs | ${uthmaniS.revelationType}`);
@@ -3662,8 +3928,12 @@ requestAnimationFrame(loop);
               const uA = uthmaniS.ayahs?.[i];
               const eA = sahihS?.ayahs?.[i];
               const mA = muyassarS?.ayahs?.[i];
+              const aA = alafasyS?.ayahs?.[i];
               if (!uA) continue;
-              blocks.push(`(${uthmaniS.number}:${uA.numberInSurah}) ${uA.text} | EN: ${eA?.text || ''} | Tafsir Al-Muyassar: ${mA?.text || ''}`);
+              const audioUrl = aA?.audio || (uA.number ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${uA.number}.mp3` : '');
+              const refStr = `${uthmaniS.number}:${uA.numberInSurah}`;
+              if (audioUrl) ayahAudios.push({ ref: refStr, audioUrl, label: refStr });
+              blocks.push(`(${refStr}) ${uA.text} ${audioUrl ? `[AYAH_AUDIO:${refStr}|${audioUrl}|${refStr}]` : ''} | EN: ${eA?.text || ''} | Tafsir Al-Muyassar: ${mA?.text || ''}`);
             }
             if (totalAyahs > limit) {
               blocks.push(`[Note: Showing first ${limit} of ${totalAyahs} ayahs from AlQuran Cloud API. User can ask for a specific ayah range like ${targetSurah}:36-50 for the rest.]`);
@@ -3688,16 +3958,20 @@ requestAnimationFrame(loop);
               const sNum = m.surah?.number;
               const aNum = m.numberInSurah;
               if (!sNum || !aNum) continue;
-              const aUrl = `https://api.alquran.cloud/v1/ayah/${sNum}:${aNum}/editions/quran-uthmani,en.sahih,ar.muyassar`;
+              const aUrl = `https://api.alquran.cloud/v1/ayah/${sNum}:${aNum}/editions/quran-uthmani,en.sahih,ar.muyassar,ar.alafasy`;
               const aRes = await withTimeout(fetch(aUrl).then((r) => r.json()), 4000, 'Quran Match API timeout');
               if (aRes?.code === 200 && Array.isArray(aRes.data)) {
-                const u = aRes.data[0], e = aRes.data[1], tM = aRes.data[2];
+                const u = aRes.data[0], e = aRes.data[1], tM = aRes.data[2], aA = aRes.data[3];
+                const audioUrl = aA?.audio || (u?.number ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${u.number}.mp3` : '');
+                const refStr = `${sNum}:${aNum}`;
+                if (audioUrl) ayahAudios.push({ ref: refStr, audioUrl, label: refStr });
                 blocks.push([
-                  `Reference: ${u.surah?.englishName || 'Surah ' + sNum} (${u.surah?.name || ''}) — ${sNum}:${aNum}`,
+                  `Reference: ${u.surah?.englishName || 'Surah ' + sNum} (${u.surah?.name || ''}) — ${refStr}`,
                   `Arabic (Uthmani): ${u.text}`,
                   `English (Sahih International): ${e?.text || ''}`,
-                  `Tafsir Al-Muyassar: ${tM?.text || ''}`
-                ].join('\n'));
+                  `Tafsir Al-Muyassar: ${tM?.text || ''}`,
+                  audioUrl ? `Audio Tag (place right next to Ayah ${refStr}): [AYAH_AUDIO:${refStr}|${audioUrl}|${refStr}]` : ''
+                ].filter(Boolean).join('\n'));
               }
             }
           }
@@ -3706,6 +3980,7 @@ requestAnimationFrame(loop);
         return {
           isQuranQuery: true,
           hasMatches: blocks.length > 0,
+          ayahAudios,
           usedIbnKathir,
           providerName: 'AlQuran Cloud API',
           providerUrl: 'https://alquran.cloud/api',
@@ -3821,7 +4096,7 @@ ${weatherData?.isWeatherQuery ? (weatherData.hasData
   ? `\nLIVE WEATHER API DATA (from ${weatherData.providerName} — ${weatherData.providerUrl}):\n${weatherData.summaryText}\nINSTRUCTION: Answer using this exact live weather data and cite the source [${weatherData.providerName}](${weatherData.providerUrl}).`
   : `\nWEATHER TOOL NOTE: ${weatherData.error || 'Could not resolve location.'} Ask the user to specify a city/location name so you can fetch live weather from ${weatherData.providerName}.`) : ''}
 ${quranData?.isQuranQuery ? (quranData.hasMatches
-  ? `\nQURAN & TAFSEER IN-APP SOURCES (STRICT GROUNDING REQUIRED):\n${quranData.summaryText}\n\nSTRICT QURAN & TAFSEER RULES:\n1. You MUST answer ONLY using the exact QURAN & TAFSEER IN-APP SOURCES above fetched by the app. NEVER recall or invent verses, translations, or tafseer from outside memory.\n2. If the user requested an Ayah or Surah, present it clearly (Arabic Uthmani text, translation, and Tafseer when relevant) directly from the in-app sources above.\n3. ALWAYS end your response with a **Sources** section listing the API provider name and clickable link: [${quranData.providerName}](${quranData.providerUrl})${quranData.usedIbnKathir ? ` and [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : ''}.`
+  ? `\nQURAN & TAFSEER IN-APP SOURCES (STRICT GROUNDING REQUIRED):\n${quranData.summaryText}\n\nSTRICT QURAN & TAFSEER RULES:\n1. You MUST answer ONLY using the exact QURAN & TAFSEER IN-APP SOURCES above fetched by the app. NEVER recall or invent verses, translations, or tafseer from outside memory.\n2. If the user requested an Ayah or Surah, present it clearly (Arabic Uthmani text, translation, and Tafseer when relevant) directly from the in-app sources above, and include its exact \`[AYAH_AUDIO:surah:ayah|url|surah:ayah]\` tag right next to each Ayah so the user can listen and download it.\n3. ALWAYS end your response with a **Sources** section listing the API provider name and clickable link: [${quranData.providerName}](${quranData.providerUrl})${quranData.usedIbnKathir ? ` and [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : ''}.`
   : `\nQURAN & TAFSEER IN-APP SOURCES: NO MATCHING VERSES FOUND (${quranData.error || 'Query returned no results from AlQuran Cloud API'}).\nSTRICT QURAN RULE: Because you MUST ONLY answer Quran questions from the app's Quran & Tafseer API sources, do NOT quote or recite any Quran verse or tafseer from memory. Inform the user that no match was found in [${quranData.providerName}](${quranData.providerUrl}) and ask them to provide a specific Surah name/number or Surah:Ayah reference (e.g., 2:255 or Al-Fatiha).`) : ''}
 ${currentModeHint ? `\n${currentModeHint}` : ''}
 ${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
@@ -3845,9 +4120,15 @@ ${recentConversation}`;
 
       const rawText = extractPuterResponseText(response);
       const normalized = normalizeNix5Reply(rawText, lastUserText);
-      if (quranData?.isQuranQuery && normalized?.reply && !/alquran\.cloud/i.test(normalized.reply) && !/```(?:javascript|html)/i.test(normalized.reply)) {
-        const extraTafsir = quranData.usedIbnKathir ? ` | [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : '';
-        normalized.reply += `\n\n**Sources:** [${quranData.providerName}](${quranData.providerUrl})${extraTafsir}`;
+      if (quranData?.isQuranQuery && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
+        if (quranData.ayahAudios?.length && !/\[AYAH_AUDIO:/i.test(normalized.reply)) {
+          const audioTags = quranData.ayahAudios.slice(0, 12).map((a) => `[AYAH_AUDIO:${a.ref}|${a.audioUrl}|${a.label}]`).join(' ');
+          normalized.reply += `\n\n**Listen & Download Recitation (Mishary Alafasy):**\n${audioTags}`;
+        }
+        if (!/alquran\.cloud/i.test(normalized.reply)) {
+          const extraTafsir = quranData.usedIbnKathir ? ` | [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : '';
+          normalized.reply += `\n\n**Sources:** [${quranData.providerName}](${quranData.providerUrl})${extraTafsir}`;
+        }
       }
       if (weatherData?.isWeatherQuery && weatherData.hasData && normalized?.reply && !/open-meteo\.com/i.test(normalized.reply) && !/```(?:javascript|html)/i.test(normalized.reply)) {
         normalized.reply += `\n\n**Source:** [${weatherData.providerName}](${weatherData.providerUrl})`;
