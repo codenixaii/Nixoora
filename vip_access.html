@@ -2636,6 +2636,7 @@ requestAnimationFrame(loop);
         return `@@CODEBLOCK_${idx}@@`;
       });
 
+      html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="text-purple-600 dark:text-[#00f5d4] underline hover:opacity-80 font-medium">$1</a>');
       html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
       html = html.replace(/\n/g, '<br>');
@@ -3413,6 +3414,317 @@ requestAnimationFrame(loop);
       }
     }
 
+    const WEATHER_WMO_CODES = {
+      0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+      45: 'Fog', 48: 'Depositing rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle', 55: 'Dense drizzle',
+      61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain', 71: 'Slight snow', 73: 'Moderate snow', 75: 'Heavy snow',
+      80: 'Slight rain showers', 81: 'Moderate rain showers', 82: 'Violent rain showers',
+      95: 'Thunderstorm', 96: 'Thunderstorm with slight hail', 99: 'Thunderstorm with heavy hail'
+    };
+
+    function extractWeatherLocation(promptText, msgs = []) {
+      const candidates = [promptText, ...(msgs.slice(-4, -1).reverse().map((m) => m.role === 'user' ? m.content : '').filter(Boolean))];
+      for (const text of candidates) {
+        if (!text) continue;
+        const prepMatch = text.match(/(?:weather|forecast|temperature|temp|climate|طقس|الطقس|درجة\s*الحرارة|الحرارة|الجو)\s+(?:in|for|at|of|في|بمدينة|بـ)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s,.-]{1,40})/i);
+        if (prepMatch && prepMatch[1]) {
+          const loc = prepMatch[1].replace(/\b(today|tomorrow|now|this week|please|اليوم|غدا|الآن)\b/gi, '').trim().replace(/[?.!]+$/, '');
+          if (loc.length >= 2) return loc;
+        }
+        const inMatch = text.match(/\b(?:in|for|at|في)\s+([A-Za-z\u0600-\u06FF][A-Za-z\u0600-\u06FF\s,-]{1,35})/i);
+        if (inMatch && inMatch[1]) {
+          const loc = inMatch[1].replace(/\b(today|tomorrow|now|weather|forecast|اليوم|غدا|الطقس)\b/gi, '').trim().replace(/[?.!]+$/, '');
+          if (loc.length >= 2) return loc;
+        }
+      }
+      return '';
+    }
+
+    async function fetchWeatherForPrompt(promptText, msgs = []) {
+      const isWeatherQuery = /\b(weather|forecast|temperature|rain|humidity|wind|climate|sunny|cloudy|storm|snow)\b/i.test(promptText)
+        || /(?:الطقس|طقس|درجة\s*الحرارة|الحرارة|الجو|مطر|أمطار|رياح|رطوبة|توقعات\s*الطقس|حالة\s*الطقس)/i.test(promptText);
+      if (!isWeatherQuery) return { isWeatherQuery: false };
+
+      try {
+        let lat = null, lon = null, label = '';
+        const locQuery = extractWeatherLocation(promptText, msgs);
+        if (locQuery) {
+          const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(locQuery)}&count=1&language=en&format=json`;
+          const geoData = await withTimeout(fetch(geoUrl).then((r) => r.json()), 4500, 'Weather geocoding timeout');
+          const place = geoData?.results?.[0];
+          if (place) {
+            lat = place.latitude;
+            lon = place.longitude;
+            label = [place.name, place.admin1, place.country].filter(Boolean).join(', ');
+          }
+        }
+        if ((lat === null || lon === null) && navigator.geolocation) {
+          try {
+            const pos = await withTimeout(new Promise((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2500, maximumAge: 300000 });
+            }), 2800, 'Geolocation timeout');
+            lat = pos.coords.latitude;
+            lon = pos.coords.longitude;
+            label = label || 'Your Current Location';
+          } catch (geoErr) {}
+        }
+        if (lat === null || lon === null) {
+          return {
+            isWeatherQuery: true,
+            hasData: false,
+            providerName: 'Open-Meteo',
+            providerUrl: 'https://open-meteo.com/',
+            error: locQuery ? `Location "${locQuery}" was not found.` : 'No city or location was provided.'
+          };
+        }
+
+        const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
+        const wData = await withTimeout(fetch(forecastUrl).then((r) => r.json()), 5000, 'Weather API timeout');
+        const cur = wData?.current || {};
+        const daily = wData?.daily || {};
+        const cond = WEATHER_WMO_CODES[cur.weather_code] || `Code ${cur.weather_code ?? '-'}`;
+        const days = (daily.time || []).map((d, i) => ({
+          date: d,
+          condition: WEATHER_WMO_CODES[daily.weather_code?.[i]] || 'Clear/Variable',
+          maxTemp: daily.temperature_2m_max?.[i],
+          minTemp: daily.temperature_2m_min?.[i],
+          precipProb: daily.precipitation_probability_max?.[i]
+        }));
+
+        const summaryText = [
+          `Location: ${label} (${lat.toFixed(2)}, ${lon.toFixed(2)}, Timezone: ${wData.timezone || 'auto'})`,
+          `Current: ${cur.temperature_2m}°C (Feels like ${cur.apparent_temperature}°C), ${cond}, Humidity: ${cur.relative_humidity_2m}%, Wind: ${cur.wind_speed_10m} km/h, Precipitation: ${cur.precipitation} mm`,
+          `5-Day Forecast: ${days.map((d) => `${d.date}: ${d.condition}, ${d.minTemp}°C–${d.maxTemp}°C (Rain prob: ${d.precipProb ?? 0}%)`).join(' | ')}`,
+          `API Provider: Open-Meteo (https://open-meteo.com/)`
+        ].join('\n');
+
+        return {
+          isWeatherQuery: true,
+          hasData: true,
+          providerName: 'Open-Meteo',
+          providerUrl: 'https://open-meteo.com/',
+          summaryText
+        };
+      } catch (err) {
+        return {
+          isWeatherQuery: true,
+          hasData: false,
+          providerName: 'Open-Meteo',
+          providerUrl: 'https://open-meteo.com/',
+          error: err.message || 'Weather API request failed'
+        };
+      }
+    }
+
+    let _cachedQuranSurahs = null;
+    function normalizeArabicForMatch(str) {
+      return String(str || '')
+        .replace(/[\u064B-\u065F\u0670]/g, '')
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/^(سورة|سوره)\s+/i, '')
+        .replace(/^ال/, '')
+        .trim();
+    }
+
+    async function getQuranSurahDirectory() {
+      if (_cachedQuranSurahs) return _cachedQuranSurahs;
+      const res = await withTimeout(fetch('https://api.alquran.cloud/v1/surah').then((r) => r.json()), 5000, 'Quran directory timeout');
+      if (res?.code === 200 && Array.isArray(res.data)) {
+        _cachedQuranSurahs = res.data;
+      }
+      return _cachedQuranSurahs || [];
+    }
+
+    async function fetchIbnKathirTafsir(surahNum, ayahNum, preferArabic) {
+      const edition = preferArabic ? 'ar-tafsir-ibn-kathir' : 'en-tafisr-ibn-kathir';
+      try {
+        const url = `https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/${edition}/${surahNum}/${ayahNum}.json`;
+        const data = await withTimeout(fetch(url).then((r) => r.ok ? r.json() : null), 3500, 'Tafsir API timeout');
+        return data?.text ? String(data.text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1200) : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function fetchQuranAndTafseerForPrompt(promptText) {
+      const quranRegex = /\b(quran|qur['’]?an|ayah|ayat|aya|surah|sura|tafseer|tafsir|verse|verses|ayat\s+al[\s-]?kursi|al[\s-]?fatiha|al[\s-]?baqarah|al[\s-]?ikhlas|al[\s-]?kahf|al[\s-]?mulk|yasin|ya[\s-]?sin|ar[\s-]?rahman)\b|(?:قرآن|القرآن|القران|قران|آية|اية|آيات|ايات|سورة|سوره|تفسير|المصحف|آية\s*الكرسي|اية\s*الكرسي|الفاتحة|الفاتحه|البقرة|البقره|الإخلاص|الاخلاص|الكهف|الملك|يس|الرحمن|الناس|الفلق|الميسر|ابن\s*كثير)/i;
+      const refMatch = promptText.match(/\b(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\b/);
+      const isQuranQuery = quranRegex.test(promptText) || Boolean(refMatch && /\b(surah|ayah|verse|quran|tafseer|tafsir|read|recite|explain|تفسير|آية|سورة)\b/i.test(promptText));
+      if (!isQuranQuery) return { isQuranQuery: false };
+
+      const hasArabic = /[\u0600-\u06FF]/.test(promptText);
+      const wantsTafsir = /\b(tafseer|tafsir|meaning|explain|explanation|commentary)\b|(?:تفسير|معنى|شرح|تأويل|ابن\s*كثير|الميسر)/i.test(promptText);
+      let usedIbnKathir = false;
+
+      try {
+        const surahs = await getQuranSurahDirectory();
+        let targetSurah = null;
+        let ayahStart = null;
+        let ayahEnd = null;
+
+        // Famous Ayah aliases
+        if (/ayat\s+al[\s-]?kursi|(?:آية|اية)\s*الكرسي/i.test(promptText)) {
+          targetSurah = 2;
+          ayahStart = 255;
+          ayahEnd = 255;
+        } else if (refMatch) {
+          const sNum = parseInt(refMatch[1], 10);
+          const a1 = parseInt(refMatch[2], 10);
+          const a2 = refMatch[3] ? parseInt(refMatch[3], 10) : a1;
+          if (sNum >= 1 && sNum <= 114 && a1 >= 1) {
+            targetSurah = sNum;
+            ayahStart = a1;
+            ayahEnd = Math.min(a2, a1 + 9);
+          }
+        }
+
+        // Check explicit Surah number
+        if (!targetSurah) {
+          const numSurahMatch = promptText.match(/(?:surah|sura|سورة|سوره)\s*(?:#|no\.?|number)?\s*(\d{1,3})\b/i);
+          if (numSurahMatch) {
+            const n = parseInt(numSurahMatch[1], 10);
+            if (n >= 1 && n <= 114) targetSurah = n;
+          }
+        }
+
+        // Match Surah by Arabic or English name
+        if (!targetSurah && surahs.length > 0) {
+          const normPromptAr = normalizeArabicForMatch(promptText);
+          const normPromptEn = promptText.toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ');
+          for (const s of surahs) {
+            const arName = normalizeArabicForMatch(s.name);
+            const enName = s.englishName.toLowerCase().replace(/[^a-z]/g, '');
+            const enNameNoAl = enName.replace(/^al|^ar|^as|^ash|^at|^az|^ad|^an/, '');
+            if (arName && normPromptAr.includes(arName)) {
+              targetSurah = s.number;
+              break;
+            }
+            const words = normPromptEn.split(' ').map((w) => w.replace(/[^a-z]/g, ''));
+            if (words.some((w) => w.length >= 3 && (w === enName || w === enNameNoAl)) || normPromptEn.includes(s.englishName.toLowerCase())) {
+              targetSurah = s.number;
+              break;
+            }
+          }
+        }
+
+        // Check if user specified an Ayah number alongside a Surah name
+        if (targetSurah && !ayahStart) {
+          const ayahNumMatch = promptText.match(/(?:ayah|ayat|verse|آية|اية)\s*(?:#|no\.?|number)?\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?/i);
+          if (ayahNumMatch) {
+            const a1 = parseInt(ayahNumMatch[1], 10);
+            const a2 = ayahNumMatch[2] ? parseInt(ayahNumMatch[2], 10) : a1;
+            if (a1 >= 1) {
+              ayahStart = a1;
+              ayahEnd = Math.min(a2, a1 + 9);
+            }
+          }
+        }
+
+        const blocks = [];
+
+        if (targetSurah && ayahStart) {
+          // Fetch specific Ayah(s) with Uthmani Arabic, English Sahih, and Tafsir Al-Muyassar
+          for (let a = ayahStart; a <= ayahEnd; a++) {
+            const url = `https://api.alquran.cloud/v1/ayah/${targetSurah}:${a}/editions/quran-uthmani,en.sahih,ar.muyassar`;
+            const res = await withTimeout(fetch(url).then((r) => r.json()), 5000, 'Quran Ayah API timeout');
+            if (res?.code === 200 && Array.isArray(res.data) && res.data.length >= 2) {
+              const uthmani = res.data[0];
+              const sahih = res.data[1];
+              const muyassar = res.data[2];
+              let ibnKathir = '';
+              if (wantsTafsir && (ayahEnd - ayahStart) <= 3) {
+                ibnKathir = await fetchIbnKathirTafsir(targetSurah, a, hasArabic);
+                if (ibnKathir) usedIbnKathir = true;
+              }
+              blocks.push([
+                `Reference: ${uthmani.surah?.englishName || 'Surah ' + targetSurah} (${uthmani.surah?.name || ''}) — ${targetSurah}:${a}`,
+                `Arabic (Uthmani): ${uthmani.text}`,
+                `English (Sahih International): ${sahih?.text || ''}`,
+                `Tafsir Al-Muyassar (Arabic): ${muyassar?.text || ''}`,
+                ibnKathir ? `Tafsir Ibn Kathir: ${ibnKathir}` : ''
+              ].filter(Boolean).join('\n'));
+            }
+          }
+        } else if (targetSurah) {
+          // Fetch Full Surah
+          const url = `https://api.alquran.cloud/v1/surah/${targetSurah}/editions/quran-uthmani,en.sahih,ar.muyassar`;
+          const res = await withTimeout(fetch(url).then((r) => r.json()), 6500, 'Quran Surah API timeout');
+          if (res?.code === 200 && Array.isArray(res.data) && res.data.length >= 2) {
+            const uthmaniS = res.data[0];
+            const sahihS = res.data[1];
+            const muyassarS = res.data[2];
+            const totalAyahs = uthmaniS.numberOfAyahs || uthmaniS.ayahs?.length || 0;
+            const limit = Math.min(totalAyahs, 35);
+            blocks.push(`Surah ${uthmaniS.number}: ${uthmaniS.englishName} (${uthmaniS.name}) — ${uthmaniS.englishNameTranslation} | ${totalAyahs} Ayahs | ${uthmaniS.revelationType}`);
+            for (let i = 0; i < limit; i++) {
+              const uA = uthmaniS.ayahs?.[i];
+              const eA = sahihS?.ayahs?.[i];
+              const mA = muyassarS?.ayahs?.[i];
+              if (!uA) continue;
+              blocks.push(`(${uthmaniS.number}:${uA.numberInSurah}) ${uA.text} | EN: ${eA?.text || ''} | Tafsir Al-Muyassar: ${mA?.text || ''}`);
+            }
+            if (totalAyahs > limit) {
+              blocks.push(`[Note: Showing first ${limit} of ${totalAyahs} ayahs from AlQuran Cloud API. User can ask for a specific ayah range like ${targetSurah}:36-50 for the rest.]`);
+            }
+          }
+        } else {
+          // Keyword search across Quran
+          const cleanKeyword = promptText
+            .replace(/\b(what|does|the|quran|say|about|tell|me|find|ayah|ayat|surah|tafseer|tafsir|explain|in|of|for|please|generate|give)\b/gi, ' ')
+            .replace(/(?:ما|ماذا|يقول|القرآن|القران|قرآن|عن|في|آية|آيات|سورة|تفسير|اشرح|اذكر|هات|اعطني)/g, ' ')
+            .replace(/[^\w\s\u0600-\u06FF]/g, ' ')
+            .trim()
+            .split(/\s+/)
+            .slice(0, 3)
+            .join(' ');
+          if (cleanKeyword.length >= 2) {
+            const searchEdition = hasArabic ? 'ar' : 'en.sahih';
+            const searchUrl = `https://api.alquran.cloud/v1/search/${encodeURIComponent(cleanKeyword)}/all/${searchEdition}`;
+            const sRes = await withTimeout(fetch(searchUrl).then((r) => r.json()), 5000, 'Quran Search API timeout');
+            const matches = (sRes?.data?.matches || []).slice(0, 3);
+            for (const m of matches) {
+              const sNum = m.surah?.number;
+              const aNum = m.numberInSurah;
+              if (!sNum || !aNum) continue;
+              const aUrl = `https://api.alquran.cloud/v1/ayah/${sNum}:${aNum}/editions/quran-uthmani,en.sahih,ar.muyassar`;
+              const aRes = await withTimeout(fetch(aUrl).then((r) => r.json()), 4000, 'Quran Match API timeout');
+              if (aRes?.code === 200 && Array.isArray(aRes.data)) {
+                const u = aRes.data[0], e = aRes.data[1], tM = aRes.data[2];
+                blocks.push([
+                  `Reference: ${u.surah?.englishName || 'Surah ' + sNum} (${u.surah?.name || ''}) — ${sNum}:${aNum}`,
+                  `Arabic (Uthmani): ${u.text}`,
+                  `English (Sahih International): ${e?.text || ''}`,
+                  `Tafsir Al-Muyassar: ${tM?.text || ''}`
+                ].join('\n'));
+              }
+            }
+          }
+        }
+
+        return {
+          isQuranQuery: true,
+          hasMatches: blocks.length > 0,
+          usedIbnKathir,
+          providerName: 'AlQuran Cloud API',
+          providerUrl: 'https://alquran.cloud/api',
+          tafsirProviderName: 'Quran Tafsir API (Ibn Kathir)',
+          tafsirProviderUrl: 'https://github.com/spa5k/tafsir_api',
+          summaryText: blocks.join('\n\n')
+        };
+      } catch (err) {
+        return {
+          isQuranQuery: true,
+          hasMatches: false,
+          usedIbnKathir: false,
+          providerName: 'AlQuran Cloud API',
+          providerUrl: 'https://alquran.cloud/api',
+          error: err.message || 'Quran API request failed'
+        };
+      }
+    }
+
     async function generateWithNix5Puter(msgs, attachments = [], repairError = null) {
       if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
         return await callNix5Backend(msgs, attachments);
@@ -3437,7 +3749,11 @@ requestAnimationFrame(loop);
       attachments.filter((a) => a.type !== 'image').forEach((a) => {
         assetLines.push(`Uploaded File (${a.name}): ${(a.textContent || '').slice(0, 1500)}`);
       });
-      const wikiImgs = await fetchWikipediaImagesForPrompt(lastUserText);
+      const [wikiImgs, weatherData, quranData] = await Promise.all([
+        fetchWikipediaImagesForPrompt(lastUserText),
+        fetchWeatherForPrompt(lastUserText, msgs),
+        fetchQuranAndTafseerForPrompt(lastUserText)
+      ]);
       wikiImgs.forEach((w) => {
         assetLines.push(`Wikipedia Real-World Photo ("${w.title}", ${w.width}x${w.height}): Preloaded at \`assets["${w.key}"]\`. Check \`if (assets["${w.key}"] && assets["${w.key}"].complete && assets["${w.key}"].naturalWidth > 0)\` before \`ctx.drawImage(assets["${w.key}"], ...)\` and apply Ken Burns zoom/pan, color grading, and foreground/atmospheric overlays!`);
       });
@@ -3501,6 +3817,12 @@ CHOOSE THE RIGHT OUTPUT MODE:
 ${repairError ? `\n⚠️ PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
 ${memories ? `\nUSER MEMORIES: ${memories}` : ''}
 ${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
+${weatherData?.isWeatherQuery ? (weatherData.hasData
+  ? `\nLIVE WEATHER API DATA (from ${weatherData.providerName} — ${weatherData.providerUrl}):\n${weatherData.summaryText}\nINSTRUCTION: Answer using this exact live weather data and cite the source [${weatherData.providerName}](${weatherData.providerUrl}).`
+  : `\nWEATHER TOOL NOTE: ${weatherData.error || 'Could not resolve location.'} Ask the user to specify a city/location name so you can fetch live weather from ${weatherData.providerName}.`) : ''}
+${quranData?.isQuranQuery ? (quranData.hasMatches
+  ? `\nQURAN & TAFSEER IN-APP SOURCES (STRICT GROUNDING REQUIRED):\n${quranData.summaryText}\n\nSTRICT QURAN & TAFSEER RULES:\n1. You MUST answer ONLY using the exact QURAN & TAFSEER IN-APP SOURCES above fetched by the app. NEVER recall or invent verses, translations, or tafseer from outside memory.\n2. If the user requested an Ayah or Surah, present it clearly (Arabic Uthmani text, translation, and Tafseer when relevant) directly from the in-app sources above.\n3. ALWAYS end your response with a **Sources** section listing the API provider name and clickable link: [${quranData.providerName}](${quranData.providerUrl})${quranData.usedIbnKathir ? ` and [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : ''}.`
+  : `\nQURAN & TAFSEER IN-APP SOURCES: NO MATCHING VERSES FOUND (${quranData.error || 'Query returned no results from AlQuran Cloud API'}).\nSTRICT QURAN RULE: Because you MUST ONLY answer Quran questions from the app's Quran & Tafseer API sources, do NOT quote or recite any Quran verse or tafseer from memory. Inform the user that no match was found in [${quranData.providerName}](${quranData.providerUrl}) and ask them to provide a specific Surah name/number or Surah:Ayah reference (e.g., 2:255 or Al-Fatiha).`) : ''}
 ${currentModeHint ? `\n${currentModeHint}` : ''}
 ${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
 
@@ -3522,7 +3844,15 @@ ${recentConversation}`;
       }
 
       const rawText = extractPuterResponseText(response);
-      return normalizeNix5Reply(rawText, lastUserText);
+      const normalized = normalizeNix5Reply(rawText, lastUserText);
+      if (quranData?.isQuranQuery && normalized?.reply && !/alquran\.cloud/i.test(normalized.reply) && !/```(?:javascript|html)/i.test(normalized.reply)) {
+        const extraTafsir = quranData.usedIbnKathir ? ` | [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : '';
+        normalized.reply += `\n\n**Sources:** [${quranData.providerName}](${quranData.providerUrl})${extraTafsir}`;
+      }
+      if (weatherData?.isWeatherQuery && weatherData.hasData && normalized?.reply && !/open-meteo\.com/i.test(normalized.reply) && !/```(?:javascript|html)/i.test(normalized.reply)) {
+        normalized.reply += `\n\n**Source:** [${weatherData.providerName}](${weatherData.providerUrl})`;
+      }
+      return normalized;
     }
 
     async function callNix5Backend(msgs, attachments = []) {
