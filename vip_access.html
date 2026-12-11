@@ -1108,6 +1108,120 @@
         }
         c.restore();
       };
+      const drawHuman = (c, x, y, scale = 1, pose = {}, style = {}) => {
+        const s = scale;
+        const facing = pose.facing === -1 ? -1 : 1;
+        const lean = pose.lean || 0;
+        const wp = pose.walkPhase || 0;
+        const crouch = pose.crouch || 0;
+        const skin = style.skin || '#e8b896';
+        const skinDark = style.skinDark || '#c48d6a';
+        const shirt = style.shirt || '#2563eb';
+        const shirtDark = style.shirtDark || '#1e3a8a';
+        const pants = style.pants || '#1e293b';
+        const hair = style.hair || '#1f1612';
+        const shoes = style.shoes || '#0f172a';
+
+        const drawLimb = (x1, y1, x2, y2, w1, w2, col) => {
+          const dx = x2 - x1, dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len, ny = dx / len;
+          c.fillStyle = col;
+          c.beginPath();
+          c.moveTo(x1 + nx * w1 * 0.5, y1 + ny * w1 * 0.5);
+          c.lineTo(x2 + nx * w2 * 0.5, y2 + ny * w2 * 0.5);
+          c.arc(x2, y2, w2 * 0.5, Math.atan2(ny, nx), Math.atan2(-ny, -nx));
+          c.lineTo(x1 - nx * w1 * 0.5, y1 - ny * w1 * 0.5);
+          c.arc(x1, y1, w1 * 0.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx));
+          c.closePath();
+          c.fill();
+        };
+
+        c.save();
+        c.translate(x, y);
+        c.scale(facing * s, s);
+
+        // Ground contact shadow
+        c.fillStyle = 'rgba(0,0,0,0.32)';
+        c.beginPath();
+        c.ellipse(0, 96, 34, 8, 0, 0, TAU);
+        c.fill();
+
+        const hipY = 12 + crouch * 14;
+        const torsoH = 54;
+        const shX = Math.sin(lean) * torsoH;
+        const shY = hipY - Math.cos(lean) * torsoH;
+
+        const legSwingL = pose.legL !== undefined ? pose.legL : Math.sin(wp) * 0.55;
+        const legSwingR = pose.legR !== undefined ? pose.legR : Math.sin(wp + PI) * 0.55;
+        const armSwingL = pose.armL !== undefined ? pose.armL : Math.sin(wp + PI) * 0.5;
+        const armSwingR = pose.armR !== undefined ? pose.armR : Math.sin(wp) * 0.5;
+
+        const drawLeg = (ang, isBack) => {
+          const kneeBend = Math.max(0.08, -Math.cos(ang) * 0.45 + 0.25);
+          const kx = Math.sin(ang) * 42;
+          const ky = hipY + Math.cos(ang) * 42;
+          const fx = kx + Math.sin(ang - kneeBend) * 42;
+          const fy = ky + Math.cos(ang - kneeBend) * 42;
+          drawLimb(0, hipY, kx, ky, 18, 13, isBack ? '#0f172a' : pants);
+          drawLimb(kx, ky, fx, fy, 13, 9, isBack ? '#0f172a' : pants);
+          c.fillStyle = shoes;
+          c.beginPath();
+          c.ellipse(fx + 5, fy + 2, 11, 5, 0, 0, TAU);
+          c.fill();
+        };
+
+        const drawArm = (ang, isBack) => {
+          const elbBend = 0.35 + Math.max(0, Math.sin(ang)) * 0.45;
+          const ex = shX + Math.sin(ang) * 30;
+          const ey = shY + Math.cos(ang) * 30;
+          const hx = ex + Math.sin(ang + elbBend) * 28;
+          const hy = ey + Math.cos(ang + elbBend) * 28;
+          drawLimb(shX, shY + 4, ex, ey, 13, 10, isBack ? shirtDark : shirt);
+          drawLimb(ex, ey, hx, hy, 10, 7, isBack ? skinDark : skin);
+          c.fillStyle = isBack ? skinDark : skin;
+          c.beginPath(); c.arc(hx, hy, 4.5, 0, TAU); c.fill();
+        };
+
+        // Back arm & leg
+        drawLeg(legSwingL, true);
+        drawArm(armSwingL, true);
+
+        // Shaded torso
+        const torsoG = c.createLinearGradient(-16, shY, 18, hipY);
+        torsoG.addColorStop(0, shirt);
+        torsoG.addColorStop(1, shirtDark);
+        drawLimb(shX, shY, 0, hipY, 28, 22, torsoG);
+
+        // Neck & Head
+        const headX = shX + Math.sin(lean) * 14;
+        const headY = shY - 22;
+        drawLimb(shX, shY, headX, headY + 10, 10, 9, skinDark);
+        c.save();
+        c.translate(headX, headY);
+        c.rotate(pose.headTilt || lean * 0.4);
+        const headG = c.createRadialGradient(-3, -4, 2, 0, 0, 18);
+        headG.addColorStop(0, skin);
+        headG.addColorStop(1, skinDark);
+        c.fillStyle = headG;
+        c.beginPath();
+        c.ellipse(0, 0, 14, 17, 0, 0, TAU);
+        c.fill();
+        // Hair cap
+        c.fillStyle = hair;
+        c.beginPath();
+        c.ellipse(-1, -7, 15, 11, -0.15, PI * 0.9, TAU + 0.15);
+        c.fill();
+        // Eye & subtle expression
+        c.fillStyle = '#1e1b18';
+        c.beginPath(); c.arc(6, -1, 1.8, 0, TAU); c.fill();
+        c.restore();
+
+        // Front leg & arm
+        drawLeg(legSwingR, false);
+        drawArm(armSwingR, false);
+        c.restore();
+      };
       const drawHUDChip = (c, x, y, label, value, accent = '#00f5d4') => {
         const s = Math.min(w, h) / 720;
         c.save();
@@ -1277,6 +1391,7 @@
       motionSpeed: 1.0,
       motionSoundEnabled: true,
       motionAudioCues: [],
+      motionVoiceBuffers: [],
       motionLastLoopProgress: 1.0,
       wikiAssets: [],
       motionPointer: { x: 0.5, y: 0.5, nx: 0, ny: 0, down: false },
@@ -1475,6 +1590,63 @@
     let _liveAudioCtx = null;
     let _liveAudioNodes = [];
 
+    function parseVoiceCues(text = '') {
+      const linesMatch = String(text || '').match(/\[VOICE_LINES:(\[[\s\S]*?\])\]/i);
+      if (linesMatch) {
+        try {
+          const arr = JSON.parse(linesMatch[1]);
+          if (Array.isArray(arr) && arr.length) return arr.filter((x) => x && x.text);
+        } catch (e) {}
+      }
+      const singleMatch = String(text || '').match(/\[VOICEOVER:([\s\S]*?)\]/i);
+      if (singleMatch && singleMatch[1].trim()) {
+        return [{ t: 0.25, text: singleMatch[1].trim() }];
+      }
+      return [];
+    }
+
+    async function synthesizeVoiceoversForVideo(voiceCues = []) {
+      state.motionVoiceBuffers = [];
+      if (!voiceCues || !voiceCues.length) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!_liveAudioCtx) _liveAudioCtx = new Ctx();
+
+      for (let i = 0; i < voiceCues.length && i < 4; i++) {
+        const cue = voiceCues[i];
+        const cleanText = String(cue.text || '').trim();
+        if (!cleanText) continue;
+        try {
+          let audioUrl = '';
+          if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
+            const audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
+            audioUrl = audioEl?.src || '';
+          }
+          if (!audioUrl) {
+            const res = await fetch('/api/nixoora', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'tts', text: cleanText })
+            });
+            if (res.ok) {
+              const d = await res.json();
+              audioUrl = d.audioUrl || '';
+            }
+          }
+          if (!audioUrl) continue;
+          const arrBuf = await fetch(audioUrl).then((r) => r.arrayBuffer());
+          const decoded = await _liveAudioCtx.decodeAudioData(arrBuf);
+          state.motionVoiceBuffers.push({ t: Number(cue.t || 0.2), buffer: decoded });
+        } catch (e) {
+          console.warn('Video voiceover TTS skipped:', e.message);
+        }
+      }
+      if (state.motionVoiceBuffers.length > 0 && state.motionPlaying && state.motionSoundEnabled) {
+        playLiveAudioLoop();
+        showToast('AI voiceover synced to video!');
+      }
+    }
+
     function parseAudioCues(text = '') {
       const m = String(text || '').match(/\[AUDIO_CUES:(\[[\s\S]*?\])\]/i);
       if (m) {
@@ -1555,19 +1727,38 @@
         } else if (type === 'beat') {
           const bpm = Math.min(180, Math.max(70, Number(cue.bpm || 120))) * (speed || 1.0);
           const stepSec = 60 / bpm;
+          const hasVoice = state.motionVoiceBuffers && state.motionVoiceBuffers.length > 0;
+          const duck = hasVoice ? 0.55 : 1.0;
+          let stepIdx = 0;
           for (let bt = 0; bt < effectiveDur - 0.1; bt += stepSec) {
             const tHit = now + bt;
             const osc = reg(audioCtx.createOscillator());
             osc.type = 'sine';
-            osc.frequency.setValueAtTime(115, tHit);
-            osc.frequency.exponentialRampToValueAtTime(42, tHit + 0.14);
+            osc.frequency.setValueAtTime(125, tHit);
+            osc.frequency.exponentialRampToValueAtTime(40, tHit + 0.15);
             const g = audioCtx.createGain();
-            g.gain.setValueAtTime(gVal * 0.55, tHit);
-            g.gain.exponentialRampToValueAtTime(0.001, tHit + 0.16);
+            g.gain.setValueAtTime(gVal * 0.55 * duck, tHit);
+            g.gain.exponentialRampToValueAtTime(0.001, tHit + 0.17);
             osc.connect(g); g.connect(destNode);
-            osc.start(tHit); osc.stop(tHit + 0.18);
+            osc.start(tHit); osc.stop(tHit + 0.19);
+            // Crisp off-beat hi-hat
+            const hatAt = tHit + stepSec * 0.5;
+            if (hatAt < now + effectiveDur - 0.05) {
+              const hatSrc = reg(audioCtx.createBufferSource());
+              hatSrc.buffer = makeNoiseBuffer(0.05);
+              const hp = audioCtx.createBiquadFilter();
+              hp.type = 'highpass'; hp.frequency.value = 6500;
+              const hg = audioCtx.createGain();
+              hg.gain.setValueAtTime(gVal * 0.18 * duck, hatAt);
+              hg.gain.exponentialRampToValueAtTime(0.001, hatAt + 0.045);
+              hatSrc.connect(hp); hp.connect(hg); hg.connect(destNode);
+              hatSrc.start(hatAt); hatSrc.stop(hatAt + 0.05);
+            }
+            stepIdx++;
           }
         } else if (type === 'ambient' || type === 'wind' || type === 'rain') {
+          const hasVoice = state.motionVoiceBuffers && state.motionVoiceBuffers.length > 0;
+          const duck = hasVoice ? 0.55 : 1.0;
           const src = reg(audioCtx.createBufferSource());
           src.buffer = makeNoiseBuffer(Math.min(effectiveDur, 8.0));
           src.loop = true;
@@ -1576,13 +1767,42 @@
           filter.frequency.value = cue.mood === 'space' ? 280 : (cue.mood === 'urban' ? 900 : 520);
           const g = audioCtx.createGain();
           g.gain.setValueAtTime(0.001, now);
-          g.gain.linearRampToValueAtTime(gVal * 0.45, now + 0.35);
-          g.gain.setValueAtTime(gVal * 0.45, Math.max(now + 0.4, now + effectiveDur - 0.3));
+          g.gain.linearRampToValueAtTime(gVal * 0.35 * duck, now + 0.35);
+          g.gain.setValueAtTime(gVal * 0.35 * duck, Math.max(now + 0.4, now + effectiveDur - 0.3));
           g.gain.linearRampToValueAtTime(0.001, now + effectiveDur);
           src.connect(filter); filter.connect(g); g.connect(destNode);
           src.start(now); src.stop(now + effectiveDur + 0.05);
+          // Warm harmonic pad chord
+          [220, 277.18, 329.63].forEach((freq) => {
+            const pOsc = reg(audioCtx.createOscillator());
+            pOsc.type = 'sine';
+            pOsc.frequency.value = freq;
+            const pg = audioCtx.createGain();
+            pg.gain.setValueAtTime(0.001, now);
+            pg.gain.linearRampToValueAtTime(gVal * 0.08 * duck, now + 0.6);
+            pg.gain.linearRampToValueAtTime(0.001, now + effectiveDur);
+            pOsc.connect(pg); pg.connect(destNode);
+            pOsc.start(now); pOsc.stop(now + effectiveDur + 0.05);
+          });
         }
       });
+
+      // Mix AI-generated voiceover buffers directly into live & exported audio
+      if (state.motionVoiceBuffers && state.motionVoiceBuffers.length > 0) {
+        state.motionVoiceBuffers.forEach((vb) => {
+          if (!vb || !vb.buffer) return;
+          const vSrc = reg(audioCtx.createBufferSource());
+          vSrc.buffer = vb.buffer;
+          vSrc.playbackRate.value = speed || 1.0;
+          const vg = audioCtx.createGain();
+          vg.gain.value = 1.0;
+          vSrc.connect(vg); vg.connect(destNode);
+          const vStart = now + (Number(vb.t || 0) / (speed || 1.0));
+          if (vStart < now + effectiveDur) {
+            vSrc.start(vStart);
+          }
+        });
+      }
     }
 
     function playLiveAudioLoop() {
@@ -2253,7 +2473,7 @@ requestAnimationFrame(loop);
           thinkBlocks.push(inner.trim());
           return `@@THINK_${idx}@@\n`;
         })
-        .replace(/\[(?:EXPORT_FORMAT:(?:png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)|VIDEO_DURATION:\d+(?:\.\d+)?|AUDIO_CUES:\[[\s\S]*?\])\]/gi, '')
+        .replace(/\[(?:EXPORT_FORMAT:(?:png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)|VIDEO_DURATION:\d+(?:\.\d+)?|AUDIO_CUES:\[[\s\S]*?\]|VOICEOVER:[\s\S]*?|VOICE_LINES:\[[\s\S]*?\])\]/gi, '')
         .replace(/\[SMART_UI\]([\s\S]*?)\[\/SMART_UI\]/gi, (_, inner) => {
           const idx = smartBlocks.length;
           smartBlocks.push(sanitizeSmartHtml(inner.trim()));
@@ -3147,13 +3367,15 @@ CHOOSE THE RIGHT OUTPUT MODE:
      - **VIDEO FORMAT STRICTNESS**: NEVER output \`\`\`html\`\`\`, \`<html>\`, \`<canvas>\`, or \`<script>\` tags for a video! Videos MUST ALWAYS be a \`\`\`javascript\`\`\` block containing ONLY the \`renderFrame\` body with \`[EXPORT_FORMAT:mp4]\`.
    - **STRICT PHYSICS & DIRECTIONAL CONSISTENCY**: Apply real gravity/ballistic arcs, squash-and-stretch on impact, momentum/inertia, and wind/drag. Keep ALL directions physically consistent: if a subject moves left-to-right, wheels/legs/wings animate forward, background parallax scrolls right-to-left, dust/sparks/motion-lines trail BEHIND the subject, and cast shadows stay opposite the light source!
    - **MOVEMENT, ACTION & REALITY**: Include articulated multi-joint movements, dynamic camera tracking/panning/dolly zoom, vibrant filmic color grading, atmospheric depth (clouds, water reflections, rain/dust/sparks), and real Wikipedia photography (\`assets["wiki_0"]\`, etc.) blended seamlessly when provided!
-   - **SOUND EFFECTS & AUDIO**: Include \`[AUDIO_CUES:[{"t":0,"type":"whoosh","freq":700,"gain":0.4},{"t":0.2,"type":"impact","gain":0.5},{"t":0,"type":"beat","bpm":124,"gain":0.3},{"t":0,"type":"ambient","mood":"cinematic","gain":0.2}]]\` (supported types: \`whoosh\`, \`impact\`, \`riser\`, \`chime\`, \`beat\`, \`ambient\`) timed to your video's hooks, impacts, and mood!
+   - **SOUND EFFECTS, MUSIC & AI VOICEOVER**:
+     - Include \`[AUDIO_CUES:[{"t":0,"type":"whoosh","freq":700,"gain":0.4},{"t":0.2,"type":"impact","gain":0.5},{"t":0,"type":"beat","bpm":120,"gain":0.3},{"t":0,"type":"ambient","mood":"cinematic","gain":0.2}]]\` (types: \`whoosh\`, \`impact\`, \`riser\`, \`chime\`, \`beat\`, \`ambient\`) timed to your video's cuts and mood.
+     - **VOICEOVER GENERATION**: Whenever the video benefits from narration, storytelling, hook voiceover, or when the user asks for voice/speaking, include \`[VOICEOVER:Short, natural spoken narration matching the video length.]\` (or \`[VOICE_LINES:[{"t":0.2,"text":"Line 1"},{"t":3.5,"text":"Line 2"}]]\`)—Nix 5 will automatically synthesize the AI voice and mix it into the live video and exported MP4!
    - **CONTENT-DRIVEN DURATION**: Set \`[VIDEO_DURATION:<seconds>]\` strictly to what the video content naturally takes (e.g. \`[VIDEO_DURATION:5]\` for a 5-second action, \`[VIDEO_DURATION:12]\` for a 12-second scene, up to \`120\` seconds for multi-chapter stories). Never pad short content!
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
    - \`t\` is normalized progress in \`[0.0, 1.0)\`, \`elapsed\` (also \`sec\`) is real-time seconds \`0..duration\`, and \`duration\` (also \`dur\`) is total video length in seconds.
    - **VIDEO LENGTH & REAL-TIME SPEED RULE**: Choose a fitting duration up to **120 seconds (2 minutes)** via \`[VIDEO_DURATION:<seconds>]\` whenever the story/content warrants a longer video (e.g., 10s–30s for explainers/scenes, 45s–120s for multi-chapter stories or documentaries). **NEVER slow down motion for longer videos**: drive continuous real-time motion (running/walking cycles, particles, waves, rotation, breathing) using \`elapsed\` in real seconds (e.g., \`Math.sin(elapsed * 4.5)\` or \`elapsed * 2.0\`), and use \`t\` or \`seg(elapsed, startSec, endSec)\` for distinct multi-act scene transitions, camera cuts, and evolving environments!
-   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`applyCamera(ctx, w, h, zoom, panX, panY, rot)\`, \`cameraShake(ctx, sec, strength)\`, \`whipTransition(ctx, w, h, prog, dir)\`, \`flashCut(ctx, w, h, prog, color)\`, \`drawViralCaption(ctx, w, h, text, highlightWord, yRatio, popScale)\`, \`drawFilmGrain(ctx, w, h, sec, alpha)\`, \`beatPulse(sec, bpm)\`, \`snapZoom(ctx, w, h, prog, fromZoom, toZoom)\`, \`chromaticFlash(ctx, w, h, prog)\`, \`zoomPunchTransition(ctx, w, h, prog)\`, \`glitchSliceTransition(ctx, w, h, prog)\`, \`irisWipeTransition(ctx, w, h, prog, color)\`, \`drawColorGrade(ctx, w, h, preset)\`, \`drawSlideWipe(ctx, w, h, prog, dir, accent)\`, \`drawParticleStream(ctx, w, h, sec, count, color, vx, vy)\`, \`drawHUDChip(ctx, x, y, label, value, accent)\`, \`ptr\` (interactive cursor/touch (x, y, nx, ny, down)), \`ctx.roundRect\`.
+   - Built-in helpers ALREADY in scope: \`TAU\`, \`PI\`, \`clamp(v, min, max)\`, \`clamp01(x)\`, \`lerp(a, b, t)\`, \`seg(t, start, end)\`, \`easeOutCubic(x)\`, \`easeInCubic(x)\`, \`easeInOutCubic(x)\`, \`easeOutBack(x)\`, \`easeOutElastic(x)\`, \`pulseWave(t, freq)\`, \`smoothstep(e0, e1, x)\`, \`seededNoise(i)\`, \`drawGlow(ctx, x, y, r, color, alpha)\`, \`drawGlassCard(ctx, x, y, w, h, r, fillAlpha, borderAlpha)\`, \`drawGrid(ctx, w, h, step, color)\`, \`drawVignette(ctx, w, h, strength)\`, \`drawVolumetricBeam(ctx, x1, y1, x2, y2, w1, w2, color, alpha)\`, \`drawBokehField(ctx, w, h, t, count, color)\`, \`drawShadowedText(ctx, text, x, y, font, fill, align, blur)\`, \`applyCamera(ctx, w, h, zoom, panX, panY, rot)\`, \`cameraShake(ctx, sec, strength)\`, \`whipTransition(ctx, w, h, prog, dir)\`, \`flashCut(ctx, w, h, prog, color)\`, \`drawViralCaption(ctx, w, h, text, highlightWord, yRatio, popScale)\`, \`drawFilmGrain(ctx, w, h, sec, alpha)\`, \`beatPulse(sec, bpm)\`, \`snapZoom(ctx, w, h, prog, fromZoom, toZoom)\`, \`chromaticFlash(ctx, w, h, prog)\`, \`zoomPunchTransition(ctx, w, h, prog)\`, \`glitchSliceTransition(ctx, w, h, prog)\`, \`irisWipeTransition(ctx, w, h, prog, color)\`, \`drawColorGrade(ctx, w, h, preset)\`, \`drawSlideWipe(ctx, w, h, prog, dir, accent)\`, \`drawParticleStream(ctx, w, h, sec, count, color, vx, vy)\`, \`drawHUDChip(ctx, x, y, label, value, accent)\`, \`drawHuman(ctx, x, y, scale, pose, style)\` (articulated realistic human with pose(lean,walkPhase,armL,armR,legL,legR,headTilt,facing,crouch) and style(skin,shirt,pants,hair,shoes)), \`ptr\` (interactive cursor/touch (x, y, nx, ny, down)), \`ctx.roundRect\`.
    - CRITICAL REALISM & ANTI-BLACK-SCREEN RULES:
      1. ALWAYS DRAW A RICH BACKGROUND FIRST: Fill \`ctx.fillRect(0, 0, w, h)\` with a rich multi-stop linear or radial gradient (never leave transparent or solid pitch black).
      2. PHOTOREALISTIC & TACTILE DEPTH: Use multi-stop gradients, realistic soft drop shadows (\`ctx.shadowColor\`, \`ctx.shadowBlur\`, \`ctx.shadowOffsetY\`), 1px translucent specular glass highlights, layered parallax planes (far background, midground, foreground), smooth bezier curves, volumetric rim light & glowing blooms (\`globalCompositeOperation = 'lighter'\` wrapped in \`ctx.save()\`/\`ctx.restore()\`), atmospheric haze/vignette, and crisp \`Inter, sans-serif\` typography.
@@ -3407,8 +3629,13 @@ ${recentConversation}`;
         const lang = match[1] || 'html';
         const fmt = explicitFormat || detectExportFormat(reply, lang);
         state.motionAudioCues = parseAudioCues(cleanReply);
+        const voiceCues = parseVoiceCues(cleanReply);
         openCanvasWithCode(match[2], lang, fmt, { prompt: userPrompt });
-        if (state.canvasMode === 'motion' && state.canvasExportFormat !== 'png') playLiveAudioLoop();
+        if (state.canvasMode === 'motion' && state.canvasExportFormat !== 'png') {
+          playLiveAudioLoop();
+          if (voiceCues.length > 0) synthesizeVoiceoversForVideo(voiceCues);
+          else state.motionVoiceBuffers = [];
+        }
       }
     }
 
