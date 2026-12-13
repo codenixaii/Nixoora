@@ -669,6 +669,13 @@
     <div class="flex-1 flex min-h-0 overflow-hidden">
       <!-- Chat Column -->
       <main class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+        <div id="dropOverlay" class="hidden absolute inset-0 z-40 bg-[#0b0816]/85 backdrop-blur-md border-2 border-dashed border-[#00f5d4] rounded-2xl m-2 flex flex-col items-center justify-center gap-3 pointer-events-none transition-opacity">
+          <div class="w-14 h-14 rounded-2xl bg-[#00f5d4]/15 border border-[#00f5d4]/40 flex items-center justify-center text-[#00f5d4]">
+            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+          </div>
+          <div class="text-sm font-bold text-white">Drop files or images here</div>
+          <div class="text-xs text-slate-300">Images, code, JSON, CSV, Markdown, PDF supported</div>
+        </div>
         <div id="tempChatBanner" class="hidden px-4 py-2 bg-purple-600/15 border-b border-purple-500/30 flex items-center justify-between text-xs">
           <div class="flex items-center gap-2 text-purple-800 dark:text-[#00f5d4] font-medium">
             <i data-lucide="ghost" class="w-3.5 h-3.5"></i>
@@ -6049,14 +6056,15 @@ ${recentConversation}`;
       });
     }
 
-    async function handleFileSelection(e) {
-      const files = Array.from(e.target.files || []);
+    async function processUploadedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
       for (const file of files) {
-        const isImage = file.type.startsWith('image/');
-        const isText = file.type.startsWith('text/') || /\.(md|js|ts|html|css|py|json|csv)$/i.test(file.name);
+        const isImage = (file.type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(file.name);
+        const isText = (file.type || '').startsWith('text/') || /\.(md|txt|js|ts|jsx|tsx|html|css|py|json|csv|xml|yaml|yml)$/i.test(file.name);
         let textContent = isText ? await file.text() : '';
         let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
-        const item = { name: file.name, type: file.type || 'file', textContent, dataUrl };
+        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (file.type || 'file'), textContent, dataUrl };
         state.attachments.push(item);
         if (isImage && dataUrl) {
           const idx = state.uploadedAssets.length;
@@ -6065,16 +6073,63 @@ ${recentConversation}`;
           img.src = dataUrl;
           state.uploadedImagesMap[`asset_${idx}`] = img;
           state.uploadedImagesMap[`{{ASSET_${idx}}}`] = img;
-          state.uploadedImagesMap[file.name] = img;
+          state.uploadedImagesMap[item.name] = img;
         }
       }
       renderComposerMeta();
       const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
       if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode === 'motion');
+      showToast(`Attached ${files.length} file${files.length > 1 ? 's' : ''}`);
+    }
+
+    async function handleFileSelection(e) {
+      await processUploadedFiles(e.target.files);
       e.target.value = '';
     }
     document.getElementById('fileInput').addEventListener('change', handleFileSelection);
     document.getElementById('cameraInput').addEventListener('change', handleFileSelection);
+
+    // Drag & Drop Files/Images anywhere on Workspace
+    (function initDragAndDropUpload() {
+      const dropOverlay = document.getElementById('dropOverlay');
+      let dragDepth = 0;
+      const hasFiles = (ev) => Array.from(ev.dataTransfer?.types || []).includes('Files');
+
+      window.addEventListener('dragenter', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay?.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
+      window.addEventListener('dragover', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      });
+      window.addEventListener('dragleave', (e) => {
+        if (!hasFiles(e)) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dropOverlay?.classList.add('hidden');
+      });
+      window.addEventListener('drop', async (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay?.classList.add('hidden');
+        if (e.dataTransfer?.files?.length) {
+          await processUploadedFiles(e.dataTransfer.files);
+        }
+      });
+
+      document.getElementById('promptInput')?.addEventListener('paste', async (e) => {
+        const items = Array.from(e.clipboardData?.items || []);
+        const files = items.filter((it) => it.kind === 'file').map((it) => it.getAsFile()).filter(Boolean);
+        if (files.length) {
+          await processUploadedFiles(files);
+        }
+      });
+    })();
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
