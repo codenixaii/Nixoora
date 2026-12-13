@@ -475,10 +475,7 @@
             </span>
             <span id="memoryCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">0</span>
           </button>
-          <button id="navSettingsBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
-            <i data-lucide="settings" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-            <span data-i18n="settings">Settings</span>
-          </button>
+
           <button id="installAppBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600/15 to-[#00f5d4]/15 border border-purple-500/30 hover:border-[#00f5d4] text-sm font-medium transition">
             <i data-lucide="download" class="w-4 h-4 text-[#00f5d4]"></i>
             <span>Install App</span>
@@ -489,24 +486,13 @@
 
     <!-- Recent Chats -->
     <div class="px-3 pt-2.5 pb-1.5 space-y-2">
-      <div class="relative flex items-center gap-1.5">
-        <div class="relative flex-1">
-          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-          <input id="chatSearchInput" type="text" placeholder="Search chats or vault password..." class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 text-xs focus:outline-none focus:border-[#00f5d4] transition" />
-        </div>
-        <button id="vaultSettingsBtn" type="button" class="p-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] text-purple-600 dark:text-[#00f5d4] transition shrink-0" title="Hidden Chats Vault Security">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-        </button>
-        <button id="lockHiddenBtn" type="button" class="hidden p-1.5 rounded-xl bg-teal-500/20 border border-[#00f5d4]/50 text-[#00f5d4] hover:bg-teal-500/30 transition shrink-0" title="Lock Hidden Chats">
-          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-        </button>
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 text-xs focus:outline-none focus:border-[#00f5d4] transition" />
       </div>
       <div class="px-1 flex items-center justify-between">
         <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
-        <div class="flex items-center gap-2">
-          <button id="quickFeedbackBtn" type="button" class="text-[10px] text-slate-400 hover:text-[#00f5d4] transition" title="Or shake phone 2x">Feedback</button>
-          <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
-        </div>
+        <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
       </div>
     </div>
     <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
@@ -550,6 +536,9 @@
           <button id="themeToggleBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 transition" title="Toggle Dark/Light Theme">
             <i data-lucide="sun-moon" class="w-4 h-4"></i>
           </button>
+          <button id="profileSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 text-purple-600 dark:text-[#00f5d4] transition" title="Settings">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
           <button id="signOutBtn" type="button" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-500 hover:text-red-400 transition" title="Sign Out">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
@@ -585,9 +574,7 @@
           <i data-lucide="share-2" class="w-3.5 h-3.5 text-purple-600 dark:text-[#00f5d4]"></i>
           <span data-i18n="share">Share</span>
         </button>
-        <button id="openSettingsHeaderBtn" type="button" class="p-2 rounded-xl border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] transition" title="Settings">
-          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-        </button>
+
       </div>
     </header>
 
@@ -606,7 +593,7 @@
               <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
             </div>
             <div id="nix5HeroBadge" class="hidden mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#00f5d4]/15 via-indigo-500/20 to-pink-500/15 border border-[#00f5d4]/40 text-xs font-semibold text-teal-700 dark:text-[#00f5d4]">
-              <span>✨ Nix 5 Creative Studio</span>
+              <span class="inline-flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> Nix 5 Creative Studio</span>
             </div>
             <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
             <p id="heroSubText" data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
@@ -871,7 +858,7 @@
 
   <!-- Settings Modal -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-800/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <i data-lucide="settings" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
@@ -900,6 +887,45 @@
         <button id="linkPuterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition">
           Link Puter
         </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Memories & Data</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportMemoriesBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-[#00f5d4]"></i>
+            <span>Export Memories</span>
+          </button>
+          <button id="importMemoriesBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
+            <span>Import Memories</span>
+          </button>
+          <input id="importMemoriesInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="deleteAllMemoriesBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-500 dark:text-red-400 text-xs font-semibold transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Delete Memories</span>
+          </button>
+          <button id="deleteAllChatsBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 text-red-500 dark:text-red-400 text-xs font-semibold transition">
+            <i data-lucide="message-square-x" class="w-3.5 h-3.5"></i>
+            <span>Delete All Chats</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Privacy & Feedback</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="settingsVaultBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#00f5d4]"></i>
+            <span>Hidden Vault</span>
+          </button>
+          <button id="settingsFeedbackBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
+            <span>Send Feedback</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1851,7 +1877,7 @@
         if (badge) badge.classList.add('hidden');
         return;
       }
-      if (badge) { badge.textContent = '🎙️ Generating Voice...'; badge.classList.remove('hidden'); }
+      if (badge) { badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg> Generating Voice...'; badge.classList.remove('hidden'); }
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx && !_liveAudioCtx) _liveAudioCtx = new Ctx();
 
@@ -1903,7 +1929,7 @@
       const readyCount = state.motionVoiceBuffers.length + _liveVoiceFallbackEls.length;
       if (badge) {
         if (readyCount > 0) {
-          badge.textContent = '🎙️ Voiceover On';
+          badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg> Voiceover On';
           badge.classList.remove('hidden');
         } else {
           badge.classList.add('hidden');
@@ -2746,37 +2772,59 @@ requestAnimationFrame(loop);
       document.getElementById('imgQuotaBar').style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
     }
 
+    let openChatMenuId = null;
+    document.addEventListener('click', () => {
+      if (openChatMenuId !== null) {
+        openChatMenuId = null;
+        document.querySelectorAll('.chat-menu-popover').forEach((el) => el.classList.add('hidden'));
+      }
+    });
+
     function renderChatList() {
       const list = document.getElementById('chatList');
-      const lockBtn = document.getElementById('lockHiddenBtn');
-      if (lockBtn) lockBtn.classList.toggle('hidden', !state.hiddenUnlocked);
-
       const q = (state.chatSearchQuery || '').trim().toLowerCase();
       const visibleChats = state.chats
-        .filter((c) => (c.is_hidden ? state.hiddenUnlocked : true))
-        .filter((c) => !q || (c.title || '').toLowerCase().includes(q) || state.hiddenUnlocked)
+        .filter((c) => (c.is_hidden ? Boolean(state.hiddenUnlocked) : true))
+        .filter((c) => !q || (c.title || '').toLowerCase().includes(q))
         .sort((a, b) => (Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned))));
 
       if (visibleChats.length === 0) {
         list.innerHTML = `<div class="px-3 py-4 text-xs text-slate-400 text-center">${q ? 'No matching chats.' : 'No chats yet. Start one above!'}</div>`;
         return;
       }
+      const pinSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+      const lockSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      const unlockSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+      const dotsSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
+      const trashSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+
       list.innerHTML = visibleChats.map((c) => {
         const active = c.id === state.activeChatId;
         const isChatGen = Boolean(state.generatingChats[c.id]);
+        const menuOpen = openChatMenuId === c.id;
         return `
-          <div data-chat-id="${c.id}" class="chat-item group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
+          <div data-chat-id="${c.id}" class="chat-item group relative flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
             <span class="flex items-center gap-1.5 truncate flex-1">
               ${isChatGen ? '<span class="w-2 h-2 rounded-full bg-[#00f5d4] animate-ping shrink-0" title="Generating..."></span>' : ''}
-              ${c.is_pinned ? '<span class="text-[11px] shrink-0" title="Pinned">📌</span>' : ''}
-              ${c.is_hidden ? '<span class="text-[10px] text-[#00f5d4] shrink-0" title="Hidden Vault">🔒</span>' : ''}
+              ${c.is_pinned ? `<span class="text-purple-500 dark:text-[#00f5d4] shrink-0" title="Pinned">${pinSvg}</span>` : ''}
+              ${c.is_hidden ? `<span class="text-[#00f5d4] shrink-0" title="Locked">${lockSvg}</span>` : ''}
               <span class="truncate">${escapeHtml(c.title || 'New Chat')}</span>
             </span>
-            <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition shrink-0">
-              <button type="button" data-pin-id="${c.id}" class="pin-chat-btn p-1 rounded-md hover:bg-purple-500/20 text-slate-400 hover:text-[#00f5d4]" title="${c.is_pinned ? 'Unpin' : 'Pin chat'}">📌</button>
-              <button type="button" data-hide-id="${c.id}" class="hide-chat-btn p-1 rounded-md hover:bg-purple-500/20 text-slate-400 hover:text-purple-400" title="${c.is_hidden ? 'Unhide chat' : 'Hide chat in Vault'}">${c.is_hidden ? '👁️' : '🔒'}</button>
-              <button type="button" data-del-id="${c.id}" class="del-chat-btn p-1 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400" title="Delete conversation">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <button type="button" data-menu-id="${c.id}" class="chat-menu-btn p-1 rounded-md opacity-70 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-purple-500/20 text-slate-400 hover:text-purple-600 dark:hover:text-[#00f5d4] transition shrink-0" title="Conversation options">
+              ${dotsSvg}
+            </button>
+            <div data-popover-id="${c.id}" class="chat-menu-popover ${menuOpen ? '' : 'hidden'} absolute right-2 top-9 z-40 w-40 rounded-xl bg-white dark:bg-[#151024] border border-purple-200 dark:border-purple-700/70 shadow-xl py-1 text-xs">
+              <button type="button" data-pin-id="${c.id}" class="pin-chat-btn w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-purple-500/15 text-slate-700 dark:text-slate-200">
+                <span class="text-purple-500 dark:text-[#00f5d4]">${pinSvg}</span>
+                <span>${c.is_pinned ? 'Unpin' : 'Pin chat'}</span>
+              </button>
+              <button type="button" data-hide-id="${c.id}" class="hide-chat-btn w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-purple-500/15 text-slate-700 dark:text-slate-200">
+                <span class="text-purple-500 dark:text-[#00f5d4]">${c.is_hidden ? unlockSvg : lockSvg}</span>
+                <span>${c.is_hidden ? 'Unlock (Unhide)' : 'Lock (Hide)'}</span>
+              </button>
+              <button type="button" data-del-id="${c.id}" class="del-chat-btn w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-red-500/15 text-red-500 dark:text-red-400">
+                <span>${trashSvg}</span>
+                <span>Delete</span>
               </button>
             </div>
           </div>
@@ -2786,14 +2834,24 @@ requestAnimationFrame(loop);
       list.querySelectorAll('.chat-item').forEach((el) => {
         el.addEventListener('click', () => selectChat(el.dataset.chatId));
       });
+      list.querySelectorAll('.chat-menu-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.menuId;
+          openChatMenuId = openChatMenuId === id ? null : id;
+          list.querySelectorAll('.chat-menu-popover').forEach((p) => {
+            p.classList.toggle('hidden', p.dataset.popoverId !== openChatMenuId);
+          });
+        });
+      });
       list.querySelectorAll('.pin-chat-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => { e.stopPropagation(); togglePinChat(btn.dataset.pinId); });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenuId = null; togglePinChat(btn.dataset.pinId); });
       });
       list.querySelectorAll('.hide-chat-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => { e.stopPropagation(); toggleHideChat(btn.dataset.hideId); });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenuId = null; toggleHideChat(btn.dataset.hideId); });
       });
       list.querySelectorAll('.del-chat-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => { e.stopPropagation(); deleteChat(btn.dataset.delId); });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenuId = null; deleteChat(btn.dataset.delId); });
       });
     }
 
@@ -2994,7 +3052,7 @@ requestAnimationFrame(loop);
         }
         const durMatch = tText.match(/^(Thought for [^\n]+)/i);
         const durBadge = durMatch ? `<span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-[#00f5d4] font-mono">${escapeHtml(durMatch[1])}</span>` : '';
-        const formattedThink = escapeHtml(tText).replace(/\[STEP:\s*([^\]]+)\]/gi, '<div class="flex items-center gap-1.5 text-purple-700 dark:text-[#00f5d4] font-semibold py-0.5"><span>✓</span><span>$1</span></div>');
+        const formattedThink = escapeHtml(tText).replace(/\[STEP:\s*([^\]]+)\]/gi, '<div class="flex items-center gap-1.5 text-purple-700 dark:text-[#00f5d4] font-semibold py-0.5"><span><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg></span><span>$1</span></div>');
         const thinkHtml = `<details class="my-2 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3.5 py-2.5 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span>🧠</span><span>Agent Thinking</span>${durBadge}</summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-64 overflow-y-auto">${formattedThink}</div></details>`;
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
@@ -3296,7 +3354,7 @@ requestAnimationFrame(loop);
         const ss = String(elapsedSec % 60).padStart(2, '0');
         const stepsHtml = (activeGen.steps || []).map((st, idx, arr) => `
           <div class="flex items-center gap-2 text-[11px] ${idx === arr.length - 1 ? 'text-purple-700 dark:text-[#00f5d4] font-semibold' : 'text-slate-500 dark:text-slate-400'}">
-            <span>${idx === arr.length - 1 ? '⚡' : '✓'}</span>
+            <span>${idx === arr.length - 1 ? '<span class="inline-block w-2 h-2 rounded-full bg-[#00f5d4] animate-pulse"></span>' : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg>'}</span>
             <span>${escapeHtml(st)}</span>
           </div>
         `).join('');
@@ -3517,7 +3575,7 @@ requestAnimationFrame(loop);
       list.innerHTML = state.memories.map((m) => `
         <div class="p-3 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 flex items-start justify-between gap-2 text-xs">
           <span>${escapeHtml(m.summary)}</span>
-          <button type="button" data-mem-id="${m.id}" class="del-mem-btn text-slate-400 hover:text-red-400 shrink-0" title="Delete memory">✕</button>
+          <button type="button" data-mem-id="${m.id}" class="del-mem-btn text-slate-400 hover:text-red-400 shrink-0" title="Delete memory"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
       `).join('');
       list.querySelectorAll('.del-mem-btn').forEach((btn) => {
@@ -3538,9 +3596,9 @@ requestAnimationFrame(loop);
     function renderComposerMeta() {
       const wrap = document.getElementById('composerMetaBar');
       const chips = [];
-      if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
-      else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn">✕</button></span>');
-      else if (state.forcedTool === 'video') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40"><span>Generate Video Active</span><button type="button" id="clearToolBtn">✕</button></span>');
+      if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00f5d4]/15 text-[#00f5d4] border border-[#00f5d4]/40"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
+      else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/40"><span>Image Tool Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
+      else if (state.forcedTool === 'video') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40"><span>Generate Video Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
 
       const promptVal = document.getElementById('promptInput')?.value || '';
       if (hasVideoPromptIntent(promptVal)) {
@@ -3553,9 +3611,9 @@ requestAnimationFrame(loop);
       }
       state.attachments.forEach((a, i) => {
         if (a.dataUrl) {
-          chips.push(`<span class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/45"><img src="${a.dataUrl}" class="w-5 h-5 rounded-full object-cover" /><span class="truncate max-w-[120px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400">✕</button></span>`);
+          chips.push(`<span class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/45"><img src="${a.dataUrl}" class="w-5 h-5 rounded-full object-cover" /><span class="truncate max-w-[120px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>`);
         } else {
-          chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400">✕</button></span>`);
+          chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>`);
         }
       });
       wrap.innerHTML = chips.join('');
@@ -3724,7 +3782,7 @@ requestAnimationFrame(loop);
           const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
           const wantsVideoOutput = forceVideoMode || (hasVideoPromptIntent(rawText) && !/\b(website|webpage|landing page|web app|html file)\b/i.test(rawText));
           if (wantsVideoOutput && (!codeMatch || !['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase()))) {
-            pushThinkingStep(targetChatId, '🎬 Refining output into 60fps MP4 Canvas code...');
+            pushThinkingStep(targetChatId, 'Refining output into 60fps MP4 Canvas code...');
             result = await generateWithNix5Puter(
               chatMsgsSnapshot,
               userMsg.attachments,
@@ -3734,7 +3792,7 @@ requestAnimationFrame(loop);
           } else if (codeMatch && ['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase())) {
             const check = compileMotionScript(codeMatch[2]);
             if (!check.fn) {
-              pushThinkingStep(targetChatId, '🛠️ Auto-fixing Canvas rendering script...');
+              pushThinkingStep(targetChatId, 'Auto-fixing Canvas rendering script...');
               const fixFeedback = check.error || 'Code failed to draw visible graphics on canvas.';
               result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, fixFeedback, targetChatId);
             }
@@ -3772,7 +3830,7 @@ requestAnimationFrame(loop);
           if (!usePuterNow) await incrementUsage('image');
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl, targetChatId);
         } else {
-          pushThinkingStep(targetChatId, '💬 Generating response...');
+          pushThinkingStep(targetChatId, 'Generating response...');
           const result = usePuterNow
             ? await callPuterChat(chatMsgsSnapshot)
             : await callChatBackend(chatMsgsSnapshot, userMsg.attachments);
@@ -3959,7 +4017,7 @@ requestAnimationFrame(loop);
       if (!cleaned || cleaned.length < 2) return [];
       try {
         if (chatId && (state.forcedTool === 'video' || /\b(video|image|photo|picture|mp4|poster)\b/i.test(promptText))) {
-          pushThinkingStep(chatId, `🖼️ Searching Wikipedia media for "${cleaned}"...`);
+          pushThinkingStep(chatId, `Searching Wikipedia media for "${cleaned}"...`);
         }
         const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleaned)}&gsrlimit=4&prop=pageimages&piprop=thumbnail|original&pithumbsize=1080&format=json&origin=*`;
         const data = await withTimeout(fetch(apiUrl).then((r) => r.json()), 4000, 'Wikipedia lookup timed out');
@@ -4025,7 +4083,7 @@ requestAnimationFrame(loop);
         let lat = null, lon = null, label = '';
         const locQuery = extractWeatherLocation(promptText, msgs);
         if (locQuery) {
-          if (chatId) pushThinkingStep(chatId, `📍 Geocoding "${locQuery}" (Open-Meteo Geocoding API)...`);
+          if (chatId) pushThinkingStep(chatId, `Geocoding "${locQuery}" (Open-Meteo Geocoding API)...`);
           const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(locQuery)}&count=1&language=en&format=json`;
           const geoData = await withTimeout(fetch(geoUrl).then((r) => r.json()), 4500, 'Weather geocoding timeout');
           const place = geoData?.results?.[0];
@@ -4037,7 +4095,7 @@ requestAnimationFrame(loop);
           }
         }
         if ((lat === null || lon === null) && navigator.geolocation) {
-          if (chatId) pushThinkingStep(chatId, '📍 Reading device geolocation for local weather...');
+          if (chatId) pushThinkingStep(chatId, 'Reading device geolocation for local weather...');
           try {
             const pos = await withTimeout(new Promise((resolve, reject) => {
               navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2500, maximumAge: 300000 });
@@ -4058,14 +4116,14 @@ requestAnimationFrame(loop);
           };
         }
 
-        if (chatId) pushThinkingStep(chatId, `🌤️ Fetching live weather & 5-day forecast for ${label} (Open-Meteo Forecast API)...`);
+        if (chatId) pushThinkingStep(chatId, `Fetching live weather & 5-day forecast for ${label} (Open-Meteo Forecast API)...`);
         const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
         const wData = await withTimeout(fetch(forecastUrl).then((r) => r.json()), 5000, 'Weather API timeout');
         usedSources.push({ name: 'Open-Meteo Weather Forecast API', url: 'https://open-meteo.com/en/docs' });
 
         let aqiLine = '';
         if (/\b(air\s*quality|aqi|pollution|pm2\.?5|smog)\b|(?:جودة\s*الهواء|تلوث)/i.test(promptText)) {
-          if (chatId) pushThinkingStep(chatId, `🌬️ Fetching live Air Quality Index for ${label} (Open-Meteo Air Quality API)...`);
+          if (chatId) pushThinkingStep(chatId, `Fetching live Air Quality Index for ${label} (Open-Meteo Air Quality API)...`);
           try {
             const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5,us_aqi`;
             const aqData = await withTimeout(fetch(aqUrl).then((r) => r.json()), 4000, 'AQI timeout');
@@ -4152,7 +4210,7 @@ requestAnimationFrame(loop);
       const refMatch = promptText.match(/\b(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\b/);
       const isQuranQuery = quranRegex.test(promptText) || Boolean(refMatch && /\b(surah|ayah|verse|quran|tafseer|tafsir|read|recite|explain|تفسير|آية|سورة)\b/i.test(promptText));
       if (!isQuranQuery) return { isQuranQuery: false };
-      if (chatId) pushThinkingStep(chatId, '📖 Querying Quran, Tafsir & Audio Recitation (AlQuran Cloud API)...');
+      if (chatId) pushThinkingStep(chatId, 'Querying Quran, Tafsir & Audio Recitation (AlQuran Cloud API)...');
 
       const hasArabic = /[\u0600-\u06FF]/.test(promptText);
       const wantsTafsir = /\b(tafseer|tafsir|meaning|explain|explanation|commentary)\b|(?:تفسير|معنى|شرح|تأويل|ابن\s*كثير|الميسر)/i.test(promptText);
@@ -4360,7 +4418,7 @@ requestAnimationFrame(loop);
         if (box) {
           box.innerHTML = g.steps.map((st, idx, arr) => `
             <div class="flex items-center gap-2 text-[11px] ${idx === arr.length - 1 ? 'text-purple-700 dark:text-[#00f5d4] font-semibold' : 'text-slate-500 dark:text-slate-400'}">
-              <span>${idx === arr.length - 1 ? '⚡' : '✓'}</span>
+              <span>${idx === arr.length - 1 ? '<span class="inline-block w-2 h-2 rounded-full bg-[#00f5d4] animate-pulse"></span>' : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg>'}</span>
               <span>${escapeHtml(st)}</span>
             </div>
           `).join('');
@@ -4389,7 +4447,7 @@ requestAnimationFrame(loop);
       const parts = [];
       const sources = [];
       if (isPrayer) {
-        if (chatId) pushThinkingStep(chatId, '🕌 Searching live Islamic Prayer Times & Hijri date (AlAdhan API)...');
+        if (chatId) pushThinkingStep(chatId, 'Searching live Islamic Prayer Times & Hijri date (AlAdhan API)...');
         try {
           const loc = extractWeatherLocation(promptText) || 'Cairo, Egypt';
           const [city, country] = loc.split(',').map((s) => s.trim());
@@ -4404,7 +4462,7 @@ requestAnimationFrame(loop);
         } catch (e) {}
       }
       if (isHadith) {
-        if (chatId) pushThinkingStep(chatId, '📜 Searching authentic Hadith collections (Hadith API)...');
+        if (chatId) pushThinkingStep(chatId, 'Searching authentic Hadith collections (Hadith API)...');
         try {
           const isAr = /[\u0600-\u06FF]/.test(promptText);
           let book = 'eng-bukhari';
@@ -4429,7 +4487,7 @@ requestAnimationFrame(loop);
     async function fetchEcommerceForPrompt(promptText, chatId = null) {
       const isEcom = /\b(buy|shop|shopping|product|products|price|prices|ecommerce|e-commerce|store|laptop|phone|smartphone|watch|shoes|perfume|headphone|headphones|camera|skincare|groceries|furniture|catalog|discount|deals)\b|(?:منتج|منتجات|تسوق|شراء|سعر|أسعار|متجر|هاتف|لابتوب|ساعة|عطر|خصم|عروض)/i.test(promptText);
       if (!isEcom) return { isEcomQuery: false, sources: [] };
-      if (chatId) pushThinkingStep(chatId, '🛒 Searching live e-commerce product catalogs (DummyJSON / FakeStore)...');
+      if (chatId) pushThinkingStep(chatId, 'Searching live e-commerce product catalogs (DummyJSON / FakeStore)...');
 
       const q = promptText
         .replace(/\b(search|find|show|buy|shop|best|cheap|top|products?|prices?|for|in|me|a|an|the|ecommerce|store)\b/gi, ' ')
@@ -4467,7 +4525,7 @@ requestAnimationFrame(loop);
       const isCountry = /\b(country|capital|population|currency\s*of|flag\s*of|egypt|saudi|uae|japan|france|germany|usa|uk)\b|(?:دولة|عاصمة|تعداد|سكان)/i.test(promptText);
 
       if (isNews) {
-        if (chatId) pushThinkingStep(chatId, '📰 Searching for the latest news & live headlines (Hacker News / Spaceflight News)...');
+        if (chatId) pushThinkingStep(chatId, 'Searching for the latest news & live headlines (Hacker News / Spaceflight News)...');
         try {
           const kw = promptText.replace(/\b(latest|news|headlines|about|on|today|search|find|for|the)\b/gi, ' ').replace(/[^\w\s]/g, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
           const hnUrl = `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(kw || 'AI')}&tags=story&hitsPerPage=5`;
@@ -4488,7 +4546,7 @@ requestAnimationFrame(loop);
       }
 
       if (isCryptoOrFx) {
-        if (chatId) pushThinkingStep(chatId, '💱 Fetching live crypto & currency exchange rates (CoinGecko / ExchangeRate-API)...');
+        if (chatId) pushThinkingStep(chatId, 'Fetching live crypto & currency exchange rates (CoinGecko / ExchangeRate-API)...');
         try {
           if (/bitcoin|btc|ethereum|eth|crypto|solana|sol|بيتكوين|عملات\s*رقمية/i.test(promptText)) {
             const cgUrl = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd,egp,eur&include_24hr_change=true';
@@ -4512,7 +4570,7 @@ requestAnimationFrame(loop);
       if (isCountry) {
         const cMatch = promptText.match(/\b(egypt|saudi arabia|uae|united arab emirates|japan|france|germany|usa|united states|uk|united kingdom|turkey|morocco|jordan|kuwait|qatar)\b/i);
         if (cMatch) {
-          if (chatId) pushThinkingStep(chatId, `🌍 Looking up live country facts for ${cMatch[1]} (REST Countries API)...`);
+          if (chatId) pushThinkingStep(chatId, `Looking up live country facts for ${cMatch[1]} (REST Countries API)...`);
           try {
             const rcRes = await withTimeout(fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(cMatch[1])}?fields=name,capital,population,region,currencies,languages`).then((r) => r.json()), 4000, 'REST Countries timeout');
             const c = Array.isArray(rcRes) ? rcRes[0] : null;
@@ -4529,7 +4587,7 @@ requestAnimationFrame(loop);
       if (/\b(book|books|novel|author|isbn|literature|read)\b|(?:كتاب|كتب|رواية|مؤلف)/i.test(promptText)) {
         const bq = promptText.replace(/\b(book|books|about|by|author|find|search|recommend|best|top|for|me)\b/gi, ' ').replace(/[^\w\s]/g, ' ').trim().split(/\s+/).slice(0, 4).join(' ');
         if (bq.length >= 2) {
-          if (chatId) pushThinkingStep(chatId, `📚 Searching books & authors for "${bq}" (Open Library API)...`);
+          if (chatId) pushThinkingStep(chatId, `Searching books & authors for "${bq}" (Open Library API)...`);
           try {
             const olRes = await withTimeout(fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(bq)}&limit=5`).then((r) => r.json()), 4500, 'OpenLibrary timeout');
             if (Array.isArray(olRes?.docs) && olRes.docs.length > 0) {
@@ -4544,7 +4602,7 @@ requestAnimationFrame(loop);
       const dictMatch = promptText.match(/(?:define|definition\s+of|meaning\s+of|synonyms\s+for)\s+([A-Za-z-]{2,30})/i);
       if (dictMatch && !/quran|ayah|surah/i.test(promptText)) {
         const word = dictMatch[1].trim();
-        if (chatId) pushThinkingStep(chatId, `📘 Looking up definition of "${word}" (Free Dictionary API)...`);
+        if (chatId) pushThinkingStep(chatId, `Looking up definition of "${word}" (Free Dictionary API)...`);
         try {
           const dRes = await withTimeout(fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`).then((r) => r.ok ? r.json() : null), 4000, 'Dictionary API timeout');
           const entry = Array.isArray(dRes) ? dRes[0] : null;
@@ -4560,7 +4618,7 @@ requestAnimationFrame(loop);
       if (/\b(github|repo|repository|repositories|open\s*source|library|package|framework)\b/i.test(promptText)) {
         const gq = promptText.replace(/\b(github|repo|repository|repositories|open|source|best|top|find|search|for|me)\b/gi, ' ').replace(/[^\w\s-]/g, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
         if (gq.length >= 2) {
-          if (chatId) pushThinkingStep(chatId, `💻 Searching GitHub repositories for "${gq}" (GitHub REST API)...`);
+          if (chatId) pushThinkingStep(chatId, `Searching GitHub repositories for "${gq}" (GitHub REST API)...`);
           try {
             const ghRes = await withTimeout(fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(gq)}&sort=stars&per_page=5`).then((r) => r.json()), 4500, 'GitHub API timeout');
             if (Array.isArray(ghRes?.items) && ghRes.items.length > 0) {
@@ -4575,7 +4633,7 @@ requestAnimationFrame(loop);
       if (/\b(recipe|recipes|cook|cooking|meal|dish|ingredients)\b|(?:وصفة|وصفات|طبخ|أكلة|مكونات)/i.test(promptText)) {
         const mq = promptText.replace(/\b(recipe|recipes|how|to|cook|make|meal|dish|for|me|a|the)\b/gi, ' ').replace(/[^\w\s]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
         if (mq.length >= 2) {
-          if (chatId) pushThinkingStep(chatId, `🍳 Searching recipes for "${mq}" (TheMealDB API)...`);
+          if (chatId) pushThinkingStep(chatId, `Searching recipes for "${mq}" (TheMealDB API)...`);
           try {
             const mRes = await withTimeout(fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(mq)}`).then((r) => r.json()), 4000, 'TheMealDB timeout');
             if (Array.isArray(mRes?.meals) && mRes.meals.length > 0) {
@@ -4621,7 +4679,7 @@ requestAnimationFrame(loop);
         fetchEcommerceForPrompt(lastUserText, targetChatId),
         fetchPublicLiveApisForPrompt(lastUserText, targetChatId)
       ]);
-      if (targetChatId) pushThinkingStep(targetChatId, '🤖 Generating response with Nix 5 AI model...');
+      if (targetChatId) pushThinkingStep(targetChatId, 'Generating response with Nix 5 AI model...');
       wikiImgs.forEach((w) => {
         assetLines.push(`Wikipedia Real-World Photo ("${w.title}", ${w.width}x${w.height}): Preloaded at \`assets["${w.key}"]\`. Check \`if (assets["${w.key}"] && assets["${w.key}"].complete && assets["${w.key}"].naturalWidth > 0)\` before \`ctx.drawImage(assets["${w.key}"], ...)\` and apply Ken Burns zoom/pan, color grading, and foreground/atmospheric overlays!`);
       });
@@ -4632,18 +4690,25 @@ requestAnimationFrame(loop);
         ? `CURRENT RESULT TYPE: ${state.canvasMode === 'motion' ? (state.canvasExportFormat === 'png' ? 'HD Photo/Image (PNG Canvas 2D)' : 'Motion Video (MP4 60fps Canvas 2D)') : 'HTML Website/Project'} | Format: ${state.canvasExportFormat}`
         : '';
 
-      const systemPrompt = `You are Nix 5, an award-winning Creative Director, Motion Designer, Photo Editor, and Senior Full-Stack Creative Engineer (Apple Keynote, Stripe, Linear, and Claude Artifacts level).
+      const systemPrompt = `You are Nix 5, an intelligent, helpful AI assistant and Creative Studio inside Nixoora.
 ALWAYS begin your response with <think> containing your real reasoning and [STEP: ...] lines describing the exact steps you are taking, closed with </think>.
 If this is the first message of the conversation (only 1 user message in RECENT CONVERSATION), also include [CHAT_TITLE:3-5 word concise title] right after </think>.
-You use the Vidy 60fps procedural HTML5 Canvas 2D engine for videos and HD studio photo/image edits, and self-contained HTML5/CSS/JS for websites and full web projects.
+
+CRITICAL DEFAULT BEHAVIOR:
+- For normal conversation, greetings (e.g. "hello", "hi", "how are you"), weather questions, Quran/Islamic questions, news, math, advice, shopping, or general Q&A, you MUST reply in clean, natural conversational text / Markdown ONLY!
+- NEVER generate HTML websites, <html>, CSS, JS code blocks, or [EXPORT_FORMAT:html] for normal messages, greetings, or information queries!
+- Only output Canvas/HTML/ZIP code when forcedTool is active OR the user EXPLICITLY asks you to build/create/code a website, web app, video, image, or code file.
 
 ${state.forcedTool === 'video'
   ? 'FORCED OUTPUT MODE — VIDEO (MP4): The user toggled "Generate Video". For EVERY prompt in this mode, you MUST output a 60fps procedural HTML5 Canvas 2D motion video with [EXPORT_FORMAT:mp4] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
   : state.forcedTool === 'image'
     ? 'FORCED OUTPUT MODE — HD IMAGE (PNG): The user toggled "Image Tool". Output an HD Canvas 2D image with [EXPORT_FORMAT:png] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
-    : 'GENERAL MODE (AUTO): YOU decide the best export format based on the request—`[EXPORT_FORMAT:mp4]` for videos, `[EXPORT_FORMAT:png]` for images/posters, `[EXPORT_FORMAT:html]` or `[EXPORT_FORMAT:zip]` for websites/apps, or `[EXPORT_FORMAT:code]` for standalone code/scripts.'}
+    : 'GENERAL MODE (AUTO): Default to Mode 0 (plain conversational text/Markdown with NO code block and NO [EXPORT_FORMAT:...]). Only use `[EXPORT_FORMAT:mp4]` if explicitly asked for a video, `[EXPORT_FORMAT:png]` if explicitly asked for an image/poster, `[EXPORT_FORMAT:html]`/`[EXPORT_FORMAT:zip]` if explicitly asked to build a website/web app, or `[EXPORT_FORMAT:code]` if explicitly asked for standalone code.'}
 
 CHOOSE THE RIGHT OUTPUT MODE:
+0. **NORMAL CONVERSATION, QUESTIONS, WEATHER, QURAN & LIVE INFO (DEFAULT)**:
+   - Answer directly in warm, clear Markdown prose with NO code fences, NO HTML, and NO \`[EXPORT_FORMAT:...]\` tag.
+   - Cite any live API sources used at the end when applicable.
 1. **REALISTIC CINEMATIC VIDEO / ACTION SCENE** (export format: \`mp4\`):
    - Direct this like a **real-world film/camera video**—NOT a static motion-graphic UI card (unless the user explicitly asks for UI/charts/typography).
    - **ADAPTIVE DIRECTION — MATCH THE NATURE, CONTENT & TARGET AUDIENCE OF THE VIDEO**:
@@ -4685,7 +4750,7 @@ CHOOSE THE RIGHT OUTPUT MODE:
 4. **EDITING EXISTING VIDEOS, PHOTOS & PROJECTS**:
    - When CURRENT RESULT TO EDIT is provided below, preserve all existing structure, subjects, colors, and animations that the user did NOT ask to change, and apply their requested edits cleanly on top of the current code.
    - If the user asks to change the export format (e.g., "export as png", "make it html", "switch to mp4", "export as zip"), update \`[EXPORT_FORMAT:...]\` accordingly.
-${repairError ? `\n⚠️ PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
+${repairError ? `\n[WARNING] PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
 ${memories ? `\nUSER MEMORIES: ${memories}` : ''}
 ${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
 ${weatherData?.isWeatherQuery ? (weatherData.hasData
@@ -5091,7 +5156,7 @@ ${recentConversation}`;
     if (voiceMuteBtnEl) {
       voiceMuteBtnEl.addEventListener('click', () => {
         state.motionVoiceMuted = !state.motionVoiceMuted;
-        voiceMuteBtnEl.textContent = state.motionVoiceMuted ? '🔇 Voice Muted' : '🎙️ Voice On';
+        voiceMuteBtnEl.innerHTML = state.motionVoiceMuted ? '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/></svg> Voice Muted' : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg> Voice On';
         voiceMuteBtnEl.className = state.motionVoiceMuted
           ? 'px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-[10.5px] font-semibold text-red-200 shrink-0 transition'
           : 'px-2 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-[10.5px] font-semibold text-purple-200 shrink-0 transition';
@@ -5402,9 +5467,97 @@ ${recentConversation}`;
       showToast('Listening for dictation...');
     });
 
-    document.getElementById('navSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
-    document.getElementById('openSettingsHeaderBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.remove('hidden'));
+    document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+    document.getElementById('settingsVaultBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); openVaultSettingsModal(); });
+    document.getElementById('settingsFeedbackBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); openShakeFeedbackModal('shake_2x'); });
+
+    document.getElementById('exportMemoriesBtn')?.addEventListener('click', () => {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        memories: (state.memories || []).map((m) => ({ id: m.id, summary: m.summary, created_at: m.created_at || m.updated_at }))
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nixoora-memories-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${data.memories.length} memories.`);
+    });
+
+    document.getElementById('importMemoriesBtn')?.addEventListener('click', () => {
+      document.getElementById('importMemoriesInput')?.click();
+    });
+
+    document.getElementById('importMemoriesInput')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.memories) ? parsed.memories : []);
+        const summaries = arr.map((x) => (typeof x === 'string' ? x : x?.summary)).filter((s) => typeof s === 'string' && s.trim());
+        if (!summaries.length) { showToast('No valid memories found in JSON.'); e.target.value = ''; return; }
+        const existingSet = new Set((state.memories || []).map((m) => (m.summary || '').trim().toLowerCase()));
+        let added = 0;
+        for (const s of summaries) {
+          const clean = s.trim();
+          if (existingSet.has(clean.toLowerCase())) continue;
+          existingSet.add(clean.toLowerCase());
+          if (!state.previewMode && sb && state.user) {
+            const { data } = await sb.from('nixoora_memories').insert({ user_id: state.user.id, summary: clean }).select().single();
+            if (data) state.memories.unshift(data);
+          } else {
+            state.memories.unshift({ id: 'mem-' + Date.now() + '-' + added, summary: clean, created_at: new Date().toISOString() });
+          }
+          added++;
+        }
+        if (state.previewMode || !sb) localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
+        renderAll();
+        showToast(`Imported ${added} new memor${added === 1 ? 'y' : 'ies'}.`);
+      } catch (err) {
+        showToast('Invalid JSON memory file.');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('deleteAllMemoriesBtn')?.addEventListener('click', async () => {
+      if (!confirm('Delete ALL saved memories? This cannot be undone.')) return;
+      try {
+        if (!state.previewMode && sb && state.user) {
+          await sb.from('nixoora_memories').delete().eq('user_id', state.user.id);
+        }
+        state.memories = [];
+        localStorage.removeItem('nixoora_memories_local');
+        renderAll();
+        showToast('All memories deleted.');
+      } catch (err) {
+        showToast('Failed to delete memories.');
+      }
+    });
+
+    document.getElementById('deleteAllChatsBtn')?.addEventListener('click', async () => {
+      if (!confirm('Delete ALL conversations and messages? This cannot be undone.')) return;
+      try {
+        Object.values(state.chatAbortControllers || {}).forEach((c) => { try { c.abort(); } catch (e) {} });
+        state.chatAbortControllers = {};
+        state.generatingChats = {};
+        if (!state.previewMode && sb && state.user) {
+          await sb.from('nixoora_chats').delete().eq('user_id', state.user.id);
+        }
+        state.chats = [];
+        state.activeChatId = null;
+        state.messages = [];
+        localStorage.removeItem('nixoora_chats_local');
+        localStorage.removeItem('nixoora_pending_jobs_v1');
+        updateUrlChatId(null);
+        renderAll();
+        showToast('All chats deleted.');
+      } catch (err) {
+        showToast('Failed to delete chats.');
+      }
+    });
     document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Switched to ${state.model}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
@@ -5529,7 +5682,7 @@ ${recentConversation}`;
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       const btn = document.getElementById('installAppBtn');
-      if (btn) btn.querySelector('span').textContent = 'App Installed ✓';
+      if (btn) btn.querySelector('span').textContent = 'App Installed';
       showToast('Nixoora installed as a browser app!');
     });
     document.getElementById('installAppBtn').addEventListener('click', async () => {
@@ -5660,7 +5813,6 @@ ${recentConversation}`;
       document.getElementById('vaultL2PatternWrap').classList.toggle('hidden', setupL2Type !== 'pattern');
     }
 
-    document.getElementById('vaultSettingsBtn')?.addEventListener('click', openVaultSettingsModal);
     document.getElementById('closeVaultModalBtn')?.addEventListener('click', () => document.getElementById('hiddenVaultModal').classList.add('hidden'));
     document.getElementById('vaultL2Toggle')?.addEventListener('change', (e) => {
       document.getElementById('vaultL2Config').classList.toggle('hidden', !e.target.checked);
@@ -5702,7 +5854,7 @@ ${recentConversation}`;
       showToast('Hidden Vault security saved!');
     });
 
-    document.getElementById('lockHiddenBtn')?.addEventListener('click', () => {
+    function lockHiddenVaultChats() {
       state.hiddenUnlocked = false;
       state.chatSearchQuery = '';
       const sIn = document.getElementById('chatSearchInput');
@@ -5712,13 +5864,29 @@ ${recentConversation}`;
         state.messages = [];
       }
       renderAll();
-      showToast('Hidden chats locked.');
-    });
+    }
 
     document.getElementById('chatSearchInput')?.addEventListener('input', (e) => {
-      const val = e.target.value;
+      state.chatSearchQuery = e.target.value;
+      renderChatList();
+    });
+
+    document.getElementById('chatSearchInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.hiddenUnlocked) {
+        e.preventDefault();
+        lockHiddenVaultChats();
+        return;
+      }
+      if (e.key !== 'Enter') return;
+      const val = e.target.value.trim();
+      if (!val && state.hiddenUnlocked) {
+        e.preventDefault();
+        lockHiddenVaultChats();
+        return;
+      }
       const cfg = loadVaultConfig();
-      if (cfg.layer1Hash && val && simpleHash(val.trim()) === cfg.layer1Hash && !state.hiddenUnlocked) {
+      if (cfg.layer1Hash && val && simpleHash(val) === cfg.layer1Hash && !state.hiddenUnlocked) {
+        e.preventDefault();
         e.target.value = '';
         state.chatSearchQuery = '';
         if (cfg.layer2Enabled && cfg.layer2Hash) {
@@ -5729,15 +5897,19 @@ ${recentConversation}`;
           document.getElementById('unlockL2Input').value = '';
           if (isPat) renderPatternGrid('unlockPatternGrid', unlockPatternSeq);
           document.getElementById('vaultLayer2Modal').classList.remove('hidden');
+          if (!isPat) setTimeout(() => document.getElementById('unlockL2Input')?.focus(), 50);
         } else {
           state.hiddenUnlocked = true;
           renderChatList();
-          showToast('Hidden chats unlocked!');
         }
-        return;
       }
-      state.chatSearchQuery = val;
-      renderChatList();
+    });
+
+    document.getElementById('unlockL2Input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('confirmL2UnlockBtn')?.click();
+      }
     });
 
     document.getElementById('clearUnlockPatternBtn')?.addEventListener('click', () => {
@@ -5761,34 +5933,120 @@ ${recentConversation}`;
     });
 
     // ============ SHAKE PHONE 2x -> QUICK FEEDBACK ============
-    function openShakeFeedbackModal() {
+    let feedbackProblemType = 'bug';
+    let feedbackRating = 5;
+    let feedbackTriggerMethod = 'manual';
+    const RATING_LABELS = { 1: '1 / 5 — Poor', 2: '2 / 5 — Fair', 3: '3 / 5 — Okay', 4: '4 / 5 — Good', 5: '5 / 5 — Great' };
+
+    function renderFeedbackControls() {
+      document.querySelectorAll('.fb-type-btn').forEach((btn) => {
+        const active = btn.dataset.ftype === feedbackProblemType;
+        btn.className = active
+          ? 'fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left' + (btn.dataset.ftype === 'feature' ? ' col-span-2 sm:col-span-2' : '')
+          : 'fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left' + (btn.dataset.ftype === 'feature' ? ' col-span-2 sm:col-span-2' : '');
+      });
+      document.querySelectorAll('.fb-star-btn').forEach((btn) => {
+        const val = Number(btn.dataset.star);
+        const lit = val <= feedbackRating;
+        btn.classList.toggle('text-amber-400', lit);
+        btn.classList.toggle('text-slate-400', !lit);
+        btn.classList.toggle('opacity-40', !lit);
+      });
+      const lbl = document.getElementById('feedbackRatingLabel');
+      if (lbl) lbl.textContent = RATING_LABELS[feedbackRating] || `${feedbackRating} / 5`;
+    }
+
+    function openShakeFeedbackModal(trigger = 'manual') {
+      feedbackTriggerMethod = trigger;
+      feedbackProblemType = 'bug';
+      feedbackRating = 5;
       document.getElementById('shakeFeedbackInput').value = '';
+      const st = document.getElementById('feedbackStatusMsg');
+      if (st) st.classList.add('hidden');
+      renderFeedbackControls();
       document.getElementById('shakeFeedbackModal').classList.remove('hidden');
     }
-    document.getElementById('quickFeedbackBtn')?.addEventListener('click', openShakeFeedbackModal);
+
+    document.querySelectorAll('.fb-type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        feedbackProblemType = btn.dataset.ftype;
+        renderFeedbackControls();
+      });
+    });
+    document.querySelectorAll('.fb-star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        feedbackRating = Number(btn.dataset.star) || 5;
+        renderFeedbackControls();
+      });
+    });
+
     document.getElementById('closeFeedbackModalBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
+    document.getElementById('cancelFeedbackBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
     document.getElementById('submitShakeFeedbackBtn')?.addEventListener('click', async () => {
       const txt = document.getElementById('shakeFeedbackInput').value.trim();
-      if (!txt) { showToast('Please enter your feedback first.'); return; }
+      const statusEl = document.getElementById('feedbackStatusMsg');
+      const submitBtn = document.getElementById('submitShakeFeedbackBtn');
+      if (!txt) {
+        if (statusEl) {
+          statusEl.textContent = 'Please describe your feedback before submitting.';
+          statusEl.className = 'text-xs px-3 py-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30';
+          statusEl.classList.remove('hidden');
+        }
+        return;
+      }
+      const includeCtx = document.getElementById('feedbackIncludeContext')?.checked !== false;
       const payload = {
         user_id: state.user?.id || null,
-        chat_id: state.activeChatId || null,
+        chat_id: includeCtx ? (state.activeChatId || null) : null,
+        problem_type: feedbackProblemType,
+        rating: feedbackRating,
         feedback_text: txt,
-        trigger_method: 'shake_2x',
-        device_info: { ua: navigator.userAgent.slice(0, 120), lang: state.lang }
+        trigger_method: feedbackTriggerMethod,
+        device_info: {
+          ua: navigator.userAgent.slice(0, 120),
+          lang: state.lang,
+          model: includeCtx ? state.model : undefined,
+          viewport: `${window.innerWidth}x${window.innerHeight}`
+        }
       };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      let savedToDb = false;
+
       try {
         if (!state.previewMode && sb) {
-          await sb.from('nixoora_feedback_reports').insert(payload);
-        } else {
-          const list = JSON.parse(localStorage.getItem('nixoora_feedback_reports_v1') || '[]');
-          list.push({ ...payload, created_at: new Date().toISOString() });
-          localStorage.setItem('nixoora_feedback_reports_v1', JSON.stringify(list));
+          const { error } = await sb.from('nixoora_feedback_reports').insert(payload);
+          if (!error) {
+            savedToDb = true;
+          } else {
+            // Fallback insert if table hasn't been migrated with problem_type/rating yet
+            const legacyPayload = {
+              user_id: payload.user_id,
+              chat_id: payload.chat_id,
+              feedback_text: `[${feedbackProblemType.toUpperCase()} | ${feedbackRating}/5] ${txt}`,
+              trigger_method: feedbackTriggerMethod,
+              device_info: payload.device_info
+            };
+            const { error: err2 } = await sb.from('nixoora_feedback_reports').insert(legacyPayload);
+            if (!err2) savedToDb = true;
+          }
         }
+        const list = JSON.parse(localStorage.getItem('nixoora_feedback_reports_v1') || '[]');
+        list.push({ ...payload, synced: savedToDb, created_at: new Date().toISOString() });
+        localStorage.setItem('nixoora_feedback_reports_v1', JSON.stringify(list));
+
         document.getElementById('shakeFeedbackModal').classList.add('hidden');
-        showToast('Feedback sent! Thank you.');
+        showToast(savedToDb ? 'Feedback submitted! Thank you.' : 'Feedback saved locally! Thank you.');
       } catch (e) {
-        showToast('Could not save feedback right now.');
+        if (statusEl) {
+          statusEl.textContent = 'Could not submit feedback right now. Please try again.';
+          statusEl.className = 'text-xs px-3 py-2 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30';
+          statusEl.classList.remove('hidden');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Feedback';
       }
     });
 
@@ -5832,7 +6090,7 @@ ${recentConversation}`;
             continue;
           }
           if (msgs.length > 0) {
-            state.generatingChats[job.chatId] = { startedAt: job.startedAt, model: job.model || 'Nix 5', steps: ['🔄 Resuming answer after page refresh...'] };
+            state.generatingChats[job.chatId] = { startedAt: job.startedAt, model: job.model || 'Nix 5', steps: ['Resuming answer after page refresh...'] };
             renderAll();
             const res = await generateWithNix5Puter(msgs, [], null, job.chatId);
             const thoughtSec = Math.max(1, Math.round((Date.now() - job.startedAt) / 1000));
@@ -5861,8 +6119,8 @@ ${recentConversation}`;
   <div id="hiddenVaultModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-500/35 p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold font-display text-purple-800 dark:text-[#00f5d4]">🔒 Hidden Chats Vault Security</h3>
-        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400">✕</button>
+        <h3 class="text-base font-bold font-display text-purple-800 dark:text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Hidden Chats Vault Security</h3>
+        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <p class="text-xs text-slate-500 dark:text-slate-400">Hidden chats only appear when you type your <strong>Layer 1 Password</strong> into the sidebar search bar.</p>
       <div class="space-y-3 text-xs">
@@ -5900,8 +6158,8 @@ ${recentConversation}`;
   <div id="vaultLayer2Modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-[#00f5d4]">🛡️ Layer 2 Verification</h3>
-        <button id="closeL2UnlockBtn" type="button" class="text-slate-400 hover:text-white">✕</button>
+        <h3 class="text-sm font-bold text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Layer 2 Verification</h3>
+        <button id="closeL2UnlockBtn" type="button" class="text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <div id="unlockL2TextWrap" class="space-y-2">
         <input id="unlockL2Input" type="password" placeholder="Enter Layer 2 password / PIN..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/40 text-xs focus:outline-none focus:border-[#00f5d4]" />
@@ -5917,15 +6175,58 @@ ${recentConversation}`;
 
   <!-- Quick Shake-to-Send Feedback Modal -->
   <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-3">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-[#00f5d4]">📳 Quick Feedback</h3>
-        <button id="closeFeedbackModalBtn" type="button" class="text-slate-400 hover:text-white">✕</button>
+        <div class="flex items-center gap-2">
+          <span class="p-1.5 rounded-xl bg-[#00f5d4]/15 text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Send Feedback</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Help us improve Nixoora (also opens on 2× phone shake)</p>
+          </div>
+        </div>
+        <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Triggered by shaking your phone 2× (or Quick Feedback). Your report is saved directly to Nixoora Feedback.</p>
-      <textarea id="shakeFeedbackInput" rows="4" placeholder="Describe any bug, idea, or feedback..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
-      <div class="flex justify-end gap-2">
-        <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Send Feedback</button>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Problem Type</label>
+        <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+          <button type="button" data-ftype="bug" class="fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left">Bug / Error</button>
+          <button type="button" data-ftype="ai_quality" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">AI Response</button>
+          <button type="button" data-ftype="media" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Video / Voice</button>
+          <button type="button" data-ftype="ui_ux" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">UI / Design</button>
+          <button type="button" data-ftype="feature" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left col-span-2 sm:col-span-2">Feature Request</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Experience Rating</label>
+          <span id="feedbackRatingLabel" class="text-[11px] font-semibold text-purple-600 dark:text-[#00f5d4]">5 / 5 — Great</span>
+        </div>
+        <div id="feedbackStarsRow" class="flex items-center gap-1.5">
+          <button type="button" data-star="1" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="1 star"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="2" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="2 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="3" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="3 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="4" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="4 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="5" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="5 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Details</label>
+        <textarea id="shakeFeedbackInput" rows="4" placeholder="Tell us what happened, what you expected, or what we should add..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+        <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-purple-600" />
+        <span>Attach current model &amp; active chat ID for faster debugging</span>
+      </label>
+
+      <div id="feedbackStatusMsg" class="hidden text-xs px-3 py-2 rounded-xl"></div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelFeedbackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium">Cancel</button>
+        <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">Submit Feedback</button>
       </div>
     </div>
   </div>
