@@ -5379,6 +5379,7 @@ requestAnimationFrame(loop);
       });
       const assetContext = assetLines.join('\n');
 
+      const currentModeHint = state.forcedTool === 'video' ? 'ACTIVE MODE: VIDEO (MP4)' : state.forcedTool === 'image' ? 'ACTIVE MODE: IMAGE (PNG)' : state.forcedTool === 'canvas' ? 'ACTIVE MODE: CANVAS (HTML/CODE)' : '';
       const systemPrompt = `You are Nix 5, an intelligent, helpful AI assistant and Creative Studio inside Nixoora.
 ALWAYS begin your response with <think> containing your real reasoning and [STEP: ...] lines describing the exact steps you are taking, closed with </think>.
 If this is the first message of the conversation (only 1 user message in RECENT CONVERSATION), also include [CHAT_TITLE:3-5 word concise title] right after </think>.
