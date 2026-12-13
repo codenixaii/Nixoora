@@ -50,7 +50,64 @@
     ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(0, 245, 212, 0.5); }
 
-    .cyber-border { border: 1px solid rgba(147, 51, 234, 0.28); }
+    .cyber-border { border: 1px solid rgba(147, 51, 234, 0.24); }
+    .dark body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(147, 51, 234, 0.12), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 85%, rgba(0, 245, 212, 0.08), transparent 70%);
+    }
+    body:not(.dark)::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(147, 51, 234, 0.07), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 85%, rgba(20, 184, 166, 0.06), transparent 70%);
+    }
+    @keyframes msgFadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-enter { animation: msgFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes modalShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .modal-shake { animation: modalShake 0.38s ease-in-out; }
+    .nix-glass {
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+    .kbd-cap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.55rem;
+      padding: 0.14rem 0.42rem;
+      border-radius: 0.45rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: rgba(147, 51, 234, 0.12);
+      border: 1px solid rgba(147, 51, 234, 0.32);
+      box-shadow: 0 1px 0 rgba(147, 51, 234, 0.25);
+    }
+    .dark .kbd-cap {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(0, 245, 212, 0.28);
+      color: #00f5d4;
+      box-shadow: 0 1px 0 rgba(0, 245, 212, 0.2);
+    }
     .dark .cyber-shadow { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(147, 51, 234, 0.14); }
     .cyber-shadow { box-shadow: 0 8px 28px rgba(126, 34, 206, 0.10); }
 
@@ -432,7 +489,7 @@
         <div id="sidebarLogoFallback" style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-sm shadow-md">N</div>
         <div>
           <span class="font-bold text-base tracking-tight">Nixoora</span>
-          <span id="sidebarBrandBadge" class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 4.1</span>
+          <span id="sidebarBrandBadge" class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-purple-600/15 text-purple-700 dark:text-[#00f5d4] dark:bg-[#00f5d4]/10 border border-purple-500/20">Nix 5</span>
         </div>
       </div>
       <div class="flex items-center gap-1">
@@ -479,12 +536,12 @@
             <i data-lucide="sparkles" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
             <span>Year Overview</span>
           </button>
-          <button id="navMcpBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition justify-between">
+          <button id="navShortcutsBtn" type="button" class="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
             <span class="flex items-center gap-2.5">
-              <i data-lucide="plug" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
-              <span>MCP Servers</span>
+              <i data-lucide="keyboard" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+              <span>Shortcuts</span>
             </span>
-            <span id="mcpCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">0</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-200/70 dark:bg-white/10 text-purple-700 dark:text-[#00f5d4]">Ctrl+/</span>
           </button>
 
           <button id="installAppBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600/15 to-[#00f5d4]/15 border border-purple-500/30 hover:border-[#00f5d4] text-sm font-medium transition">
@@ -549,7 +606,7 @@
           <div id="userAvatar" class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
           <div class="min-w-0">
             <div id="userEmailLabel" class="text-xs font-medium truncate">Guest</div>
-            <div id="sidebarModelLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 4.1</div>
+            <div id="sidebarModelLabel" class="text-[10px] text-purple-600 dark:text-[#00f5d4]">Nix 5 · Studio</div>
           </div>
         </div>
         <div class="flex items-center gap-1">
@@ -698,7 +755,7 @@
                   <i data-lucide="plus" class="w-5 h-5"></i>
                 </button>
 
-                <textarea id="promptInput" rows="1" placeholder="Ask Nix 4.1 anything..."
+                <textarea id="promptInput" rows="1" placeholder="Ask Nix 5 anything..."
                   class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
 
                 <div class="flex items-center gap-1 shrink-0">
@@ -947,10 +1004,16 @@
 
       <div class="space-y-2">
         <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Feedback</div>
-        <button id="settingsFeedbackBtn" type="button" class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
-          <i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
-          <span>Send Feedback</span>
-        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="settingsFeedbackBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
+            <span>Send Feedback</span>
+          </button>
+          <button id="settingsShortcutsBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+            <i data-lucide="keyboard" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
+            <span>Shortcuts</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1025,121 +1088,260 @@
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#151024] text-white border border-[#00f5d4]/40 text-xs font-medium shadow-xl"></div>
 
-  <div id="hiddenVaultModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-500/35 p-5 shadow-2xl space-y-4">
+  <div id="hiddenVaultModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-500/40 p-5 sm:p-6 shadow-2xl space-y-4 nix-glass">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold font-display text-purple-800 dark:text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Hidden Chats Vault Security</h3>
-        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Hidden chats only appear when you type your <strong>Layer 1 Password</strong> into the sidebar search bar.</p>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Layer 1 Password (Search Bar Trigger)</label>
-          <input id="vaultL1Input" type="password" placeholder="Enter Layer 1 password..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-purple-600/25 to-[#00f5d4]/20 border border-[#00f5d4]/40 flex items-center justify-center text-purple-700 dark:text-[#00f5d4]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold font-display text-purple-900 dark:text-white">Hidden Vault Lock</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Protect hidden chats with up to 3 security layers</p>
+          </div>
         </div>
-        <label class="flex items-center gap-2 cursor-pointer pt-1">
-          <input id="vaultL2Toggle" type="checkbox" class="rounded accent-purple-600" />
-          <span class="font-semibold">Enable Layer 2 Lock (2nd Password, PIN, or Pattern)</span>
-        </label>
-        <div id="vaultL2Config" class="hidden space-y-2.5 p-3 rounded-2xl bg-purple-500/5 border border-purple-500/20">
+        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+        <strong>How Unlocking Works:</strong> Type your <strong>Layer 1 Password</strong> in the sidebar search bar and press <span class="kbd-cap">Enter</span>. If Layer 2 or Layer 3 are enabled, you will verify them step-by-step before hidden chats appear.
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-700 dark:text-slate-200">Security Protection Level</span>
+          <span id="vaultLayerCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4]">1 Layer</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-xs">
+          <button type="button" data-vdepth="1" class="vault-depth-btn py-2 rounded-xl border border-purple-500/40 bg-purple-600 text-white font-semibold transition">1 Layer</button>
+          <button type="button" data-vdepth="2" class="vault-depth-btn py-2 rounded-xl border border-purple-500/30 text-slate-500 dark:text-slate-300 font-semibold transition">2 Layers</button>
+          <button type="button" data-vdepth="3" class="vault-depth-btn py-2 rounded-xl border border-purple-500/30 text-slate-500 dark:text-slate-300 font-semibold transition">3 Layers</button>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#161126] border border-purple-300/40 dark:border-purple-800/60 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-semibold text-purple-800 dark:text-[#00f5d4]">Layer 1 — Search Bar Trigger</label>
+            <span id="vaultL1Status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-500">Required</span>
+          </div>
+          <input id="vaultL1Input" type="password" placeholder="Enter Layer 1 password (leave blank to keep current)..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        </div>
+
+        <input id="vaultL2Toggle" type="checkbox" class="hidden" />
+        <div id="vaultL2Config" class="hidden space-y-2.5 p-3 rounded-2xl bg-purple-500/5 border border-purple-500/25">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-purple-700 dark:text-purple-300">Layer 2 — Secondary Lock</span>
+            <span class="text-[10px] text-slate-400">Password / PIN / Pattern</span>
+          </div>
           <div class="flex gap-1.5">
             <button type="button" data-l2type="password" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/40 bg-purple-600 text-white font-semibold">2nd Password</button>
             <button type="button" data-l2type="pin" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">PIN</button>
             <button type="button" data-l2type="pattern" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">Pattern</button>
           </div>
           <div id="vaultL2TextWrap">
-            <input id="vaultL2Input" type="password" placeholder="Enter Layer 2 password or 4-6 digit PIN..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#140f24] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none" />
+            <input id="vaultL2Input" type="password" placeholder="Enter Layer 2 password or 4-6 digit PIN..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#140f24] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
           </div>
           <div id="vaultL2PatternWrap" class="hidden flex flex-col items-center gap-2 py-1">
-            <div class="text-[11px] text-slate-400">Click/tap dots in order to record pattern (<span id="setupPatternPreview">None</span>)</div>
+            <div class="text-[11px] text-slate-400">Tap dots in order (<span id="setupPatternPreview">None</span>)</div>
             <div id="setupPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/20"></div>
-            <button id="clearSetupPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Clear Pattern</button>
+            <button id="clearSetupPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Clear Layer 2 Pattern</button>
+          </div>
+        </div>
+
+        <input id="vaultL3Toggle" type="checkbox" class="hidden" />
+        <div id="vaultL3Config" class="hidden space-y-2.5 p-3 rounded-2xl bg-[#00f5d4]/5 border border-[#00f5d4]/30">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-teal-700 dark:text-[#00f5d4]">Layer 3 — Master Vault Lock</span>
+            <span class="text-[10px] text-slate-400">3rd Password / PIN / Pattern</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button type="button" data-l3type="pin" class="l3-type-btn flex-1 py-1.5 rounded-lg border border-teal-500/40 bg-teal-600 text-white font-semibold">PIN</button>
+            <button type="button" data-l3type="password" class="l3-type-btn flex-1 py-1.5 rounded-lg border border-teal-500/30 text-slate-400 font-semibold">3rd Password</button>
+            <button type="button" data-l3type="pattern" class="l3-type-btn flex-1 py-1.5 rounded-lg border border-teal-500/30 text-slate-400 font-semibold">Pattern</button>
+          </div>
+          <div id="vaultL3TextWrap">
+            <input id="vaultL3Input" type="password" placeholder="Enter Layer 3 PIN or master password..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#140f24] border border-teal-400/40 focus:outline-none focus:border-[#00f5d4]" />
+          </div>
+          <div id="vaultL3PatternWrap" class="hidden flex flex-col items-center gap-2 py-1">
+            <div class="text-[11px] text-slate-400">Tap dots in order (<span id="setupL3PatternPreview">None</span>)</div>
+            <div id="setupL3PatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/20"></div>
+            <button id="clearSetupL3PatternBtn" type="button" class="text-[11px] text-[#00f5d4] underline">Clear Layer 3 Pattern</button>
           </div>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="saveVaultBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95">Save Vault Security</button>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <span class="text-[10px] text-slate-400">Shortcut: Ctrl+Shift+L locks vault</span>
+        <button id="saveVaultBtn" type="button" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition shadow-md shadow-purple-600/20">Save Vault Security</button>
       </div>
     </div>
   </div>
 
-  <!-- Layer 2 Unlock Modal -->
-  <div id="vaultLayer2Modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
+  <!-- Multi-Layer Vault Unlock Modal (Supports Layer 2 & Layer 3) -->
+  <div id="vaultLayer2Modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div id="vaultUnlockCard" class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/45 p-5 sm:p-6 shadow-2xl space-y-4 nix-glass">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Layer 2 Verification</h3>
-        <button id="closeL2UnlockBtn" type="button" class="text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <div class="flex items-center gap-2">
+          <span class="p-1.5 rounded-xl bg-[#00f5d4]/15 text-[#00f5d4]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <div>
+            <h3 id="unlockStepTitle" class="text-sm font-bold text-slate-900 dark:text-[#00f5d4]">Layer 2 Verification</h3>
+            <p id="unlockStepSub" class="text-[11px] text-slate-500 dark:text-slate-400">Verify your secondary credential</p>
+          </div>
+        </div>
+        <button id="closeL2UnlockBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
+
+      <div id="unlockLayerStepper" class="flex items-center gap-1.5 text-[10px] font-semibold"></div>
+
       <div id="unlockL2TextWrap" class="space-y-2">
-        <input id="unlockL2Input" type="password" placeholder="Enter Layer 2 password / PIN..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/40 text-xs focus:outline-none focus:border-[#00f5d4]" />
+        <input id="unlockL2Input" type="password" placeholder="Enter Layer 2 password / PIN..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/40 text-xs focus:outline-none focus:border-[#00f5d4]" />
       </div>
       <div id="unlockL2PatternWrap" class="hidden flex flex-col items-center gap-2">
         <div class="text-[11px] text-slate-400">Tap your pattern dots in order</div>
         <div id="unlockPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/25"></div>
-        <button id="clearUnlockPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Reset</button>
+        <button id="clearUnlockPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Reset Pattern</button>
       </div>
-      <button id="confirmL2UnlockBtn" type="button" class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Unlock Hidden Chats</button>
+      <div id="unlockErrorBanner" class="hidden text-xs px-3 py-2 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30"></div>
+      <button id="confirmL2UnlockBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">Verify &amp; Continue</button>
     </div>
   </div>
 
-  <!-- Quick Shake-to-Send Feedback Modal -->
-  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
+  <!-- Upgraded Quick Feedback Modal -->
+  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 sm:p-6 shadow-2xl space-y-4 nix-glass">
       <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="p-1.5 rounded-xl bg-[#00f5d4]/15 text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+        <div class="flex items-center gap-2.5">
+          <span class="p-2 rounded-2xl bg-gradient-to-br from-[#00f5d4]/20 to-purple-600/20 border border-[#00f5d4]/30 text-[#00f5d4]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+          </span>
           <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Send Feedback</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Help us improve Nixoora (also opens on 2× phone shake)</p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Share Feedback</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">2× phone shake on mobile · Ctrl+Shift+F on desktop</p>
           </div>
         </div>
-        <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+        <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Problem Type</label>
-        <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
-          <button type="button" data-ftype="bug" class="fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left">Bug / Error</button>
-          <button type="button" data-ftype="ai_quality" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">AI Response</button>
-          <button type="button" data-ftype="media" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Video / Voice</button>
-          <button type="button" data-ftype="ui_ux" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">UI / Design</button>
-          <button type="button" data-ftype="feature" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left col-span-2 sm:col-span-2">Feature Request</button>
+      <div id="feedbackFormView" class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Category</label>
+          <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+            <button type="button" data-ftype="bug" class="fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left">Bug / Error</button>
+            <button type="button" data-ftype="ai_quality" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">AI Response</button>
+            <button type="button" data-ftype="media" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Video / Voice</button>
+            <button type="button" data-ftype="ui_ux" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">UI / Design</button>
+            <button type="button" data-ftype="performance" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Speed / Lag</button>
+            <button type="button" data-ftype="feature" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Feature Idea</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Experience Rating</label>
+            <span id="feedbackRatingLabel" class="text-[11px] font-semibold text-purple-600 dark:text-[#00f5d4]">5 / 5 — Loved it!</span>
+          </div>
+          <div id="feedbackStarsRow" class="flex items-center gap-1.5">
+            <button type="button" data-star="1" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="1 star"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" data-star="2" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="2 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" data-star="3" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="3 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" data-star="4" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="4 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+            <button type="button" data-star="5" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="5 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-fbtag="Slow response" class="fb-quick-tag px-2.5 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-[11px] text-purple-700 dark:text-purple-300 transition">+ Slow response</button>
+          <button type="button" data-fbtag="Wrong answer" class="fb-quick-tag px-2.5 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-[11px] text-purple-700 dark:text-purple-300 transition">+ Wrong answer</button>
+          <button type="button" data-fbtag="Voice / audio issue" class="fb-quick-tag px-2.5 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-[11px] text-purple-700 dark:text-purple-300 transition">+ Voice issue</button>
+          <button type="button" data-fbtag="Love the new UI!" class="fb-quick-tag px-2.5 py-1 rounded-full bg-[#00f5d4]/10 hover:bg-[#00f5d4]/20 border border-[#00f5d4]/30 text-[11px] text-teal-700 dark:text-[#00f5d4] transition">+ Love the UI</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Message</label>
+            <span id="feedbackCharCount" class="text-[10px] text-slate-400">0 / 1000</span>
+          </div>
+          <textarea id="shakeFeedbackInput" maxlength="1000" rows="4" placeholder="Tell us what happened, what you expected, or what we should build next..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-purple-600" />
+          <span>Include active model &amp; chat ID for faster debugging</span>
+        </label>
+
+        <div id="feedbackStatusMsg" class="hidden text-xs px-3 py-2 rounded-xl"></div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="cancelFeedbackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium hover:opacity-90 transition">Cancel</button>
+          <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition shadow-md shadow-purple-600/20">Send Feedback</button>
         </div>
       </div>
 
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Experience Rating</label>
-          <span id="feedbackRatingLabel" class="text-[11px] font-semibold text-purple-600 dark:text-[#00f5d4]">5 / 5 — Great</span>
+      <div id="feedbackSuccessView" class="hidden py-4 text-center space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/50 flex items-center justify-center text-[#00f5d4]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
-        <div id="feedbackStarsRow" class="flex items-center gap-1.5">
-          <button type="button" data-star="1" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="1 star"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="2" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="2 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="3" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="3 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="4" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="4 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="5" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="5 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+        <div class="space-y-1">
+          <h4 class="text-sm font-bold text-slate-900 dark:text-white">Feedback Received!</h4>
+          <p id="feedbackSuccessSummary" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Details</label>
-        <textarea id="shakeFeedbackInput" rows="4" placeholder="Tell us what happened, what you expected, or what we should add..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
-      </div>
-
-      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-        <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-purple-600" />
-        <span>Attach current model &amp; active chat ID for faster debugging</span>
-      </label>
-
-      <div id="feedbackStatusMsg" class="hidden text-xs px-3 py-2 rounded-xl"></div>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="cancelFeedbackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium">Cancel</button>
-        <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">Submit Feedback</button>
+        <button id="doneFeedbackBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Done</button>
       </div>
     </div>
   </div>
 
+  <!-- Computer & Mobile Shortcuts Modal -->
+  <div id="shortcutsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-400/40 p-5 sm:p-6 shadow-2xl space-y-4 nix-glass">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="p-2 rounded-2xl bg-purple-600/15 text-purple-600 dark:text-[#00f5d4]">
+            <i data-lucide="keyboard" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Shortcuts &amp; Gestures</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Work faster on Computer and Mobile</p>
+          </div>
+        </div>
+        <button id="closeShortcutsModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161126] border border-purple-200/70 dark:border-purple-800/60 space-y-2.5">
+          <div class="font-bold text-purple-700 dark:text-[#00f5d4] flex items-center gap-1.5">
+            <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Computer (Keyboard)
+          </div>
+          <div class="space-y-2 text-[11px]">
+            <div class="flex items-center justify-between gap-2"><span>Search / Vault Unlock</span><span class="kbd-cap">Ctrl + K</span></div>
+            <div class="flex items-center justify-between gap-2"><span>New Chat</span><span class="kbd-cap">Ctrl+Shift+N</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Temporary Chat</span><span class="kbd-cap">Ctrl+Shift+T</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Toggle Sidebar</span><span class="kbd-cap">Ctrl + B</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Send Feedback</span><span class="kbd-cap">Ctrl+Shift+F</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Lock Hidden Vault</span><span class="kbd-cap">Ctrl+Shift+L</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Toggle Dark / Light</span><span class="kbd-cap">Ctrl+Shift+D</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Open Shortcuts</span><span class="kbd-cap">Ctrl + /</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Close Modal / Stop</span><span class="kbd-cap">Esc</span></div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#161126] border border-purple-200/70 dark:border-purple-800/60 space-y-2.5">
+          <div class="font-bold text-purple-700 dark:text-[#00f5d4] flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Mobile (Touch &amp; Motion)
+          </div>
+          <div class="space-y-2 text-[11px]">
+            <div class="flex items-center justify-between gap-2"><span>Quick Feedback</span><span class="px-2 py-0.5 rounded-md bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold">Shake 2×</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Open Sidebar</span><span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold">Swipe Right (Left Edge)</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Close Sidebar</span><span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold">Swipe Left</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Jump to Latest</span><span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold">Double-Tap Header</span></div>
+            <div class="flex items-center justify-between gap-2"><span>Year Story Nav</span><span class="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300 font-semibold">Swipe Left / Right</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Create Project Modal -->
   <div id="projectModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1228,42 +1430,6 @@
     </div>
   </div>
 
-
-  <!-- Custom MCP Servers Modal -->
-  <div id="mcpModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#100c1b] border border-purple-400/40 p-5 sm:p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="plug" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
-          <div>
-            <h2 class="font-bold text-base">MCP Servers</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Connect custom Model Context Protocol servers for the AI to use</p>
-          </div>
-        </div>
-        <button id="closeMcpModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-purple-50/70 dark:bg-[#181229] border border-purple-200/70 dark:border-purple-800/60 space-y-3 text-xs">
-        <div class="font-semibold text-purple-800 dark:text-[#00f5d4]">Add New MCP Server</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input id="mcpNameInput" type="text" placeholder="Server Name (e.g. GitHub, Notion)" class="px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
-          <input id="mcpLogoInput" type="url" placeholder="Logo URL (optional — auto-fetched)" class="px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
-        </div>
-        <input id="mcpUrlInput" type="url" placeholder="MCP Endpoint URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
-        <input id="mcpTokenInput" type="password" placeholder="Bearer Token / API Key (optional)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
-        <button id="addMcpBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold hover:opacity-95 transition">
-          Connect &amp; Add MCP
-        </button>
-      </div>
-
-      <div class="space-y-2">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Connected MCPs</div>
-        <div id="mcpListContainer" class="space-y-2.5"></div>
-      </div>
-    </div>
-  </div>
 
   <script>
     const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
@@ -1895,7 +2061,7 @@
       artifactStore: {},
       forcedTool: 'auto',
       puterAuthorized: false,
-      model: 'Nix 4.1',
+      model: 'Nix 5',
       lang: 'en',
       sidebarOpenDesktop: true,
       readOnlyShared: false,
@@ -1927,7 +2093,6 @@
       isGeneratingImage: false,
       projects: [],
       activeProjectId: null,
-      mcps: [],
       tempChatMode: false,
       generatingChats: {},
       chatAbortControllers: {},
@@ -2005,8 +2170,8 @@
 
     function setModel(model, animateSwitch = true) {
       const prevModel = state.model;
-      if (model === 'Nix 5' || model === 'Nix 4 Lite') state.model = model;
-      else state.model = 'Nix 4.1';
+      if (model === 'Nix 4.1' || model === 'Nix 4 Lite' || model === 'Nix 5') state.model = model;
+      else state.model = 'Nix 5';
       try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
 
       const isNix5 = state.model === 'Nix 5';
@@ -2873,7 +3038,7 @@ requestAnimationFrame(loop);
           state.user = data.session.user;
           document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
           document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
-          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadMcps(), loadChats(), loadMemories()]);
+          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadChats(), loadMemories()]);
           if (directChatId) {
             await openDirectChat(directChatId);
           }
@@ -2927,7 +3092,6 @@ requestAnimationFrame(loop);
         const u5 = JSON.parse(localStorage.getItem('nix5_usage_local') || 'null');
         if (u5 && (Date.now() - new Date(u5.last_reset_at).getTime()) < 86400000) state.nix5Usage = u5;
         state.projects = JSON.parse(localStorage.getItem('nixoora_projects_local') || '[]');
-        state.mcps = JSON.parse(localStorage.getItem('nixoora_mcps_v1') || '[]');
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
       } catch (e) {}
@@ -2938,7 +3102,6 @@ requestAnimationFrame(loop);
         localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
         localStorage.setItem('nix5_usage_local', JSON.stringify(state.nix5Usage));
         localStorage.setItem('nixoora_projects_local', JSON.stringify(state.projects));
-        localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps));
         localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
         localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
       } catch (e) {}
@@ -5109,20 +5272,6 @@ requestAnimationFrame(loop);
       });
       const assetContext = assetLines.join('\n');
 
-      const activeMcps = (state.mcps || []).filter((m) => m.enabled !== false);
-      const mcpPromptBlock = activeMcps.length > 0
-        ? `\nUSER CONNECTED MCP SERVERS (YOU CAN CALL THESE TOOLS):\n${activeMcps.map((m) => {
-            const tList = Array.isArray(m.tools) && m.tools.length
-              ? m.tools.map((t) => `${t.name}(${t.description || ''})`).join(', ')
-              : 'any relevant tool';
-            return `- Server "${m.name}" (${m.url}): Tools -> ${tList}`;
-          }).join('\n')}\nTo invoke a user MCP tool, output ONLY [MCP_CALL:{"server":"ServerName","tool":"tool_name","arguments":{...}}] inside your response.`
-        : '';
-      const hasExistingCanvas = Boolean(state.canvasCode && state.canvasCode.trim().length > 20);
-      const currentModeHint = hasExistingCanvas
-        ? `CURRENT RESULT TYPE: ${state.canvasMode === 'motion' ? (state.canvasExportFormat === 'png' ? 'HD Photo/Image (PNG Canvas 2D)' : 'Motion Video (MP4 60fps Canvas 2D)') : 'HTML Website/Project'} | Format: ${state.canvasExportFormat}`
-        : '';
-
       const systemPrompt = `You are Nix 5, an intelligent, helpful AI assistant and Creative Studio inside Nixoora.
 ALWAYS begin your response with <think> containing your real reasoning and [STEP: ...] lines describing the exact steps you are taking, closed with </think>.
 If this is the first message of the conversation (only 1 user message in RECENT CONVERSATION), also include [CHAT_TITLE:3-5 word concise title] right after </think>.
@@ -5195,7 +5344,6 @@ ${quranData?.isQuranQuery ? (quranData.hasMatches
 ${islamicData?.isIslamicQuery ? `\nLIVE ISLAMIC API DATA (Prayer Times / Hadith):\n${islamicData.summaryText}\nINSTRUCTION: Cite the Islamic API source(s) in your **Sources** section.` : ''}
 ${ecomData?.isEcomQuery ? `\nLIVE E-COMMERCE API DATA:\n${ecomData.summaryText}\nINSTRUCTION: Present the live products/prices cleanly and cite the E-Commerce API source(s) in your **Sources** section.` : ''}
 ${publicData?.hasData ? `\nLIVE PUBLIC API DATA (News / Crypto / FX / Countries):\n${publicData.summaryText}\nINSTRUCTION: Answer with these live figures/headlines and cite the API source(s) in your **Sources** section.` : ''}
-${mcpPromptBlock}
 ${currentModeHint ? `\n${currentModeHint}` : ''}
 ${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
 
@@ -5230,21 +5378,6 @@ ${recentConversation}`;
       }
 
       let rawText = extractPuterResponseText(response);
-      const mcpSourcesUsed = [];
-      const mcpMatch = rawText.match(/\[MCP_CALL:(\{[\s\S]*?\})\]/i);
-      if (mcpMatch && activeMcps.length > 0) {
-        try {
-          const callSpec = JSON.parse(mcpMatch[1]);
-          if (targetChatId) pushThinkingStep(targetChatId, `Calling MCP "${callSpec.tool}" on ${callSpec.server}...`);
-          const mcpRes = await callUserMcpTool(callSpec.server, callSpec.tool, callSpec.arguments || {});
-          if (mcpRes?.mcp) {
-            mcpSourcesUsed.push({ name: `${mcpRes.mcp.name} (MCP)`, url: mcpRes.mcp.url });
-          }
-          const followUpPrompt = `${fullPrompt}\n\nMCP TOOL RESULT (${callSpec.server} / ${callSpec.tool}):\n${JSON.stringify(mcpRes.result || mcpRes.error).slice(0, 6000)}\n\nNow provide the complete final answer to the user using this MCP result (without emitting [MCP_CALL] again) and cite [${callSpec.server}](${mcpRes?.mcp?.url || ''}) in Sources.`;
-          const res2 = await raceAbort(withTimeout(window.puter.ai.chat(followUpPrompt), 1500000));
-          rawText = extractPuterResponseText(res2);
-        } catch (e) {}
-      }
       const normalized = normalizeNix5Reply(rawText, lastUserText);
       if (quranData?.isQuranQuery && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
         if (quranData.ayahAudios?.length && !/\[AYAH_AUDIO:/i.test(normalized.reply)) {
@@ -5261,7 +5394,6 @@ ${recentConversation}`;
       if (islamicData?.sources?.length) extraSources.push(...islamicData.sources);
       if (ecomData?.sources?.length) extraSources.push(...ecomData.sources);
       if (publicData?.sources?.length) extraSources.push(...publicData.sources);
-      if (mcpSourcesUsed.length) extraSources.push(...mcpSourcesUsed);
       if (extraSources.length > 0 && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
         const missing = extraSources.filter((s) => !normalized.reply.includes(s.url));
         if (missing.length > 0) {
@@ -6199,7 +6331,9 @@ ${recentConversation}`;
         await sb.from('nixoora_chats').update({ is_hidden: chat.is_hidden }).eq('id', chatId);
       } else saveLocalFallback();
       renderAll();
-      showToast(chat.is_hidden ? 'Chat hidden in Vault. Type password in search to view.' : 'Chat restored to Recents.');
+      const vCfg = loadVaultConfig();
+      const depthTxt = (vCfg.layer3Enabled && vCfg.layer2Enabled) ? '3-Layer' : (vCfg.layer2Enabled ? '2-Layer' : '1-Layer');
+      showToast(chat.is_hidden ? `Chat locked in Hidden Vault (${depthTxt} security). Type Layer 1 password in Search + Enter.` : 'Chat restored to Recents.');
     }
 
     // ============ HIDDEN VAULT (2-LAYER PASSWORD / PIN / PATTERN LOCK) ============
@@ -6219,9 +6353,13 @@ ${recentConversation}`;
       try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
     }
 
+    let setupDepth = 1;
     let setupL2Type = 'password';
+    let setupL3Type = 'pin';
     let setupPatternSeq = [];
+    let setupL3PatternSeq = [];
     let unlockPatternSeq = [];
+    let currentUnlockLayer = 2;
 
     function renderPatternGrid(gridId, seqArr, previewId = null) {
       const grid = document.getElementById(gridId);
@@ -6242,16 +6380,19 @@ ${recentConversation}`;
       });
     }
 
-    function openVaultSettingsModal() {
-      const cfg = loadVaultConfig();
-      setupL2Type = cfg.layer2Type || 'password';
-      setupPatternSeq = [];
-      document.getElementById('vaultL1Input').value = '';
-      document.getElementById('vaultL2Toggle').checked = Boolean(cfg.layer2Enabled);
-      document.getElementById('vaultL2Config').classList.toggle('hidden', !cfg.layer2Enabled);
-      updateSetupL2TypeUI();
-      renderPatternGrid('setupPatternGrid', setupPatternSeq, 'setupPatternPreview');
-      document.getElementById('hiddenVaultModal').classList.remove('hidden');
+    function updateVaultDepthUI() {
+      document.querySelectorAll('.vault-depth-btn').forEach((b) => {
+        const active = Number(b.dataset.vdepth) === setupDepth;
+        b.className = active
+          ? 'vault-depth-btn py-2 rounded-xl border border-purple-500/40 bg-purple-600 text-white font-semibold transition'
+          : 'vault-depth-btn py-2 rounded-xl border border-purple-500/30 text-slate-500 dark:text-slate-300 font-semibold transition';
+      });
+      const badge = document.getElementById('vaultLayerCountBadge');
+      if (badge) badge.textContent = `${setupDepth} ${setupDepth === 1 ? 'Layer' : 'Layers'}`;
+      document.getElementById('vaultL2Toggle').checked = setupDepth >= 2;
+      document.getElementById('vaultL3Toggle').checked = setupDepth >= 3;
+      document.getElementById('vaultL2Config').classList.toggle('hidden', setupDepth < 2);
+      document.getElementById('vaultL3Config').classList.toggle('hidden', setupDepth < 3);
     }
 
     function updateSetupL2TypeUI() {
@@ -6265,31 +6406,84 @@ ${recentConversation}`;
       document.getElementById('vaultL2PatternWrap').classList.toggle('hidden', setupL2Type !== 'pattern');
     }
 
+    function updateSetupL3TypeUI() {
+      document.querySelectorAll('.l3-type-btn').forEach((b) => {
+        const active = b.dataset.l3type === setupL3Type;
+        b.className = active
+          ? 'l3-type-btn flex-1 py-1.5 rounded-lg border border-teal-500/40 bg-teal-600 text-white font-semibold'
+          : 'l3-type-btn flex-1 py-1.5 rounded-lg border border-teal-500/30 text-slate-400 font-semibold';
+      });
+      document.getElementById('vaultL3TextWrap').classList.toggle('hidden', setupL3Type === 'pattern');
+      document.getElementById('vaultL3PatternWrap').classList.toggle('hidden', setupL3Type !== 'pattern');
+    }
+
+    function openVaultSettingsModal() {
+      const cfg = loadVaultConfig();
+      setupDepth = (cfg.layer3Enabled && cfg.layer2Enabled) ? 3 : (cfg.layer2Enabled ? 2 : 1);
+      setupL2Type = cfg.layer2Type || 'password';
+      setupL3Type = cfg.layer3Type || 'pin';
+      setupPatternSeq = [];
+      setupL3PatternSeq = [];
+      document.getElementById('vaultL1Input').value = '';
+      document.getElementById('vaultL2Input').value = '';
+      document.getElementById('vaultL3Input').value = '';
+      const l1St = document.getElementById('vaultL1Status');
+      if (l1St) {
+        l1St.textContent = cfg.layer1Hash ? 'Configured' : 'Required';
+        l1St.className = cfg.layer1Hash
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-semibold';
+      }
+      updateVaultDepthUI();
+      updateSetupL2TypeUI();
+      updateSetupL3TypeUI();
+      renderPatternGrid('setupPatternGrid', setupPatternSeq, 'setupPatternPreview');
+      renderPatternGrid('setupL3PatternGrid', setupL3PatternSeq, 'setupL3PatternPreview');
+      document.getElementById('hiddenVaultModal').classList.remove('hidden');
+    }
+
     document.getElementById('closeVaultModalBtn')?.addEventListener('click', () => document.getElementById('hiddenVaultModal').classList.add('hidden'));
-    document.getElementById('vaultL2Toggle')?.addEventListener('change', (e) => {
-      document.getElementById('vaultL2Config').classList.toggle('hidden', !e.target.checked);
+    document.querySelectorAll('.vault-depth-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setupDepth = Number(btn.dataset.vdepth) || 1;
+        updateVaultDepthUI();
+      });
     });
     document.querySelectorAll('.l2-type-btn').forEach((btn) => {
       btn.addEventListener('click', () => { setupL2Type = btn.dataset.l2type; updateSetupL2TypeUI(); });
+    });
+    document.querySelectorAll('.l3-type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { setupL3Type = btn.dataset.l3type; updateSetupL3TypeUI(); });
     });
     document.getElementById('clearSetupPatternBtn')?.addEventListener('click', () => {
       setupPatternSeq = [];
       renderPatternGrid('setupPatternGrid', setupPatternSeq, 'setupPatternPreview');
     });
+    document.getElementById('clearSetupL3PatternBtn')?.addEventListener('click', () => {
+      setupL3PatternSeq = [];
+      renderPatternGrid('setupL3PatternGrid', setupL3PatternSeq, 'setupL3PatternPreview');
+    });
 
     document.getElementById('saveVaultBtn')?.addEventListener('click', async () => {
       const l1 = document.getElementById('vaultL1Input').value.trim();
-      const l2On = document.getElementById('vaultL2Toggle').checked;
+      const l2On = setupDepth >= 2;
+      const l3On = setupDepth >= 3;
       const l2Val = setupL2Type === 'pattern' ? setupPatternSeq.join('-') : document.getElementById('vaultL2Input').value.trim();
+      const l3Val = setupL3Type === 'pattern' ? setupL3PatternSeq.join('-') : document.getElementById('vaultL3Input').value.trim();
       const existing = loadVaultConfig();
       const layer1Hash = l1 ? simpleHash(l1) : existing.layer1Hash;
       if (!layer1Hash) { showToast('Please enter a Layer 1 password.'); return; }
-      if (l2On && !l2Val && !existing.layer2Hash) { showToast('Please set your Layer 2 password/PIN/pattern.'); return; }
+      if (l2On && !l2Val && !existing.layer2Hash) { showToast('Please set your Layer 2 credential.'); return; }
+      if (l3On && !l3Val && !existing.layer3Hash) { showToast('Please set your Layer 3 credential.'); return; }
+
       const cfg = {
         layer1Hash,
         layer2Enabled: l2On,
         layer2Type: setupL2Type,
-        layer2Hash: l2Val ? simpleHash(l2Val) : (existing.layer2Hash || '')
+        layer2Hash: l2Val ? simpleHash(l2Val) : (existing.layer2Hash || ''),
+        layer3Enabled: l3On,
+        layer3Type: setupL3Type,
+        layer3Hash: l3Val ? simpleHash(l3Val) : (existing.layer3Hash || '')
       };
       saveVaultConfigLocal(cfg);
       if (!state.previewMode && sb && state.user) {
@@ -6299,11 +6493,14 @@ ${recentConversation}`;
           layer2_enabled: cfg.layer2Enabled,
           layer2_type: cfg.layer2Type,
           layer2_hash: cfg.layer2Hash,
+          layer3_enabled: cfg.layer3Enabled,
+          layer3_type: cfg.layer3Type,
+          layer3_hash: cfg.layer3Hash,
           updated_at: new Date().toISOString()
         });
       }
       document.getElementById('hiddenVaultModal').classList.add('hidden');
-      showToast('Hidden Vault security saved!');
+      showToast(`Hidden Vault saved with ${setupDepth}-Layer protection!`);
     });
 
     function lockHiddenVaultChats() {
@@ -6316,6 +6513,43 @@ ${recentConversation}`;
         state.messages = [];
       }
       renderAll();
+    }
+
+    function openVaultUnlockStep(layerNum, cfg) {
+      currentUnlockLayer = layerNum;
+      unlockPatternSeq = [];
+      const isL3 = layerNum === 3;
+      const totalLayers = (cfg.layer3Enabled && cfg.layer3Hash) ? 3 : 2;
+      const type = isL3 ? (cfg.layer3Type || 'pin') : (cfg.layer2Type || 'password');
+      const isPat = type === 'pattern';
+
+      document.getElementById('unlockStepTitle').textContent = `Layer ${layerNum} of ${totalLayers} Verification`;
+      document.getElementById('unlockStepSub').textContent = isL3
+        ? `Enter your Layer 3 ${type === 'pin' ? 'PIN' : type === 'pattern' ? 'Pattern' : 'Master Password'}`
+        : `Enter your Layer 2 ${type === 'pin' ? 'PIN' : type === 'pattern' ? 'Pattern' : 'Secondary Password'}`;
+
+      const stepper = document.getElementById('unlockLayerStepper');
+      if (stepper) {
+        const steps = [
+          `<span class="px-2 py-0.5 rounded-full bg-[#00f5d4]/20 text-[#00f5d4]">1 ✓</span>`,
+          `<span class="px-2 py-0.5 rounded-full ${layerNum === 2 ? 'bg-purple-600 text-white' : 'bg-[#00f5d4]/20 text-[#00f5d4]'}">${layerNum > 2 ? '2 ✓' : '2'}</span>`
+        ];
+        if (totalLayers === 3) {
+          steps.push(`<span class="px-2 py-0.5 rounded-full ${layerNum === 3 ? 'bg-purple-600 text-white' : 'bg-white/10 text-slate-400'}">3</span>`);
+        }
+        stepper.innerHTML = steps.join('<span class="text-slate-500">→</span>');
+      }
+
+      document.getElementById('unlockErrorBanner').classList.add('hidden');
+      document.getElementById('unlockL2TextWrap').classList.toggle('hidden', isPat);
+      document.getElementById('unlockL2PatternWrap').classList.toggle('hidden', !isPat);
+      const inp = document.getElementById('unlockL2Input');
+      inp.value = '';
+      inp.placeholder = type === 'pin' ? `Enter Layer ${layerNum} PIN...` : `Enter Layer ${layerNum} password...`;
+      if (isPat) renderPatternGrid('unlockPatternGrid', unlockPatternSeq);
+      document.getElementById('confirmL2UnlockBtn').textContent = (layerNum < totalLayers) ? 'Verify & Next Layer' : 'Unlock Hidden Chats';
+      document.getElementById('vaultLayer2Modal').classList.remove('hidden');
+      if (!isPat) setTimeout(() => inp?.focus(), 50);
     }
 
     document.getElementById('chatSearchInput')?.addEventListener('input', (e) => {
@@ -6342,17 +6576,13 @@ ${recentConversation}`;
         e.target.value = '';
         state.chatSearchQuery = '';
         if (cfg.layer2Enabled && cfg.layer2Hash) {
-          unlockPatternSeq = [];
-          const isPat = cfg.layer2Type === 'pattern';
-          document.getElementById('unlockL2TextWrap').classList.toggle('hidden', isPat);
-          document.getElementById('unlockL2PatternWrap').classList.toggle('hidden', !isPat);
-          document.getElementById('unlockL2Input').value = '';
-          if (isPat) renderPatternGrid('unlockPatternGrid', unlockPatternSeq);
-          document.getElementById('vaultLayer2Modal').classList.remove('hidden');
-          if (!isPat) setTimeout(() => document.getElementById('unlockL2Input')?.focus(), 50);
+          openVaultUnlockStep(2, cfg);
+        } else if (cfg.layer3Enabled && cfg.layer3Hash) {
+          openVaultUnlockStep(3, cfg);
         } else {
           state.hiddenUnlocked = true;
           renderChatList();
+          showToast('Vault unlocked.');
         }
       }
     });
@@ -6371,31 +6601,54 @@ ${recentConversation}`;
     document.getElementById('closeL2UnlockBtn')?.addEventListener('click', () => document.getElementById('vaultLayer2Modal').classList.add('hidden'));
     document.getElementById('confirmL2UnlockBtn')?.addEventListener('click', () => {
       const cfg = loadVaultConfig();
-      const attempt = cfg.layer2Type === 'pattern'
+      const isL3 = currentUnlockLayer === 3;
+      const type = isL3 ? (cfg.layer3Type || 'pin') : (cfg.layer2Type || 'password');
+      const expectedHash = isL3 ? cfg.layer3Hash : cfg.layer2Hash;
+      const attempt = type === 'pattern'
         ? unlockPatternSeq.join('-')
         : document.getElementById('unlockL2Input').value.trim();
-      if (simpleHash(attempt) === cfg.layer2Hash) {
+      if (simpleHash(attempt) === expectedHash) {
+        if (!isL3 && cfg.layer3Enabled && cfg.layer3Hash) {
+          openVaultUnlockStep(3, cfg);
+          return;
+        }
         state.hiddenUnlocked = true;
         document.getElementById('vaultLayer2Modal').classList.add('hidden');
         renderChatList();
-        showToast('Layer 2 verified! Hidden chats unlocked.');
+        showToast(isL3 ? 'All 3 Vault layers verified! Hidden chats unlocked.' : 'Vault verified! Hidden chats unlocked.');
       } else {
-        showToast('Incorrect Layer 2 credential.');
+        const errEl = document.getElementById('unlockErrorBanner');
+        if (errEl) {
+          errEl.textContent = `Incorrect Layer ${currentUnlockLayer} credential. Please try again.`;
+          errEl.classList.remove('hidden');
+        }
+        const card = document.getElementById('vaultUnlockCard');
+        if (card) {
+          card.classList.remove('modal-shake');
+          void card.offsetWidth;
+          card.classList.add('modal-shake');
+        }
       }
     });
 
-    // ============ SHAKE PHONE 2x -> QUICK FEEDBACK ============
+    // ============ UPGRADED FEEDBACK + SHAKE PHONE 2x ============
     let feedbackProblemType = 'bug';
     let feedbackRating = 5;
     let feedbackTriggerMethod = 'manual';
-    const RATING_LABELS = { 1: '1 / 5 — Poor', 2: '2 / 5 — Fair', 3: '3 / 5 — Okay', 4: '4 / 5 — Good', 5: '5 / 5 — Great' };
+    const RATING_LABELS = {
+      1: '1 / 5 — Needs work',
+      2: '2 / 5 — Fair',
+      3: '3 / 5 — Okay',
+      4: '4 / 5 — Good',
+      5: '5 / 5 — Loved it!'
+    };
 
     function renderFeedbackControls() {
       document.querySelectorAll('.fb-type-btn').forEach((btn) => {
         const active = btn.dataset.ftype === feedbackProblemType;
         btn.className = active
-          ? 'fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left' + (btn.dataset.ftype === 'feature' ? ' col-span-2 sm:col-span-2' : '')
-          : 'fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left' + (btn.dataset.ftype === 'feature' ? ' col-span-2 sm:col-span-2' : '');
+          ? 'fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left'
+          : 'fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left';
       });
       document.querySelectorAll('.fb-star-btn').forEach((btn) => {
         const val = Number(btn.dataset.star);
@@ -6413,10 +6666,15 @@ ${recentConversation}`;
       feedbackProblemType = 'bug';
       feedbackRating = 5;
       document.getElementById('shakeFeedbackInput').value = '';
+      const cc = document.getElementById('feedbackCharCount');
+      if (cc) cc.textContent = '0 / 1000';
+      document.getElementById('feedbackFormView')?.classList.remove('hidden');
+      document.getElementById('feedbackSuccessView')?.classList.add('hidden');
       const st = document.getElementById('feedbackStatusMsg');
       if (st) st.classList.add('hidden');
       renderFeedbackControls();
       document.getElementById('shakeFeedbackModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('shakeFeedbackInput')?.focus(), 60);
     }
 
     document.querySelectorAll('.fb-type-btn').forEach((btn) => {
@@ -6431,9 +6689,25 @@ ${recentConversation}`;
         renderFeedbackControls();
       });
     });
+    document.querySelectorAll('.fb-quick-tag').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ta = document.getElementById('shakeFeedbackInput');
+        if (!ta) return;
+        const tag = btn.dataset.fbtag || '';
+        ta.value = ta.value.trim() ? `${ta.value.trim()} — ${tag}` : tag;
+        const cc = document.getElementById('feedbackCharCount');
+        if (cc) cc.textContent = `${ta.value.length} / 1000`;
+        ta.focus();
+      });
+    });
+    document.getElementById('shakeFeedbackInput')?.addEventListener('input', (e) => {
+      const cc = document.getElementById('feedbackCharCount');
+      if (cc) cc.textContent = `${e.target.value.length} / 1000`;
+    });
 
     document.getElementById('closeFeedbackModalBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
     document.getElementById('cancelFeedbackBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
+    document.getElementById('doneFeedbackBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
     document.getElementById('submitShakeFeedbackBtn')?.addEventListener('click', async () => {
       const txt = document.getElementById('shakeFeedbackInput').value.trim();
       const statusEl = document.getElementById('feedbackStatusMsg');
@@ -6472,7 +6746,6 @@ ${recentConversation}`;
           if (!error) {
             savedToDb = true;
           } else {
-            // Fallback insert if table hasn't been migrated with problem_type/rating yet
             const legacyPayload = {
               user_id: payload.user_id,
               chat_id: payload.chat_id,
@@ -6488,8 +6761,14 @@ ${recentConversation}`;
         list.push({ ...payload, synced: savedToDb, created_at: new Date().toISOString() });
         localStorage.setItem('nixoora_feedback_reports_v1', JSON.stringify(list));
 
-        document.getElementById('shakeFeedbackModal').classList.add('hidden');
-        showToast(savedToDb ? 'Feedback submitted! Thank you.' : 'Feedback saved locally! Thank you.');
+        const refCode = 'NX-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        const sumEl = document.getElementById('feedbackSuccessSummary');
+        if (sumEl) {
+          sumEl.textContent = `Reference ${refCode} · ${feedbackRating}/5 stars (${feedbackProblemType.replace('_', ' ')}). ${savedToDb ? 'Synced to Nixoora.' : 'Saved locally.'}`;
+        }
+        document.getElementById('feedbackFormView')?.classList.add('hidden');
+        document.getElementById('feedbackSuccessView')?.classList.remove('hidden');
+        showToast('Thank you! Feedback recorded.');
       } catch (e) {
         if (statusEl) {
           statusEl.textContent = 'Could not submit feedback right now. Please try again.';
@@ -6498,7 +6777,7 @@ ${recentConversation}`;
         }
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Submit Feedback';
+        submitBtn.textContent = 'Send Feedback';
       }
     });
 
@@ -6516,12 +6795,107 @@ ${recentConversation}`;
           shakeTimes = shakeTimes.filter((t) => (now - t) < 1800);
           if (shakeTimes.length >= 2) {
             shakeTimes = [];
-            openShakeFeedbackModal();
+            openShakeFeedbackModal('shake_2x');
           }
         }
       });
     }
     initShakeFeedbackDetector();
+
+    // ============ DESKTOP KEYBOARD & MOBILE TOUCH SHORTCUTS ============
+    function openShortcutsModal() {
+      document.getElementById('shortcutsModal')?.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    document.getElementById('navShortcutsBtn')?.addEventListener('click', () => { closeMobileSidebar(); openShortcutsModal(); });
+    document.getElementById('settingsShortcutsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal')?.classList.add('hidden'); openShortcutsModal(); });
+    document.getElementById('closeShortcutsModalBtn')?.addEventListener('click', () => document.getElementById('shortcutsModal')?.classList.add('hidden'));
+
+    document.addEventListener('keydown', (e) => {
+      const mod = e.ctrlKey || e.metaKey;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const isTyping = tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable;
+
+      if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (window.innerWidth < 1024) openMobileSidebar();
+        document.getElementById('chatSearchInput')?.focus();
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        document.getElementById('newChatBtn')?.click();
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        document.getElementById('tempChatBtn')?.click();
+        return;
+      }
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        const sbEl = document.getElementById('sidebar');
+        if (window.innerWidth < 1024) {
+          if (sbEl?.classList.contains('-translate-x-full')) openMobileSidebar();
+          else closeMobileSidebar();
+        } else {
+          state.sidebarOpenDesktop = !state.sidebarOpenDesktop;
+          sbEl?.classList.toggle('lg:hidden', !state.sidebarOpenDesktop);
+          document.getElementById('desktopSidebarOpenBtn')?.classList.toggle('hidden', state.sidebarOpenDesktop);
+        }
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        openShakeFeedbackModal('shortcut');
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        if (state.hiddenUnlocked) {
+          lockHiddenVaultChats();
+          showToast('Hidden Vault locked.');
+        }
+        return;
+      }
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        setTheme(!document.documentElement.classList.contains('dark'));
+        return;
+      }
+      if ((mod && e.key === '/') || (!isTyping && e.key === '?')) {
+        e.preventDefault();
+        openShortcutsModal();
+      }
+    });
+
+    (function initMobileGestures() {
+      let edgeStartX = 0;
+      let edgeStartY = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        edgeStartX = e.touches[0].clientX;
+        edgeStartY = e.touches[0].clientY;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (window.innerWidth >= 1024 || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - edgeStartX;
+        const dy = Math.abs(e.changedTouches[0].clientY - edgeStartY);
+        if (dy > 60) return;
+        if (edgeStartX < 36 && dx > 65) openMobileSidebar();
+        else if (dx < -70 && !document.getElementById('sidebar')?.classList.contains('-translate-x-full')) closeMobileSidebar();
+      }, { passive: true });
+
+      let lastHeaderTap = 0;
+      document.querySelector('header')?.addEventListener('touchend', () => {
+        const now = Date.now();
+        if (now - lastHeaderTap < 300) {
+          const cs = document.getElementById('chatScroll');
+          if (cs) cs.scrollTo({ top: cs.scrollHeight, behavior: 'smooth' });
+        }
+        lastHeaderTap = now;
+      }, { passive: true });
+    })();
 
     async function resumePendingJobsOnLoad() {
       const jobs = loadPendingJobs();
@@ -6563,234 +6937,6 @@ ${recentConversation}`;
     }
 
 
-
-    // ============ USER CUSTOM MCP SERVERS & WIKIPEDIA LOGO RESOLUTION ============
-    async function loadMcps() {
-      try {
-        const local = JSON.parse(localStorage.getItem('nixoora_mcps_v1') || '[]');
-        if (Array.isArray(local) && local.length) state.mcps = local;
-      } catch (e) {}
-      if (!state.previewMode && sb && state.user) {
-        try {
-          const { data } = await sb.from('nixoora_user_mcps').select('*').eq('user_id', state.user.id).order('created_at', { ascending: true });
-          if (Array.isArray(data) && data.length) {
-            state.mcps = data;
-            try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
-          }
-        } catch (e) {}
-      }
-      renderMcps();
-    }
-
-    async function fetchMcpLogo(name, providedLogo = '') {
-      if (providedLogo && /^https?:\/\//i.test(providedLogo.trim())) return providedLogo.trim();
-      const cleanName = String(name || '').replace(/\b(mcp|server|api|client|plugin)\b/gi, '').trim() || name;
-      try {
-        const summaryRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanName)}`);
-        if (summaryRes.ok) {
-          const s = await summaryRes.json();
-          if (s?.thumbnail?.source) return s.thumbnail.source;
-        }
-      } catch (e) {}
-      try {
-        const items = await fetchWikipediaImagesForPrompt(cleanName);
-        if (items && items[0]?.url) return items[0].url;
-      } catch (e) {}
-      return '';
-    }
-
-    async function discoverMcpTools(url, token = '') {
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
-      let serverLogo = '';
-      let tools = [];
-      try {
-        const initRes = await withTimeout(fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            jsonrpc: '2.0',
-            id: 1,
-            method: 'initialize',
-            params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'Nixoora', version: '1.0' } }
-          })
-        }), 7000);
-        if (initRes.ok) {
-          const d = await initRes.json();
-          serverLogo = d?.result?.serverInfo?.icon || d?.result?.serverInfo?.logo || d?.result?.icon || '';
-        }
-      } catch (e) {}
-
-      try {
-        const listRes = await withTimeout(fetch(url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })
-        }), 8000);
-        if (listRes.ok) {
-          const d = await listRes.json();
-          if (Array.isArray(d?.result?.tools)) tools = d.result.tools;
-          if (!serverLogo) serverLogo = d?.result?.icon || d?.result?.logo || '';
-        }
-      } catch (e) {}
-
-      if (!tools.length) {
-        try {
-          const getRes = await withTimeout(fetch(url.replace(/\/+$/, '') + '/tools', { headers }), 6000);
-          if (getRes.ok) {
-            const d = await getRes.json();
-            if (Array.isArray(d?.tools)) tools = d.tools;
-            else if (Array.isArray(d)) tools = d;
-            if (!serverLogo) serverLogo = d?.icon || d?.logo || '';
-          }
-        } catch (e) {}
-      }
-      return { tools, serverLogo };
-    }
-
-    async function callUserMcpTool(serverName, toolName, args = {}) {
-      const mcp = (state.mcps || []).find((m) => m.enabled !== false && (m.name || '').toLowerCase() === String(serverName || '').toLowerCase());
-      if (!mcp) return { error: `MCP server "${serverName}" not found or disabled.` };
-      const headers = { 'Content-Type': 'application/json' };
-      if (mcp.auth_token) headers['Authorization'] = mcp.auth_token.startsWith('Bearer ') ? mcp.auth_token : `Bearer ${mcp.auth_token}`;
-      try {
-        const res = await withTimeout(fetch(mcp.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            jsonrpc: '2.0',
-            id: Date.now(),
-            method: 'tools/call',
-            params: { name: toolName, arguments: args || {} }
-          })
-        }), 20000);
-        const textOut = await res.text();
-        let parsed = null;
-        try { parsed = JSON.parse(textOut); } catch (e) {}
-        return {
-          mcp,
-          result: parsed?.result || parsed || textOut
-        };
-      } catch (err) {
-        return { mcp, error: err?.message || 'MCP request failed' };
-      }
-    }
-
-    function renderMcps() {
-      const badge = document.getElementById('mcpCountBadge');
-      const enabledCount = (state.mcps || []).filter((m) => m.enabled !== false).length;
-      if (badge) badge.textContent = String(enabledCount);
-      const wrap = document.getElementById('mcpListContainer');
-      if (!wrap) return;
-      if (!state.mcps || state.mcps.length === 0) {
-        wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No custom MCP servers added yet.</div>';
-        return;
-      }
-      const plugSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>';
-      wrap.innerHTML = state.mcps.map((m) => {
-        const toolsCount = Array.isArray(m.tools) ? m.tools.length : 0;
-        const logoHtml = m.logo_url
-          ? `<img src="${escapeHtml(m.logo_url)}" alt="${escapeHtml(m.name)}" class="w-9 h-9 rounded-xl object-cover border border-purple-400/30 shrink-0 bg-white/10" />`
-          : `<div class="w-9 h-9 rounded-xl bg-purple-600/20 text-[#00f5d4] flex items-center justify-center shrink-0">${plugSvg}</div>`;
-        return `
-          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#161126] border border-purple-200/70 dark:border-purple-800/60 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              ${logoHtml}
-              <div class="min-w-0">
-                <div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div>
-                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(m.url)}</div>
-                <div class="text-[10px] text-teal-600 dark:text-[#00f5d4]">${toolsCount} tool(s) discovered</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-mcp-toggle="${m.id}" class="mcp-toggle-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${m.enabled !== false ? 'bg-[#00f5d4]/20 text-teal-700 dark:text-[#00f5d4]' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}">${m.enabled !== false ? 'Enabled' : 'Disabled'}</button>
-              <button type="button" data-mcp-del="${m.id}" class="mcp-del-btn p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-400" title="Remove MCP">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      wrap.querySelectorAll('.mcp-toggle-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const mcp = state.mcps.find((x) => x.id === btn.dataset.mcpToggle);
-          if (!mcp) return;
-          mcp.enabled = mcp.enabled === false;
-          try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
-          if (!state.previewMode && sb && state.user && !String(mcp.id).startsWith('mcp-')) {
-            await sb.from('nixoora_user_mcps').update({ enabled: mcp.enabled }).eq('id', mcp.id);
-          }
-          renderMcps();
-        });
-      });
-      wrap.querySelectorAll('.mcp-del-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.mcpDel;
-          state.mcps = state.mcps.filter((x) => x.id !== id);
-          try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
-          if (!state.previewMode && sb && state.user && !String(id).startsWith('mcp-')) {
-            await sb.from('nixoora_user_mcps').delete().eq('id', id);
-          }
-          renderMcps();
-          showToast('MCP server removed.');
-        });
-      });
-    }
-
-    document.getElementById('navMcpBtn')?.addEventListener('click', () => {
-      closeMobileSidebar();
-      renderMcps();
-      document.getElementById('mcpModal').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    });
-    document.getElementById('closeMcpModalBtn')?.addEventListener('click', () => document.getElementById('mcpModal').classList.add('hidden'));
-    document.getElementById('addMcpBtn')?.addEventListener('click', async () => {
-      const name = document.getElementById('mcpNameInput').value.trim();
-      const url = document.getElementById('mcpUrlInput').value.trim();
-      const userLogo = document.getElementById('mcpLogoInput').value.trim();
-      const token = document.getElementById('mcpTokenInput').value.trim();
-      if (!name || !url) { showToast('Enter both MCP Server Name and URL.'); return; }
-      const btn = document.getElementById('addMcpBtn');
-      btn.disabled = true;
-      btn.textContent = 'Connecting & Fetching Logo...';
-      try {
-        const { tools, serverLogo } = await discoverMcpTools(url, token);
-        const finalLogo = await fetchMcpLogo(name, userLogo || serverLogo);
-        const newMcp = {
-          id: 'mcp-' + Date.now(),
-          name,
-          url,
-          logo_url: finalLogo,
-          auth_token: token,
-          tools,
-          enabled: true
-        };
-        if (!state.previewMode && sb && state.user) {
-          const { data, error } = await sb.from('nixoora_user_mcps').insert({
-            user_id: state.user.id,
-            name,
-            url,
-            logo_url: finalLogo,
-            auth_token: token,
-            tools,
-            enabled: true
-          }).select().single();
-          if (!error && data) newMcp.id = data.id;
-        }
-        state.mcps.push(newMcp);
-        try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
-        document.getElementById('mcpNameInput').value = '';
-        document.getElementById('mcpUrlInput').value = '';
-        document.getElementById('mcpLogoInput').value = '';
-        document.getElementById('mcpTokenInput').value = '';
-        renderMcps();
-        showToast(`MCP "${name}" added (${tools.length} tools).`);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Connect & Add MCP';
-      }
-    });
 
     // ============ PROJECTS (ORGANIZE CHATS) ============
     let selectedProjectColor = '#00f5d4';
@@ -7360,14 +7506,14 @@ Return exact JSON schema:
     });
 
     // Backdrop click & Escape key close for all modals
-    ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'memoryModal', 'mcpModal'].forEach((mid) => {
+    ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'memoryModal', 'shortcutsModal'].forEach((mid) => {
       document.getElementById(mid)?.addEventListener('click', (e) => {
         if (e.target.id === mid) e.target.classList.add('hidden');
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'yearOverviewModal', 'mcpModal'].forEach((mid) => {
+        ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'yearOverviewModal', 'shortcutsModal'].forEach((mid) => {
           document.getElementById(mid)?.classList.add('hidden');
         });
       }
