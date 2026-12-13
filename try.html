@@ -226,12 +226,35 @@
     .sources-card {
       position: relative;
       margin-top: 16px;
-      padding: 12px 14px;
-      border-radius: 18px;
+      padding: 14px 16px;
+      border-radius: 20px;
       border: 1px solid rgba(147, 51, 234, 0.32);
-      background: linear-gradient(135deg, rgba(147, 51, 234, 0.08), rgba(0, 245, 212, 0.06), rgba(59, 130, 246, 0.05));
-      backdrop-filter: blur(14px);
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.09), rgba(0, 245, 212, 0.07), rgba(59, 130, 246, 0.06));
+      backdrop-filter: blur(16px);
+      overflow: hidden;
       animation: sourceBorderFlow 5s ease-in-out infinite;
+    }
+    .sources-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #9333ea, #00f5d4, #3b82f6, #9333ea);
+      background-size: 200% 100%;
+      animation: nix5Aurora 4s linear infinite;
+    }
+    .pattern-dot {
+      width: 18px; height: 18px; border-radius: 9999px;
+      border: 2px solid rgba(147, 51, 234, 0.55);
+      background: rgba(147, 51, 234, 0.12);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .pattern-dot.active {
+      background: #00f5d4;
+      border-color: #00f5d4;
+      transform: scale(1.25);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.65);
     }
     html.dark .sources-card {
       background: linear-gradient(135deg, rgba(22, 16, 40, 0.92), rgba(10, 24, 36, 0.88), rgba(17, 15, 34, 0.92));
@@ -465,9 +488,26 @@
     </div>
 
     <!-- Recent Chats -->
-    <div class="px-3 pt-2 pb-1 flex items-center justify-between">
-      <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
-      <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
+    <div class="px-3 pt-2.5 pb-1.5 space-y-2">
+      <div class="relative flex items-center gap-1.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="chatSearchInput" type="text" placeholder="Search chats or vault password..." class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 text-xs focus:outline-none focus:border-[#00f5d4] transition" />
+        </div>
+        <button id="vaultSettingsBtn" type="button" class="p-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] text-purple-600 dark:text-[#00f5d4] transition shrink-0" title="Hidden Chats Vault Security">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        </button>
+        <button id="lockHiddenBtn" type="button" class="hidden p-1.5 rounded-xl bg-teal-500/20 border border-[#00f5d4]/50 text-[#00f5d4] hover:bg-teal-500/30 transition shrink-0" title="Lock Hidden Chats">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+      <div class="px-1 flex items-center justify-between">
+        <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
+        <div class="flex items-center gap-2">
+          <button id="quickFeedbackBtn" type="button" class="text-[10px] text-slate-400 hover:text-[#00f5d4] transition" title="Or shake phone 2x">Feedback</button>
+          <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
+        </div>
+      </div>
     </div>
     <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
 
@@ -650,6 +690,9 @@
                   </button>
                   <button id="voiceModeBtn" type="button" class="p-2 rounded-full bg-purple-600/15 dark:bg-[#00f5d4]/15 text-purple-700 dark:text-[#00f5d4] hover:bg-purple-600/25 transition" title="Live Voice Mode">
                     <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+                  </button>
+                  <button id="stopGenBtn" type="button" class="hidden p-2.5 rounded-full bg-red-500 hover:bg-red-600 text-white transition shadow-md shadow-red-500/25" title="Stop Generating (Counts as 0.5 message)">
+                    <i data-lucide="square" class="w-4 h-4 fill-current"></i>
                   </button>
                   <button id="sendBtn" type="button" class="p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 disabled:opacity-40 transition shadow-md shadow-purple-600/20" title="Send">
                     <i data-lucide="arrow-up" class="w-4 h-4"></i>
@@ -1592,6 +1635,9 @@
       isGenerating: false,
       isGeneratingImage: false,
       generatingChats: {},
+      chatAbortControllers: {},
+      hiddenUnlocked: false,
+      chatSearchQuery: '',
       quizSelections: {},
       feedback: {},
       openMoreId: null
@@ -1815,23 +1861,25 @@
         if (!cleanText) continue;
         let audioEl = null;
         let audioUrl = '';
+        // 1) Primary: ElevenLabs API via /api/nixoora (same as Nix 4.1)
         try {
-          if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-            audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
-            audioUrl = audioEl?.src || '';
+          const res = await withTimeout(fetch('/api/nixoora', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'tts', text: cleanText })
+          }), 12000);
+          if (res.ok) {
+            const d = await res.json();
+            audioUrl = d.audioUrl || '';
           }
         } catch (e) {}
 
+        // 2) Fallback: Puter.js txt2speech
         if (!audioUrl) {
           try {
-            const res = await fetch('/api/nixoora', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'tts', text: cleanText })
-            });
-            if (res.ok) {
-              const d = await res.json();
-              audioUrl = d.audioUrl || '';
+            if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
+              audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
+              audioUrl = audioEl?.src || '';
             }
           } catch (e) {}
         }
@@ -2540,9 +2588,9 @@ requestAnimationFrame(loop);
       if (!error && data) state.nix5Usage = data;
     }
 
-    async function incrementUsage(type) {
-      if (type === 'image') state.usage.images_used += 1;
-      else state.usage.messages_used += 1;
+    async function incrementUsage(type, amount = 1) {
+      if (type === 'image') state.usage.images_used += amount;
+      else state.usage.messages_used = Math.round(((state.usage.messages_used || 0) + amount) * 10) / 10;
 
       if (state.previewMode || !sb || !state.user) {
         saveLocalFallback();
@@ -2559,8 +2607,8 @@ requestAnimationFrame(loop);
       renderQuota();
     }
 
-    async function incrementNix5Usage() {
-      state.nix5Usage.messages_used = (state.nix5Usage.messages_used || 0) + 1;
+    async function incrementNix5Usage(amount = 1) {
+      state.nix5Usage.messages_used = Math.round(((state.nix5Usage.messages_used || 0) + amount) * 10) / 10;
 
       if (state.previewMode || !sb || !state.user) {
         saveLocalFallback();
@@ -2700,22 +2748,37 @@ requestAnimationFrame(loop);
 
     function renderChatList() {
       const list = document.getElementById('chatList');
-      if (state.chats.length === 0) {
-        list.innerHTML = '<div class="px-3 py-4 text-xs text-slate-400 text-center">No chats yet. Start one above!</div>';
+      const lockBtn = document.getElementById('lockHiddenBtn');
+      if (lockBtn) lockBtn.classList.toggle('hidden', !state.hiddenUnlocked);
+
+      const q = (state.chatSearchQuery || '').trim().toLowerCase();
+      const visibleChats = state.chats
+        .filter((c) => (c.is_hidden ? state.hiddenUnlocked : true))
+        .filter((c) => !q || (c.title || '').toLowerCase().includes(q) || state.hiddenUnlocked)
+        .sort((a, b) => (Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned))));
+
+      if (visibleChats.length === 0) {
+        list.innerHTML = `<div class="px-3 py-4 text-xs text-slate-400 text-center">${q ? 'No matching chats.' : 'No chats yet. Start one above!'}</div>`;
         return;
       }
-      list.innerHTML = state.chats.map((c) => {
+      list.innerHTML = visibleChats.map((c) => {
         const active = c.id === state.activeChatId;
         const isChatGen = Boolean(state.generatingChats[c.id]);
         return `
-          <div data-chat-id="${c.id}" class="chat-item group flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
+          <div data-chat-id="${c.id}" class="chat-item group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer text-xs transition ${active ? 'bg-purple-600/15 text-purple-800 dark:text-[#00f5d4] border border-purple-500/30 font-semibold' : 'hover:bg-purple-100 dark:hover:bg-[#19132b] text-slate-700 dark:text-slate-300'}">
             <span class="flex items-center gap-1.5 truncate flex-1">
               ${isChatGen ? '<span class="w-2 h-2 rounded-full bg-[#00f5d4] animate-ping shrink-0" title="Generating..."></span>' : ''}
+              ${c.is_pinned ? '<span class="text-[11px] shrink-0" title="Pinned">📌</span>' : ''}
+              ${c.is_hidden ? '<span class="text-[10px] text-[#00f5d4] shrink-0" title="Hidden Vault">🔒</span>' : ''}
               <span class="truncate">${escapeHtml(c.title || 'New Chat')}</span>
             </span>
-            <button type="button" data-del-id="${c.id}" class="del-chat-btn opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition shrink-0" title="Delete conversation">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            </button>
+            <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition shrink-0">
+              <button type="button" data-pin-id="${c.id}" class="pin-chat-btn p-1 rounded-md hover:bg-purple-500/20 text-slate-400 hover:text-[#00f5d4]" title="${c.is_pinned ? 'Unpin' : 'Pin chat'}">📌</button>
+              <button type="button" data-hide-id="${c.id}" class="hide-chat-btn p-1 rounded-md hover:bg-purple-500/20 text-slate-400 hover:text-purple-400" title="${c.is_hidden ? 'Unhide chat' : 'Hide chat in Vault'}">${c.is_hidden ? '👁️' : '🔒'}</button>
+              <button type="button" data-del-id="${c.id}" class="del-chat-btn p-1 rounded-md hover:bg-red-500/20 text-slate-400 hover:text-red-400" title="Delete conversation">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
@@ -2723,11 +2786,14 @@ requestAnimationFrame(loop);
       list.querySelectorAll('.chat-item').forEach((el) => {
         el.addEventListener('click', () => selectChat(el.dataset.chatId));
       });
+      list.querySelectorAll('.pin-chat-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); togglePinChat(btn.dataset.pinId); });
+      });
+      list.querySelectorAll('.hide-chat-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); toggleHideChat(btn.dataset.hideId); });
+      });
       list.querySelectorAll('.del-chat-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          deleteChat(btn.dataset.delId);
-        });
+        btn.addEventListener('click', (e) => { e.stopPropagation(); deleteChat(btn.dataset.delId); });
       });
     }
 
@@ -2913,7 +2979,7 @@ requestAnimationFrame(loop);
           <div class="sources-card" dir="ltr">
             <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-purple-700 dark:text-[#00f5d4] mb-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span>Verified Sources</span>
+              <span>Verified Sources · ${links.length}</span>
             </div>
             <div class="flex flex-wrap gap-2">${pills}</div>
           </div>
@@ -2922,9 +2988,14 @@ requestAnimationFrame(loop);
       });
 
       thinkBlocks.forEach((tText, idx) => {
-        const thinkHtml = tText
-          ? `<details class="my-2 rounded-xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3 py-2 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span>🧠</span><span>Agent Thinking</span></summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-60 overflow-y-auto">${escapeHtml(tText)}</div></details>`
-          : '';
+        if (!tText) {
+          html = html.replace(`@@THINK_${idx}@@`, '');
+          return;
+        }
+        const durMatch = tText.match(/^(Thought for [^\n]+)/i);
+        const durBadge = durMatch ? `<span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-[#00f5d4] font-mono">${escapeHtml(durMatch[1])}</span>` : '';
+        const formattedThink = escapeHtml(tText).replace(/\[STEP:\s*([^\]]+)\]/gi, '<div class="flex items-center gap-1.5 text-purple-700 dark:text-[#00f5d4] font-semibold py-0.5"><span>✓</span><span>$1</span></div>');
+        const thinkHtml = `<details class="my-2 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3.5 py-2.5 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span>🧠</span><span>Agent Thinking</span>${durBadge}</summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-64 overflow-y-auto">${formattedThink}</div></details>`;
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
 
@@ -3099,7 +3170,13 @@ requestAnimationFrame(loop);
       const count = state.messages.length;
       const activeGen = state.generatingChats[state.activeChatId] || null;
       const isCurGenerating = Boolean(activeGen);
-      document.getElementById('sendBtn').disabled = isCurGenerating || state.readOnlyShared;
+      const sendBtnEl = document.getElementById('sendBtn');
+      const stopBtnEl = document.getElementById('stopGenBtn');
+      if (sendBtnEl) {
+        sendBtnEl.disabled = isCurGenerating || state.readOnlyShared;
+        sendBtnEl.classList.toggle('hidden', isCurGenerating);
+      }
+      if (stopBtnEl) stopBtnEl.classList.toggle('hidden', !isCurGenerating);
 
       if (count === 0 && !isCurGenerating) {
         hero.classList.remove('hidden');
@@ -3605,10 +3682,12 @@ requestAnimationFrame(loop);
           if (cObj) { cObj.messages = cObj.messages || []; cObj.messages.push(userMsg); }
         }
 
+        const abortCtrl = new AbortController();
+        state.chatAbortControllers[targetChatId] = abortCtrl;
         state.generatingChats[targetChatId] = {
           startedAt,
           model: state.model,
-          steps: ['🔍 Analyzing request & preparing live tools...']
+          steps: []
         };
         savePendingJob(targetChatId, {
           chatId: targetChatId,
@@ -3640,7 +3719,7 @@ requestAnimationFrame(loop);
           if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
             startNix5LoadingOverlay();
           }
-          let result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, null, targetChatId);
+          let result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, null, targetChatId, abortCtrl.signal);
           const replyNoThink = result.reply.replace(/<think>[\s\S]*?<\/think>/gi, '');
           const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
           const wantsVideoOutput = forceVideoMode || (hasVideoPromptIntent(rawText) && !/\b(website|webpage|landing page|web app|html file)\b/i.test(rawText));
@@ -3667,13 +3746,19 @@ requestAnimationFrame(loop);
             const totEl = document.getElementById('motionTimeTotal');
             if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
           }
+          const titleMatch = result.reply.match(/\[CHAT_TITLE:([^\]]+)\]/i);
+          if (titleMatch && titleMatch[1]) {
+            const newTitle = titleMatch[1].trim().slice(0, 60);
+            result.reply = result.reply.replace(/\[CHAT_TITLE:[^\]]+\]\s*/gi, '').trim();
+            updateChatTitle(targetChatId, newTitle);
+          }
           const thoughtSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-          const stepsDone = (state.generatingChats[targetChatId]?.steps || []).map((s) => `• ${s}`).join('\n');
+          const toolSteps = (state.generatingChats[targetChatId]?.steps || []).map((s) => `[STEP: ${s}]`).join('\n');
           const durLabel = `Thought for ${formatDurationHuman(thoughtSec)}`;
           if (/<think>[\s\S]*?<\/think>/i.test(result.reply)) {
-            result.reply = result.reply.replace(/<think>([\s\S]*?)<\/think>/i, (_, inner) => `<think>${durLabel}\n${stepsDone}\n\n${inner.trim()}</think>`);
-          } else {
-            result.reply = `<think>${durLabel}\n${stepsDone}</think>\n\n${result.reply}`;
+            result.reply = result.reply.replace(/<think>([\s\S]*?)<\/think>/i, (_, inner) => `<think>${durLabel}${toolSteps ? '\n' + toolSteps : ''}\n${inner.trim()}</think>`);
+          } else if (toolSteps) {
+            result.reply = `<think>${durLabel}\n${toolSteps}</think>\n\n${result.reply}`;
           }
           if (isNix5) await incrementNix5Usage(); else if (!usePuterNow) await incrementUsage('message');
           await appendAssistantMessage(result.reply, null, targetChatId);
@@ -3707,13 +3792,23 @@ requestAnimationFrame(loop);
         }
       } catch (err) {
         savePendingJob(targetChatId, null);
-        const rawErr = String(err?.message || 'Something went wrong.').replace(/```[\s\S]*?```/g, '').trim();
-        const safeErr = rawErr.length > 140 ? rawErr.slice(0, 140) + '...' : rawErr;
-        showToast(safeErr || 'Request failed. Please try again.');
+        if (err?.name === 'AbortError') {
+          if (isNix5) await incrementNix5Usage(0.5);
+          else if (!usePuterNow) await incrementUsage('message', 0.5);
+          await appendAssistantMessage('*[Stopped by user — 0.5 message counted in quota]*', null, targetChatId);
+          showToast('Generation stopped (0.5 message counted).');
+        } else {
+          const rawErr = String(err?.message || 'Something went wrong.').replace(/```[\s\S]*?```/g, '').trim();
+          const safeErr = rawErr.length > 140 ? rawErr.slice(0, 140) + '...' : rawErr;
+          showToast(safeErr || 'Request failed. Please try again.');
+        }
       } finally {
         if (timerInterval) clearInterval(timerInterval);
         stopNix5LoadingOverlay();
-        if (targetChatId) delete state.generatingChats[targetChatId];
+        if (targetChatId) {
+          delete state.generatingChats[targetChatId];
+          delete state.chatAbortControllers[targetChatId];
+        }
         state.isGenerating = Object.keys(state.generatingChats).length > 0;
         state.isGeneratingImage = false;
         renderAll();
@@ -4494,7 +4589,7 @@ requestAnimationFrame(loop);
       return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
     }
 
-    async function generateWithNix5Puter(msgs, attachments = [], repairError = null, targetChatId = null) {
+    async function generateWithNix5Puter(msgs, attachments = [], repairError = null, targetChatId = null, abortSignal = null) {
       if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
         return await callNix5Backend(msgs, attachments);
       }
@@ -4538,6 +4633,8 @@ requestAnimationFrame(loop);
         : '';
 
       const systemPrompt = `You are Nix 5, an award-winning Creative Director, Motion Designer, Photo Editor, and Senior Full-Stack Creative Engineer (Apple Keynote, Stripe, Linear, and Claude Artifacts level).
+ALWAYS begin your response with <think> containing your real reasoning and [STEP: ...] lines describing the exact steps you are taking, closed with </think>.
+If this is the first message of the conversation (only 1 user message in RECENT CONVERSATION), also include [CHAT_TITLE:3-5 word concise title] right after </think>.
 You use the Vidy 60fps procedural HTML5 Canvas 2D engine for videos and HD studio photo/image edits, and self-contained HTML5/CSS/JS for websites and full web projects.
 
 ${state.forcedTool === 'video'
@@ -4608,16 +4705,29 @@ ${recentConversation}`;
 
       const fullPrompt = `${systemPrompt}\n\nUSER REQUEST: ${lastUserText}`;
 
+      if (abortSignal?.aborted) throw new DOMException('Aborted', 'AbortError');
+      const raceAbort = (p) => {
+        if (!abortSignal) return p;
+        return Promise.race([
+          p,
+          new Promise((_, rej) => {
+            if (abortSignal.aborted) rej(new DOMException('Aborted', 'AbortError'));
+            abortSignal.addEventListener('abort', () => rej(new DOMException('Aborted', 'AbortError')), { once: true });
+          })
+        ]);
+      };
       let response;
       try {
         try {
-          response = await withTimeout(window.puter.ai.chat(fullPrompt), 1500000);
+          response = await raceAbort(withTimeout(window.puter.ai.chat(fullPrompt), 1500000));
         } catch (primaryErr) {
-          response = await withTimeout(window.puter.ai.chat(fullPrompt, { model: 'gpt-4o' }), 1500000);
+          if (primaryErr?.name === 'AbortError') throw primaryErr;
+          response = await raceAbort(withTimeout(window.puter.ai.chat(fullPrompt, { model: 'gpt-4o' }), 1500000));
         }
       } catch (puterErr) {
+        if (puterErr?.name === 'AbortError') throw puterErr;
         console.warn('Puter Nix 5 failed, falling back to /api/nix5:', puterErr);
-        return await callNix5Backend(msgs, attachments);
+        return await callNix5Backend(msgs, attachments, abortSignal);
       }
 
       const rawText = extractPuterResponseText(response);
@@ -4651,7 +4761,7 @@ ${recentConversation}`;
       return normalized;
     }
 
-    async function callNix5Backend(msgs, attachments = []) {
+    async function callNix5Backend(msgs, attachments = [], abortSignal = null) {
       const memories = state.memories.slice(0, 10).map((m) => m.summary);
       const safeAttachments = attachments.map((a) => ({
         name: a.name,
@@ -4661,6 +4771,10 @@ ${recentConversation}`;
       }));
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 1500000);
+      if (abortSignal) {
+        if (abortSignal.aborted) controller.abort();
+        else abortSignal.addEventListener('abort', () => controller.abort(), { once: true });
+      }
       try {
         const res = await fetch('/api/nix5', {
           method: 'POST',
@@ -4800,15 +4914,20 @@ ${recentConversation}`;
       const idx = state.messages.findIndex((m) => m.id === msgId);
       if (idx === -1) return;
 
-      state.messages[idx].content = newText;
-      state.messages[idx].is_edited = true;
+      const removedMsgs = state.messages.slice(idx + 1);
+      state.messages = state.messages.slice(0, idx);
       state.editingMessageId = null;
 
       if (!state.previewMode && sb && state.user) {
-        await sb.from('nixoora_messages').update({ content: newText, is_edited: true, updated_at: new Date().toISOString() }).eq('id', msgId);
-      } else saveLocalFallback();
+        const idsToDelete = [msgId, ...removedMsgs.map((m) => m.id)].filter((id) => id && !String(id).startsWith('msg-') && !String(id).startsWith('bot-'));
+        if (idsToDelete.length > 0) {
+          await sb.from('nixoora_messages').delete().in('id', idsToDelete);
+        }
+      } else {
+        saveLocalFallback();
+      }
       renderMessages();
-      showToast('Message updated.');
+      await handleSend(newText);
     }
 
     function updateCanvasVersionUI() {
@@ -5429,6 +5548,271 @@ ${recentConversation}`;
       }
     });
 
+    document.getElementById('stopGenBtn')?.addEventListener('click', () => {
+      const ctrl = state.chatAbortControllers[state.activeChatId];
+      if (ctrl) ctrl.abort();
+    });
+
+    async function updateChatTitle(chatId, newTitle) {
+      if (!chatId || !newTitle) return;
+      const chat = state.chats.find((c) => c.id === chatId);
+      if (chat) chat.title = newTitle;
+      if (!state.previewMode && sb && state.user && !String(chatId).startsWith('local-')) {
+        await sb.from('nixoora_chats').update({ title: newTitle, updated_at: new Date().toISOString() }).eq('id', chatId);
+      } else {
+        saveLocalFallback();
+      }
+      renderChatList();
+    }
+
+    async function togglePinChat(chatId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      if (!chat) return;
+      chat.is_pinned = !chat.is_pinned;
+      if (!state.previewMode && sb && state.user && !String(chatId).startsWith('local-')) {
+        await sb.from('nixoora_chats').update({ is_pinned: chat.is_pinned }).eq('id', chatId);
+      } else saveLocalFallback();
+      renderChatList();
+      showToast(chat.is_pinned ? 'Chat pinned.' : 'Chat unpinned.');
+    }
+
+    async function toggleHideChat(chatId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      if (!chat) return;
+      const vault = loadVaultConfig();
+      if (!chat.is_hidden && !vault.layer1Hash) {
+        showToast('Set a Layer 1 password in Vault Security first!');
+        openVaultSettingsModal();
+        return;
+      }
+      chat.is_hidden = !chat.is_hidden;
+      if (chat.is_hidden && state.activeChatId === chatId && !state.hiddenUnlocked) {
+        state.activeChatId = null;
+        state.messages = [];
+      }
+      if (!state.previewMode && sb && state.user && !String(chatId).startsWith('local-')) {
+        await sb.from('nixoora_chats').update({ is_hidden: chat.is_hidden }).eq('id', chatId);
+      } else saveLocalFallback();
+      renderAll();
+      showToast(chat.is_hidden ? 'Chat hidden in Vault. Type password in search to view.' : 'Chat restored to Recents.');
+    }
+
+    // ============ HIDDEN VAULT (2-LAYER PASSWORD / PIN / PATTERN LOCK) ============
+    const VAULT_STORAGE_KEY = 'nixoora_vault_v1';
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+    function loadVaultConfig() {
+      try { return JSON.parse(localStorage.getItem(VAULT_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveVaultConfigLocal(cfg) {
+      try { localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(cfg)); } catch (e) {}
+    }
+
+    let setupL2Type = 'password';
+    let setupPatternSeq = [];
+    let unlockPatternSeq = [];
+
+    function renderPatternGrid(gridId, seqArr, previewId = null) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+      grid.innerHTML = Array.from({ length: 9 }, (_, i) => i + 1).map((n) => `
+        <button type="button" data-dot="${n}" class="pattern-dot ${seqArr.includes(n) ? 'active' : ''}" aria-label="Dot ${n}"></button>
+      `).join('');
+      if (previewId) {
+        const pv = document.getElementById(previewId);
+        if (pv) pv.textContent = seqArr.length ? seqArr.join('-') : 'None';
+      }
+      grid.querySelectorAll('.pattern-dot').forEach((dot) => {
+        dot.onclick = () => {
+          const num = parseInt(dot.dataset.dot, 10);
+          if (!seqArr.includes(num)) seqArr.push(num);
+          renderPatternGrid(gridId, seqArr, previewId);
+        };
+      });
+    }
+
+    function openVaultSettingsModal() {
+      const cfg = loadVaultConfig();
+      setupL2Type = cfg.layer2Type || 'password';
+      setupPatternSeq = [];
+      document.getElementById('vaultL1Input').value = '';
+      document.getElementById('vaultL2Toggle').checked = Boolean(cfg.layer2Enabled);
+      document.getElementById('vaultL2Config').classList.toggle('hidden', !cfg.layer2Enabled);
+      updateSetupL2TypeUI();
+      renderPatternGrid('setupPatternGrid', setupPatternSeq, 'setupPatternPreview');
+      document.getElementById('hiddenVaultModal').classList.remove('hidden');
+    }
+
+    function updateSetupL2TypeUI() {
+      document.querySelectorAll('.l2-type-btn').forEach((b) => {
+        const active = b.dataset.l2type === setupL2Type;
+        b.className = active
+          ? 'l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/40 bg-purple-600 text-white font-semibold'
+          : 'l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold';
+      });
+      document.getElementById('vaultL2TextWrap').classList.toggle('hidden', setupL2Type === 'pattern');
+      document.getElementById('vaultL2PatternWrap').classList.toggle('hidden', setupL2Type !== 'pattern');
+    }
+
+    document.getElementById('vaultSettingsBtn')?.addEventListener('click', openVaultSettingsModal);
+    document.getElementById('closeVaultModalBtn')?.addEventListener('click', () => document.getElementById('hiddenVaultModal').classList.add('hidden'));
+    document.getElementById('vaultL2Toggle')?.addEventListener('change', (e) => {
+      document.getElementById('vaultL2Config').classList.toggle('hidden', !e.target.checked);
+    });
+    document.querySelectorAll('.l2-type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => { setupL2Type = btn.dataset.l2type; updateSetupL2TypeUI(); });
+    });
+    document.getElementById('clearSetupPatternBtn')?.addEventListener('click', () => {
+      setupPatternSeq = [];
+      renderPatternGrid('setupPatternGrid', setupPatternSeq, 'setupPatternPreview');
+    });
+
+    document.getElementById('saveVaultBtn')?.addEventListener('click', async () => {
+      const l1 = document.getElementById('vaultL1Input').value.trim();
+      const l2On = document.getElementById('vaultL2Toggle').checked;
+      const l2Val = setupL2Type === 'pattern' ? setupPatternSeq.join('-') : document.getElementById('vaultL2Input').value.trim();
+      const existing = loadVaultConfig();
+      const layer1Hash = l1 ? simpleHash(l1) : existing.layer1Hash;
+      if (!layer1Hash) { showToast('Please enter a Layer 1 password.'); return; }
+      if (l2On && !l2Val && !existing.layer2Hash) { showToast('Please set your Layer 2 password/PIN/pattern.'); return; }
+      const cfg = {
+        layer1Hash,
+        layer2Enabled: l2On,
+        layer2Type: setupL2Type,
+        layer2Hash: l2Val ? simpleHash(l2Val) : (existing.layer2Hash || '')
+      };
+      saveVaultConfigLocal(cfg);
+      if (!state.previewMode && sb && state.user) {
+        await sb.from('nixoora_vault_settings').upsert({
+          user_id: state.user.id,
+          layer1_hash: cfg.layer1Hash,
+          layer2_enabled: cfg.layer2Enabled,
+          layer2_type: cfg.layer2Type,
+          layer2_hash: cfg.layer2Hash,
+          updated_at: new Date().toISOString()
+        });
+      }
+      document.getElementById('hiddenVaultModal').classList.add('hidden');
+      showToast('Hidden Vault security saved!');
+    });
+
+    document.getElementById('lockHiddenBtn')?.addEventListener('click', () => {
+      state.hiddenUnlocked = false;
+      state.chatSearchQuery = '';
+      const sIn = document.getElementById('chatSearchInput');
+      if (sIn) sIn.value = '';
+      if (state.chats.find((c) => c.id === state.activeChatId)?.is_hidden) {
+        state.activeChatId = null;
+        state.messages = [];
+      }
+      renderAll();
+      showToast('Hidden chats locked.');
+    });
+
+    document.getElementById('chatSearchInput')?.addEventListener('input', (e) => {
+      const val = e.target.value;
+      const cfg = loadVaultConfig();
+      if (cfg.layer1Hash && val && simpleHash(val.trim()) === cfg.layer1Hash && !state.hiddenUnlocked) {
+        e.target.value = '';
+        state.chatSearchQuery = '';
+        if (cfg.layer2Enabled && cfg.layer2Hash) {
+          unlockPatternSeq = [];
+          const isPat = cfg.layer2Type === 'pattern';
+          document.getElementById('unlockL2TextWrap').classList.toggle('hidden', isPat);
+          document.getElementById('unlockL2PatternWrap').classList.toggle('hidden', !isPat);
+          document.getElementById('unlockL2Input').value = '';
+          if (isPat) renderPatternGrid('unlockPatternGrid', unlockPatternSeq);
+          document.getElementById('vaultLayer2Modal').classList.remove('hidden');
+        } else {
+          state.hiddenUnlocked = true;
+          renderChatList();
+          showToast('Hidden chats unlocked!');
+        }
+        return;
+      }
+      state.chatSearchQuery = val;
+      renderChatList();
+    });
+
+    document.getElementById('clearUnlockPatternBtn')?.addEventListener('click', () => {
+      unlockPatternSeq = [];
+      renderPatternGrid('unlockPatternGrid', unlockPatternSeq);
+    });
+    document.getElementById('closeL2UnlockBtn')?.addEventListener('click', () => document.getElementById('vaultLayer2Modal').classList.add('hidden'));
+    document.getElementById('confirmL2UnlockBtn')?.addEventListener('click', () => {
+      const cfg = loadVaultConfig();
+      const attempt = cfg.layer2Type === 'pattern'
+        ? unlockPatternSeq.join('-')
+        : document.getElementById('unlockL2Input').value.trim();
+      if (simpleHash(attempt) === cfg.layer2Hash) {
+        state.hiddenUnlocked = true;
+        document.getElementById('vaultLayer2Modal').classList.add('hidden');
+        renderChatList();
+        showToast('Layer 2 verified! Hidden chats unlocked.');
+      } else {
+        showToast('Incorrect Layer 2 credential.');
+      }
+    });
+
+    // ============ SHAKE PHONE 2x -> QUICK FEEDBACK ============
+    function openShakeFeedbackModal() {
+      document.getElementById('shakeFeedbackInput').value = '';
+      document.getElementById('shakeFeedbackModal').classList.remove('hidden');
+    }
+    document.getElementById('quickFeedbackBtn')?.addEventListener('click', openShakeFeedbackModal);
+    document.getElementById('closeFeedbackModalBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
+    document.getElementById('submitShakeFeedbackBtn')?.addEventListener('click', async () => {
+      const txt = document.getElementById('shakeFeedbackInput').value.trim();
+      if (!txt) { showToast('Please enter your feedback first.'); return; }
+      const payload = {
+        user_id: state.user?.id || null,
+        chat_id: state.activeChatId || null,
+        feedback_text: txt,
+        trigger_method: 'shake_2x',
+        device_info: { ua: navigator.userAgent.slice(0, 120), lang: state.lang }
+      };
+      try {
+        if (!state.previewMode && sb) {
+          await sb.from('nixoora_feedback_reports').insert(payload);
+        } else {
+          const list = JSON.parse(localStorage.getItem('nixoora_feedback_reports_v1') || '[]');
+          list.push({ ...payload, created_at: new Date().toISOString() });
+          localStorage.setItem('nixoora_feedback_reports_v1', JSON.stringify(list));
+        }
+        document.getElementById('shakeFeedbackModal').classList.add('hidden');
+        showToast('Feedback sent! Thank you.');
+      } catch (e) {
+        showToast('Could not save feedback right now.');
+      }
+    });
+
+    function initShakeFeedbackDetector() {
+      let shakeTimes = [];
+      let lastMotionTs = 0;
+      window.addEventListener('devicemotion', (e) => {
+        const acc = e.accelerationIncludingGravity || e.acceleration;
+        if (!acc) return;
+        const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+        const now = Date.now();
+        if (mag > 22 && (now - lastMotionTs) > 350) {
+          lastMotionTs = now;
+          shakeTimes.push(now);
+          shakeTimes = shakeTimes.filter((t) => (now - t) < 1800);
+          if (shakeTimes.length >= 2) {
+            shakeTimes = [];
+            openShakeFeedbackModal();
+          }
+        }
+      });
+    }
+    initShakeFeedbackDetector();
+
     async function resumePendingJobsOnLoad() {
       const jobs = loadPendingJobs();
       const entries = Object.values(jobs).filter((j) => j && j.status === 'running' && (Date.now() - (j.startedAt || 0)) < 1500000);
@@ -5473,5 +5857,78 @@ ${recentConversation}`;
       setTimeout(() => resumePendingJobsOnLoad(), 500);
     });
   </script>
+
+  <div id="hiddenVaultModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-500/35 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold font-display text-purple-800 dark:text-[#00f5d4]">🔒 Hidden Chats Vault Security</h3>
+        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Hidden chats only appear when you type your <strong>Layer 1 Password</strong> into the sidebar search bar.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Layer 1 Password (Search Bar Trigger)</label>
+          <input id="vaultL1Input" type="password" placeholder="Enter Layer 1 password..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer pt-1">
+          <input id="vaultL2Toggle" type="checkbox" class="rounded accent-purple-600" />
+          <span class="font-semibold">Enable Layer 2 Lock (2nd Password, PIN, or Pattern)</span>
+        </label>
+        <div id="vaultL2Config" class="hidden space-y-2.5 p-3 rounded-2xl bg-purple-500/5 border border-purple-500/20">
+          <div class="flex gap-1.5">
+            <button type="button" data-l2type="password" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/40 bg-purple-600 text-white font-semibold">2nd Password</button>
+            <button type="button" data-l2type="pin" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">PIN</button>
+            <button type="button" data-l2type="pattern" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">Pattern</button>
+          </div>
+          <div id="vaultL2TextWrap">
+            <input id="vaultL2Input" type="password" placeholder="Enter Layer 2 password or 4-6 digit PIN..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#140f24] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none" />
+          </div>
+          <div id="vaultL2PatternWrap" class="hidden flex flex-col items-center gap-2 py-1">
+            <div class="text-[11px] text-slate-400">Click/tap dots in order to record pattern (<span id="setupPatternPreview">None</span>)</div>
+            <div id="setupPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/20"></div>
+            <button id="clearSetupPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Clear Pattern</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveVaultBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95">Save Vault Security</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 2 Unlock Modal -->
+  <div id="vaultLayer2Modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#00f5d4]">🛡️ Layer 2 Verification</h3>
+        <button id="closeL2UnlockBtn" type="button" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="unlockL2TextWrap" class="space-y-2">
+        <input id="unlockL2Input" type="password" placeholder="Enter Layer 2 password / PIN..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/40 text-xs focus:outline-none focus:border-[#00f5d4]" />
+      </div>
+      <div id="unlockL2PatternWrap" class="hidden flex flex-col items-center gap-2">
+        <div class="text-[11px] text-slate-400">Tap your pattern dots in order</div>
+        <div id="unlockPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/25"></div>
+        <button id="clearUnlockPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Reset</button>
+      </div>
+      <button id="confirmL2UnlockBtn" type="button" class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Unlock Hidden Chats</button>
+    </div>
+  </div>
+
+  <!-- Quick Shake-to-Send Feedback Modal -->
+  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-[#00f5d4]">📳 Quick Feedback</h3>
+        <button id="closeFeedbackModalBtn" type="button" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Triggered by shaking your phone 2× (or Quick Feedback). Your report is saved directly to Nixoora Feedback.</p>
+      <textarea id="shakeFeedbackInput" rows="4" placeholder="Describe any bug, idea, or feedback..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Send Feedback</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
