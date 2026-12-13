@@ -2330,22 +2330,75 @@ requestAnimationFrame(loop);
       }
     }
 
-    async function exportFullProjectZip(rawCode, lang = 'html') {
+    function parseMultiFileBlocks(rawText) {
+      const files = [];
+      const text = String(rawText || '');
+      const fileRegex = /\[FILE:([^\]\n]+)\]\s*\r?\n```(\w*)[ \t]*\r?\n([\s\S]*?)```/gi;
+      let m;
+      while ((m = fileRegex.exec(text)) !== null) {
+        const filePath = m[1].trim().replace(/^\/+/, '');
+        const lang = (m[2] || '').trim() || (filePath.split('.').pop() || 'txt');
+        const content = m[3];
+        if (filePath) files.push({ path: filePath, lang, content });
+      }
+      return files;
+    }
+
+    function bundleMultiFileHtml(files) {
+      const htmlFile = files.find((f) => /(?:^|\/)index\.html?$/i.test(f.path)) || files.find((f) => f.lang.toLowerCase() === 'html');
+      if (!htmlFile) return '';
+      let out = resolveAssetPlaceholders(htmlFile.content);
+      // Inline local CSS <link href="...">
+      out = out.replace(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi, (full, href) => {
+        if (/^https?:\/\//i.test(href)) return full;
+        const clean = href.replace(/^\.\//, '').replace(/^\//, '');
+        const match = files.find((f) => f.path === clean || f.path.endsWith('/' + clean));
+        return match ? `<style>\n${match.content}\n</style>` : full;
+      });
+      // Inline local JS <script src="...">
+      out = out.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*><\/script>/gi, (full, srcPath) => {
+        if (/^https?:\/\//i.test(srcPath)) return full;
+        const clean = srcPath.replace(/^\.\//, '').replace(/^\//, '');
+        const match = files.find((f) => f.path === clean || f.path.endsWith('/' + clean));
+        return match ? `<script>\n${match.content}\n<\/script>` : full;
+      });
+      return out;
+    }
+
+    async function exportFullProjectZip(rawCode, lang = 'html', filesList = null) {
       try {
         if (typeof window.JSZip !== 'function') throw new Error('JSZip is still loading.');
         const zip = new window.JSZip();
-        let htmlCode = String(rawCode || '');
 
         state.uploadedAssets.forEach((asset, idx) => {
           if (!asset.dataUrl) return;
           const safeName = asset.name || `asset_${idx}.png`;
           const base64 = asset.dataUrl.split(',')[1];
           if (base64) zip.file(`assets/${safeName}`, base64, { base64: true });
-          htmlCode = htmlCode.split(`{{ASSET_${idx}}}`).join(`assets/${safeName}`);
         });
 
-        zip.file(lang.toLowerCase() === 'html' ? 'index.html' : extForLang(lang), htmlCode);
-        zip.file('README.md', '# Nix 5 Generated Project\n\nOpen `index.html` in any browser to run this project.\n');
+        const multi = Array.isArray(filesList) && filesList.length > 0 ? filesList : parseMultiFileBlocks(rawCode);
+        if (multi.length > 0) {
+          multi.forEach((f) => {
+            let content = String(f.content || '');
+            state.uploadedAssets.forEach((asset, idx) => {
+              const safeName = asset.name || `asset_${idx}.png`;
+              content = content.split(`{{ASSET_${idx}}}`).join(`assets/${safeName}`);
+            });
+            zip.file(f.path, content);
+          });
+          if (!multi.some((f) => /readme\.md$/i.test(f.path))) {
+            zip.file('README.md', `# Nix 5 Multi-File Project\n\nFiles included:\n${multi.map((f) => `- \`${f.path}\``).join('\n')}\n`);
+          }
+        } else {
+          let htmlCode = String(rawCode || '');
+          state.uploadedAssets.forEach((asset, idx) => {
+            const safeName = asset.name || `asset_${idx}.png`;
+            htmlCode = htmlCode.split(`{{ASSET_${idx}}}`).join(`assets/${safeName}`);
+          });
+          zip.file(lang.toLowerCase() === 'html' ? 'index.html' : extForLang(lang), htmlCode);
+          zip.file('README.md', '# Nix 5 Generated Project\n\nOpen `index.html` in any browser to run this project.\n');
+        }
 
         const blob = await zip.generateAsync({ type: 'blob' });
         triggerDownload(URL.createObjectURL(blob), 'nix5-project.zip');
@@ -2757,6 +2810,16 @@ requestAnimationFrame(loop);
           return `@@WIKI_${idx}@@`;
         });
 
+      const multiFileBlocks = [];
+      const parsedMulti = parseMultiFileBlocks(working);
+      if (parsedMulti.length >= 2) {
+        working = working.replace(/(\[FILE:[^\]\n]+\]\s*\r?\n```\w*[ \t]*\r?\n[\s\S]*?```(?:\s*\r?\n)*){2,}/gi, () => {
+          const idx = multiFileBlocks.length;
+          multiFileBlocks.push(parsedMulti);
+          return `\n@@MULTIFILE_${idx}@@\n`;
+        });
+      }
+
       let html = escapeHtml(working.trim());
       const codeBlocks = [];
       html = html.replace(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/g, (_, lang, code) => {
@@ -2794,7 +2857,7 @@ requestAnimationFrame(loop);
       html = fmtLines.map((line) => {
         const trimmed = line.trim();
         if (!trimmed) return '<div class="h-2"></div>';
-        if (/^@@(?:CODEBLOCK|THINK|SMARTUI|TABLE|QUIZ|SUGG|WIKI|SOURCES)_\d+@@$/.test(trimmed)) {
+        if (/^@@(?:CODEBLOCK|THINK|SMARTUI|TABLE|QUIZ|SUGG|WIKI|SOURCES|MULTIFILE)_\d+@@$/.test(trimmed)) {
           return trimmed;
         }
         const strippedForCount = trimmed.replace(/<[^>]+>/g, '').replace(/@@AYAHAUDIO_\d+@@/g, '');
@@ -2941,6 +3004,43 @@ requestAnimationFrame(loop);
           `).join('')}</div>`;
         } catch (e) { sHtml = ''; }
         html = html.replace(`@@SUGG_${idx}@@`, sHtml);
+      });
+
+      multiFileBlocks.forEach((files, idx) => {
+        const artifactId = `${msgId}_multi_${idx}`;
+        const bundledHtml = bundleMultiFileHtml(files);
+        state.artifactStore[artifactId] = {
+          code: bundledHtml || files[0].content,
+          rawCode: files[0].content,
+          lang: bundledHtml ? 'html' : files[0].lang,
+          exportFormat: 'zip',
+          filesList: files
+        };
+        const tabsHtml = files.map((f, fi) => `
+          <button type="button" class="multi-file-tab px-2.5 py-1 rounded-lg text-[11px] font-mono transition ${fi === 0 ? 'bg-purple-600 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/15'}" data-multi-id="${artifactId}" data-file-idx="${fi}">
+            ${escapeHtml(f.path)}
+          </button>
+        `).join('');
+        const mfCard = `
+          <div class="nix5-artifact-card my-3 rounded-2xl overflow-hidden border border-purple-400/35 dark:border-[#00f5d4]/35 bg-[#080a18] shadow-xl" dir="ltr">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#10142b] text-xs text-slate-200 border-b border-[#00f5d4]/20">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
+                <span class="font-mono font-semibold">Multi-File Project</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-[#00f5d4] font-mono">${files.length} files · ZIP</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="multi-export-zip-btn px-2.5 py-1 rounded-lg bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-[#00f5d4] text-[11px] font-semibold transition" data-multi-id="${artifactId}">Export ZIP</button>
+                ${bundledHtml ? `<button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 hover:opacity-95 text-white text-[11px] font-semibold transition" data-lang="html" data-art-id="${artifactId}">Preview Canvas</button>` : ''}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 px-3 py-2 bg-[#0d1022] border-b border-white/10">
+              ${tabsHtml}
+            </div>
+            <pre id="multi-code-${artifactId}" class="text-[11.5px] font-mono text-slate-200 p-3.5 max-h-72 overflow-auto m-0">${escapeHtml(files[0].content)}</pre>
+          </div>
+        `;
+        html = html.replace(`@@MULTIFILE_${idx}@@`, mfCard);
       });
 
       codeBlocks.forEach((blk, idx) => {
@@ -3187,6 +3287,28 @@ requestAnimationFrame(loop);
           if (art) openCanvasWithCode(art.code, art.lang, art.exportFormat);
         });
       });
+      container.querySelectorAll('.multi-file-tab').forEach((tab) => {
+        tab.onclick = () => {
+          const mid = tab.dataset.multiId;
+          const fi = parseInt(tab.dataset.fileIdx || '0', 10);
+          const art = state.artifactStore[mid];
+          if (!art || !art.filesList || !art.filesList[fi]) return;
+          const pre = document.getElementById(`multi-code-${mid}`);
+          if (pre) pre.textContent = art.filesList[fi].content;
+          container.querySelectorAll(`.multi-file-tab[data-multi-id="${mid}"]`).forEach((t) => {
+            t.className = t === tab
+              ? 'multi-file-tab px-2.5 py-1 rounded-lg text-[11px] font-mono transition bg-purple-600 text-white'
+              : 'multi-file-tab px-2.5 py-1 rounded-lg text-[11px] font-mono transition bg-white/5 text-slate-300 hover:bg-white/15';
+          });
+        };
+      });
+      container.querySelectorAll('.multi-export-zip-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const art = state.artifactStore[btn.dataset.multiId];
+          if (art?.filesList) exportFullProjectZip('', 'html', art.filesList);
+        };
+      });
+
       container.querySelectorAll('.art-smart-export-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const art = state.artifactStore[btn.dataset.artId];
@@ -3731,7 +3853,7 @@ requestAnimationFrame(loop);
       };
     }
 
-    async function fetchWikipediaImagesForPrompt(promptText) {
+    async function fetchWikipediaImagesForPrompt(promptText, chatId = null) {
       const cleaned = String(promptText || '')
         .replace(/\b(generate|create|make|render|draw|build|a|an|the|for|of|about|with|in|on|video|animation|movie|clip|image|photo|picture|realistic|real|hd|mp4|png)\b/gi, ' ')
         .replace(/[^\w\s\u0600-\u06FF-]/g, ' ')
@@ -3741,6 +3863,9 @@ requestAnimationFrame(loop);
         .join(' ');
       if (!cleaned || cleaned.length < 2) return [];
       try {
+        if (chatId && (state.forcedTool === 'video' || /\b(video|image|photo|picture|mp4|poster)\b/i.test(promptText))) {
+          pushThinkingStep(chatId, `🖼️ Searching Wikipedia media for "${cleaned}"...`);
+        }
         const apiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(cleaned)}&gsrlimit=4&prop=pageimages&piprop=thumbnail|original&pithumbsize=1080&format=json&origin=*`;
         const data = await withTimeout(fetch(apiUrl).then((r) => r.json()), 4000, 'Wikipedia lookup timed out');
         const pages = Object.values(data?.query?.pages || {});
@@ -3795,15 +3920,17 @@ requestAnimationFrame(loop);
       return '';
     }
 
-    async function fetchWeatherForPrompt(promptText, msgs = []) {
-      const isWeatherQuery = /\b(weather|forecast|temperature|rain|humidity|wind|climate|sunny|cloudy|storm|snow)\b/i.test(promptText)
-        || /(?:الطقس|طقس|درجة\s*الحرارة|الحرارة|الجو|مطر|أمطار|رياح|رطوبة|توقعات\s*الطقس|حالة\s*الطقس)/i.test(promptText);
-      if (!isWeatherQuery) return { isWeatherQuery: false };
+    async function fetchWeatherForPrompt(promptText, msgs = [], chatId = null) {
+      const isWeatherQuery = /\b(weather|forecast|temperature|rain|humidity|wind|climate|sunny|cloudy|storm|snow|air\s*quality|aqi)\b/i.test(promptText)
+        || /(?:الطقس|طقس|درجة\s*الحرارة|الحرارة|الجو|مطر|أمطار|رياح|رطوبة|توقعات\s*الطقس|حالة\s*الطقس|جودة\s*الهواء)/i.test(promptText);
+      if (!isWeatherQuery) return { isWeatherQuery: false, sources: [] };
 
+      const usedSources = [];
       try {
         let lat = null, lon = null, label = '';
         const locQuery = extractWeatherLocation(promptText, msgs);
         if (locQuery) {
+          if (chatId) pushThinkingStep(chatId, `📍 Geocoding "${locQuery}" (Open-Meteo Geocoding API)...`);
           const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(locQuery)}&count=1&language=en&format=json`;
           const geoData = await withTimeout(fetch(geoUrl).then((r) => r.json()), 4500, 'Weather geocoding timeout');
           const place = geoData?.results?.[0];
@@ -3811,9 +3938,11 @@ requestAnimationFrame(loop);
             lat = place.latitude;
             lon = place.longitude;
             label = [place.name, place.admin1, place.country].filter(Boolean).join(', ');
+            usedSources.push({ name: 'Open-Meteo Geocoding API', url: 'https://open-meteo.com/en/docs/geocoding-api' });
           }
         }
         if ((lat === null || lon === null) && navigator.geolocation) {
+          if (chatId) pushThinkingStep(chatId, '📍 Reading device geolocation for local weather...');
           try {
             const pos = await withTimeout(new Promise((resolve, reject) => {
               navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 2500, maximumAge: 300000 });
@@ -3827,14 +3956,31 @@ requestAnimationFrame(loop);
           return {
             isWeatherQuery: true,
             hasData: false,
-            providerName: 'Open-Meteo',
-            providerUrl: 'https://open-meteo.com/',
+            providerName: 'Open-Meteo Weather API',
+            providerUrl: 'https://open-meteo.com/en/docs',
+            sources: usedSources,
             error: locQuery ? `Location "${locQuery}" was not found.` : 'No city or location was provided.'
           };
         }
 
+        if (chatId) pushThinkingStep(chatId, `🌤️ Fetching live weather & 5-day forecast for ${label} (Open-Meteo Forecast API)...`);
         const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5`;
         const wData = await withTimeout(fetch(forecastUrl).then((r) => r.json()), 5000, 'Weather API timeout');
+        usedSources.push({ name: 'Open-Meteo Weather Forecast API', url: 'https://open-meteo.com/en/docs' });
+
+        let aqiLine = '';
+        if (/\b(air\s*quality|aqi|pollution|pm2\.?5|smog)\b|(?:جودة\s*الهواء|تلوث)/i.test(promptText)) {
+          if (chatId) pushThinkingStep(chatId, `🌬️ Fetching live Air Quality Index for ${label} (Open-Meteo Air Quality API)...`);
+          try {
+            const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=pm10,pm2_5,us_aqi`;
+            const aqData = await withTimeout(fetch(aqUrl).then((r) => r.json()), 4000, 'AQI timeout');
+            if (aqData?.current) {
+              aqiLine = `Air Quality: US AQI ${aqData.current.us_aqi ?? '-'}, PM2.5: ${aqData.current.pm2_5 ?? '-'} µg/m³, PM10: ${aqData.current.pm10 ?? '-'} µg/m³`;
+              usedSources.push({ name: 'Open-Meteo Air Quality API', url: 'https://open-meteo.com/en/docs/air-quality-api' });
+            }
+          } catch (e) {}
+        }
+
         const cur = wData?.current || {};
         const daily = wData?.daily || {};
         const cond = WEATHER_WMO_CODES[cur.weather_code] || `Code ${cur.weather_code ?? '-'}`;
@@ -3849,23 +3995,26 @@ requestAnimationFrame(loop);
         const summaryText = [
           `Location: ${label} (${lat.toFixed(2)}, ${lon.toFixed(2)}, Timezone: ${wData.timezone || 'auto'})`,
           `Current: ${cur.temperature_2m}°C (Feels like ${cur.apparent_temperature}°C), ${cond}, Humidity: ${cur.relative_humidity_2m}%, Wind: ${cur.wind_speed_10m} km/h, Precipitation: ${cur.precipitation} mm`,
+          aqiLine,
           `5-Day Forecast: ${days.map((d) => `${d.date}: ${d.condition}, ${d.minTemp}°C–${d.maxTemp}°C (Rain prob: ${d.precipProb ?? 0}%)`).join(' | ')}`,
-          `API Provider: Open-Meteo (https://open-meteo.com/)`
-        ].join('\n');
+          `Actual Weather APIs Used: ${usedSources.map((s) => `${s.name} (${s.url})`).join(', ')}`
+        ].filter(Boolean).join('\n');
 
         return {
           isWeatherQuery: true,
           hasData: true,
-          providerName: 'Open-Meteo',
-          providerUrl: 'https://open-meteo.com/',
+          providerName: 'Open-Meteo Weather Forecast API',
+          providerUrl: 'https://open-meteo.com/en/docs',
+          sources: usedSources,
           summaryText
         };
       } catch (err) {
         return {
           isWeatherQuery: true,
           hasData: false,
-          providerName: 'Open-Meteo',
-          providerUrl: 'https://open-meteo.com/',
+          providerName: 'Open-Meteo Weather Forecast API',
+          providerUrl: 'https://open-meteo.com/en/docs',
+          sources: usedSources,
           error: err.message || 'Weather API request failed'
         };
       }
@@ -3903,11 +4052,12 @@ requestAnimationFrame(loop);
       }
     }
 
-    async function fetchQuranAndTafseerForPrompt(promptText) {
+    async function fetchQuranAndTafseerForPrompt(promptText, chatId = null) {
       const quranRegex = /\b(quran|qur['’]?an|ayah|ayat|aya|surah|sura|tafseer|tafsir|verse|verses|ayat\s+al[\s-]?kursi|al[\s-]?fatiha|al[\s-]?baqarah|al[\s-]?ikhlas|al[\s-]?kahf|al[\s-]?mulk|yasin|ya[\s-]?sin|ar[\s-]?rahman)\b|(?:قرآن|القرآن|القران|قران|آية|اية|آيات|ايات|سورة|سوره|تفسير|المصحف|آية\s*الكرسي|اية\s*الكرسي|الفاتحة|الفاتحه|البقرة|البقره|الإخلاص|الاخلاص|الكهف|الملك|يس|الرحمن|الناس|الفلق|الميسر|ابن\s*كثير)/i;
       const refMatch = promptText.match(/\b(\d{1,3}):(\d{1,3})(?:-(\d{1,3}))?\b/);
       const isQuranQuery = quranRegex.test(promptText) || Boolean(refMatch && /\b(surah|ayah|verse|quran|tafseer|tafsir|read|recite|explain|تفسير|آية|سورة)\b/i.test(promptText));
       if (!isQuranQuery) return { isQuranQuery: false };
+      if (chatId) pushThinkingStep(chatId, '📖 Querying Quran, Tafsir & Audio Recitation (AlQuran Cloud API)...');
 
       const hasArabic = /[\u0600-\u06FF]/.test(promptText);
       const wantsTafsir = /\b(tafseer|tafsir|meaning|explain|explanation|commentary)\b|(?:تفسير|معنى|شرح|تأويل|ابن\s*كثير|الميسر)/i.test(promptText);
@@ -4280,6 +4430,67 @@ requestAnimationFrame(loop);
         }
       }
 
+      // Books (Open Library API)
+      if (/\b(book|books|novel|author|isbn|literature|read)\b|(?:كتاب|كتب|رواية|مؤلف)/i.test(promptText)) {
+        const bq = promptText.replace(/\b(book|books|about|by|author|find|search|recommend|best|top|for|me)\b/gi, ' ').replace(/[^\w\s]/g, ' ').trim().split(/\s+/).slice(0, 4).join(' ');
+        if (bq.length >= 2) {
+          if (chatId) pushThinkingStep(chatId, `📚 Searching books & authors for "${bq}" (Open Library API)...`);
+          try {
+            const olRes = await withTimeout(fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(bq)}&limit=5`).then((r) => r.json()), 4500, 'OpenLibrary timeout');
+            if (Array.isArray(olRes?.docs) && olRes.docs.length > 0) {
+              parts.push('Books (Open Library):\n' + olRes.docs.map((d) => `- ${d.title} by ${(d.author_name || ['Unknown']).slice(0, 2).join(', ')} (${d.first_publish_year || 'N/A'})`).join('\n'));
+              sources.push({ name: 'Open Library API', url: 'https://openlibrary.org/developers/api' });
+            }
+          } catch (e) {}
+        }
+      }
+
+      // Dictionary (Free Dictionary API)
+      const dictMatch = promptText.match(/(?:define|definition\s+of|meaning\s+of|synonyms\s+for)\s+([A-Za-z-]{2,30})/i);
+      if (dictMatch && !/quran|ayah|surah/i.test(promptText)) {
+        const word = dictMatch[1].trim();
+        if (chatId) pushThinkingStep(chatId, `📘 Looking up definition of "${word}" (Free Dictionary API)...`);
+        try {
+          const dRes = await withTimeout(fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`).then((r) => r.ok ? r.json() : null), 4000, 'Dictionary API timeout');
+          const entry = Array.isArray(dRes) ? dRes[0] : null;
+          if (entry?.meanings?.length) {
+            const defs = entry.meanings.slice(0, 2).map((m) => `(${m.partOfSpeech}) ${m.definitions?.[0]?.definition || ''}`).join(' | ');
+            parts.push(`Dictionary (${entry.word} ${entry.phonetic || ''}): ${defs}`);
+            sources.push({ name: 'Free Dictionary API', url: 'https://dictionaryapi.dev/' });
+          }
+        } catch (e) {}
+      }
+
+      // GitHub Open-Source Repositories (GitHub REST API)
+      if (/\b(github|repo|repository|repositories|open\s*source|library|package|framework)\b/i.test(promptText)) {
+        const gq = promptText.replace(/\b(github|repo|repository|repositories|open|source|best|top|find|search|for|me)\b/gi, ' ').replace(/[^\w\s-]/g, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
+        if (gq.length >= 2) {
+          if (chatId) pushThinkingStep(chatId, `💻 Searching GitHub repositories for "${gq}" (GitHub REST API)...`);
+          try {
+            const ghRes = await withTimeout(fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(gq)}&sort=stars&per_page=5`).then((r) => r.json()), 4500, 'GitHub API timeout');
+            if (Array.isArray(ghRes?.items) && ghRes.items.length > 0) {
+              parts.push('Top GitHub Repositories:\n' + ghRes.items.map((r) => `- ${r.full_name} (★ ${Number(r.stargazers_count || 0).toLocaleString()}, ${r.language || 'Code'}) — ${(r.description || '').slice(0, 100)} (${r.html_url})`).join('\n'));
+              sources.push({ name: 'GitHub REST API', url: 'https://docs.github.com/en/rest' });
+            }
+          } catch (e) {}
+        }
+      }
+
+      // Recipes & Food (TheMealDB API)
+      if (/\b(recipe|recipes|cook|cooking|meal|dish|ingredients)\b|(?:وصفة|وصفات|طبخ|أكلة|مكونات)/i.test(promptText)) {
+        const mq = promptText.replace(/\b(recipe|recipes|how|to|cook|make|meal|dish|for|me|a|the)\b/gi, ' ').replace(/[^\w\s]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+        if (mq.length >= 2) {
+          if (chatId) pushThinkingStep(chatId, `🍳 Searching recipes for "${mq}" (TheMealDB API)...`);
+          try {
+            const mRes = await withTimeout(fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(mq)}`).then((r) => r.json()), 4000, 'TheMealDB timeout');
+            if (Array.isArray(mRes?.meals) && mRes.meals.length > 0) {
+              parts.push('Recipes (TheMealDB):\n' + mRes.meals.slice(0, 3).map((ml) => `- ${ml.strMeal} (${ml.strArea}, ${ml.strCategory}): ${(ml.strInstructions || '').slice(0, 260)}...`).join('\n'));
+              sources.push({ name: 'TheMealDB API', url: 'https://www.themealdb.com/api.php' });
+            }
+          } catch (e) {}
+        }
+      }
+
       return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
     }
 
@@ -4307,18 +4518,15 @@ requestAnimationFrame(loop);
       attachments.filter((a) => a.type !== 'image').forEach((a) => {
         assetLines.push(`Uploaded File (${a.name}): ${(a.textContent || '').slice(0, 1500)}`);
       });
-      if (targetChatId) pushThinkingStep(targetChatId, '🔎 Checking live APIs (Weather, Quran/Islamic, E-Commerce, News & Public Data)...');
       const [wikiImgs, weatherData, quranData, islamicData, ecomData, publicData] = await Promise.all([
-        fetchWikipediaImagesForPrompt(lastUserText),
-        fetchWeatherForPrompt(lastUserText, msgs),
-        fetchQuranAndTafseerForPrompt(lastUserText),
+        fetchWikipediaImagesForPrompt(lastUserText, targetChatId),
+        fetchWeatherForPrompt(lastUserText, msgs, targetChatId),
+        fetchQuranAndTafseerForPrompt(lastUserText, targetChatId),
         fetchIslamicApisForPrompt(lastUserText, targetChatId),
         fetchEcommerceForPrompt(lastUserText, targetChatId),
         fetchPublicLiveApisForPrompt(lastUserText, targetChatId)
       ]);
-      if (weatherData?.isWeatherQuery && targetChatId) pushThinkingStep(targetChatId, '🌤️ Searching for the weather predictions (Open-Meteo)...');
-      if (quranData?.isQuranQuery && targetChatId) pushThinkingStep(targetChatId, '📖 Searching Quran & Tafseer sources (AlQuran Cloud)...');
-      if (targetChatId) pushThinkingStep(targetChatId, '🧠 Synthesizing answer & verifying sources...');
+      if (targetChatId) pushThinkingStep(targetChatId, '🤖 Generating response with Nix 5 AI model...');
       wikiImgs.forEach((w) => {
         assetLines.push(`Wikipedia Real-World Photo ("${w.title}", ${w.width}x${w.height}): Preloaded at \`assets["${w.key}"]\`. Check \`if (assets["${w.key}"] && assets["${w.key}"].complete && assets["${w.key}"].naturalWidth > 0)\` before \`ctx.drawImage(assets["${w.key}"], ...)\` and apply Ken Burns zoom/pan, color grading, and foreground/atmospheric overlays!`);
       });
@@ -4373,8 +4581,9 @@ CHOOSE THE RIGHT OUTPUT MODE:
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:png]\`, and provide ONE \`\`\`javascript\`\`\` code block containing the \`renderFrame(ctx, w, h, t, assets)\` body engineered for maximum visual craft at \`t = 0.5\`.
    - If the user uploaded a photo or is editing an existing image/photo, composite \`assets["asset_0"]\` cleanly (preserving aspect ratio, adding lighting, color grading, frames, particles, text overlays, or effects requested).
 
-3. **WEBSITE / WEB APP / INTERACTIVE PROJECT / FULL PROJECT** (export format: \`html\` or \`zip\`):
-   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:html]\` (or \`[EXPORT_FORMAT:zip]\` for multi-file projects), and provide ONE complete self-contained \`\`\`html\`\`\` code block.
+3. **WEBSITE / WEB APP / MULTI-FILE PROJECT** (export format: \`html\` or \`zip\`):
+   - For single-file web apps/pages: output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:html]\`, and provide ONE complete self-contained \`\`\`html\`\`\` code block.
+   - For **multi-file projects** (e.g., separate \`index.html\`, \`styles.css\`, \`app.js\`, \`package.json\`, \`README.md\`, React/Node/Python modules, etc.): include \`[EXPORT_FORMAT:zip]\` and output EACH file preceded by \`[FILE:path/to/filename.ext]\` on its own line followed by its fenced code block!
 
 4. **EDITING EXISTING VIDEOS, PHOTOS & PROJECTS**:
    - When CURRENT RESULT TO EDIT is provided below, preserve all existing structure, subjects, colors, and animations that the user did NOT ask to change, and apply their requested edits cleanly on top of the current code.
@@ -4383,7 +4592,7 @@ ${repairError ? `\n⚠️ PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". 
 ${memories ? `\nUSER MEMORIES: ${memories}` : ''}
 ${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
 ${weatherData?.isWeatherQuery ? (weatherData.hasData
-  ? `\nLIVE WEATHER API DATA (from ${weatherData.providerName} — ${weatherData.providerUrl}):\n${weatherData.summaryText}\nINSTRUCTION: Answer using this exact live weather data and cite the source [${weatherData.providerName}](${weatherData.providerUrl}).`
+  ? `\nLIVE WEATHER API DATA:\n${weatherData.summaryText}\nINSTRUCTION: Answer using this exact live weather data and include ONLY the actual weather API sources used in your **Sources** section: ${(weatherData.sources || []).map((s) => `[${s.name}](${s.url})`).join(', ')}.`
   : `\nWEATHER TOOL NOTE: ${weatherData.error || 'Could not resolve location.'} Ask the user to specify a city/location name so you can fetch live weather from ${weatherData.providerName}.`) : ''}
 ${quranData?.isQuranQuery ? (quranData.hasMatches
   ? `\nQURAN & TAFSEER IN-APP SOURCES (STRICT GROUNDING REQUIRED):\n${quranData.summaryText}\n\nSTRICT QURAN & TAFSEER RULES:\n1. You MUST answer ONLY using the exact QURAN & TAFSEER IN-APP SOURCES above fetched by the app. NEVER recall or invent verses, translations, or tafseer from outside memory.\n2. If the user requested an Ayah or Surah, present it clearly (Arabic Uthmani text, translation, and Tafseer when relevant) directly from the in-app sources above, and include its exact \`[AYAH_AUDIO:surah:ayah|url|surah:ayah]\` tag right next to each Ayah so the user can listen and download it.\n3. ALWAYS end your response with a **Sources** section listing the API provider name and clickable link: [${quranData.providerName}](${quranData.providerUrl})${quranData.usedIbnKathir ? ` and [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : ''}.`
@@ -4424,7 +4633,7 @@ ${recentConversation}`;
         }
       }
       const extraSources = [];
-      if (weatherData?.isWeatherQuery && weatherData.hasData) extraSources.push({ name: weatherData.providerName, url: weatherData.providerUrl });
+      if (weatherData?.isWeatherQuery && weatherData.hasData && weatherData.sources?.length) extraSources.push(...weatherData.sources);
       if (islamicData?.sources?.length) extraSources.push(...islamicData.sources);
       if (ecomData?.sources?.length) extraSources.push(...ecomData.sources);
       if (publicData?.sources?.length) extraSources.push(...publicData.sources);
