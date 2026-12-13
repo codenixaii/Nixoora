@@ -1176,32 +1176,48 @@
   </div>
 
 
-  <!-- Full-Screen Year Overview Modal -->
-  <div id="yearOverviewModal" class="hidden fixed inset-0 z-50 bg-[#07050f] text-white overflow-y-auto">
-    <div class="min-h-screen flex flex-col max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10 space-y-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 pb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center shadow-lg">
-            <i data-lucide="sparkles" class="w-5 h-5 text-white"></i>
+  <!-- Full-Screen YouTube-Story-Style Year Overview -->
+  <div id="yearOverviewModal" class="hidden fixed inset-0 z-50 bg-[#05030a] text-white flex flex-col select-none overflow-hidden">
+    <!-- Top Story Progress Bars & Controls -->
+    <div class="relative z-20 max-w-2xl w-full mx-auto px-4 pt-4 pb-2 space-y-3">
+      <div id="storyProgressBars" class="grid grid-cols-5 gap-1.5"></div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
           </div>
-          <div>
-            <h2 id="yearOverviewTitle" class="text-xl sm:text-2xl font-bold tracking-tight">2026 Year Overview</h2>
-            <p class="text-xs text-slate-400">AI-generated summary of your conversations, interests &amp; milestones (saved locally)</p>
+          <div class="min-w-0">
+            <div id="yearOverviewTitle" class="text-sm font-bold truncate">2026 Year Overview</div>
+            <div id="yearOverviewSub" class="text-[11px] text-slate-300/80 truncate">Your Year Story</div>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button id="regenYearOverviewBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-purple-600/25 border border-purple-400/40 hover:border-[#00f5d4] text-xs font-semibold text-[#00f5d4] transition">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Regenerate Insights</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="storyPlayPauseBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition" title="Pause / Play">
+            <i data-lucide="pause" class="w-4 h-4"></i>
           </button>
-          <button id="closeYearOverviewBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          <button id="regenYearOverviewBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span id="regenYearLabel">Regenerate</span>
+          </button>
+          <button id="closeYearOverviewBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition" title="Close">
             <i data-lucide="x" class="w-4 h-4"></i>
-            <span>Close</span>
           </button>
         </div>
       </div>
+    </div>
 
-      <div id="yearOverviewBody" class="flex-1 space-y-6"></div>
+    <!-- Story Stage (Full-Screen with Tap Left/Right Navigation) -->
+    <div class="relative flex-1 flex items-center justify-center px-3 sm:px-6 pb-6 min-h-0">
+      <div id="storyStageCard" class="relative w-full max-w-2xl h-full max-h-[820px] rounded-3xl overflow-hidden border border-white/15 shadow-2xl bg-[#0e0a1a] flex flex-col">
+        <div id="yearOverviewBody" class="relative z-10 flex-1 flex flex-col justify-between p-6 sm:p-10 overflow-y-auto"></div>
+        <!-- Left/Right Tap Zones -->
+        <button id="storyPrevZone" type="button" aria-label="Previous Slide" class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 border border-white/15 items-center justify-center transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button id="storyNextZone" type="button" aria-label="Next Slide" class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/40 hover:bg-black/65 border border-white/15 items-center justify-center transition">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2088,10 +2104,22 @@
     }
 
     let _liveVoiceFallbackEls = [];
+    let _liveVoiceFallbackTimers = [];
+
+    function detectVoiceLanguage(text, explicitLang) {
+      if (explicitLang && typeof explicitLang === 'string') return explicitLang.toLowerCase().slice(0, 2);
+      const s = String(text || '');
+      if (/[\u0600-\u06FF]/.test(s)) return 'ar';
+      if (/[áéíóúñ¿¡]/i.test(s)) return 'es';
+      if (/[àâçéèêëîïôûùüÿœ]/i.test(s)) return 'fr';
+      return state.lang || 'en';
+    }
 
     async function synthesizeVoiceoversForVideo(voiceCues = []) {
       state.motionVoiceBuffers = [];
-      _liveVoiceFallbackEls.forEach((a) => { try { a.pause(); } catch (e) {} });
+      _liveVoiceFallbackTimers.forEach((id) => clearTimeout(id));
+      _liveVoiceFallbackTimers = [];
+      _liveVoiceFallbackEls.forEach((item) => { try { item.el.pause(); item.el.currentTime = 0; } catch (e) {} });
       _liveVoiceFallbackEls = [];
       const badge = document.getElementById('motionVoiceBadge');
       if (!voiceCues || !voiceCues.length) {
@@ -2101,31 +2129,44 @@
       if (badge) { badge.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg> Generating Voice...'; badge.classList.remove('hidden'); }
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (Ctx && !_liveAudioCtx) _liveAudioCtx = new Ctx();
+      if (_liveAudioCtx && _liveAudioCtx.state === 'suspended') {
+        _liveAudioCtx.resume().catch(() => {});
+      }
 
-      for (let i = 0; i < voiceCues.length && i < 4; i++) {
+      const puterLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
+
+      for (let i = 0; i < voiceCues.length && i < 8; i++) {
         const cue = voiceCues[i];
         const cleanText = String(cue.text || '').trim();
         if (!cleanText) continue;
+        const voiceLang = detectVoiceLanguage(cleanText, cue.lang);
         let audioEl = null;
         let audioUrl = '';
-        // 1) Primary: ElevenLabs API via /api/nixoora (same as Nix 4.1)
+
+        // 1) Primary: ElevenLabs API via /api/nixoora (same as Nix 4.1) with language support
         try {
           const res = await withTimeout(fetch('/api/nixoora', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'tts', text: cleanText })
-          }), 12000);
+            body: JSON.stringify({
+              action: 'tts',
+              text: cleanText,
+              lang: voiceLang,
+              language_code: voiceLang,
+              model_id: 'eleven_multilingual_v2'
+            })
+          }), 14000);
           if (res.ok) {
             const d = await res.json();
             audioUrl = d.audioUrl || '';
           }
         } catch (e) {}
 
-        // 2) Fallback: Puter.js txt2speech
+        // 2) Fallback: Puter.js txt2speech with detected language
         if (!audioUrl) {
           try {
             if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-              audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText), 12000);
+              audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText, { language: puterLangMap[voiceLang] || 'en-US' }), 14000);
               audioUrl = audioEl?.src || '';
             }
           } catch (e) {}
@@ -2135,15 +2176,19 @@
           try {
             const arrBuf = await fetch(audioUrl).then((r) => { if (!r.ok) throw new Error('fetch failed'); return r.arrayBuffer(); });
             const decoded = await _liveAudioCtx.decodeAudioData(arrBuf);
-            state.motionVoiceBuffers.push({ t: Number(cue.t || 0.2), buffer: decoded });
+            state.motionVoiceBuffers.push({ t: Number(cue.t || 0.2), buffer: decoded, lang: voiceLang });
             continue;
           } catch (decodeErr) {
-            // Fallback: keep HTMLAudioElement for live playback if CORS blocks arrayBuffer decode
             if (audioEl || audioUrl) {
               const el = audioEl || new Audio(audioUrl);
-              _liveVoiceFallbackEls.push({ t: Number(cue.t || 0.2), el });
+              el.preload = 'auto';
+              _liveVoiceFallbackEls.push({ t: Number(cue.t || 0.2), el, lang: voiceLang });
             }
           }
+        } else if (audioEl || audioUrl) {
+          const el = audioEl || new Audio(audioUrl);
+          el.preload = 'auto';
+          _liveVoiceFallbackEls.push({ t: Number(cue.t || 0.2), el, lang: voiceLang });
         }
       }
 
@@ -2157,6 +2202,7 @@
         }
       }
       if (readyCount > 0 && state.motionPlaying && state.motionSoundEnabled) {
+        state.motionCurrentTime = 0;
         playLiveAudioLoop();
         showToast('AI voiceover synced to video!');
       }
@@ -2178,6 +2224,9 @@
     }
 
     function stopAudioScene() {
+      _liveVoiceFallbackTimers.forEach((id) => clearTimeout(id));
+      _liveVoiceFallbackTimers = [];
+      _liveVoiceFallbackEls.forEach((vb) => { try { vb.el.pause(); vb.el.currentTime = 0; } catch (e) {} });
       _liveAudioNodes.forEach((n) => { try { n.stop?.(); n.disconnect?.(); } catch (e) {} });
       _liveAudioNodes = [];
       _liveVoiceFallbackEls.forEach((v) => { try { v.el.pause(); v.el.currentTime = 0; } catch (e) {} });
@@ -2331,11 +2380,12 @@
         if (_liveAudioCtx.state === 'suspended') _liveAudioCtx.resume().catch(() => {});
         scheduleAudioScene(_liveAudioCtx, _liveAudioCtx.destination, state.motionAudioCues, state.motionDuration, state.motionSpeed || 1.0, true);
         _liveVoiceFallbackEls.forEach((v) => {
-          setTimeout(() => {
+          const tid = setTimeout(() => {
             if (state.motionPlaying && state.motionSoundEnabled && !state.motionVoiceMuted && !state.motionRecording) {
               try { v.el.currentTime = 0; v.el.playbackRate = state.motionSpeed || 1.0; v.el.play().catch(() => {}); } catch (e) {}
             }
           }, Math.max(0, (v.t * 1000) / (state.motionSpeed || 1.0)));
+          _liveVoiceFallbackTimers.push(tid);
         });
       } catch (e) {}
     }
@@ -5028,7 +5078,7 @@ CHOOSE THE RIGHT OUTPUT MODE:
    - **SOUND EFFECTS, MUSIC & AI VOICEOVER**:
      - Include \`[AUDIO_CUES:[{"t":0,"type":"whoosh","freq":700,"gain":0.4},{"t":0.2,"type":"impact","gain":0.5},{"t":0,"type":"beat","bpm":120,"gain":0.3},{"t":0,"type":"ambient","mood":"cinematic","gain":0.2}]]\` (types: \`whoosh\`, \`impact\`, \`riser\`, \`chime\`, \`beat\`, \`ambient\`) timed to your video's cuts and mood.
      - **CONNECTED SCENE TRANSITIONS**: Use \`drawSceneTransition(ctx, w, h, () => drawSceneA(), () => drawSceneB(), seg(sec, cutStart, cutEnd), 'whip-left'|'zoom-through'|'circle-iris'|'split-curtain')\` so scenes physically morph, slide, zoom, and iris-wipe into each other instead of abrupt or boring cuts!
-     - **VOICEOVER GENERATION (ALWAYS INCLUDE UNLESS USER ASKS FOR SILENT)**: Include a natural, engaging spoken voiceover using \`[VOICEOVER:Your crisp spoken narration here.]\` (or \`[VOICE_LINES:[{"t":0.2,"text":"Hook line"},{"t":3.0,"text":"Second line"}]]\`)—Nix 5 synthesizes the AI voice and mixes it directly into the live video and exported MP4!
+     - **VOICEOVER GENERATION (ALWAYS INCLUDE UNLESS USER ASKS FOR SILENT)**: Include a natural, engaging spoken voiceover in the EXACT language of the user/video using \`[VOICEOVER:Your crisp spoken narration here.]\` (or \`[VOICE_LINES:[{"t":0.2,"lang":"ar","text":"..."}]]\`, setting "lang" to "ar", "en", "es", or "fr" to match the narration language)—Nix 5 synthesizes the AI voice in that language and mixes it directly into the live video and exported MP4!
    - **CONTENT-DRIVEN DURATION**: Set \`[VIDEO_DURATION:<seconds>]\` strictly to what the video content naturally takes (e.g. \`[VIDEO_DURATION:5]\` for a 5-second action, \`[VIDEO_DURATION:12]\` for a 12-second scene, up to \`120\` seconds for multi-chapter stories). Never pad short content!
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
@@ -6520,8 +6570,84 @@ ${recentConversation}`;
     document.getElementById('tempChatBtn')?.addEventListener('click', () => toggleTemporaryChat());
     document.getElementById('exitTempChatBtn')?.addEventListener('click', () => toggleTemporaryChat(false));
 
-    // ============ YEAR OVERVIEW (AI-GENERATED & SAVED IN LOCALSTORAGE) ============
+    // ============ YEAR OVERVIEW (YOUTUBE-STORY-STYLE, LOCALIZED, WITH IMAGES) ============
     const YEAR_OVERVIEW_KEY = 'nixoora_year_overview_v1';
+    const YEAR_I18N = {
+      en: {
+        title: (y) => `${y} Year Overview`,
+        sub: 'Your AI Year Story',
+        regen: 'Regenerate',
+        analyzing: 'Creating your Year Story with AI...',
+        conversations: 'Conversations',
+        messages: 'Messages',
+        projMem: 'Projects & Memories',
+        topModel: 'Top Model',
+        subjectsTitle: 'Most Interested Subjects',
+        highlightsTitle: 'Conversation Highlights',
+        nextTitle: 'Looking Ahead',
+        tapHint: 'Tap arrows or swipe to continue',
+        doneBtn: 'Back to Chat',
+        slideNames: ['Your Year', 'By the Numbers', 'Top Interests', 'Highlights', 'What’s Next']
+      },
+      ar: {
+        title: (y) => `ملخص عام ${y}`,
+        sub: 'قصتك السنوية بالذكاء الاصطناعي',
+        regen: 'إعادة التوليد',
+        analyzing: 'جاري إعداد قصتك السنوية بالذكاء الاصطناعي...',
+        conversations: 'المحادثات',
+        messages: 'الرسائل',
+        projMem: 'المشاريع والذكريات',
+        topModel: 'النموذج المفضل',
+        subjectsTitle: 'أكثر المواضيع اهتماماً',
+        highlightsTitle: 'أبرز محطات المحادثات',
+        nextTitle: 'نظرة للمستقبل',
+        tapHint: 'اضغط الأسهم أو اسحب للمتابعة',
+        doneBtn: 'العودة للدردشة',
+        slideNames: ['عامك', 'بالأرقام', 'أهم الاهتمامات', 'أبرز المحطات', 'الخطوة القادمة']
+      },
+      es: {
+        title: (y) => `Resumen del Año ${y}`,
+        sub: 'Tu Historia Anual con IA',
+        regen: 'Regenerar',
+        analyzing: 'Creando tu historia anual con IA...',
+        conversations: 'Conversaciones',
+        messages: 'Mensajes',
+        projMem: 'Proyectos y Memorias',
+        topModel: 'Modelo Favorito',
+        subjectsTitle: 'Temas de Mayor Interés',
+        highlightsTitle: 'Momentos Destacados',
+        nextTitle: 'Mirando Adelante',
+        tapHint: 'Toca las flechas o desliza para continuar',
+        doneBtn: 'Volver al Chat',
+        slideNames: ['Tu Año', 'En Números', 'Intereses', 'Destacados', 'Próximo Paso']
+      },
+      fr: {
+        title: (y) => `Bilan de l'Année ${y}`,
+        sub: 'Votre Histoire IA',
+        regen: 'Régénérer',
+        analyzing: 'Création de votre bilan annuel avec l’IA...',
+        conversations: 'Conversations',
+        messages: 'Messages',
+        projMem: 'Projets & Souvenirs',
+        topModel: 'Modèle Préféré',
+        subjectsTitle: 'Sujets les Plus Suivis',
+        highlightsTitle: 'Temps Forts',
+        nextTitle: 'Perspectives',
+        tapHint: 'Utilisez les flèches pour continuer',
+        doneBtn: 'Retour au Chat',
+        slideNames: ['Votre Année', 'En Chiffres', 'Centres d’Intérêt', 'Temps Forts', 'La Suite']
+      }
+    };
+
+    let storySlideIdx = 0;
+    let storyPaused = false;
+    let storyProgress = 0;
+    let storyTimerId = null;
+    let currentStoryOverview = null;
+    let currentStoryStats = null;
+    let currentStoryImages = [];
+    const STORY_SLIDE_COUNT = 5;
+    const STORY_DURATION_MS = 7000;
 
     function computeYearStats() {
       const chats = state.chats || [];
@@ -6543,118 +6669,248 @@ ${recentConversation}`;
       };
     }
 
-    function renderYearOverviewData(overview, stats) {
+    async function fetchStoryImages(subjects = []) {
+      const queries = subjects.slice(0, 3).map((s) => s.subject).filter(Boolean);
+      if (!queries.length) queries.push('Artificial intelligence', 'Galaxy', 'Creative design');
+      const urls = [];
+      for (const q of queries) {
+        try {
+          const items = await fetchWikipediaImagesForPrompt(q);
+          if (items && items[0]?.url) urls.push(items[0].url);
+        } catch (e) {}
+      }
+      return urls;
+    }
+
+    function stopStoryTimer() {
+      if (storyTimerId) { clearInterval(storyTimerId); storyTimerId = null; }
+    }
+
+    function startStoryTimer() {
+      stopStoryTimer();
+      storyProgress = 0;
+      const tickMs = 50;
+      storyTimerId = setInterval(() => {
+        if (storyPaused || document.getElementById('yearOverviewModal')?.classList.contains('hidden')) return;
+        storyProgress += (tickMs / STORY_DURATION_MS) * 100;
+        const activeBar = document.getElementById(`storyBar-${storySlideIdx}`);
+        if (activeBar) activeBar.style.width = `${Math.min(100, storyProgress)}%`;
+        if (storyProgress >= 100) {
+          if (storySlideIdx < STORY_SLIDE_COUNT - 1) {
+            goToStorySlide(storySlideIdx + 1);
+          } else {
+            storyPaused = true;
+            updateStoryPauseIcon();
+            stopStoryTimer();
+          }
+        }
+      }, tickMs);
+    }
+
+    function updateStoryPauseIcon() {
+      const btn = document.getElementById('storyPlayPauseBtn');
+      if (!btn) return;
+      btn.innerHTML = storyPaused
+        ? '<i data-lucide="play" class="w-4 h-4"></i>'
+        : '<i data-lucide="pause" class="w-4 h-4"></i>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function goToStorySlide(idx) {
+      storySlideIdx = Math.max(0, Math.min(STORY_SLIDE_COUNT - 1, idx));
+      storyProgress = 0;
+      renderCurrentStorySlide();
+      if (!storyPaused) startStoryTimer();
+    }
+
+    function renderCurrentStorySlide() {
+      const overview = currentStoryOverview;
+      const stats = currentStoryStats;
+      if (!overview || !stats) return;
+      const t = YEAR_I18N[state.lang] || YEAR_I18N.en;
+      const modal = document.getElementById('yearOverviewModal');
+      if (modal) modal.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+
+      document.getElementById('yearOverviewTitle').textContent = t.title(stats.year);
+      document.getElementById('yearOverviewSub').textContent = `${t.sub} · ${t.slideNames[storySlideIdx] || ''}`;
+      document.getElementById('regenYearLabel').textContent = t.regen;
+
+      const barsEl = document.getElementById('storyProgressBars');
+      if (barsEl) {
+        barsEl.innerHTML = Array.from({ length: STORY_SLIDE_COUNT }, (_, i) => {
+          const w = i < storySlideIdx ? 100 : (i === storySlideIdx ? storyProgress : 0);
+          return `<button type="button" data-slide-jump="${i}" class="h-1.5 rounded-full bg-white/20 overflow-hidden cursor-pointer"><div id="storyBar-${i}" class="h-full bg-gradient-to-r from-[#00f5d4] to-purple-400 transition-all duration-75" style="width:${w}%"></div></button>`;
+        }).join('');
+        barsEl.querySelectorAll('[data-slide-jump]').forEach((b) => {
+          b.addEventListener('click', () => goToStorySlide(Number(b.dataset.slideJump)));
+        });
+      }
+
+      const stage = document.getElementById('storyStageCard');
+      const gradients = [
+        'linear-gradient(135deg, #2b1055 0%, #120826 55%, #06383e 100%)',
+        'linear-gradient(135deg, #091e3a 0%, #160c2e 55%, #2f1459 100%)',
+        'linear-gradient(135deg, #1b0b3b 0%, #092c38 60%, #120926 100%)',
+        'linear-gradient(135deg, #240b36 0%, #13112b 60%, #0b3942 100%)',
+        'linear-gradient(135deg, #072d38 0%, #180c36 55%, #30114d 100%)'
+      ];
+      if (stage) stage.style.background = gradients[storySlideIdx % gradients.length];
+
+      const bgImg = currentStoryImages[storySlideIdx % Math.max(1, currentStoryImages.length)] || '';
+      const bgLayer = bgImg
+        ? `<img src="${escapeHtml(bgImg)}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 scale-105 transition-transform duration-700 pointer-events-none" />`
+        : '';
+
       const body = document.getElementById('yearOverviewBody');
       if (!body) return;
-      const titleEl = document.getElementById('yearOverviewTitle');
-      if (titleEl) titleEl.textContent = `${stats.year} Year Overview`;
 
-      const subjectsHtml = (overview.topSubjects || []).map((s) => {
-        const pct = Math.max(8, Math.min(100, Number(s.percentage) || 25));
-        return `
-          <div class="p-4 rounded-2xl bg-white/5 border border-purple-500/20 space-y-2">
-            <div class="flex items-center justify-between text-sm font-semibold">
-              <span>${escapeHtml(s.subject || 'General')}</span>
-              <span class="text-[#00f5d4]">${pct}%</span>
+      let slideHtml = '';
+      if (storySlideIdx === 0) {
+        slideHtml = `
+          <div class="my-auto space-y-5 text-center">
+            ${bgImg ? `<div class="mx-auto w-28 h-28 rounded-3xl overflow-hidden border-2 border-[#00f5d4]/60 shadow-2xl"><img src="${escapeHtml(bgImg)}" alt="" class="w-full h-full object-cover" /></div>` : ''}
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/50 text-xs font-bold text-[#00f5d4]">
+              ${escapeHtml(overview.personaTitle || 'Explorer')}
             </div>
-            <div class="h-2 rounded-full bg-white/10 overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-[#00f5d4]" style="width:${pct}%"></div>
-            </div>
-            <p class="text-xs text-slate-400">${escapeHtml(s.detail || '')}</p>
+            <h3 class="text-3xl sm:text-4xl font-extrabold leading-tight">${escapeHtml(overview.headline || t.title(stats.year))}</h3>
+            <p class="text-sm sm:text-base text-slate-200 max-w-md mx-auto leading-relaxed">${escapeHtml(overview.summary || '')}</p>
           </div>
+          <div class="text-center text-[11px] text-slate-300/75">${t.tapHint}</div>
         `;
-      }).join('');
+      } else if (storySlideIdx === 1) {
+        slideHtml = `
+          <div class="my-auto space-y-5">
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-center">${t.slideNames[1]}</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-5 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-slate-300">${t.conversations}</div>
+                <div class="text-3xl font-extrabold text-[#00f5d4] mt-1">${stats.totalChats}</div>
+              </div>
+              <div class="p-5 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-slate-300">${t.messages}</div>
+                <div class="text-3xl font-extrabold text-purple-300 mt-1">${stats.totalMsgs}</div>
+              </div>
+              <div class="p-5 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-slate-300">${t.projMem}</div>
+                <div class="text-2xl font-extrabold text-white mt-1">${stats.totalProjects} / ${stats.totalMemories}</div>
+              </div>
+              <div class="p-5 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15">
+                <div class="text-xs text-slate-300">${t.topModel}</div>
+                <div class="text-lg font-extrabold text-[#00f5d4] mt-1 truncate">${escapeHtml(stats.topModel)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-center text-[11px] text-slate-300/75">${t.tapHint}</div>
+        `;
+      } else if (storySlideIdx === 2) {
+        const subjectsHtml = (overview.topSubjects || []).map((s, idx) => {
+          const pct = Math.max(8, Math.min(100, Number(s.percentage) || 25));
+          const thumb = currentStoryImages[idx] || '';
+          return `
+            <div class="p-3.5 rounded-2xl bg-black/40 backdrop-blur-md border border-white/15 flex items-center gap-3">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-white/20" />` : ''}
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+                  <span class="truncate">${escapeHtml(s.subject || '')}</span>
+                  <span class="text-[#00f5d4] shrink-0">${pct}%</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-white/15 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-[#00f5d4]" style="width:${pct}%"></div>
+                </div>
+                <p class="text-[11px] text-slate-300 line-clamp-2">${escapeHtml(s.detail || '')}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+        slideHtml = `
+          <div class="my-auto space-y-4">
+            <h3 class="text-2xl font-extrabold text-center">${t.subjectsTitle}</h3>
+            <div class="space-y-2.5">${subjectsHtml}</div>
+          </div>
+          <div class="text-center text-[11px] text-slate-300/75">${t.tapHint}</div>
+        `;
+      } else if (storySlideIdx === 3) {
+        const highlightsHtml = (overview.conversationHighlights || []).map((h, i) => `
+          <div class="p-4 rounded-2xl bg-black/40 backdrop-blur-md border border-white/15 flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-[#00f5d4]/20 text-[#00f5d4] font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</span>
+            <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">${escapeHtml(h)}</p>
+          </div>
+        `).join('');
+        slideHtml = `
+          <div class="my-auto space-y-4">
+            <h3 class="text-2xl font-extrabold text-center">${t.highlightsTitle}</h3>
+            <div class="space-y-2.5">${highlightsHtml}</div>
+          </div>
+          <div class="text-center text-[11px] text-slate-300/75">${t.tapHint}</div>
+        `;
+      } else {
+        slideHtml = `
+          <div class="my-auto space-y-5 text-center">
+            ${bgImg ? `<div class="mx-auto w-24 h-24 rounded-full overflow-hidden border-2 border-[#00f5d4] shadow-xl"><img src="${escapeHtml(bgImg)}" alt="" class="w-full h-full object-cover" /></div>` : ''}
+            <div class="text-xs font-bold uppercase tracking-widest text-[#00f5d4]">${t.nextTitle}</div>
+            <h3 class="text-2xl sm:text-3xl font-extrabold">${escapeHtml(overview.nextYearFocus || '')}</h3>
+            <div class="pt-3 flex items-center justify-center gap-3">
+              <button id="storyDoneCloseBtn" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-bold shadow-lg hover:opacity-95 transition">${t.doneBtn}</button>
+            </div>
+          </div>
+          <div class="text-center text-[11px] text-slate-300/75">${new Date(overview.generatedAt || Date.now()).toLocaleDateString(state.lang)}</div>
+        `;
+      }
 
-      const highlightsHtml = (overview.conversationHighlights || []).map((h) => `
-        <li class="flex items-start gap-2.5 text-sm text-slate-200">
-          <span class="mt-1.5 w-2 h-2 rounded-full bg-[#00f5d4] shrink-0"></span>
-          <span>${escapeHtml(h)}</span>
-        </li>
-      `).join('');
-
-      body.innerHTML = `
-        <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-purple-700/35 via-[#140e24] to-[#00f5d4]/15 border border-[#00f5d4]/30 space-y-3">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-xs font-semibold text-[#00f5d4]">
-            <span>${escapeHtml(overview.personaTitle || 'Explorer & Builder')}</span>
-          </div>
-          <h3 class="text-2xl sm:text-3xl font-bold">${escapeHtml(overview.headline || 'Your Year with Nixoora')}</h3>
-          <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">${escapeHtml(overview.summary || '')}</p>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div class="p-4 rounded-2xl bg-white/5 border border-purple-500/20">
-            <div class="text-xs text-slate-400">Conversations</div>
-            <div class="text-2xl font-bold text-[#00f5d4] mt-1">${stats.totalChats}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/5 border border-purple-500/20">
-            <div class="text-xs text-slate-400">Messages</div>
-            <div class="text-2xl font-bold text-purple-300 mt-1">${stats.totalMsgs}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/5 border border-purple-500/20">
-            <div class="text-xs text-slate-400">Projects &amp; Memories</div>
-            <div class="text-2xl font-bold text-white mt-1">${stats.totalProjects} / ${stats.totalMemories}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white/5 border border-purple-500/20">
-            <div class="text-xs text-slate-400">Top Model</div>
-            <div class="text-lg font-bold text-[#00f5d4] mt-1 truncate">${escapeHtml(stats.topModel)}</div>
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Most Interested Subjects</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${subjectsHtml}</div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-5 rounded-2xl bg-white/5 border border-purple-500/20 space-y-3">
-            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Conversation Highlights</h4>
-            <ul class="space-y-2.5">${highlightsHtml}</ul>
-          </div>
-          <div class="p-5 rounded-2xl bg-gradient-to-br from-purple-900/30 to-teal-900/20 border border-[#00f5d4]/25 space-y-2">
-            <h4 class="text-sm font-bold uppercase tracking-wider text-[#00f5d4]">Looking Ahead</h4>
-            <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(overview.nextYearFocus || '')}</p>
-            <div class="pt-3 text-[11px] text-slate-400">Generated at ${new Date(overview.generatedAt || Date.now()).toLocaleString()}</div>
-          </div>
-        </div>
-      `;
+      stage.querySelectorAll(':scope > img').forEach((im) => im.remove());
+      if (bgLayer) stage.insertAdjacentHTML('afterbegin', bgLayer);
+      body.innerHTML = slideHtml;
+      document.getElementById('storyDoneCloseBtn')?.addEventListener('click', () => {
+        stopStoryTimer();
+        document.getElementById('yearOverviewModal').classList.add('hidden');
+      });
     }
 
     async function generateYearOverview(forceRefresh = false) {
       const stats = computeYearStats();
+      const t = YEAR_I18N[state.lang] || YEAR_I18N.en;
       if (!forceRefresh) {
         try {
           const cached = JSON.parse(localStorage.getItem(YEAR_OVERVIEW_KEY) || 'null');
-          if (cached && cached.headline) {
-            renderYearOverviewData(cached, stats);
+          if (cached && cached.headline && cached.lang === state.lang) {
+            currentStoryOverview = cached;
+            currentStoryStats = stats;
+            currentStoryImages = Array.isArray(cached.images) ? cached.images : [];
+            storySlideIdx = 0;
+            storyPaused = false;
+            updateStoryPauseIcon();
+            renderCurrentStorySlide();
+            startStoryTimer();
             return;
           }
         } catch (e) {}
       }
 
+      stopStoryTimer();
       const body = document.getElementById('yearOverviewBody');
       if (body) {
-        body.innerHTML = `<div class="py-20 flex flex-col items-center justify-center gap-3 text-center">
+        body.innerHTML = `<div class="my-auto flex flex-col items-center justify-center gap-3 text-center">
           <div class="w-10 h-10 rounded-full border-2 border-[#00f5d4] border-t-transparent animate-spin"></div>
-          <div class="text-sm font-semibold text-[#00f5d4]">Analyzing your conversations &amp; interests with AI...</div>
-          <div class="text-xs text-slate-400">Building your ${stats.year} Year Overview</div>
+          <div class="text-sm font-semibold text-[#00f5d4]">${t.analyzing}</div>
         </div>`;
       }
 
       const chatTitles = (state.chats || []).filter((c) => !c.is_hidden).slice(0, 40).map((c) => c.title || 'Chat').join(', ');
       const projNames = (state.projects || []).map((p) => p.name).join(', ');
       const memSnippets = (state.memories || []).slice(0, 20).map((m) => m.summary).join(' | ');
+      const langNames = { ar: 'Arabic', en: 'English', es: 'Spanish', fr: 'French' };
 
-      const prompt = `Analyze this user's ${stats.year} activity in Nixoora AI and return ONLY valid JSON (no markdown fences, no extra text):
+      const prompt = `Analyze this user's ${stats.year} activity in Nixoora AI and return ONLY valid JSON (no markdown fences).
+IMPORTANT: Write ALL string values in ${langNames[state.lang] || 'English'}!
 Stats: ${stats.totalChats} conversations, ${stats.totalMsgs} messages, ${stats.totalProjects} projects (${projNames || 'None'}), ${stats.totalMemories} memories, top model: ${stats.topModel}.
 Conversation titles: ${chatTitles || 'Just getting started'}.
 Memories: ${memSnippets || 'None yet'}.
-Language: ${state.lang || 'en'}.
 
 Return exact JSON schema:
 {
   "headline": "Short inspiring headline for their year",
   "personaTitle": "2-4 word creative persona badge",
-  "summary": "2-3 sentence engaging summary of their year, curiosity, and conversations",
+  "summary": "2-3 sentence engaging summary of their year",
   "topSubjects": [
     { "subject": "Subject 1", "percentage": 40, "detail": "Short insight" },
     { "subject": "Subject 2", "percentage": 30, "detail": "Short insight" },
@@ -6685,27 +6941,59 @@ Return exact JSON schema:
       } catch (e) {}
 
       if (!overview || !overview.headline) {
-        overview = {
-          headline: `Your ${stats.year} AI Journey`,
-          personaTitle: 'Curious Creator',
-          summary: `You explored ${stats.totalChats} conversations and ${stats.totalMsgs} messages across ${stats.topModel}, organizing ideas with ${stats.totalProjects} projects and ${stats.totalMemories} saved memories.`,
-          topSubjects: [
-            { subject: 'Productivity & Problem Solving', percentage: 42, detail: 'Daily questions, planning, and quick answers' },
-            { subject: 'Creative & Visual Studio', percentage: 28, detail: 'Motion graphics, images, and web concepts' },
-            { subject: 'Research & Live Knowledge', percentage: 18, detail: 'Real-time weather, news, and reference lookups' },
-            { subject: 'Personal Organization', percentage: 12, detail: 'Projects and long-term memory tracking' }
-          ],
-          conversationHighlights: [
-            `Completed ${stats.totalChats} conversations with ${stats.topModel} as your top choice.`,
-            `Built ${stats.totalProjects} project folder(s) to keep topics organized.`,
-            `Saved ${stats.totalMemories} personal memories for smarter context.`
-          ],
-          nextYearFocus: 'Try organizing recurring topics into Projects and using Nix 5 for multi-file builds and motion stories.'
-        };
+        if (state.lang === 'ar') {
+          overview = {
+            headline: `رحلتك في عام ${stats.year}`,
+            personaTitle: 'مبدع ومستكشف',
+            summary: `خضت ${stats.totalChats} محادثة و${stats.totalMsgs} رسالة باستخدام ${stats.topModel}، مع ${stats.totalProjects} مشاريع و${stats.totalMemories} ذكريات محفوظة.`,
+            topSubjects: [
+              { subject: 'الإنتاجية وحل المشكلات', percentage: 42, detail: 'التخطيط اليومي والإجابات السريعة' },
+              { subject: 'الاستوديو الإبداعي', percentage: 28, detail: 'الفيديوهات والصور وتصميم الويب' },
+              { subject: 'البحث والمعرفة المباشرة', percentage: 18, detail: 'الطقس والأخبار والمعلومات الفورية' },
+              { subject: 'التنظيم الشخصي', percentage: 12, detail: 'إدارة المشاريع والذاكرة' }
+            ],
+            conversationHighlights: [
+              `أتممت ${stats.totalChats} محادثة وكان ${stats.topModel} نموذجك المفضل.`,
+              `أنشأت ${stats.totalProjects} مجلد مشروع لتنظيم أفكارك.`,
+              `حفظت ${stats.totalMemories} ذكرى لتجربة أكثر ذكاءً.`
+            ],
+            nextYearFocus: 'جرّب تنظيم موضوعاتك المتكررة في المشاريع واستكشف قدرات Nix 5 في الفيديو والتصميم.'
+          };
+        } else {
+          overview = {
+            headline: `Your ${stats.year} AI Journey`,
+            personaTitle: 'Curious Creator',
+            summary: `You explored ${stats.totalChats} conversations and ${stats.totalMsgs} messages across ${stats.topModel}, organizing ideas with ${stats.totalProjects} projects and ${stats.totalMemories} saved memories.`,
+            topSubjects: [
+              { subject: 'Productivity & Problem Solving', percentage: 42, detail: 'Daily questions, planning, and quick answers' },
+              { subject: 'Creative & Visual Studio', percentage: 28, detail: 'Motion graphics, images, and web concepts' },
+              { subject: 'Research & Live Knowledge', percentage: 18, detail: 'Real-time weather, news, and reference lookups' },
+              { subject: 'Personal Organization', percentage: 12, detail: 'Projects and long-term memory tracking' }
+            ],
+            conversationHighlights: [
+              `Completed ${stats.totalChats} conversations with ${stats.topModel} as your top choice.`,
+              `Built ${stats.totalProjects} project folder(s) to keep topics organized.`,
+              `Saved ${stats.totalMemories} personal memories for smarter context.`
+            ],
+            nextYearFocus: 'Try organizing recurring topics into Projects and using Nix 5 for multi-file builds and motion stories.'
+          };
+        }
       }
+
+      const images = await fetchStoryImages(overview.topSubjects || []);
+      overview.images = images;
+      overview.lang = state.lang;
       overview.generatedAt = new Date().toISOString();
       try { localStorage.setItem(YEAR_OVERVIEW_KEY, JSON.stringify(overview)); } catch (e) {}
-      renderYearOverviewData(overview, stats);
+
+      currentStoryOverview = overview;
+      currentStoryStats = stats;
+      currentStoryImages = images;
+      storySlideIdx = 0;
+      storyPaused = false;
+      updateStoryPauseIcon();
+      renderCurrentStorySlide();
+      startStoryTimer();
     }
 
     document.getElementById('navYearOverviewBtn')?.addEventListener('click', () => {
@@ -6715,10 +7003,36 @@ Return exact JSON schema:
       generateYearOverview(false);
     });
     document.getElementById('closeYearOverviewBtn')?.addEventListener('click', () => {
+      stopStoryTimer();
       document.getElementById('yearOverviewModal').classList.add('hidden');
     });
-    document.getElementById('regenYearOverviewBtn')?.addEventListener('click', () => {
-      generateYearOverview(true);
+    document.getElementById('regenYearOverviewBtn')?.addEventListener('click', () => generateYearOverview(true));
+    document.getElementById('storyPlayPauseBtn')?.addEventListener('click', () => {
+      storyPaused = !storyPaused;
+      updateStoryPauseIcon();
+    });
+    document.getElementById('storyPrevZone')?.addEventListener('click', () => goToStorySlide(storySlideIdx - 1));
+    document.getElementById('storyNextZone')?.addEventListener('click', () => goToStorySlide(storySlideIdx + 1));
+
+    let storyTouchStartX = 0;
+    document.getElementById('storyStageCard')?.addEventListener('touchstart', (e) => {
+      storyTouchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById('storyStageCard')?.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - storyTouchStartX;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) goToStorySlide(storySlideIdx + 1);
+        else goToStorySlide(storySlideIdx - 1);
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('yearOverviewModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') goToStorySlide(storySlideIdx + 1);
+      else if (e.key === 'ArrowLeft') goToStorySlide(storySlideIdx - 1);
+      else if (e.key === ' ') { e.preventDefault(); storyPaused = !storyPaused; updateStoryPauseIcon(); }
+      else if (e.key === 'Escape') stopStoryTimer();
     });
 
     // Backdrop click & Escape key close for all modals
