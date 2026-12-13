@@ -484,13 +484,22 @@
       </div>
     </div>
 
-    <!-- Recent Chats -->
+    <!-- Projects & Recent Chats -->
     <div class="px-3 pt-2.5 pb-1.5 space-y-2">
       <div class="relative">
         <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 text-xs focus:outline-none focus:border-[#00f5d4] transition" />
       </div>
-      <div class="px-1 flex items-center justify-between">
+      <div class="space-y-1">
+        <div class="px-1 flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Projects</span>
+          <button id="newProjectBtn" type="button" class="p-0.5 rounded-md hover:bg-purple-500/15 text-purple-600 dark:text-[#00f5d4] transition" title="Create Project">
+            <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="projectList" class="flex flex-wrap gap-1 px-0.5"></div>
+      </div>
+      <div class="px-1 pt-0.5 flex items-center justify-between">
         <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Recents</span>
         <span data-i18n="unlimited" class="text-[10px] text-purple-500 dark:text-[#00f5d4]">Unlimited</span>
       </div>
@@ -872,6 +881,7 @@
       <div class="space-y-2">
         <label data-i18n="languageLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Language</label>
         <select id="languageSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/70 text-sm focus:outline-none focus:border-[#00f5d4]">
+          <option value="auto">Auto (Detect Browser Language)</option>
           <option value="en">English</option>
           <option value="ar">العربية (Arabic)</option>
           <option value="es">Español (Spanish)</option>
@@ -915,17 +925,11 @@
       </div>
 
       <div class="space-y-2">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Privacy & Feedback</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="settingsVaultBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#00f5d4]"></i>
-            <span>Hidden Vault</span>
-          </button>
-          <button id="settingsFeedbackBtn" type="button" class="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
-            <span>Send Feedback</span>
-          </button>
-        </div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Feedback</div>
+        <button id="settingsFeedbackBtn" type="button" class="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/60 hover:border-[#00f5d4] text-xs font-semibold transition">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5 text-purple-500 dark:text-[#00f5d4]"></i>
+          <span>Send Feedback</span>
+        </button>
       </div>
     </div>
   </div>
@@ -999,6 +1003,163 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#151024] text-white border border-[#00f5d4]/40 text-xs font-medium shadow-xl"></div>
+
+  <div id="hiddenVaultModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-500/35 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold font-display text-purple-800 dark:text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Hidden Chats Vault Security</h3>
+        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Hidden chats only appear when you type your <strong>Layer 1 Password</strong> into the sidebar search bar.</p>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Layer 1 Password (Search Bar Trigger)</label>
+          <input id="vaultL1Input" type="password" placeholder="Enter Layer 1 password..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer pt-1">
+          <input id="vaultL2Toggle" type="checkbox" class="rounded accent-purple-600" />
+          <span class="font-semibold">Enable Layer 2 Lock (2nd Password, PIN, or Pattern)</span>
+        </label>
+        <div id="vaultL2Config" class="hidden space-y-2.5 p-3 rounded-2xl bg-purple-500/5 border border-purple-500/20">
+          <div class="flex gap-1.5">
+            <button type="button" data-l2type="password" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/40 bg-purple-600 text-white font-semibold">2nd Password</button>
+            <button type="button" data-l2type="pin" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">PIN</button>
+            <button type="button" data-l2type="pattern" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">Pattern</button>
+          </div>
+          <div id="vaultL2TextWrap">
+            <input id="vaultL2Input" type="password" placeholder="Enter Layer 2 password or 4-6 digit PIN..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#140f24] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none" />
+          </div>
+          <div id="vaultL2PatternWrap" class="hidden flex flex-col items-center gap-2 py-1">
+            <div class="text-[11px] text-slate-400">Click/tap dots in order to record pattern (<span id="setupPatternPreview">None</span>)</div>
+            <div id="setupPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/20"></div>
+            <button id="clearSetupPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Clear Pattern</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveVaultBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95">Save Vault Security</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 2 Unlock Modal -->
+  <div id="vaultLayer2Modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Layer 2 Verification</h3>
+        <button id="closeL2UnlockBtn" type="button" class="text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div id="unlockL2TextWrap" class="space-y-2">
+        <input id="unlockL2Input" type="password" placeholder="Enter Layer 2 password / PIN..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/40 text-xs focus:outline-none focus:border-[#00f5d4]" />
+      </div>
+      <div id="unlockL2PatternWrap" class="hidden flex flex-col items-center gap-2">
+        <div class="text-[11px] text-slate-400">Tap your pattern dots in order</div>
+        <div id="unlockPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/25"></div>
+        <button id="clearUnlockPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Reset</button>
+      </div>
+      <button id="confirmL2UnlockBtn" type="button" class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Unlock Hidden Chats</button>
+    </div>
+  </div>
+
+  <!-- Quick Shake-to-Send Feedback Modal -->
+  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="p-1.5 rounded-xl bg-[#00f5d4]/15 text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Send Feedback</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Help us improve Nixoora (also opens on 2× phone shake)</p>
+          </div>
+        </div>
+        <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Problem Type</label>
+        <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+          <button type="button" data-ftype="bug" class="fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left">Bug / Error</button>
+          <button type="button" data-ftype="ai_quality" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">AI Response</button>
+          <button type="button" data-ftype="media" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Video / Voice</button>
+          <button type="button" data-ftype="ui_ux" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">UI / Design</button>
+          <button type="button" data-ftype="feature" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left col-span-2 sm:col-span-2">Feature Request</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Experience Rating</label>
+          <span id="feedbackRatingLabel" class="text-[11px] font-semibold text-purple-600 dark:text-[#00f5d4]">5 / 5 — Great</span>
+        </div>
+        <div id="feedbackStarsRow" class="flex items-center gap-1.5">
+          <button type="button" data-star="1" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="1 star"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="2" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="2 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="3" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="3 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="4" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="4 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" data-star="5" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="5 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Details</label>
+        <textarea id="shakeFeedbackInput" rows="4" placeholder="Tell us what happened, what you expected, or what we should add..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+        <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-purple-600" />
+        <span>Attach current model &amp; active chat ID for faster debugging</span>
+      </label>
+
+      <div id="feedbackStatusMsg" class="hidden text-xs px-3 py-2 rounded-xl"></div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="cancelFeedbackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium">Cancel</button>
+        <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">Submit Feedback</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Create Project Modal -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-400/40 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-purple-800 dark:text-[#00f5d4]">New Project Folder</h3>
+        <button id="closeProjectModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Project Name</label>
+          <input id="projectNameInput" type="text" placeholder="e.g. Work, Travel, Coding..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1.5">Folder Color</label>
+          <div id="projectColorPicker" class="flex items-center gap-2">
+            <button type="button" data-pcolor="#00f5d4" class="pcolor-btn w-6 h-6 rounded-full bg-[#00f5d4] ring-2 ring-offset-2 ring-[#00f5d4]"></button>
+            <button type="button" data-pcolor="#a855f7" class="pcolor-btn w-6 h-6 rounded-full bg-[#a855f7]"></button>
+            <button type="button" data-pcolor="#3b82f6" class="pcolor-btn w-6 h-6 rounded-full bg-[#3b82f6]"></button>
+            <button type="button" data-pcolor="#f59e0b" class="pcolor-btn w-6 h-6 rounded-full bg-[#f59e0b]"></button>
+            <button type="button" data-pcolor="#ec4899" class="pcolor-btn w-6 h-6 rounded-full bg-[#ec4899]"></button>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelProjectBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium">Cancel</button>
+        <button id="saveProjectBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Create Project</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Move Chat to Project Modal -->
+  <div id="assignProjectModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-400/40 p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-purple-800 dark:text-[#00f5d4]">Move Chat to Project</h3>
+        <button id="closeAssignProjectBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div id="assignProjectOptions" class="space-y-1.5 max-h-60 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
@@ -1660,6 +1821,8 @@
       editingMessageId: null,
       isGenerating: false,
       isGeneratingImage: false,
+      projects: [],
+      activeProjectId: null,
       generatingChats: {},
       chatAbortControllers: {},
       hiddenUnlocked: false,
@@ -1686,8 +1849,19 @@
       try { localStorage.setItem('nixoora_theme', dark ? 'dark' : 'light'); } catch (e) {}
     }
 
+    function detectBrowserLanguage() {
+      const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+      for (const l of langs) {
+        const code = String(l || '').toLowerCase().split('-')[0];
+        if (I18N[code]) return code;
+      }
+      return 'en';
+    }
+
     function applyLanguage(lang) {
-      state.lang = I18N[lang] ? lang : 'en';
+      const isAuto = !lang || lang === 'auto';
+      const resolved = isAuto ? detectBrowserLanguage() : (I18N[lang] ? lang : 'en');
+      state.lang = resolved;
       const dict = I18N[state.lang];
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
@@ -1696,15 +1870,17 @@
         if (dict[key]) el.textContent = dict[key];
       });
       setModel(state.model, false);
-      document.getElementById('languageSelect').value = state.lang;
-      try { localStorage.setItem('nixoora_lang', state.lang); } catch (e) {}
+      const sel = document.getElementById('languageSelect');
+      if (sel) sel.value = isAuto ? 'auto' : state.lang;
+      try { localStorage.setItem('nixoora_lang', isAuto ? 'auto' : state.lang); } catch (e) {}
     }
 
     try {
       const savedTheme = localStorage.getItem('nixoora_theme');
       setTheme(savedTheme ? savedTheme === 'dark' : true);
       const savedLang = localStorage.getItem('nixoora_lang');
-      if (savedLang) state.lang = savedLang;
+      state.langPref = savedLang || 'auto';
+      state.lang = state.langPref === 'auto' ? detectBrowserLanguage() : (I18N[state.langPref] ? state.langPref : detectBrowserLanguage());
       const savedModel = localStorage.getItem('nixoora_model');
       if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1' || savedModel === 'Nix 4 Lite') state.model = savedModel;
     } catch (e) {}
@@ -2492,7 +2668,7 @@ requestAnimationFrame(loop);
     }
 
     async function initApp() {
-      applyLanguage(state.lang);
+      applyLanguage(state.langPref || 'auto');
       setModel(state.model, false);
       if (window.lucide) lucide.createIcons();
       const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
@@ -2535,7 +2711,7 @@ requestAnimationFrame(loop);
           state.user = data.session.user;
           document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
           document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
-          await Promise.all([loadUsage(), loadNix5Usage(), loadChats(), loadMemories()]);
+          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadChats(), loadMemories()]);
           if (directChatId) {
             await openDirectChat(directChatId);
           }
@@ -2588,6 +2764,7 @@ requestAnimationFrame(loop);
         if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) state.usage = u;
         const u5 = JSON.parse(localStorage.getItem('nix5_usage_local') || 'null');
         if (u5 && (Date.now() - new Date(u5.last_reset_at).getTime()) < 86400000) state.nix5Usage = u5;
+        state.projects = JSON.parse(localStorage.getItem('nixoora_projects_local') || '[]');
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
       } catch (e) {}
@@ -2597,6 +2774,7 @@ requestAnimationFrame(loop);
       try {
         localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
         localStorage.setItem('nix5_usage_local', JSON.stringify(state.nix5Usage));
+        localStorage.setItem('nixoora_projects_local', JSON.stringify(state.projects));
         localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
         localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
       } catch (e) {}
@@ -2650,6 +2828,12 @@ requestAnimationFrame(loop);
       renderQuota();
     }
 
+    async function loadProjects() {
+      if (state.previewMode || !sb) return;
+      const { data } = await sb.from('nixoora_projects').select('*').eq('user_id', state.user.id).order('created_at', { ascending: true });
+      state.projects = data || [];
+    }
+
     async function loadChats() {
       if (state.previewMode || !sb) return;
       const { data } = await sb.from('nixoora_chats').select('*').eq('user_id', state.user.id).order('updated_at', { ascending: false });
@@ -2700,6 +2884,7 @@ requestAnimationFrame(loop);
           id: 'local-' + Date.now(),
           title: firstTitle.slice(0, 42),
           model: state.model,
+          project_id: state.activeProjectId || null,
           message_count: 0,
           messages: [],
           updated_at: new Date().toISOString()
@@ -2714,7 +2899,8 @@ requestAnimationFrame(loop);
       const { data, error } = await sb.from('nixoora_chats').insert({
         user_id: state.user.id,
         title: firstTitle.slice(0, 42),
-        model: state.model
+        model: state.model,
+        project_id: state.activeProjectId || null
       }).select().single();
       if (error) throw error;
       state.chats.unshift(data);
@@ -2746,6 +2932,7 @@ requestAnimationFrame(loop);
 
     function renderAll() {
       renderQuota();
+      renderProjects();
       renderChatList();
       renderMessages();
       renderMemories();
@@ -2780,11 +2967,48 @@ requestAnimationFrame(loop);
       }
     });
 
+    function renderProjects() {
+      const wrap = document.getElementById('projectList');
+      if (!wrap) return;
+      const visibleChats = state.chats.filter((c) => (c.is_hidden ? Boolean(state.hiddenUnlocked) : true));
+      const allActive = state.activeProjectId === null;
+      const allBtn = `<button type="button" data-proj-filter="all" class="proj-filter-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition ${allActive ? 'bg-purple-600 text-white' : 'bg-white/70 dark:bg-[#140f24] text-slate-600 dark:text-slate-300 border border-purple-200/70 dark:border-purple-800/60 hover:border-[#00f5d4]'}">All (${visibleChats.length})</button>`;
+      const projBtns = (state.projects || []).map((p) => {
+        const count = visibleChats.filter((c) => c.project_id === p.id).length;
+        const active = state.activeProjectId === p.id;
+        return `
+          <div class="inline-flex items-center rounded-lg overflow-hidden border ${active ? 'border-[#00f5d4] bg-[#00f5d4]/15 text-teal-800 dark:text-[#00f5d4] font-semibold' : 'border-purple-200/70 dark:border-purple-800/60 bg-white/70 dark:bg-[#140f24] text-slate-600 dark:text-slate-300'}">
+            <button type="button" data-proj-filter="${p.id}" class="proj-filter-btn inline-flex items-center gap-1.5 px-2 py-1 text-[11px]">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(p.color || '#00f5d4')}"></span>
+              <span class="max-w-[90px] truncate">${escapeHtml(p.name)}</span>
+              <span class="opacity-65 text-[10px]">${count}</span>
+            </button>
+            <button type="button" data-proj-del="${p.id}" class="proj-del-btn px-1 py-1 text-slate-400 hover:text-red-400 transition" title="Delete project">
+              <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+      wrap.innerHTML = allBtn + projBtns;
+
+      wrap.querySelectorAll('.proj-filter-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.activeProjectId = b.dataset.projFilter === 'all' ? null : b.dataset.projFilter;
+          renderProjects();
+          renderChatList();
+        });
+      });
+      wrap.querySelectorAll('.proj-del-btn').forEach((b) => {
+        b.addEventListener('click', (e) => { e.stopPropagation(); deleteProject(b.dataset.projDel); });
+      });
+    }
+
     function renderChatList() {
       const list = document.getElementById('chatList');
       const q = (state.chatSearchQuery || '').trim().toLowerCase();
       const visibleChats = state.chats
         .filter((c) => (c.is_hidden ? Boolean(state.hiddenUnlocked) : true))
+        .filter((c) => !state.activeProjectId || c.project_id === state.activeProjectId)
         .filter((c) => !q || (c.title || '').toLowerCase().includes(q))
         .sort((a, b) => (Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned))));
 
@@ -2796,6 +3020,7 @@ requestAnimationFrame(loop);
       const lockSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
       const unlockSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
       const dotsSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>';
+      const folderSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
       const trashSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
 
       list.innerHTML = visibleChats.map((c) => {
@@ -2821,6 +3046,10 @@ requestAnimationFrame(loop);
               <button type="button" data-hide-id="${c.id}" class="hide-chat-btn w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-purple-500/15 text-slate-700 dark:text-slate-200">
                 <span class="text-purple-500 dark:text-[#00f5d4]">${c.is_hidden ? unlockSvg : lockSvg}</span>
                 <span>${c.is_hidden ? 'Unlock (Unhide)' : 'Lock (Hide)'}</span>
+              </button>
+              <button type="button" data-proj-chat-id="${c.id}" class="proj-chat-btn w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-purple-500/15 text-slate-700 dark:text-slate-200">
+                <span class="text-purple-500 dark:text-[#00f5d4]">${folderSvg}</span>
+                <span>Move to Project</span>
               </button>
               <button type="button" data-del-id="${c.id}" class="del-chat-btn w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-red-500/15 text-red-500 dark:text-red-400">
                 <span>${trashSvg}</span>
@@ -2849,6 +3078,9 @@ requestAnimationFrame(loop);
       });
       list.querySelectorAll('.hide-chat-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenuId = null; toggleHideChat(btn.dataset.hideId); });
+      });
+      list.querySelectorAll('.proj-chat-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenuId = null; openAssignProjectModal(btn.dataset.projChatId); });
       });
       list.querySelectorAll('.del-chat-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => { e.stopPropagation(); openChatMenuId = null; deleteChat(btn.dataset.delId); });
@@ -5469,7 +5701,7 @@ ${recentConversation}`;
 
     document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
-    document.getElementById('settingsVaultBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); openVaultSettingsModal(); });
+
     document.getElementById('settingsFeedbackBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); openShakeFeedbackModal('shake_2x'); });
 
     document.getElementById('exportMemoriesBtn')?.addEventListener('click', () => {
@@ -6110,126 +6342,112 @@ ${recentConversation}`;
       }
     }
 
+
+    // ============ PROJECTS (ORGANIZE CHATS) ============
+    let selectedProjectColor = '#00f5d4';
+    let assignTargetChatId = null;
+
+    document.getElementById('newProjectBtn')?.addEventListener('click', () => {
+      document.getElementById('projectNameInput').value = '';
+      document.getElementById('projectModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('projectNameInput')?.focus(), 50);
+    });
+    document.getElementById('closeProjectModalBtn')?.addEventListener('click', () => document.getElementById('projectModal').classList.add('hidden'));
+    document.getElementById('cancelProjectBtn')?.addEventListener('click', () => document.getElementById('projectModal').classList.add('hidden'));
+    document.querySelectorAll('.pcolor-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedProjectColor = btn.dataset.pcolor;
+        document.querySelectorAll('.pcolor-btn').forEach((b) => {
+          b.classList.toggle('ring-2', b === btn);
+          b.classList.toggle('ring-offset-2', b === btn);
+        });
+      });
+    });
+
+    document.getElementById('saveProjectBtn')?.addEventListener('click', async () => {
+      const name = document.getElementById('projectNameInput').value.trim();
+      if (!name) { showToast('Enter a project name.'); return; }
+      if (!state.previewMode && sb && state.user) {
+        const { data, error } = await sb.from('nixoora_projects').insert({
+          user_id: state.user.id,
+          name,
+          color: selectedProjectColor
+        }).select().single();
+        if (!error && data) state.projects.push(data);
+        else state.projects.push({ id: 'proj-' + Date.now(), name, color: selectedProjectColor });
+      } else {
+        state.projects.push({ id: 'proj-' + Date.now(), name, color: selectedProjectColor });
+        saveLocalFallback();
+      }
+      document.getElementById('projectModal').classList.add('hidden');
+      renderProjects();
+      showToast(`Project "${name}" created.`);
+    });
+
+    async function deleteProject(projId) {
+      if (!confirm('Delete this project folder? Chats inside will remain in All Chats.')) return;
+      state.projects = state.projects.filter((p) => p.id !== projId);
+      state.chats.forEach((c) => { if (c.project_id === projId) c.project_id = null; });
+      if (state.activeProjectId === projId) state.activeProjectId = null;
+      if (!state.previewMode && sb && state.user && !String(projId).startsWith('proj-')) {
+        await sb.from('nixoora_projects').delete().eq('id', projId).eq('user_id', state.user.id);
+      } else saveLocalFallback();
+      renderAll();
+      showToast('Project deleted.');
+    }
+
+    function openAssignProjectModal(chatId) {
+      assignTargetChatId = chatId;
+      const chat = state.chats.find((c) => c.id === chatId);
+      const wrap = document.getElementById('assignProjectOptions');
+      const noProjActive = !chat?.project_id;
+      const opts = [
+        `<button type="button" data-target-proj="" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border ${noProjActive ? 'border-[#00f5d4] bg-[#00f5d4]/10 font-semibold' : 'border-purple-200/50 dark:border-purple-800/50 hover:border-[#00f5d4]'}"><span>No Project (All Chats)</span>${noProjActive ? '<span class="text-[#00f5d4]">Current</span>' : ''}</button>`
+      ].concat((state.projects || []).map((p) => {
+        const isCurr = chat?.project_id === p.id;
+        return `<button type="button" data-target-proj="${p.id}" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl border ${isCurr ? 'border-[#00f5d4] bg-[#00f5d4]/10 font-semibold' : 'border-purple-200/50 dark:border-purple-800/50 hover:border-[#00f5d4]'}"><span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${escapeHtml(p.color || '#00f5d4')}"></span><span>${escapeHtml(p.name)}</span></span>${isCurr ? '<span class="text-[#00f5d4]">Current</span>' : ''}</button>`;
+      }));
+      wrap.innerHTML = opts.join('');
+      wrap.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', async () => {
+          await assignChatToProject(assignTargetChatId, b.dataset.targetProj || null);
+          document.getElementById('assignProjectModal').classList.add('hidden');
+        });
+      });
+      document.getElementById('assignProjectModal').classList.remove('hidden');
+    }
+    document.getElementById('closeAssignProjectBtn')?.addEventListener('click', () => document.getElementById('assignProjectModal').classList.add('hidden'));
+
+    async function assignChatToProject(chatId, projectId) {
+      const chat = state.chats.find((c) => c.id === chatId);
+      if (!chat) return;
+      chat.project_id = projectId;
+      if (!state.previewMode && sb && state.user && !String(chatId).startsWith('local-')) {
+        await sb.from('nixoora_chats').update({ project_id: projectId }).eq('id', chatId);
+      } else saveLocalFallback();
+      renderAll();
+      showToast(projectId ? 'Chat moved to project.' : 'Chat removed from project.');
+    }
+
+    // Backdrop click & Escape key close for all modals
+    ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'memoryModal'].forEach((mid) => {
+      document.getElementById(mid)?.addEventListener('click', (e) => {
+        if (e.target.id === mid) e.target.classList.add('hidden');
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal'].forEach((mid) => {
+          document.getElementById(mid)?.classList.add('hidden');
+        });
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       await initApp();
       setTimeout(() => resumePendingJobsOnLoad(), 500);
     });
   </script>
-
-  <div id="hiddenVaultModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#110d1d] border border-purple-500/35 p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold font-display text-purple-800 dark:text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Hidden Chats Vault Security</h3>
-        <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <p class="text-xs text-slate-500 dark:text-slate-400">Hidden chats only appear when you type your <strong>Layer 1 Password</strong> into the sidebar search bar.</p>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Layer 1 Password (Search Bar Trigger)</label>
-          <input id="vaultL1Input" type="password" placeholder="Enter Layer 1 password..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
-        </div>
-        <label class="flex items-center gap-2 cursor-pointer pt-1">
-          <input id="vaultL2Toggle" type="checkbox" class="rounded accent-purple-600" />
-          <span class="font-semibold">Enable Layer 2 Lock (2nd Password, PIN, or Pattern)</span>
-        </label>
-        <div id="vaultL2Config" class="hidden space-y-2.5 p-3 rounded-2xl bg-purple-500/5 border border-purple-500/20">
-          <div class="flex gap-1.5">
-            <button type="button" data-l2type="password" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/40 bg-purple-600 text-white font-semibold">2nd Password</button>
-            <button type="button" data-l2type="pin" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">PIN</button>
-            <button type="button" data-l2type="pattern" class="l2-type-btn flex-1 py-1.5 rounded-lg border border-purple-500/30 text-slate-400 font-semibold">Pattern</button>
-          </div>
-          <div id="vaultL2TextWrap">
-            <input id="vaultL2Input" type="password" placeholder="Enter Layer 2 password or 4-6 digit PIN..." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#140f24] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none" />
-          </div>
-          <div id="vaultL2PatternWrap" class="hidden flex flex-col items-center gap-2 py-1">
-            <div class="text-[11px] text-slate-400">Click/tap dots in order to record pattern (<span id="setupPatternPreview">None</span>)</div>
-            <div id="setupPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/20"></div>
-            <button id="clearSetupPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Clear Pattern</button>
-          </div>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="saveVaultBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95">Save Vault Security</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Layer 2 Unlock Modal -->
-  <div id="vaultLayer2Modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Layer 2 Verification</h3>
-        <button id="closeL2UnlockBtn" type="button" class="text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-      <div id="unlockL2TextWrap" class="space-y-2">
-        <input id="unlockL2Input" type="password" placeholder="Enter Layer 2 password / PIN..." class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/40 text-xs focus:outline-none focus:border-[#00f5d4]" />
-      </div>
-      <div id="unlockL2PatternWrap" class="hidden flex flex-col items-center gap-2">
-        <div class="text-[11px] text-slate-400">Tap your pattern dots in order</div>
-        <div id="unlockPatternGrid" class="grid grid-cols-3 gap-4 p-3 rounded-2xl bg-black/25"></div>
-        <button id="clearUnlockPatternBtn" type="button" class="text-[11px] text-purple-400 underline">Reset</button>
-      </div>
-      <button id="confirmL2UnlockBtn" type="button" class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Unlock Hidden Chats</button>
-    </div>
-  </div>
-
-  <!-- Quick Shake-to-Send Feedback Modal -->
-  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="p-1.5 rounded-xl bg-[#00f5d4]/15 text-[#00f5d4]"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Send Feedback</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Help us improve Nixoora (also opens on 2× phone shake)</p>
-          </div>
-        </div>
-        <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-
-      <div class="space-y-1.5">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Problem Type</label>
-        <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
-          <button type="button" data-ftype="bug" class="fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left">Bug / Error</button>
-          <button type="button" data-ftype="ai_quality" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">AI Response</button>
-          <button type="button" data-ftype="media" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Video / Voice</button>
-          <button type="button" data-ftype="ui_ux" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">UI / Design</button>
-          <button type="button" data-ftype="feature" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left col-span-2 sm:col-span-2">Feature Request</button>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Experience Rating</label>
-          <span id="feedbackRatingLabel" class="text-[11px] font-semibold text-purple-600 dark:text-[#00f5d4]">5 / 5 — Great</span>
-        </div>
-        <div id="feedbackStarsRow" class="flex items-center gap-1.5">
-          <button type="button" data-star="1" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="1 star"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="2" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="2 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="3" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="3 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="4" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="4 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          <button type="button" data-star="5" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="5 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-        </div>
-      </div>
-
-      <div class="space-y-1.5">
-        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Details</label>
-        <textarea id="shakeFeedbackInput" rows="4" placeholder="Tell us what happened, what you expected, or what we should add..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
-      </div>
-
-      <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-        <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-purple-600" />
-        <span>Attach current model &amp; active chat ID for faster debugging</span>
-      </label>
-
-      <div id="feedbackStatusMsg" class="hidden text-xs px-3 py-2 rounded-xl"></div>
-
-      <div class="flex justify-end gap-2 pt-1">
-        <button id="cancelFeedbackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium">Cancel</button>
-        <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition">Submit Feedback</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
