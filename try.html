@@ -479,6 +479,13 @@
             <i data-lucide="sparkles" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
             <span>Year Overview</span>
           </button>
+          <button id="navMcpBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition justify-between">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="plug" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
+              <span>MCP Servers</span>
+            </span>
+            <span id="mcpCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-purple-200/70 dark:bg-purple-900/60 text-purple-800 dark:text-purple-200">0</span>
+          </button>
 
           <button id="installAppBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-gradient-to-r from-purple-600/15 to-[#00f5d4]/15 border border-purple-500/30 hover:border-[#00f5d4] text-sm font-medium transition">
             <i data-lucide="download" class="w-4 h-4 text-[#00f5d4]"></i>
@@ -1221,6 +1228,43 @@
     </div>
   </div>
 
+
+  <!-- Custom MCP Servers Modal -->
+  <div id="mcpModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#100c1b] border border-purple-400/40 p-5 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="plug" class="w-5 h-5 text-purple-600 dark:text-[#00f5d4]"></i>
+          <div>
+            <h2 class="font-bold text-base">MCP Servers</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Connect custom Model Context Protocol servers for the AI to use</p>
+          </div>
+        </div>
+        <button id="closeMcpModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-purple-50/70 dark:bg-[#181229] border border-purple-200/70 dark:border-purple-800/60 space-y-3 text-xs">
+        <div class="font-semibold text-purple-800 dark:text-[#00f5d4]">Add New MCP Server</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="mcpNameInput" type="text" placeholder="Server Name (e.g. GitHub, Notion)" class="px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+          <input id="mcpLogoInput" type="url" placeholder="Logo URL (optional — auto-fetched)" class="px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        </div>
+        <input id="mcpUrlInput" type="url" placeholder="MCP Endpoint URL (https://...)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        <input id="mcpTokenInput" type="password" placeholder="Bearer Token / API Key (optional)" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#110d1d] border border-purple-300/40 dark:border-purple-700/50 focus:outline-none focus:border-[#00f5d4]" />
+        <button id="addMcpBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold hover:opacity-95 transition">
+          Connect &amp; Add MCP
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Connected MCPs</div>
+        <div id="mcpListContainer" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://rnlwrngfgvznndlekmrz.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
@@ -1883,6 +1927,7 @@
       isGeneratingImage: false,
       projects: [],
       activeProjectId: null,
+      mcps: [],
       tempChatMode: false,
       generatingChats: {},
       chatAbortControllers: {},
@@ -2106,10 +2151,22 @@
     let _liveVoiceFallbackEls = [];
     let _liveVoiceFallbackTimers = [];
 
+    function cleanTtsText(raw, lang) {
+      let s = String(raw || '')
+        .replace(/https?:\/\/\S+/gi, '')
+        .replace(/[*_~`#>\[\]]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (lang === 'ar') {
+        s = s.replace(/,/g, '،').replace(/;/g, '؛').replace(/\?/g, '؟');
+      }
+      return s;
+    }
+
     function detectVoiceLanguage(text, explicitLang) {
-      if (explicitLang && typeof explicitLang === 'string') return explicitLang.toLowerCase().slice(0, 2);
       const s = String(text || '');
       if (/[\u0600-\u06FF]/.test(s)) return 'ar';
+      if (explicitLang && typeof explicitLang === 'string') return explicitLang.toLowerCase().slice(0, 2);
       if (/[áéíóúñ¿¡]/i.test(s)) return 'es';
       if (/[àâçéèêëîïôûùüÿœ]/i.test(s)) return 'fr';
       return state.lang || 'en';
@@ -2137,13 +2194,14 @@
 
       for (let i = 0; i < voiceCues.length && i < 8; i++) {
         const cue = voiceCues[i];
-        const cleanText = String(cue.text || '').trim();
+        const rawText = String(cue.text || '').trim();
+        const voiceLang = detectVoiceLanguage(rawText, cue.lang);
+        const cleanText = cleanTtsText(rawText, voiceLang);
         if (!cleanText) continue;
-        const voiceLang = detectVoiceLanguage(cleanText, cue.lang);
         let audioEl = null;
         let audioUrl = '';
 
-        // 1) Primary: ElevenLabs API via /api/nixoora (same as Nix 4.1) with language support
+        // 1) Primary: ElevenLabs API via /api/nixoora (same as Nix 4.1) with multilingual v2 & natural voice settings
         try {
           const res = await withTimeout(fetch('/api/nixoora', {
             method: 'POST',
@@ -2153,20 +2211,29 @@
               text: cleanText,
               lang: voiceLang,
               language_code: voiceLang,
-              model_id: 'eleven_multilingual_v2'
+              model_id: 'eleven_multilingual_v2',
+              voice_settings: {
+                stability: voiceLang === 'ar' ? 0.62 : 0.55,
+                similarity_boost: 0.82,
+                style: 0.25,
+                use_speaker_boost: true
+              }
             })
-          }), 14000);
+          }), 16000);
           if (res.ok) {
             const d = await res.json();
             audioUrl = d.audioUrl || '';
           }
         } catch (e) {}
 
-        // 2) Fallback: Puter.js txt2speech with detected language
+        // 2) Fallback: Puter.js txt2speech with neural engine & detected language
         if (!audioUrl) {
           try {
             if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-              audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText, { language: puterLangMap[voiceLang] || 'en-US' }), 14000);
+              audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText, {
+                language: puterLangMap[voiceLang] || 'en-US',
+                engine: 'neural'
+              }), 16000);
               audioUrl = audioEl?.src || '';
             }
           } catch (e) {}
@@ -2806,7 +2873,7 @@ requestAnimationFrame(loop);
           state.user = data.session.user;
           document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
           document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
-          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadChats(), loadMemories()]);
+          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadMcps(), loadChats(), loadMemories()]);
           if (directChatId) {
             await openDirectChat(directChatId);
           }
@@ -2860,6 +2927,7 @@ requestAnimationFrame(loop);
         const u5 = JSON.parse(localStorage.getItem('nix5_usage_local') || 'null');
         if (u5 && (Date.now() - new Date(u5.last_reset_at).getTime()) < 86400000) state.nix5Usage = u5;
         state.projects = JSON.parse(localStorage.getItem('nixoora_projects_local') || '[]');
+        state.mcps = JSON.parse(localStorage.getItem('nixoora_mcps_v1') || '[]');
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
       } catch (e) {}
@@ -2870,6 +2938,7 @@ requestAnimationFrame(loop);
         localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
         localStorage.setItem('nix5_usage_local', JSON.stringify(state.nix5Usage));
         localStorage.setItem('nixoora_projects_local', JSON.stringify(state.projects));
+        localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps));
         localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
         localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
       } catch (e) {}
@@ -5040,6 +5109,15 @@ requestAnimationFrame(loop);
       });
       const assetContext = assetLines.join('\n');
 
+      const activeMcps = (state.mcps || []).filter((m) => m.enabled !== false);
+      const mcpPromptBlock = activeMcps.length > 0
+        ? `\nUSER CONNECTED MCP SERVERS (YOU CAN CALL THESE TOOLS):\n${activeMcps.map((m) => {
+            const tList = Array.isArray(m.tools) && m.tools.length
+              ? m.tools.map((t) => `${t.name}(${t.description || ''})`).join(', ')
+              : 'any relevant tool';
+            return `- Server "${m.name}" (${m.url}): Tools -> ${tList}`;
+          }).join('\n')}\nTo invoke a user MCP tool, output ONLY [MCP_CALL:{"server":"ServerName","tool":"tool_name","arguments":{...}}] inside your response.`
+        : '';
       const hasExistingCanvas = Boolean(state.canvasCode && state.canvasCode.trim().length > 20);
       const currentModeHint = hasExistingCanvas
         ? `CURRENT RESULT TYPE: ${state.canvasMode === 'motion' ? (state.canvasExportFormat === 'png' ? 'HD Photo/Image (PNG Canvas 2D)' : 'Motion Video (MP4 60fps Canvas 2D)') : 'HTML Website/Project'} | Format: ${state.canvasExportFormat}`
@@ -5078,7 +5156,7 @@ CHOOSE THE RIGHT OUTPUT MODE:
    - **SOUND EFFECTS, MUSIC & AI VOICEOVER**:
      - Include \`[AUDIO_CUES:[{"t":0,"type":"whoosh","freq":700,"gain":0.4},{"t":0.2,"type":"impact","gain":0.5},{"t":0,"type":"beat","bpm":120,"gain":0.3},{"t":0,"type":"ambient","mood":"cinematic","gain":0.2}]]\` (types: \`whoosh\`, \`impact\`, \`riser\`, \`chime\`, \`beat\`, \`ambient\`) timed to your video's cuts and mood.
      - **CONNECTED SCENE TRANSITIONS**: Use \`drawSceneTransition(ctx, w, h, () => drawSceneA(), () => drawSceneB(), seg(sec, cutStart, cutEnd), 'whip-left'|'zoom-through'|'circle-iris'|'split-curtain')\` so scenes physically morph, slide, zoom, and iris-wipe into each other instead of abrupt or boring cuts!
-     - **VOICEOVER GENERATION (ALWAYS INCLUDE UNLESS USER ASKS FOR SILENT)**: Include a natural, engaging spoken voiceover in the EXACT language of the user/video using \`[VOICEOVER:Your crisp spoken narration here.]\` (or \`[VOICE_LINES:[{"t":0.2,"lang":"ar","text":"..."}]]\`, setting "lang" to "ar", "en", "es", or "fr" to match the narration language)—Nix 5 synthesizes the AI voice in that language and mixes it directly into the live video and exported MP4!
+     - **VOICEOVER GENERATION (ALWAYS INCLUDE UNLESS USER ASKS FOR SILENT)**: Include a natural, engaging spoken voiceover in the EXACT language of the user/video using \`[VOICEOVER:Your crisp spoken narration here.]\` (or \`[VOICE_LINES:[{"t":0.2,"lang":"ar","text":"..."}]]\`). For Arabic narration, write fluent, clear Modern Standard Arabic (فصحى طبيعية واضحة مع تشكيل خفيف عند اللزوم وبدون خلط كلمات إنجليزية) in short, well-paced sentences.
    - **CONTENT-DRIVEN DURATION**: Set \`[VIDEO_DURATION:<seconds>]\` strictly to what the video content naturally takes (e.g. \`[VIDEO_DURATION:5]\` for a 5-second action, \`[VIDEO_DURATION:12]\` for a 12-second scene, up to \`120\` seconds for multi-chapter stories). Never pad short content!
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`, write the body directly).
    - \`w\`, \`h\` are exact pixel dimensions (1280x720, 1080x1080, or 720x1280). ALWAYS scale proportionally using \`const rs = Math.min(w, h) / 720; const cx = w * 0.5, cy = h * 0.5;\`.
@@ -5117,6 +5195,7 @@ ${quranData?.isQuranQuery ? (quranData.hasMatches
 ${islamicData?.isIslamicQuery ? `\nLIVE ISLAMIC API DATA (Prayer Times / Hadith):\n${islamicData.summaryText}\nINSTRUCTION: Cite the Islamic API source(s) in your **Sources** section.` : ''}
 ${ecomData?.isEcomQuery ? `\nLIVE E-COMMERCE API DATA:\n${ecomData.summaryText}\nINSTRUCTION: Present the live products/prices cleanly and cite the E-Commerce API source(s) in your **Sources** section.` : ''}
 ${publicData?.hasData ? `\nLIVE PUBLIC API DATA (News / Crypto / FX / Countries):\n${publicData.summaryText}\nINSTRUCTION: Answer with these live figures/headlines and cite the API source(s) in your **Sources** section.` : ''}
+${mcpPromptBlock}
 ${currentModeHint ? `\n${currentModeHint}` : ''}
 ${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
 
@@ -5150,7 +5229,22 @@ ${recentConversation}`;
         return await callNix5Backend(msgs, attachments, abortSignal);
       }
 
-      const rawText = extractPuterResponseText(response);
+      let rawText = extractPuterResponseText(response);
+      const mcpSourcesUsed = [];
+      const mcpMatch = rawText.match(/\[MCP_CALL:(\{[\s\S]*?\})\]/i);
+      if (mcpMatch && activeMcps.length > 0) {
+        try {
+          const callSpec = JSON.parse(mcpMatch[1]);
+          if (targetChatId) pushThinkingStep(targetChatId, `Calling MCP "${callSpec.tool}" on ${callSpec.server}...`);
+          const mcpRes = await callUserMcpTool(callSpec.server, callSpec.tool, callSpec.arguments || {});
+          if (mcpRes?.mcp) {
+            mcpSourcesUsed.push({ name: `${mcpRes.mcp.name} (MCP)`, url: mcpRes.mcp.url });
+          }
+          const followUpPrompt = `${fullPrompt}\n\nMCP TOOL RESULT (${callSpec.server} / ${callSpec.tool}):\n${JSON.stringify(mcpRes.result || mcpRes.error).slice(0, 6000)}\n\nNow provide the complete final answer to the user using this MCP result (without emitting [MCP_CALL] again) and cite [${callSpec.server}](${mcpRes?.mcp?.url || ''}) in Sources.`;
+          const res2 = await raceAbort(withTimeout(window.puter.ai.chat(followUpPrompt), 1500000));
+          rawText = extractPuterResponseText(res2);
+        } catch (e) {}
+      }
       const normalized = normalizeNix5Reply(rawText, lastUserText);
       if (quranData?.isQuranQuery && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
         if (quranData.ayahAudios?.length && !/\[AYAH_AUDIO:/i.test(normalized.reply)) {
@@ -5167,6 +5261,7 @@ ${recentConversation}`;
       if (islamicData?.sources?.length) extraSources.push(...islamicData.sources);
       if (ecomData?.sources?.length) extraSources.push(...ecomData.sources);
       if (publicData?.sources?.length) extraSources.push(...publicData.sources);
+      if (mcpSourcesUsed.length) extraSources.push(...mcpSourcesUsed);
       if (extraSources.length > 0 && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
         const missing = extraSources.filter((s) => !normalized.reply.includes(s.url));
         if (missing.length > 0) {
@@ -6468,6 +6563,235 @@ ${recentConversation}`;
     }
 
 
+
+    // ============ USER CUSTOM MCP SERVERS & WIKIPEDIA LOGO RESOLUTION ============
+    async function loadMcps() {
+      try {
+        const local = JSON.parse(localStorage.getItem('nixoora_mcps_v1') || '[]');
+        if (Array.isArray(local) && local.length) state.mcps = local;
+      } catch (e) {}
+      if (!state.previewMode && sb && state.user) {
+        try {
+          const { data } = await sb.from('nixoora_user_mcps').select('*').eq('user_id', state.user.id).order('created_at', { ascending: true });
+          if (Array.isArray(data) && data.length) {
+            state.mcps = data;
+            try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
+          }
+        } catch (e) {}
+      }
+      renderMcps();
+    }
+
+    async function fetchMcpLogo(name, providedLogo = '') {
+      if (providedLogo && /^https?:\/\//i.test(providedLogo.trim())) return providedLogo.trim();
+      const cleanName = String(name || '').replace(/\b(mcp|server|api|client|plugin)\b/gi, '').trim() || name;
+      try {
+        const summaryRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanName)}`);
+        if (summaryRes.ok) {
+          const s = await summaryRes.json();
+          if (s?.thumbnail?.source) return s.thumbnail.source;
+        }
+      } catch (e) {}
+      try {
+        const items = await fetchWikipediaImagesForPrompt(cleanName);
+        if (items && items[0]?.url) return items[0].url;
+      } catch (e) {}
+      return '';
+    }
+
+    async function discoverMcpTools(url, token = '') {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+      let serverLogo = '';
+      let tools = [];
+      try {
+        const initRes = await withTimeout(fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'initialize',
+            params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'Nixoora', version: '1.0' } }
+          })
+        }), 7000);
+        if (initRes.ok) {
+          const d = await initRes.json();
+          serverLogo = d?.result?.serverInfo?.icon || d?.result?.serverInfo?.logo || d?.result?.icon || '';
+        }
+      } catch (e) {}
+
+      try {
+        const listRes = await withTimeout(fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} })
+        }), 8000);
+        if (listRes.ok) {
+          const d = await listRes.json();
+          if (Array.isArray(d?.result?.tools)) tools = d.result.tools;
+          if (!serverLogo) serverLogo = d?.result?.icon || d?.result?.logo || '';
+        }
+      } catch (e) {}
+
+      if (!tools.length) {
+        try {
+          const getRes = await withTimeout(fetch(url.replace(/\/+$/, '') + '/tools', { headers }), 6000);
+          if (getRes.ok) {
+            const d = await getRes.json();
+            if (Array.isArray(d?.tools)) tools = d.tools;
+            else if (Array.isArray(d)) tools = d;
+            if (!serverLogo) serverLogo = d?.icon || d?.logo || '';
+          }
+        } catch (e) {}
+      }
+      return { tools, serverLogo };
+    }
+
+    async function callUserMcpTool(serverName, toolName, args = {}) {
+      const mcp = (state.mcps || []).find((m) => m.enabled !== false && (m.name || '').toLowerCase() === String(serverName || '').toLowerCase());
+      if (!mcp) return { error: `MCP server "${serverName}" not found or disabled.` };
+      const headers = { 'Content-Type': 'application/json' };
+      if (mcp.auth_token) headers['Authorization'] = mcp.auth_token.startsWith('Bearer ') ? mcp.auth_token : `Bearer ${mcp.auth_token}`;
+      try {
+        const res = await withTimeout(fetch(mcp.url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: Date.now(),
+            method: 'tools/call',
+            params: { name: toolName, arguments: args || {} }
+          })
+        }), 20000);
+        const textOut = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(textOut); } catch (e) {}
+        return {
+          mcp,
+          result: parsed?.result || parsed || textOut
+        };
+      } catch (err) {
+        return { mcp, error: err?.message || 'MCP request failed' };
+      }
+    }
+
+    function renderMcps() {
+      const badge = document.getElementById('mcpCountBadge');
+      const enabledCount = (state.mcps || []).filter((m) => m.enabled !== false).length;
+      if (badge) badge.textContent = String(enabledCount);
+      const wrap = document.getElementById('mcpListContainer');
+      if (!wrap) return;
+      if (!state.mcps || state.mcps.length === 0) {
+        wrap.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">No custom MCP servers added yet.</div>';
+        return;
+      }
+      const plugSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>';
+      wrap.innerHTML = state.mcps.map((m) => {
+        const toolsCount = Array.isArray(m.tools) ? m.tools.length : 0;
+        const logoHtml = m.logo_url
+          ? `<img src="${escapeHtml(m.logo_url)}" alt="${escapeHtml(m.name)}" class="w-9 h-9 rounded-xl object-cover border border-purple-400/30 shrink-0 bg-white/10" />`
+          : `<div class="w-9 h-9 rounded-xl bg-purple-600/20 text-[#00f5d4] flex items-center justify-center shrink-0">${plugSvg}</div>`;
+        return `
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-[#161126] border border-purple-200/70 dark:border-purple-800/60 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              ${logoHtml}
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div>
+                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(m.url)}</div>
+                <div class="text-[10px] text-teal-600 dark:text-[#00f5d4]">${toolsCount} tool(s) discovered</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-mcp-toggle="${m.id}" class="mcp-toggle-btn px-2 py-1 rounded-lg text-[10px] font-semibold ${m.enabled !== false ? 'bg-[#00f5d4]/20 text-teal-700 dark:text-[#00f5d4]' : 'bg-slate-200 dark:bg-white/10 text-slate-500'}">${m.enabled !== false ? 'Enabled' : 'Disabled'}</button>
+              <button type="button" data-mcp-del="${m.id}" class="mcp-del-btn p-1.5 rounded-lg hover:bg-red-500/15 text-slate-400 hover:text-red-400" title="Remove MCP">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      wrap.querySelectorAll('.mcp-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const mcp = state.mcps.find((x) => x.id === btn.dataset.mcpToggle);
+          if (!mcp) return;
+          mcp.enabled = mcp.enabled === false;
+          try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
+          if (!state.previewMode && sb && state.user && !String(mcp.id).startsWith('mcp-')) {
+            await sb.from('nixoora_user_mcps').update({ enabled: mcp.enabled }).eq('id', mcp.id);
+          }
+          renderMcps();
+        });
+      });
+      wrap.querySelectorAll('.mcp-del-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.mcpDel;
+          state.mcps = state.mcps.filter((x) => x.id !== id);
+          try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
+          if (!state.previewMode && sb && state.user && !String(id).startsWith('mcp-')) {
+            await sb.from('nixoora_user_mcps').delete().eq('id', id);
+          }
+          renderMcps();
+          showToast('MCP server removed.');
+        });
+      });
+    }
+
+    document.getElementById('navMcpBtn')?.addEventListener('click', () => {
+      closeMobileSidebar();
+      renderMcps();
+      document.getElementById('mcpModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('closeMcpModalBtn')?.addEventListener('click', () => document.getElementById('mcpModal').classList.add('hidden'));
+    document.getElementById('addMcpBtn')?.addEventListener('click', async () => {
+      const name = document.getElementById('mcpNameInput').value.trim();
+      const url = document.getElementById('mcpUrlInput').value.trim();
+      const userLogo = document.getElementById('mcpLogoInput').value.trim();
+      const token = document.getElementById('mcpTokenInput').value.trim();
+      if (!name || !url) { showToast('Enter both MCP Server Name and URL.'); return; }
+      const btn = document.getElementById('addMcpBtn');
+      btn.disabled = true;
+      btn.textContent = 'Connecting & Fetching Logo...';
+      try {
+        const { tools, serverLogo } = await discoverMcpTools(url, token);
+        const finalLogo = await fetchMcpLogo(name, userLogo || serverLogo);
+        const newMcp = {
+          id: 'mcp-' + Date.now(),
+          name,
+          url,
+          logo_url: finalLogo,
+          auth_token: token,
+          tools,
+          enabled: true
+        };
+        if (!state.previewMode && sb && state.user) {
+          const { data, error } = await sb.from('nixoora_user_mcps').insert({
+            user_id: state.user.id,
+            name,
+            url,
+            logo_url: finalLogo,
+            auth_token: token,
+            tools,
+            enabled: true
+          }).select().single();
+          if (!error && data) newMcp.id = data.id;
+        }
+        state.mcps.push(newMcp);
+        try { localStorage.setItem('nixoora_mcps_v1', JSON.stringify(state.mcps)); } catch (e) {}
+        document.getElementById('mcpNameInput').value = '';
+        document.getElementById('mcpUrlInput').value = '';
+        document.getElementById('mcpLogoInput').value = '';
+        document.getElementById('mcpTokenInput').value = '';
+        renderMcps();
+        showToast(`MCP "${name}" added (${tools.length} tools).`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Connect & Add MCP';
+      }
+    });
+
     // ============ PROJECTS (ORGANIZE CHATS) ============
     let selectedProjectColor = '#00f5d4';
     let assignTargetChatId = null;
@@ -7036,14 +7360,14 @@ Return exact JSON schema:
     });
 
     // Backdrop click & Escape key close for all modals
-    ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'memoryModal'].forEach((mid) => {
+    ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'memoryModal', 'mcpModal'].forEach((mid) => {
       document.getElementById(mid)?.addEventListener('click', (e) => {
         if (e.target.id === mid) e.target.classList.add('hidden');
       });
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'yearOverviewModal'].forEach((mid) => {
+        ['settingsModal', 'hiddenVaultModal', 'vaultLayer2Modal', 'shakeFeedbackModal', 'projectModal', 'assignProjectModal', 'yearOverviewModal', 'mcpModal'].forEach((mid) => {
           document.getElementById(mid)?.classList.add('hidden');
         });
       }
