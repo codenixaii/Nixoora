@@ -16,6 +16,13 @@
   <script src="https://js.puter.com/v2/"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -1103,6 +1110,7 @@
         <button id="closeVaultModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
 
+      <div id="vaultChangeModeBanner" class="hidden p-3 rounded-2xl bg-[#00f5d4]/15 border border-[#00f5d4]/40 text-[11px] text-teal-800 dark:text-[#00f5d4] font-semibold">Credentials verified! Enter your new Layer 1, Layer 2, or Layer 3 passwords below and save.</div>
       <div class="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
         <strong>How Unlocking Works:</strong> Type your <strong>Layer 1 Password</strong> in the sidebar search bar and press <span class="kbd-cap">Enter</span>. If Layer 2 or Layer 3 are enabled, you will verify them step-by-step before hidden chats appear.
       </div>
@@ -2059,6 +2067,8 @@
       uploadedAssets: [],
       uploadedImagesMap: {},
       artifactStore: {},
+      scene3dStore: {},
+      mapViewStore: {},
       forcedTool: 'auto',
       puterAuthorized: false,
       model: 'Nix 5',
@@ -3038,7 +3048,7 @@ requestAnimationFrame(loop);
           state.user = data.session.user;
           document.getElementById('userEmailLabel').textContent = state.user.email || 'Signed In';
           document.getElementById('userAvatar').textContent = (state.user.email || 'N')[0].toUpperCase();
-          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadChats(), loadMemories()]);
+          await Promise.all([loadUsage(), loadNix5Usage(), loadProjects(), loadChats(), loadMemories(), loadVaultSettingsFromSupabase()]);
           if (directChatId) {
             await openDirectChat(directChatId);
           }
@@ -3458,6 +3468,8 @@ requestAnimationFrame(loop);
       const quizBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
+      const scene3dBlocks = [];
+      const mapViewBlocks = [];
       const thinkBlocks = [];
       const detectedFmt = detectExportFormat(text, 'html');
 
@@ -3517,6 +3529,18 @@ requestAnimationFrame(loop);
           const idx = wikiBlocks.length;
           wikiBlocks.push({ url: url.trim(), title: title.trim() });
           return `@@WIKI_${idx}@@`;
+        });
+
+      working = working
+        .replace(/\[3D_SCENE:(\{[\s\S]*?\})\]/gi, (_, jsonStr) => {
+          const idx = scene3dBlocks.length;
+          scene3dBlocks.push(jsonStr.trim());
+          return `@@SCENE3D_${idx}@@`;
+        })
+        .replace(/\[MAP_VIEW:(\{[\s\S]*?\})\]/gi, (_, jsonStr) => {
+          const idx = mapViewBlocks.length;
+          mapViewBlocks.push(jsonStr.trim());
+          return `@@MAPVIEW_${idx}@@`;
         });
 
       const multiFileBlocks = [];
@@ -3662,6 +3686,79 @@ requestAnimationFrame(loop);
           `;
         } catch (e) { tHtml = ''; }
         html = html.replace(`@@TABLE_${idx}@@`, tHtml);
+      });
+
+      scene3dBlocks.forEach((sRaw, idx) => {
+        let sHtml = '';
+        try {
+          const cfg = JSON.parse(sRaw);
+          const sid = `${msgId}_3d_${idx}`;
+          state.scene3dStore[sid] = cfg;
+          sHtml = `
+            <div class="my-3 rounded-2xl overflow-hidden border border-[#00f5d4]/40 bg-[#090714] shadow-xl text-slate-100" dir="ltr">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#120d24] border-b border-[#00f5d4]/20 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
+                  <span class="font-bold text-white">${escapeHtml(cfg.title || 'Interactive 3D Object')}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-600/30 text-[#00f5d4] font-mono">3D · Drag / Scroll</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="s3d-rot-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold" data-sid="${sid}">Auto-Rotate</button>
+                  <button type="button" class="s3d-wire-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold" data-sid="${sid}">Wireframe</button>
+                  <button type="button" class="s3d-reset-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold" data-sid="${sid}">Reset</button>
+                </div>
+              </div>
+              <div id="mount-3d-${sid}" data-sid="${sid}" class="nix-3d-mount w-full h-72 sm:h-80 relative cursor-grab active:cursor-grabbing"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#100b1e] border-t border-white/10 text-[11px]">
+                <span class="text-slate-400">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" class="s3d-export-btn px-2.5 py-1 rounded-lg bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-[#00f5d4] font-semibold" data-sid="${sid}" data-fmt="glb">.GLB</button>
+                  <button type="button" class="s3d-export-btn px-2.5 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 font-semibold" data-sid="${sid}" data-fmt="obj">.OBJ</button>
+                  <button type="button" class="s3d-export-btn px-2.5 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 font-semibold" data-sid="${sid}" data-fmt="stl">.STL</button>
+                  <button type="button" class="s3d-export-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold" data-sid="${sid}" data-fmt="png">.PNG</button>
+                  <button type="button" class="s3d-studio-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold" data-sid="${sid}">Studio</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } catch (e) { sHtml = ''; }
+        html = html.replace(`@@SCENE3D_${idx}@@`, sHtml);
+      });
+
+      mapViewBlocks.forEach((mRaw, idx) => {
+        let mHtml = '';
+        try {
+          const cfg = JSON.parse(mRaw);
+          const mid = `${msgId}_map_${idx}`;
+          state.mapViewStore[mid] = cfg;
+          mHtml = `
+            <div class="my-3 rounded-2xl overflow-hidden border border-purple-400/40 bg-[#090b14] shadow-xl text-slate-100" dir="ltr">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#121024] border-b border-purple-500/25 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
+                  <span class="font-bold text-white">${escapeHtml(cfg.title || 'Interactive Map')}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-[#00f5d4] font-mono">Map · Pan &amp; Zoom</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" class="map-style-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold" data-mid="${mid}" data-style="dark">Dark</button>
+                  <button type="button" class="map-style-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold" data-mid="${mid}" data-style="street">Street</button>
+                  <button type="button" class="map-style-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-semibold" data-mid="${mid}" data-style="satellite">Satellite</button>
+                </div>
+              </div>
+              <div id="mount-map-${mid}" data-mid="${mid}" class="nix-map-mount w-full h-72 sm:h-80 relative z-0"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#100d20] border-t border-white/10 text-[11px]">
+                <span class="text-slate-400">${(cfg.markers || []).length} marker(s) · ${(cfg.routes || []).length} route(s)</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" class="map-export-btn px-2.5 py-1 rounded-lg bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 text-[#00f5d4] font-semibold" data-mid="${mid}" data-fmt="geojson">.GeoJSON</button>
+                  <button type="button" class="map-export-btn px-2.5 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 font-semibold" data-mid="${mid}" data-fmt="kml">.KML</button>
+                  <button type="button" class="map-export-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-semibold" data-mid="${mid}" data-fmt="html">.HTML</button>
+                  <button type="button" class="map-studio-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold" data-mid="${mid}">Studio</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } catch (e) { mHtml = ''; }
+        html = html.replace(`@@MAPVIEW_${idx}@@`, mHtml);
       });
 
       wikiBlocks.forEach((w, idx) => {
@@ -3969,6 +4066,16 @@ requestAnimationFrame(loop);
       }
 
       container.innerHTML = html;
+
+      // Hydrate Interactive 3D & Map cards
+      container.querySelectorAll('.nix-3d-mount').forEach((el) => {
+        const cfg = state.scene3dStore[el.dataset.sid];
+        if (cfg && typeof initThreeSceneCard === 'function') initThreeSceneCard(el, cfg, el.dataset.sid);
+      });
+      container.querySelectorAll('.nix-map-mount').forEach((el) => {
+        const cfg = state.mapViewStore[el.dataset.mid];
+        if (cfg && typeof initLeafletMapCard === 'function') initLeafletMapCard(el, cfg, el.dataset.mid);
+      });
 
       // Render & animate inline motion canvases
       container.querySelectorAll('canvas[id^="inline-canvas-"]').forEach((cvs) => {
@@ -5321,6 +5428,13 @@ CHOOSE THE RIGHT OUTPUT MODE:
         - Add subtle interactive depth using \`ptr.nx\` / \`ptr.ny\` (e.g., \`panX += ptr.nx * 18 * rs\`) so moving the mouse or touching the video creates live parallax!
      4. DETERMINISTIC ONLY: NEVER use \`Math.random()\` inside \`renderFrame\`. Use \`seededNoise(i)\`, golden angle \`i * 2.39996\`, or \`Math.sin(i * 12.9898)\`.
 
+5. **INTERACTIVE 3D OBJECT / MODEL / SCENE** (when user asks for a 3D object, 3D model, 3D scene, or 3D visualization):
+   - Output a brief explanation + ONE \`[3D_SCENE:{"title":"Scene Title","background":"#090714","autoRotate":true,"objects":[{"type":"box|sphere|cylinder|cone|torus|torusKnot|icosahedron|octahedron|dodecahedron|plane|ring","name":"PartName","color":"#00f5d4","pos":[0,0,0],"rot":[0,0,0],"scale":[1,1,1],"params":[],"metalness":0.4,"roughness":0.3,"wireframe":false,"emissive":"#000000"}]}]\` tag!
+   - Compose multi-part 3D objects using multiple primitives (e.g. a rocket, car, building, planet with rings, robot, furniture) with realistic positions, rotations (radians), colors, and materials. The user can orbit, toggle wireframe, and export to \`.GLB\`, \`.OBJ\`, \`.STL\`, or \`.PNG\`.
+6. **INTERACTIVE MAP / ROUTE / LOCATIONS** (when user asks for an interactive map, travel map, route, or pinned places):
+   - Output a brief explanation + ONE \`[MAP_VIEW:{"title":"Map Title","center":[lat,lng],"zoom":12,"style":"dark|street|satellite","markers":[{"lat":30.0444,"lng":31.2357,"title":"Place","description":"Details","color":"#00f5d4"}],"routes":[{"name":"Route","color":"#a855f7","points":[[lat1,lng1],[lat2,lng2]]}]}]\` tag!
+   - The user can pan, zoom, switch Dark/Street/Satellite layers, click markers, and export to \`.GeoJSON\`, \`.KML\`, or \`.HTML\`.
+
 2. **HD IMAGE / PHOTO EDIT / POSTER / LOGO / ARTWORK** (export format: \`png\`):
    - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:png]\`, and provide ONE \`\`\`javascript\`\`\` code block containing the \`renderFrame(ctx, w, h, t, assets)\` body engineered for maximum visual craft at \`t = 0.5\`.
    - If the user uploaded a photo or is editing an existing image/photo, composite \`assets["asset_0"]\` cleanly (preserving aspect ratio, adding lighting, color grading, frames, particles, text overlays, or effects requested).
@@ -6328,7 +6442,19 @@ ${recentConversation}`;
         state.messages = [];
       }
       if (!state.previewMode && sb && state.user && !String(chatId).startsWith('local-')) {
-        await sb.from('nixoora_chats').update({ is_hidden: chat.is_hidden }).eq('id', chatId);
+        await sb.from('nixoora_chats').update({ is_hidden: chat.is_hidden, updated_at: new Date().toISOString() }).eq('id', chatId).eq('user_id', state.user.id);
+        if (chat.is_hidden && state.activeChatId === chatId && state.messages.length > 0) {
+          for (const m of state.messages) {
+            if (!m.id || String(m.id).startsWith('local-')) {
+              await sb.from('nixoora_messages').insert({
+                chat_id: chatId,
+                user_id: state.user.id,
+                role: m.role,
+                content: m.content
+              });
+            }
+          }
+        }
       } else saveLocalFallback();
       renderAll();
       const vCfg = loadVaultConfig();
@@ -6417,7 +6543,27 @@ ${recentConversation}`;
       document.getElementById('vaultL3PatternWrap').classList.toggle('hidden', setupL3Type !== 'pattern');
     }
 
-    function openVaultSettingsModal() {
+    let pendingVaultAction = 'unlock';
+
+    async function loadVaultSettingsFromSupabase() {
+      if (state.previewMode || !sb || !state.user) return;
+      try {
+        const { data } = await sb.from('nixoora_vault_settings').select('*').eq('user_id', state.user.id).maybeSingle();
+        if (data) {
+          saveVaultConfigLocal({
+            layer1Hash: data.layer1_hash || '',
+            layer2Enabled: Boolean(data.layer2_enabled),
+            layer2Type: data.layer2_type || 'password',
+            layer2Hash: data.layer2_hash || '',
+            layer3Enabled: Boolean(data.layer3_enabled),
+            layer3Type: data.layer3_type || 'pin',
+            layer3Hash: data.layer3_hash || ''
+          });
+        }
+      } catch (e) {}
+    }
+
+    function openVaultSettingsModal(isChangeMode = false) {
       const cfg = loadVaultConfig();
       setupDepth = (cfg.layer3Enabled && cfg.layer2Enabled) ? 3 : (cfg.layer2Enabled ? 2 : 1);
       setupL2Type = cfg.layer2Type || 'password';
@@ -6439,6 +6585,7 @@ ${recentConversation}`;
       updateSetupL3TypeUI();
       renderPatternGrid('setupPatternGrid', setupPatternSeq, 'setupPatternPreview');
       renderPatternGrid('setupL3PatternGrid', setupL3PatternSeq, 'setupL3PatternPreview');
+      document.getElementById('vaultChangeModeBanner')?.classList.toggle('hidden', !isChangeMode);
       document.getElementById('hiddenVaultModal').classList.remove('hidden');
     }
 
@@ -6571,17 +6718,34 @@ ${recentConversation}`;
         return;
       }
       const cfg = loadVaultConfig();
+      const changeMatch = val.match(/^(.+?)\s*:\s*change$/i);
+      if (changeMatch && cfg.layer1Hash && simpleHash(changeMatch[1].trim()) === cfg.layer1Hash) {
+        e.preventDefault();
+        e.target.value = '';
+        state.chatSearchQuery = '';
+        pendingVaultAction = 'change';
+        if (cfg.layer2Enabled && cfg.layer2Hash) {
+          openVaultUnlockStep(2, cfg);
+        } else if (cfg.layer3Enabled && cfg.layer3Hash) {
+          openVaultUnlockStep(3, cfg);
+        } else {
+          openVaultSettingsModal(true);
+        }
+        return;
+      }
       if (cfg.layer1Hash && val && simpleHash(val) === cfg.layer1Hash && !state.hiddenUnlocked) {
         e.preventDefault();
         e.target.value = '';
         state.chatSearchQuery = '';
+        pendingVaultAction = 'unlock';
         if (cfg.layer2Enabled && cfg.layer2Hash) {
           openVaultUnlockStep(2, cfg);
         } else if (cfg.layer3Enabled && cfg.layer3Hash) {
           openVaultUnlockStep(3, cfg);
         } else {
           state.hiddenUnlocked = true;
-          renderChatList();
+          if (!state.previewMode && sb && state.user) loadChats().then(() => renderAll());
+          else renderChatList();
           showToast('Vault unlocked.');
         }
       }
@@ -6612,10 +6776,17 @@ ${recentConversation}`;
           openVaultUnlockStep(3, cfg);
           return;
         }
-        state.hiddenUnlocked = true;
         document.getElementById('vaultLayer2Modal').classList.add('hidden');
-        renderChatList();
-        showToast(isL3 ? 'All 3 Vault layers verified! Hidden chats unlocked.' : 'Vault verified! Hidden chats unlocked.');
+        if (pendingVaultAction === 'change') {
+          pendingVaultAction = 'unlock';
+          openVaultSettingsModal(true);
+          showToast('All layers verified! You can now change your Vault passwords.');
+        } else {
+          state.hiddenUnlocked = true;
+          if (!state.previewMode && sb && state.user) loadChats().then(() => renderAll());
+          else renderChatList();
+          showToast(isL3 ? 'All 3 Vault layers verified! Hidden chats unlocked.' : 'Vault verified! Hidden chats unlocked.');
+        }
       } else {
         const errEl = document.getElementById('unlockErrorBanner');
         if (errEl) {
@@ -7518,6 +7689,298 @@ Return exact JSON schema:
         });
       }
     });
+
+    // ============ INTERACTIVE 3D & MAP ENGINE + EXPORTERS ============
+    const activeThreeScenes = {};
+    const activeLeafletMaps = {};
+
+    function buildThreeSceneFromConfig(cfg) {
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(cfg.background || '#090714');
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambient);
+      const hemi = new THREE.HemisphereLight(0x00f5d4, 0x3b0764, 0.55);
+      scene.add(hemi);
+      const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+      dir.position.set(6, 10, 7);
+      scene.add(dir);
+      const rim = new THREE.PointLight(0x00f5d4, 0.85, 30);
+      rim.position.set(-5, 4, -5);
+      scene.add(rim);
+
+      const grid = new THREE.GridHelper(12, 12, 0x9333ea, 0x1e1b4b);
+      grid.position.y = -1.5;
+      scene.add(grid);
+
+      const group = new THREE.Group();
+      const objects = Array.isArray(cfg.objects) ? cfg.objects : [];
+      objects.forEach((obj) => {
+        let geom;
+        const p = Array.isArray(obj.params) ? obj.params : [];
+        switch (String(obj.type || 'box').toLowerCase()) {
+          case 'sphere': geom = new THREE.SphereGeometry(p[0] || 0.8, p[1] || 32, p[2] || 24); break;
+          case 'cylinder': geom = new THREE.CylinderGeometry(p[0] ?? 0.5, p[1] ?? 0.5, p[2] || 1.5, p[3] || 32); break;
+          case 'cone': geom = new THREE.ConeGeometry(p[0] || 0.7, p[1] || 1.5, p[2] || 32); break;
+          case 'torus': geom = new THREE.TorusGeometry(p[0] || 0.8, p[1] || 0.25, p[2] || 16, p[3] || 48); break;
+          case 'torusknot': geom = new THREE.TorusKnotGeometry(p[0] || 0.6, p[1] || 0.2, 100, 16); break;
+          case 'icosahedron': geom = new THREE.IcosahedronGeometry(p[0] || 0.9, p[1] || 0); break;
+          case 'octahedron': geom = new THREE.OctahedronGeometry(p[0] || 0.9, p[1] || 0); break;
+          case 'dodecahedron': geom = new THREE.DodecahedronGeometry(p[0] || 0.9, p[1] || 0); break;
+          case 'plane': geom = new THREE.PlaneGeometry(p[0] || 3, p[1] || 3); break;
+          case 'ring': geom = new THREE.RingGeometry(p[0] || 0.6, p[1] || 1.1, p[2] || 32); break;
+          default: geom = new THREE.BoxGeometry(p[0] || 1.2, p[1] || 1.2, p[2] || 1.2); break;
+        }
+        const mat = new THREE.MeshStandardMaterial({
+          color: obj.color || '#00f5d4',
+          metalness: obj.metalness ?? 0.35,
+          roughness: obj.roughness ?? 0.35,
+          wireframe: Boolean(obj.wireframe),
+          emissive: obj.emissive || '#000000',
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.name = obj.name || obj.type || 'object';
+        if (Array.isArray(obj.pos)) mesh.position.set(obj.pos[0] || 0, obj.pos[1] || 0, obj.pos[2] || 0);
+        if (Array.isArray(obj.rot)) mesh.rotation.set(obj.rot[0] || 0, obj.rot[1] || 0, obj.rot[2] || 0);
+        if (Array.isArray(obj.scale)) mesh.scale.set(obj.scale[0] || 1, obj.scale[1] || 1, obj.scale[2] || 1);
+        group.add(mesh);
+      });
+      scene.add(group);
+      return { scene, group };
+    }
+
+    function initThreeSceneCard(mountEl, cfg, sid) {
+      if (typeof THREE === 'undefined') {
+        mountEl.innerHTML = '<div class="flex items-center justify-center h-full text-xs text-slate-400">Three.js is still loading...</div>';
+        return;
+      }
+      mountEl.innerHTML = '';
+      const w = mountEl.clientWidth || 520;
+      const h = mountEl.clientHeight || 300;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      mountEl.appendChild(renderer.domElement);
+
+      const camera = new THREE.PerspectiveCamera(48, w / h, 0.1, 200);
+      camera.position.set(3.8, 2.8, 4.5);
+
+      const { scene, group } = buildThreeSceneFromConfig(cfg);
+      const controls = THREE.OrbitControls ? new THREE.OrbitControls(camera, renderer.domElement) : null;
+      if (controls) {
+        controls.enableDamping = true;
+        controls.autoRotate = cfg.autoRotate !== false;
+        controls.autoRotateSpeed = 1.6;
+      }
+
+      activeThreeScenes[sid] = { scene, group, camera, renderer, controls, cfg, wireframe: false };
+
+      const animate = () => {
+        if (!document.body.contains(mountEl)) {
+          renderer.dispose();
+          return;
+        }
+        requestAnimationFrame(animate);
+        if (controls) controls.update();
+        renderer.render(scene, camera);
+      };
+      animate();
+
+      const card = mountEl.closest('.my-3');
+      if (!card) return;
+      card.querySelector('.s3d-rot-btn')?.addEventListener('click', () => {
+        if (controls) controls.autoRotate = !controls.autoRotate;
+        showToast(controls?.autoRotate ? 'Auto-rotate enabled' : 'Auto-rotate paused');
+      });
+      card.querySelector('.s3d-wire-btn')?.addEventListener('click', () => {
+        const st = activeThreeScenes[sid];
+        st.wireframe = !st.wireframe;
+        group.traverse((c) => { if (c.isMesh && c.material) c.material.wireframe = st.wireframe; });
+      });
+      card.querySelector('.s3d-reset-btn')?.addEventListener('click', () => {
+        camera.position.set(3.8, 2.8, 4.5);
+        if (controls) controls.reset();
+      });
+      card.querySelectorAll('.s3d-export-btn').forEach((btn) => {
+        btn.addEventListener('click', () => exportThreeScene(sid, btn.dataset.fmt));
+      });
+      card.querySelector('.s3d-studio-btn')?.addEventListener('click', () => {
+        openCanvasWithCode(generateStandaloneThreeHtml(cfg), 'html', 'html');
+      });
+    }
+
+    function exportThreeScene(sid, fmt) {
+      const st = activeThreeScenes[sid];
+      if (!st) return;
+      const base = (st.cfg.title || 'nixoora-3d').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (fmt === 'png') {
+        triggerDownload(st.renderer.domElement.toDataURL('image/png'), `${base}.png`);
+        showToast('Exported 3D snapshot (.PNG)');
+        return;
+      }
+      if (fmt === 'obj' && THREE.OBJExporter) {
+        const exporter = new THREE.OBJExporter();
+        const text = exporter.parse(st.group);
+        const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        triggerDownload(url, `${base}.obj`);
+        showToast('Exported 3D model (.OBJ)');
+        return;
+      }
+      if (fmt === 'stl' && THREE.STLExporter) {
+        const exporter = new THREE.STLExporter();
+        const text = exporter.parse(st.group);
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+        triggerDownload(url, `${base}.stl`);
+        showToast('Exported 3D model (.STL)');
+        return;
+      }
+      if (fmt === 'glb' && THREE.GLTFExporter) {
+        const exporter = new THREE.GLTFExporter();
+        exporter.parse(st.group, (result) => {
+          const blob = result instanceof ArrayBuffer
+            ? new Blob([result], { type: 'model/gltf-binary' })
+            : new Blob([JSON.stringify(result, null, 2)], { type: 'model/gltf+json' });
+          const ext = result instanceof ArrayBuffer ? 'glb' : 'gltf';
+          triggerDownload(URL.createObjectURL(blob), `${base}.${ext}`);
+          showToast(`Exported 3D model (.${ext.toUpperCase()})`);
+        }, { binary: true });
+      }
+    }
+
+    function generateStandaloneThreeHtml(cfg) {
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(cfg.title || 'Nixoora 3D')}</title>
+<style>body{margin:0;overflow:hidden;background:${cfg.background || '#090714'}}</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script></head><body>
+<script>
+const cfg=${JSON.stringify(cfg)};
+const s=new THREE.Scene();s.background=new THREE.Color(cfg.background||'#090714');
+const c=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.1,200);c.position.set(3.8,2.8,4.5);
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
+const ctrl=new THREE.OrbitControls(c,r.domElement);ctrl.enableDamping=true;ctrl.autoRotate=cfg.autoRotate!==false;
+s.add(new THREE.AmbientLight(0xffffff,0.7));const d=new THREE.DirectionalLight(0xffffff,1.1);d.position.set(6,10,7);s.add(d);
+s.add(new THREE.GridHelper(12,12,0x9333ea,0x1e1b4b));
+(cfg.objects||[]).forEach(o=>{let g;const p=o.params||[];const t=(o.type||'box').toLowerCase();
+if(t==='sphere')g=new THREE.SphereGeometry(p[0]||0.8,32,24);
+else if(t==='cylinder')g=new THREE.CylinderGeometry(p[0]??0.5,p[1]??0.5,p[2]||1.5,32);
+else if(t==='cone')g=new THREE.ConeGeometry(p[0]||0.7,p[1]||1.5,32);
+else if(t==='torus')g=new THREE.TorusGeometry(p[0]||0.8,p[1]||0.25,16,48);
+else g=new THREE.BoxGeometry(p[0]||1.2,p[1]||1.2,p[2]||1.2);
+const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:o.color||'#00f5d4',metalness:o.metalness??0.35,roughness:o.roughness??0.35}));
+if(o.pos)m.position.set(...o.pos);if(o.rot)m.rotation.set(...o.rot);if(o.scale)m.scale.set(...o.scale);s.add(m);});
+(function loop(){requestAnimationFrame(loop);ctrl.update();r.render(s,c);})();
+<\/script></body></html>`;
+    }
+
+    const MAP_TILE_LAYERS = {
+      dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+    };
+
+    function initLeafletMapCard(mountEl, cfg, mid) {
+      if (typeof L === 'undefined') {
+        mountEl.innerHTML = '<div class="flex items-center justify-center h-full text-xs text-slate-400">Leaflet Map is still loading...</div>';
+        return;
+      }
+      if (activeLeafletMaps[mid]?.map) {
+        try { activeLeafletMaps[mid].map.remove(); } catch (e) {}
+      }
+      const center = Array.isArray(cfg.center) && cfg.center.length === 2 ? cfg.center : [30.0444, 31.2357];
+      const map = L.map(mountEl).setView(center, cfg.zoom || 11);
+      let tileLayer = L.tileLayer(MAP_TILE_LAYERS[cfg.style] || MAP_TILE_LAYERS.dark, { maxZoom: 19 }).addTo(map);
+      const bounds = [];
+
+      (cfg.markers || []).forEach((mk) => {
+        if (typeof mk.lat !== 'number' || typeof mk.lng !== 'number') return;
+        const m = L.circleMarker([mk.lat, mk.lng], {
+          radius: 8,
+          fillColor: mk.color || '#00f5d4',
+          color: '#ffffff',
+          weight: 2,
+          fillOpacity: 0.9
+        }).addTo(map);
+        m.bindPopup(`<strong>${escapeHtml(mk.title || 'Location')}</strong>${mk.description ? `<br/><span style="font-size:11px">${escapeHtml(mk.description)}</span>` : ''}`);
+        bounds.push([mk.lat, mk.lng]);
+      });
+
+      (cfg.routes || []).forEach((rt) => {
+        if (!Array.isArray(rt.points) || rt.points.length < 2) return;
+        const line = L.polyline(rt.points, { color: rt.color || '#a855f7', weight: 4, opacity: 0.85 }).addTo(map);
+        if (rt.name) line.bindPopup(escapeHtml(rt.name));
+        rt.points.forEach((pt) => bounds.push(pt));
+      });
+
+      if (bounds.length > 1) map.fitBounds(bounds, { padding: [28, 28] });
+      setTimeout(() => map.invalidateSize(), 180);
+      activeLeafletMaps[mid] = { map, tileLayer, cfg };
+
+      const card = mountEl.closest('.my-3');
+      if (!card) return;
+      card.querySelectorAll('.map-style-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const st = activeLeafletMaps[mid];
+          if (!st) return;
+          st.map.removeLayer(st.tileLayer);
+          st.tileLayer = L.tileLayer(MAP_TILE_LAYERS[btn.dataset.style] || MAP_TILE_LAYERS.dark, { maxZoom: 19 }).addTo(st.map);
+        });
+      });
+      card.querySelectorAll('.map-export-btn').forEach((btn) => {
+        btn.addEventListener('click', () => exportLeafletMap(mid, btn.dataset.fmt));
+      });
+      card.querySelector('.map-studio-btn')?.addEventListener('click', () => {
+        openCanvasWithCode(generateStandaloneMapHtml(cfg), 'html', 'html');
+      });
+    }
+
+    function exportLeafletMap(mid, fmt) {
+      const st = activeLeafletMaps[mid];
+      if (!st) return;
+      const cfg = st.cfg;
+      const base = (cfg.title || 'nixoora-map').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (fmt === 'geojson') {
+        const features = [
+          ...(cfg.markers || []).map((m) => ({
+            type: 'Feature',
+            properties: { name: m.title || '', description: m.description || '', color: m.color || '#00f5d4' },
+            geometry: { type: 'Point', coordinates: [m.lng, m.lat] }
+          })),
+          ...(cfg.routes || []).map((r) => ({
+            type: 'Feature',
+            properties: { name: r.name || '', color: r.color || '#a855f7' },
+            geometry: { type: 'LineString', coordinates: (r.points || []).map((p) => [p[1], p[0]]) }
+          }))
+        ];
+        const gj = { type: 'FeatureCollection', features };
+        triggerDownload(URL.createObjectURL(new Blob([JSON.stringify(gj, null, 2)], { type: 'application/geo+json' })), `${base}.geojson`);
+        showToast('Exported Map (.GeoJSON)');
+      } else if (fmt === 'kml') {
+        const placemarks = [
+          ...(cfg.markers || []).map((m) => `<Placemark><name>${escapeHtml(m.title || '')}</name><description>${escapeHtml(m.description || '')}</description><Point><coordinates>${m.lng},${m.lat},0</coordinates></Point></Placemark>`),
+          ...(cfg.routes || []).map((r) => `<Placemark><name>${escapeHtml(r.name || '')}</name><LineString><coordinates>${(r.points || []).map((p) => `${p[1]},${p[0]},0`).join(' ')}</coordinates></LineString></Placemark>`)
+        ].join('');
+        const kml = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escapeHtml(cfg.title || 'Nixoora Map')}</name>${placemarks}</Document></kml>`;
+        triggerDownload(URL.createObjectURL(new Blob([kml], { type: 'application/vnd.google-earth.kml+xml' })), `${base}.kml`);
+        showToast('Exported Map (.KML)');
+      } else if (fmt === 'html') {
+        triggerDownload(URL.createObjectURL(new Blob([generateStandaloneMapHtml(cfg)], { type: 'text/html' })), `${base}.html`);
+        showToast('Exported Interactive Map (.HTML)');
+      }
+    }
+
+    function generateStandaloneMapHtml(cfg) {
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(cfg.title || 'Nixoora Map')}</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>
+<style>html,body,#map{height:100%;margin:0}</style></head><body><div id="map"></div>
+<script>
+const cfg=${JSON.stringify(cfg)};
+const m=L.map('map').setView(cfg.center||[30.0444,31.2357],cfg.zoom||11);
+L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
+(cfg.markers||[]).forEach(k=>L.circleMarker([k.lat,k.lng],{radius:8,fillColor:k.color||'#00f5d4',color:'#fff',weight:2,fillOpacity:0.9}).addTo(m).bindPopup('<b>'+ (k.title||'') +'</b>'));
+(cfg.routes||[]).forEach(r=>L.polyline(r.points,{color:r.color||'#a855f7',weight:4}).addTo(m));
+<\/script></body></html>`;
+    }
 
     window.addEventListener('DOMContentLoaded', async () => {
       await initApp();
