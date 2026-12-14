@@ -785,8 +785,12 @@
                 <textarea id="promptInput" rows="1" placeholder="Ask Nix 5 anything..."
                   class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
 
-                <div class="flex items-center gap-1 shrink-0">
-                  <button id="recordVoiceNoteBtn" type="button" class="p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 hover:text-[#00f5d4] transition" title="Record Voice Message">
+                <div class="flex items-center gap-1 shrink-0 relative">
+                  <div id="voiceLockHint" class="hidden absolute -top-14 right-0 px-2.5 py-1.5 rounded-xl bg-[#151024] border border-[#00f5d4]/50 text-[11px] font-semibold text-[#00f5d4] shadow-lg whitespace-nowrap pointer-events-none flex items-center gap-1 animate-bounce">
+                    <i data-lucide="lock" class="w-3 h-3"></i>
+                    <span>Slide up to lock</span>
+                  </div>
+                  <button id="recordVoiceNoteBtn" type="button" style="touch-action:none;user-select:none;" class="order-last p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 transition shadow-md shadow-purple-600/20" title="Hold to Send Voice · Slide Up to Lock">
                     <i data-lucide="mic" class="w-4 h-4"></i>
                   </button>
                   <button id="voiceModeBtn" type="button" class="p-2 rounded-full bg-purple-600/15 dark:bg-[#00f5d4]/15 text-purple-700 dark:text-[#00f5d4] hover:bg-purple-600/25 transition" title="Live Voice Mode">
@@ -795,7 +799,7 @@
                   <button id="stopGenBtn" type="button" class="hidden p-2.5 rounded-full bg-red-500 hover:bg-red-600 text-white transition shadow-md shadow-red-500/25" title="Stop Generating (Counts as 0.5 message)">
                     <i data-lucide="square" class="w-4 h-4 fill-current"></i>
                   </button>
-                  <button id="sendBtn" type="button" class="p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 disabled:opacity-40 transition shadow-md shadow-purple-600/20" title="Send">
+                  <button id="sendBtn" type="button" class="hidden p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 disabled:opacity-40 transition shadow-md shadow-purple-600/20" title="Send">
                     <i data-lucide="arrow-up" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -3940,11 +3944,14 @@ requestAnimationFrame(loop);
       const isCurGenerating = Boolean(activeGen);
       const sendBtnEl = document.getElementById('sendBtn');
       const stopBtnEl = document.getElementById('stopGenBtn');
-      if (sendBtnEl) {
-        sendBtnEl.disabled = isCurGenerating || state.readOnlyShared;
-        sendBtnEl.classList.toggle('hidden', isCurGenerating);
+      if (typeof updateComposerActionButtons === 'function') updateComposerActionButtons();
+      else {
+        if (sendBtnEl) {
+          sendBtnEl.disabled = isCurGenerating || state.readOnlyShared;
+          sendBtnEl.classList.toggle('hidden', isCurGenerating);
+        }
+        if (stopBtnEl) stopBtnEl.classList.toggle('hidden', !isCurGenerating);
       }
-      if (stopBtnEl) stopBtnEl.classList.toggle('hidden', !isCurGenerating);
 
       if (count === 0 && !isCurGenerating) {
         hero.classList.remove('hidden');
@@ -4379,6 +4386,7 @@ requestAnimationFrame(loop);
         if (state.canvasMode === 'motion') resizeMotionCanvas();
         renderComposerMeta();
       }));
+      if (typeof updateComposerActionButtons === 'function') updateComposerActionButtons();
     }
 
     function updatePlusBadges() {
@@ -6432,7 +6440,35 @@ ${recentConversation}`;
       document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
     });
 
-    // ============ VOICE MESSAGE RECORDER (ATTACH AS FILE + CONTINUE + SPEECH-TO-TEXT) ============
+    // ============ COMPOSER ACTION BUTTON SWAP (SEND <-> VOICE MESSAGE) ============
+    function updateComposerActionButtons() {
+      const sendBtnEl = document.getElementById('sendBtn');
+      const stopBtnEl = document.getElementById('stopGenBtn');
+      const voiceBtnEl = document.getElementById('recordVoiceNoteBtn');
+      const promptEl = document.getElementById('promptInput');
+      const isCurGenerating = Boolean(state.generatingChats[state.activeChatId]);
+      const hasPromptOrAtt = Boolean((promptEl?.value || '').trim().length > 0 || state.attachments.length > 0);
+
+      if (stopBtnEl) stopBtnEl.classList.toggle('hidden', !isCurGenerating);
+
+      if (sendBtnEl) {
+        sendBtnEl.disabled = isCurGenerating || state.readOnlyShared;
+        sendBtnEl.classList.toggle('hidden', isCurGenerating || !hasPromptOrAtt);
+      }
+
+      if (voiceBtnEl) {
+        voiceBtnEl.classList.toggle('hidden', isCurGenerating || state.readOnlyShared);
+        if (!hasPromptOrAtt) {
+          // Replace Send button in primary rightmost slot when prompt is empty
+          voiceBtnEl.className = 'order-last p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 transition shadow-md shadow-purple-600/20';
+        } else {
+          // Move back to secondary position when user starts typing or has attachments
+          voiceBtnEl.className = 'p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 hover:text-[#00f5d4] transition';
+        }
+      }
+    }
+
+    // ============ WHATSAPP-STYLE VOICE MESSAGE RECORDER (HOLD TO SEND / SLIDE UP TO LOCK) ============
     let voiceNoteRecorder = null;
     let voiceNoteStream = null;
     let voiceNoteChunks = [];
@@ -6442,6 +6478,10 @@ ${recentConversation}`;
     let voiceNoteStartedAt = 0;
     let voiceContinueIdx = null;
     let voiceNoteAutoSendTimer = null;
+    let voiceNoteLocked = false;
+    let voiceHoldActive = false;
+    let voiceHoldStartY = 0;
+    let voiceHoldCancelledEarly = false;
 
     function stopVoiceNoteResources() {
       clearInterval(voiceNoteTimerId);
@@ -6450,74 +6490,13 @@ ${recentConversation}`;
       if (voiceNoteRec) { try { voiceNoteRec.stop(); } catch (e) {} voiceNoteRec = null; }
       if (voiceNoteStream) { voiceNoteStream.getTracks().forEach((t) => t.stop()); voiceNoteStream = null; }
       document.getElementById('voiceNoteRecordingBar')?.classList.add('hidden');
+      document.getElementById('voiceLockHint')?.classList.add('hidden');
     }
 
-    async function startVoiceNoteRecording(continueIdx = null) {
-      if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
-        document.getElementById('sendVoiceNoteBtn')?.click();
-        return;
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showToast('Microphone access is not supported in this browser.');
-        return;
-      }
-      try {
-        voiceContinueIdx = (typeof continueIdx === 'number' && state.attachments[continueIdx]?.audioDataUrl) ? continueIdx : null;
-        voiceNoteStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        voiceNoteChunks = [];
-        voiceNoteTranscript = '';
-        voiceNoteStartedAt = Date.now();
-        voiceNoteRecorder = new MediaRecorder(voiceNoteStream);
-        voiceNoteRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) voiceNoteChunks.push(ev.data); };
-        voiceNoteRecorder.start(200);
-
-        if (SpeechRec) {
-          voiceNoteRec = new SpeechRec();
-          voiceNoteRec.continuous = true;
-          voiceNoteRec.interimResults = true;
-          voiceNoteRec.lang = state.lang === 'ar' ? 'ar-EG' : (state.lang === 'es' ? 'es-ES' : (state.lang === 'fr' ? 'fr-FR' : 'en-US'));
-          voiceNoteRec.onresult = (e) => {
-            clearTimeout(voiceNoteAutoSendTimer);
-            let full = '';
-            let lastFinal = false;
-            for (let i = 0; i < e.results.length; i++) {
-              full += e.results[i][0].transcript + ' ';
-              if (i === e.results.length - 1) lastFinal = e.results[i].isFinal;
-            }
-            voiceNoteTranscript = full.trim();
-            const liveEl = document.getElementById('voiceNoteLiveTranscript');
-            if (liveEl && voiceNoteTranscript) liveEl.textContent = voiceNoteTranscript;
-            if (lastFinal && parseTrailingSendCommand(voiceNoteTranscript).shouldSend) {
-              voiceNoteAutoSendTimer = setTimeout(() => {
-                if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
-                  document.getElementById('sendVoiceNoteBtn')?.click();
-                }
-              }, 950);
-            }
-          };
-          try { voiceNoteRec.start(); } catch (err) {}
-        }
-
-        const bar = document.getElementById('voiceNoteRecordingBar');
-        const timerEl = document.getElementById('voiceNoteTimer');
-        const liveEl = document.getElementById('voiceNoteLiveTranscript');
-        if (liveEl) liveEl.textContent = voiceContinueIdx !== null ? 'Continuing voice message...' : 'Listening... speak now';
-        if (timerEl) timerEl.textContent = '00:00';
-        bar?.classList.remove('hidden');
-
-        voiceNoteTimerId = setInterval(() => {
-          const sec = Math.floor((Date.now() - voiceNoteStartedAt) / 1000);
-          if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-        }, 500);
-      } catch (err) {
-        voiceContinueIdx = null;
-        showToast('Microphone permission denied.');
-      }
-    }
-
-    document.getElementById('recordVoiceNoteBtn')?.addEventListener('click', () => startVoiceNoteRecording(null));
-
-    document.getElementById('cancelVoiceNoteBtn')?.addEventListener('click', () => {
+    function cancelVoiceNoteRecording(toastMsg = 'Voice recording cancelled.') {
+      voiceHoldCancelledEarly = true;
+      voiceNoteLocked = false;
+      voiceHoldActive = false;
       if (voiceNoteRecorder && voiceNoteRecorder.state !== 'inactive') {
         voiceNoteRecorder.onstop = null;
         try { voiceNoteRecorder.stop(); } catch (e) {}
@@ -6525,16 +6504,18 @@ ${recentConversation}`;
       voiceNoteRecorder = null;
       voiceContinueIdx = null;
       stopVoiceNoteResources();
-      showToast('Voice recording cancelled.');
-    });
+      if (toastMsg) showToast(toastMsg);
+    }
 
-    document.getElementById('sendVoiceNoteBtn')?.addEventListener('click', async () => {
+    async function finishVoiceNoteRecording({ autoSend = false } = {}) {
       if (!voiceNoteRecorder) return;
       const durSec = Math.max(1, Math.round((Date.now() - voiceNoteStartedAt) / 1000));
       const recRef = voiceNoteRecorder;
       const targetContinueIdx = voiceContinueIdx;
       voiceNoteRecorder = null;
       voiceContinueIdx = null;
+      voiceNoteLocked = false;
+      voiceHoldActive = false;
 
       await new Promise((resolve) => {
         recRef.onstop = resolve;
@@ -6565,7 +6546,7 @@ ${recentConversation}`;
           textContent: mergedInitial ? `[Transcribed Speech-to-Text]: ${mergedInitial}` : (prev.textContent || '[Voice message attached]')
         };
         state.attachments[targetContinueIdx] = targetItem;
-        if (!parsedLive.shouldSend) showToast(`Extended voice message (${totalDur}s)`);
+        if (!autoSend && !parsedLive.shouldSend) showToast(`Extended voice message (${totalDur}s)`);
       } else {
         const audioDataUrl = await readFileAsDataUrl(newBlob);
         targetItem = {
@@ -6579,7 +6560,7 @@ ${recentConversation}`;
           durationSec: durSec
         };
         state.attachments.push(targetItem);
-        if (!parsedLive.shouldSend) showToast(`Voice message attached (${durSec}s). Play, continue, or send!`);
+        if (!autoSend && !parsedLive.shouldSend) showToast(`Voice message attached (${durSec}s). Play, continue, or send!`);
       }
 
       renderComposerMeta();
@@ -6606,11 +6587,146 @@ ${recentConversation}`;
 
       targetItem.transcribePromise = transcribePromise;
 
+      if (autoSend) {
+        if (state.attachments.includes(targetItem)) {
+          await handleSend();
+        }
+        return;
+      }
+
       const shouldAutoSend = parsedLive.shouldSend || await transcribePromise;
       if (shouldAutoSend && state.attachments.includes(targetItem)) {
         await handleSend();
       }
-    });
+    }
+
+    async function startVoiceNoteRecording(continueIdx = null, { locked = true } = {}) {
+      if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
+        await finishVoiceNoteRecording({ autoSend: false });
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast('Microphone access is not supported in this browser.');
+        return;
+      }
+      try {
+        voiceHoldCancelledEarly = false;
+        voiceNoteLocked = locked;
+        voiceContinueIdx = (typeof continueIdx === 'number' && state.attachments[continueIdx]?.audioDataUrl) ? continueIdx : null;
+        voiceNoteStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (voiceHoldCancelledEarly) {
+          voiceNoteStream.getTracks().forEach((t) => t.stop());
+          voiceNoteStream = null;
+          return;
+        }
+        voiceNoteChunks = [];
+        voiceNoteTranscript = '';
+        voiceNoteStartedAt = Date.now();
+        voiceNoteRecorder = new MediaRecorder(voiceNoteStream);
+        voiceNoteRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) voiceNoteChunks.push(ev.data); };
+        voiceNoteRecorder.start(200);
+
+        if (SpeechRec) {
+          voiceNoteRec = new SpeechRec();
+          voiceNoteRec.continuous = true;
+          voiceNoteRec.interimResults = true;
+          voiceNoteRec.lang = state.lang === 'ar' ? 'ar-EG' : (state.lang === 'es' ? 'es-ES' : (state.lang === 'fr' ? 'fr-FR' : 'en-US'));
+          voiceNoteRec.onresult = (e) => {
+            clearTimeout(voiceNoteAutoSendTimer);
+            let full = '';
+            let lastFinal = false;
+            for (let i = 0; i < e.results.length; i++) {
+              full += e.results[i][0].transcript + ' ';
+              if (i === e.results.length - 1) lastFinal = e.results[i].isFinal;
+            }
+            voiceNoteTranscript = full.trim();
+            const liveEl = document.getElementById('voiceNoteLiveTranscript');
+            if (liveEl && voiceNoteTranscript) liveEl.textContent = voiceNoteTranscript;
+            if (voiceNoteLocked && lastFinal && parseTrailingSendCommand(voiceNoteTranscript).shouldSend) {
+              voiceNoteAutoSendTimer = setTimeout(() => {
+                if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
+                  finishVoiceNoteRecording({ autoSend: true });
+                }
+              }, 950);
+            }
+          };
+          try { voiceNoteRec.start(); } catch (err) {}
+        }
+
+        const bar = document.getElementById('voiceNoteRecordingBar');
+        const timerEl = document.getElementById('voiceNoteTimer');
+        const liveEl = document.getElementById('voiceNoteLiveTranscript');
+        if (liveEl) {
+          liveEl.textContent = voiceContinueIdx !== null
+            ? 'Continuing voice message...'
+            : (voiceNoteLocked ? 'Locked — speak freely, tap Done when finished' : 'Hold to record · Release to send · Slide up to lock');
+        }
+        if (timerEl) timerEl.textContent = '00:00';
+        bar?.classList.remove('hidden');
+        document.getElementById('voiceLockHint')?.classList.toggle('hidden', voiceNoteLocked);
+
+        voiceNoteTimerId = setInterval(() => {
+          const sec = Math.floor((Date.now() - voiceNoteStartedAt) / 1000);
+          if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }, 500);
+      } catch (err) {
+        voiceContinueIdx = null;
+        voiceNoteLocked = false;
+        voiceHoldActive = false;
+        document.getElementById('voiceLockHint')?.classList.add('hidden');
+        showToast('Microphone permission denied.');
+      }
+    }
+
+    const recordVoiceBtn = document.getElementById('recordVoiceNoteBtn');
+    if (recordVoiceBtn) {
+      recordVoiceBtn.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording' && voiceNoteLocked) {
+          finishVoiceNoteRecording({ autoSend: false });
+          return;
+        }
+        voiceHoldActive = true;
+        voiceHoldStartY = e.clientY || 0;
+        startVoiceNoteRecording(null, { locked: false });
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!voiceHoldActive || voiceNoteLocked) return;
+        const deltaY = voiceHoldStartY - (e.clientY || 0);
+        if (deltaY > 55) {
+          voiceNoteLocked = true;
+          document.getElementById('voiceLockHint')?.classList.add('hidden');
+          const liveEl = document.getElementById('voiceNoteLiveTranscript');
+          if (liveEl && !voiceNoteTranscript) liveEl.textContent = '🔒 Locked — hands-free recording (tap Done to attach)';
+          showToast('🔒 Voice recording locked — hands-free');
+        }
+      });
+
+      const handleVoicePointerEnd = () => {
+        if (!voiceHoldActive) return;
+        voiceHoldActive = false;
+        if (voiceNoteLocked) return; // Keep recording hands-free until user taps Done & Attach
+        if (!voiceNoteRecorder || voiceNoteRecorder.state !== 'recording') {
+          voiceHoldCancelledEarly = true;
+          stopVoiceNoteResources();
+          return;
+        }
+        const heldMs = Date.now() - voiceNoteStartedAt;
+        if (heldMs < 350) {
+          cancelVoiceNoteRecording('Hold mic to send voice, or slide up to lock 🔒');
+        } else {
+          finishVoiceNoteRecording({ autoSend: true });
+        }
+      };
+
+      window.addEventListener('pointerup', handleVoicePointerEnd);
+      window.addEventListener('pointercancel', handleVoicePointerEnd);
+    }
+
+    document.getElementById('cancelVoiceNoteBtn')?.addEventListener('click', () => cancelVoiceNoteRecording('Voice recording cancelled.'));
+    document.getElementById('sendVoiceNoteBtn')?.addEventListener('click', () => finishVoiceNoteRecording({ autoSend: false }));
 
     document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
@@ -6810,12 +6926,14 @@ ${recentConversation}`;
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px';
       saveDraft(e.target.value);
+      updateComposerActionButtons();
       const nowVideoIntent = hasVideoPromptIntent(e.target.value);
       if (nowVideoIntent !== _lastHadVideoIntent) {
         _lastHadVideoIntent = nowVideoIntent;
         renderComposerMeta();
       }
     });
+    updateComposerActionButtons();
 
     let deferredInstallPrompt = null;
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
