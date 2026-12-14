@@ -4466,6 +4466,8 @@ requestAnimationFrame(loop);
           return;
         }
 
+        await Promise.all(pendingAttachments.map((a) => a.transcribePromise).filter(Boolean));
+
         const userMsg = {
           id: 'msg-' + Date.now(),
           chat_id: targetChatId,
@@ -6235,17 +6237,26 @@ ${recentConversation}`;
         const audioDataUrl = typeof audioBlobOrDataUrl === 'string'
           ? audioBlobOrDataUrl
           : await readFileAsDataUrl(audioBlobOrDataUrl);
-        const res = await fetch('/api/nixoora', {
+        const res = await withTimeout(fetch('/api/nixoora', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: langHint })
-        });
+        }), 9000);
         if (!res.ok) return '';
         const d = await res.json();
         return (d.text || d.transcript || '').trim();
       } catch (e) {
         return '';
       }
+    }
+
+    function parseTrailingSendCommand(text = '') {
+      const raw = String(text || '').trim();
+      if (!raw) return { shouldSend: false, cleanedText: '' };
+      const sendTailRegex = /(?:[\s,،.!?؟]+|^)(?:please\s+send(?:\s+it|\s+this|\s+now|\s+message)?|go\s+ahead\s+and\s+send|send\s+(?:it|this|now|message)|send|submit(?:\s+it|\s+now)?|ابعت(?:ها|ه|لي)?(?:\s+(?:الرسالة|دلوقتي|بقى|الان|الآن))?|ارسل(?:ها|ه)?(?:\s+(?:الرسالة|الان|الآن|دلوقتي))?|أرسل(?:ها|ه)?(?:\s+(?:الرسالة|الان|الآن|دلوقتي))?|ارسال|إرسال|بعت|enviar|envíalo|manda|envoyer|envoie)[\s.!?؟،,]*$/i;
+      if (!sendTailRegex.test(raw)) return { shouldSend: false, cleanedText: raw };
+      const cleaned = raw.replace(sendTailRegex, '').trim();
+      return { shouldSend: true, cleanedText: cleaned };
     }
 
     async function speakText(text) {
@@ -6430,9 +6441,12 @@ ${recentConversation}`;
     let voiceNoteTimerId = null;
     let voiceNoteStartedAt = 0;
     let voiceContinueIdx = null;
+    let voiceNoteAutoSendTimer = null;
 
     function stopVoiceNoteResources() {
       clearInterval(voiceNoteTimerId);
+      clearTimeout(voiceNoteAutoSendTimer);
+      voiceNoteAutoSendTimer = null;
       if (voiceNoteRec) { try { voiceNoteRec.stop(); } catch (e) {} voiceNoteRec = null; }
       if (voiceNoteStream) { voiceNoteStream.getTracks().forEach((t) => t.stop()); voiceNoteStream = null; }
       document.getElementById('voiceNoteRecordingBar')?.classList.add('hidden');
@@ -6463,11 +6477,23 @@ ${recentConversation}`;
           voiceNoteRec.interimResults = true;
           voiceNoteRec.lang = state.lang === 'ar' ? 'ar-EG' : (state.lang === 'es' ? 'es-ES' : (state.lang === 'fr' ? 'fr-FR' : 'en-US'));
           voiceNoteRec.onresult = (e) => {
+            clearTimeout(voiceNoteAutoSendTimer);
             let full = '';
-            for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + ' ';
+            let lastFinal = false;
+            for (let i = 0; i < e.results.length; i++) {
+              full += e.results[i][0].transcript + ' ';
+              if (i === e.results.length - 1) lastFinal = e.results[i].isFinal;
+            }
             voiceNoteTranscript = full.trim();
             const liveEl = document.getElementById('voiceNoteLiveTranscript');
             if (liveEl && voiceNoteTranscript) liveEl.textContent = voiceNoteTranscript;
+            if (lastFinal && parseTrailingSendCommand(voiceNoteTranscript).shouldSend) {
+              voiceNoteAutoSendTimer = setTimeout(() => {
+                if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
+                  document.getElementById('sendVoiceNoteBtn')?.click();
+                }
+              }, 950);
+            }
           };
           try { voiceNoteRec.start(); } catch (err) {}
         }
@@ -6517,18 +6543,10 @@ ${recentConversation}`;
       stopVoiceNoteResources();
 
       const newBlob = new Blob(voiceNoteChunks, { type: recRef.mimeType || 'audio/webm' });
-      let spokenText = '';
+      const liveFallback = voiceNoteTranscript.trim();
+      const parsedLive = parseTrailingSendCommand(liveFallback);
 
-      if (state.model !== 'Nix 4 Lite') {
-        spokenText = await transcribeWithElevenLabs(newBlob, state.lang);
-      }
-      if (!spokenText) {
-        spokenText = voiceNoteTranscript.trim();
-      }
-      if (!spokenText) {
-        spokenText = await transcribeWithElevenLabs(newBlob, state.lang);
-      }
-
+      let targetItem = null;
       if (targetContinueIdx !== null && state.attachments[targetContinueIdx]) {
         const prev = state.attachments[targetContinueIdx];
         const mergedBlob = prev.audioBlob
@@ -6536,33 +6554,62 @@ ${recentConversation}`;
           : newBlob;
         const mergedUrl = await readFileAsDataUrl(mergedBlob);
         const totalDur = (prev.durationSec || 0) + durSec;
-        const mergedTranscript = [prev.transcript, spokenText].filter(Boolean).join(' ').trim();
-        state.attachments[targetContinueIdx] = {
+        const mergedInitial = [prev.transcript, parsedLive.cleanedText].filter(Boolean).join(' ').trim();
+        targetItem = {
           ...prev,
           name: `voice-message-${totalDur}s.webm`,
           audioBlob: mergedBlob,
           audioDataUrl: mergedUrl,
           durationSec: totalDur,
-          transcript: mergedTranscript,
-          textContent: mergedTranscript ? `[Transcribed Speech-to-Text]: ${mergedTranscript}` : prev.textContent
+          transcript: mergedInitial,
+          textContent: mergedInitial ? `[Transcribed Speech-to-Text]: ${mergedInitial}` : (prev.textContent || '[Voice message attached]')
         };
-        showToast(`Extended voice message (${totalDur}s)`);
+        state.attachments[targetContinueIdx] = targetItem;
+        if (!parsedLive.shouldSend) showToast(`Extended voice message (${totalDur}s)`);
       } else {
         const audioDataUrl = await readFileAsDataUrl(newBlob);
-        state.attachments.push({
+        targetItem = {
           name: `voice-message-${durSec}s.webm`,
           type: 'audio',
-          textContent: spokenText ? `[Transcribed Speech-to-Text]: ${spokenText}` : '[Voice message attached]',
-          transcript: spokenText,
+          textContent: parsedLive.cleanedText ? `[Transcribed Speech-to-Text]: ${parsedLive.cleanedText}` : '[Voice message attached]',
+          transcript: parsedLive.cleanedText,
           dataUrl: '',
           audioBlob: newBlob,
           audioDataUrl,
           durationSec: durSec
-        });
-        showToast(`Voice message attached (${durSec}s). Play, continue, or send!`);
+        };
+        state.attachments.push(targetItem);
+        if (!parsedLive.shouldSend) showToast(`Voice message attached (${durSec}s). Play, continue, or send!`);
       }
 
       renderComposerMeta();
+
+      const prevTranscript = (targetContinueIdx !== null && targetItem) ? (targetItem.transcript || '') : '';
+      const transcribePromise = (async () => {
+        let sttText = '';
+        if (state.model !== 'Nix 4 Lite') {
+          sttText = await transcribeWithElevenLabs(newBlob, state.lang);
+        }
+        if (!sttText) sttText = liveFallback;
+        if (!sttText) sttText = await transcribeWithElevenLabs(newBlob, state.lang);
+        const parsedFinal = parseTrailingSendCommand(sttText);
+        const cleanSegment = parsedFinal.cleanedText;
+        const mergedFinal = targetContinueIdx !== null
+          ? [prevTranscript && prevTranscript !== parsedLive.cleanedText ? prevTranscript : '', cleanSegment].filter(Boolean).join(' ').trim()
+          : cleanSegment;
+        if (mergedFinal) {
+          targetItem.transcript = mergedFinal;
+          targetItem.textContent = `[Transcribed Speech-to-Text]: ${mergedFinal}`;
+        }
+        return parsedFinal.shouldSend;
+      })();
+
+      targetItem.transcribePromise = transcribePromise;
+
+      const shouldAutoSend = parsedLive.shouldSend || await transcribePromise;
+      if (shouldAutoSend && state.attachments.includes(targetItem)) {
+        await handleSend();
+      }
     });
 
     document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
