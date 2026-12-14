@@ -771,7 +771,7 @@
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button id="cancelVoiceNoteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-medium">Cancel</button>
-                <button id="sendVoiceNoteBtn" type="button" class="px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold">Send Voice</button>
+                <button id="sendVoiceNoteBtn" type="button" class="px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold">Done &amp; Attach</button>
               </div>
             </div>
 
@@ -786,11 +786,8 @@
                   class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] py-2 max-h-36 placeholder:text-slate-400 dark:placeholder:text-slate-500"></textarea>
 
                 <div class="flex items-center gap-1 shrink-0">
-                  <button id="dictateBtn" type="button" class="p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 transition" title="Voice Dictation">
+                  <button id="recordVoiceNoteBtn" type="button" class="p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 hover:text-[#00f5d4] transition" title="Record Voice Message">
                     <i data-lucide="mic" class="w-4 h-4"></i>
-                  </button>
-                  <button id="recordVoiceNoteBtn" type="button" class="p-2 rounded-full hover:bg-red-500/15 text-slate-600 dark:text-slate-300 hover:text-red-400 transition" title="Send Voice Message (Speech-to-Text)">
-                    <i data-lucide="disc" class="w-4 h-4"></i>
                   </button>
                   <button id="voiceModeBtn" type="button" class="p-2 rounded-full bg-purple-600/15 dark:bg-[#00f5d4]/15 text-purple-700 dark:text-[#00f5d4] hover:bg-purple-600/25 transition" title="Live Voice Mode">
                     <i data-lucide="audio-waveform" class="w-4 h-4"></i>
@@ -4336,7 +4333,17 @@ requestAnimationFrame(loop);
         chips.push(`<div class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-purple-100/90 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mr-1">Video Size:</span>${sizes.map((s) => `<button type="button" data-vsize="${s.val}" class="vsize-btn px-2 py-0.5 rounded-full text-[11px] font-semibold transition ${state.motionAspect === s.val ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-purple-500/15'}">${s.label}</button>`).join('')}</div>`);
       }
       state.attachments.forEach((a, i) => {
-        if (a.dataUrl) {
+        if (a.audioDataUrl) {
+          chips.push(`
+            <div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-2xl text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/50 shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-[#00f5d4] shrink-0"></span>
+              <span class="font-semibold text-purple-900 dark:text-[#00f5d4] shrink-0">Voice${a.durationSec ? ` (${a.durationSec}s)` : ''}</span>
+              <audio controls src="${a.audioDataUrl}" class="h-7 w-40 sm:w-48"></audio>
+              <button type="button" data-cidx="${i}" class="cont-voice-btn px-2 py-0.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 text-purple-700 dark:text-[#00f5d4] text-[10.5px] font-semibold transition" title="Continue recording on this voice message">+ Continue</button>
+              <button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+          `);
+        } else if (a.dataUrl) {
           chips.push(`<span class="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-[#00f5d4]/45"><img src="${a.dataUrl}" class="w-5 h-5 rounded-full object-cover" /><span class="truncate max-w-[120px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-400 hover:text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>`);
         } else {
           chips.push(`<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-purple-100 dark:bg-[#19132b] border border-purple-300 dark:border-purple-700/60"><span class="truncate max-w-[140px]">${escapeHtml(a.name)}</span><button type="button" data-idx="${i}" class="rm-att-btn text-slate-500 hover:text-red-400"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>`);
@@ -4346,6 +4353,7 @@ requestAnimationFrame(loop);
       const clearBtn = document.getElementById('clearToolBtn');
       if (clearBtn) clearBtn.addEventListener('click', () => { state.forcedTool = 'auto'; updatePlusBadges(); renderComposerMeta(); });
       wrap.querySelectorAll('.rm-att-btn').forEach((b) => b.addEventListener('click', () => { state.attachments.splice(Number(b.dataset.idx), 1); renderComposerMeta(); }));
+      wrap.querySelectorAll('.cont-voice-btn').forEach((b) => b.addEventListener('click', () => startVoiceNoteRecording(Number(b.dataset.cidx))));
       wrap.querySelectorAll('.vsize-btn').forEach((b) => b.addEventListener('click', () => {
         state.motionAspect = b.dataset.vsize;
         const aspectSel = document.getElementById('motionAspectSelect');
@@ -4428,7 +4436,7 @@ requestAnimationFrame(loop);
 
       try {
         if (!targetChatId) {
-          await createNewChat(rawText || 'New Chat');
+          await createNewChat(rawText || (state.attachments.some((a) => a.audioDataUrl) ? 'Voice Message' : 'New Chat'));
           targetChatId = state.activeChatId;
         }
         if (state.generatingChats[targetChatId]) {
@@ -4448,7 +4456,7 @@ requestAnimationFrame(loop);
         renderComposerMeta();
 
         if (!isTempChat(targetChatId) && !state.previewMode && sb && state.user) {
-          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, textContent: a.textContent || '' }));
+          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, textContent: a.textContent || '', audioDataUrl: (a.audioDataUrl && a.audioDataUrl.length < 1500000) ? a.audioDataUrl : '', durationSec: a.durationSec || 0 }));
           const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
             chat_id: targetChatId,
             user_id: state.user.id,
@@ -5387,7 +5395,9 @@ requestAnimationFrame(loop);
         } catch (e) {}
       }
 
-      const lastUserText = msgs[msgs.length - 1]?.content || '';
+      const rawLastUser = (msgs[msgs.length - 1]?.content || '').trim();
+      const voiceAttText = (attachments || []).filter((a) => a.type === 'audio' && a.textContent).map((a) => a.textContent.replace(/^\[Transcribed Speech-to-Text\]:\s*/i, '')).join(' ').trim();
+      const lastUserText = rawLastUser || voiceAttText;
       const memories = state.memories.slice(0, 8).map((m) => m.summary).join(' | ');
       const recentConversation = msgs.map((m) => `${m.role === 'user' ? 'USER' : 'NIX 5'}: ${m.content.replace(/```[\s\S]*?```/g, '[CODE_ARTIFACT]')}`).join('\n');
 
@@ -6246,19 +6256,7 @@ ${recentConversation}`;
       document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
     });
 
-    document.getElementById('dictateBtn').addEventListener('click', () => {
-      if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
-      const rec = new SpeechRec();
-      rec.onresult = (e) => {
-        const input = document.getElementById('promptInput');
-        input.value = (input.value + ' ' + e.results[0][0].transcript).trim();
-        saveDraft(input.value);
-      };
-      rec.start();
-      showToast('Listening for dictation...');
-    });
-
-    // ============ VOICE MESSAGE RECORDER + SPEECH-TO-TEXT -> AI REPLY ============
+    // ============ VOICE MESSAGE RECORDER (ATTACH AS FILE + CONTINUE + SPEECH-TO-TEXT) ============
     let voiceNoteRecorder = null;
     let voiceNoteStream = null;
     let voiceNoteChunks = [];
@@ -6266,6 +6264,7 @@ ${recentConversation}`;
     let voiceNoteTranscript = '';
     let voiceNoteTimerId = null;
     let voiceNoteStartedAt = 0;
+    let voiceContinueIdx = null;
 
     function stopVoiceNoteResources() {
       clearInterval(voiceNoteTimerId);
@@ -6274,7 +6273,7 @@ ${recentConversation}`;
       document.getElementById('voiceNoteRecordingBar')?.classList.add('hidden');
     }
 
-    document.getElementById('recordVoiceNoteBtn')?.addEventListener('click', async () => {
+    async function startVoiceNoteRecording(continueIdx = null) {
       if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
         document.getElementById('sendVoiceNoteBtn')?.click();
         return;
@@ -6284,6 +6283,7 @@ ${recentConversation}`;
         return;
       }
       try {
+        voiceContinueIdx = (typeof continueIdx === 'number' && state.attachments[continueIdx]?.audioDataUrl) ? continueIdx : null;
         voiceNoteStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceNoteChunks = [];
         voiceNoteTranscript = '';
@@ -6310,7 +6310,7 @@ ${recentConversation}`;
         const bar = document.getElementById('voiceNoteRecordingBar');
         const timerEl = document.getElementById('voiceNoteTimer');
         const liveEl = document.getElementById('voiceNoteLiveTranscript');
-        if (liveEl) liveEl.textContent = 'Listening... speak now';
+        if (liveEl) liveEl.textContent = voiceContinueIdx !== null ? 'Continuing voice message...' : 'Listening... speak now';
         if (timerEl) timerEl.textContent = '00:00';
         bar?.classList.remove('hidden');
 
@@ -6319,9 +6319,12 @@ ${recentConversation}`;
           if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
         }, 500);
       } catch (err) {
+        voiceContinueIdx = null;
         showToast('Microphone permission denied.');
       }
-    });
+    }
+
+    document.getElementById('recordVoiceNoteBtn')?.addEventListener('click', () => startVoiceNoteRecording(null));
 
     document.getElementById('cancelVoiceNoteBtn')?.addEventListener('click', () => {
       if (voiceNoteRecorder && voiceNoteRecorder.state !== 'inactive') {
@@ -6329,6 +6332,7 @@ ${recentConversation}`;
         try { voiceNoteRecorder.stop(); } catch (e) {}
       }
       voiceNoteRecorder = null;
+      voiceContinueIdx = null;
       stopVoiceNoteResources();
       showToast('Voice recording cancelled.');
     });
@@ -6337,7 +6341,9 @@ ${recentConversation}`;
       if (!voiceNoteRecorder) return;
       const durSec = Math.max(1, Math.round((Date.now() - voiceNoteStartedAt) / 1000));
       const recRef = voiceNoteRecorder;
+      const targetContinueIdx = voiceContinueIdx;
       voiceNoteRecorder = null;
+      voiceContinueIdx = null;
 
       await new Promise((resolve) => {
         recRef.onstop = resolve;
@@ -6345,16 +6351,16 @@ ${recentConversation}`;
       });
       stopVoiceNoteResources();
 
-      const blob = new Blob(voiceNoteChunks, { type: recRef.mimeType || 'audio/webm' });
-      const audioDataUrl = await readFileAsDataUrl(blob);
+      const newBlob = new Blob(voiceNoteChunks, { type: recRef.mimeType || 'audio/webm' });
       let spokenText = voiceNoteTranscript.trim();
 
       if (!spokenText) {
         try {
+          const tmpUrl = await readFileAsDataUrl(newBlob);
           const res = await fetch('/api/nixoora', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: state.lang })
+            body: JSON.stringify({ action: 'stt', audio: tmpUrl, lang: state.lang })
           });
           if (res.ok) {
             const d = await res.json();
@@ -6363,26 +6369,40 @@ ${recentConversation}`;
         } catch (e) {}
       }
 
-      if (!spokenText) {
-        spokenText = '[Voice message sent — please respond]';
-        showToast('Voice attached (no speech detected by browser STT).');
+      if (targetContinueIdx !== null && state.attachments[targetContinueIdx]) {
+        const prev = state.attachments[targetContinueIdx];
+        const mergedBlob = prev.audioBlob
+          ? new Blob([prev.audioBlob, newBlob], { type: prev.audioBlob.type || newBlob.type || 'audio/webm' })
+          : newBlob;
+        const mergedUrl = await readFileAsDataUrl(mergedBlob);
+        const totalDur = (prev.durationSec || 0) + durSec;
+        const mergedTranscript = [prev.transcript, spokenText].filter(Boolean).join(' ').trim();
+        state.attachments[targetContinueIdx] = {
+          ...prev,
+          name: `voice-message-${totalDur}s.webm`,
+          audioBlob: mergedBlob,
+          audioDataUrl: mergedUrl,
+          durationSec: totalDur,
+          transcript: mergedTranscript,
+          textContent: mergedTranscript ? `[Transcribed Speech-to-Text]: ${mergedTranscript}` : prev.textContent
+        };
+        showToast(`Extended voice message (${totalDur}s)`);
+      } else {
+        const audioDataUrl = await readFileAsDataUrl(newBlob);
+        state.attachments.push({
+          name: `voice-message-${durSec}s.webm`,
+          type: 'audio',
+          textContent: spokenText ? `[Transcribed Speech-to-Text]: ${spokenText}` : '[Voice message attached]',
+          transcript: spokenText,
+          dataUrl: '',
+          audioBlob: newBlob,
+          audioDataUrl,
+          durationSec: durSec
+        });
+        showToast(`Voice message attached (${durSec}s). Play, continue, or send!`);
       }
 
-      state.attachments.push({
-        name: `voice-message-${durSec}s.webm`,
-        type: 'audio',
-        textContent: `[Transcribed Speech-to-Text]: ${spokenText}`,
-        dataUrl: '',
-        audioDataUrl,
-        durationSec: durSec
-      });
-      const inp = document.getElementById('promptInput');
-      if (inp) {
-        inp.value = spokenText;
-        saveDraft(spokenText);
-      }
       renderComposerMeta();
-      await sendMessage();
     });
 
     document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
