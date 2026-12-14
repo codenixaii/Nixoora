@@ -2396,33 +2396,35 @@
         let audioEl = null;
         let audioUrl = '';
 
-        // 1) Primary: ElevenLabs API via /api/nixoora (same as Nix 4.1) with multilingual v2 & natural voice settings
-        try {
-          const res = await withTimeout(fetch('/api/nixoora', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'tts',
-              text: cleanText,
-              lang: voiceLang,
-              language_code: voiceLang,
-              model_id: 'eleven_multilingual_v2',
-              voice_settings: {
-                stability: voiceLang === 'ar' ? 0.62 : 0.55,
-                similarity_boost: 0.82,
-                style: 0.25,
-                use_speaker_boost: true
-              }
-            })
-          }), 16000);
-          if (res.ok) {
-            const d = await res.json();
-            audioUrl = d.audioUrl || '';
-          }
-        } catch (e) {}
+        const isNix4Lite = state.model === 'Nix 4 Lite';
 
-        // 2) Fallback: Puter.js txt2speech with neural engine & detected language
-        if (!audioUrl) {
+        // 1) Nix 5 & Nix 4.1: ElevenLabs API via /api/nixoora (Vercel secret) — never Puter
+        if (!isNix4Lite) {
+          try {
+            const res = await withTimeout(fetch('/api/nixoora', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                action: 'tts',
+                text: cleanText,
+                lang: voiceLang,
+                language_code: voiceLang,
+                model_id: 'eleven_multilingual_v2',
+                voice_settings: {
+                  stability: voiceLang === 'ar' ? 0.62 : 0.55,
+                  similarity_boost: 0.82,
+                  style: 0.25,
+                  use_speaker_boost: true
+                }
+              })
+            }), 16000);
+            if (res.ok) {
+              const d = await res.json();
+              audioUrl = d.audioUrl || '';
+            }
+          } catch (e) {}
+        } else {
+          // 2) Nix 4 Lite fallback model only: Puter.js txt2speech
           try {
             if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
               audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText, {
@@ -2765,7 +2767,7 @@
     }
 
     function detectExportFormat(text, lang = 'html') {
-      const m = String(text || '').match(/\[EXPORT_FORMAT:(png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)\]/i);
+      const m = String(text || '').match(/\[EXPORT_FORMAT:(3d|glb|png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)\]/i);
       if (m) return m[1].toLowerCase();
       const l = String(lang || '').toLowerCase();
       if (['javascript', 'js', 'motion'].includes(l)) return 'mp4';
@@ -3880,7 +3882,8 @@ requestAnimationFrame(loop);
         const filename = extForLang(blk.lang);
         const artifactId = `${msgId}_art_${idx}`;
         const lowerLang = blk.lang.toLowerCase();
-        const isJsMotion = ['javascript', 'js', 'motion'].includes(lowerLang);
+        const isCode3d = (exportFmt === '3d' || exportFmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(text)) && ['javascript', 'js', 'threejs', ''].includes(lowerLang);
+        const isJsMotion = !isCode3d && ['javascript', 'js', 'motion'].includes(lowerLang);
         const exportFmt = detectedFmt || (isJsMotion ? 'mp4' : (lowerLang === 'svg' ? 'png' : 'html'));
 
         let compiled = null;
@@ -3888,7 +3891,8 @@ requestAnimationFrame(loop);
           compiled = compileMotionScript(decoded).fn;
         }
 
-        state.artifactStore[artifactId] = { code: resolved, rawCode: decoded, lang: blk.lang, exportFormat: exportFmt, compiledFn: compiled };
+        const studioHtml3d = isCode3d ? wrapThreeCodeToStudioHtml(decoded, 'Nixoora 3D Model') : '';
+        state.artifactStore[artifactId] = { code: isCode3d ? studioHtml3d : resolved, rawCode: decoded, lang: isCode3d ? 'html' : blk.lang, exportFormat: isCode3d ? 'html' : exportFmt, compiledFn: compiled };
         const isHtmlArtifact = ['html', 'svg'].includes(lowerLang);
 
         const blockHtml = `
@@ -3905,7 +3909,11 @@ requestAnimationFrame(loop);
                 <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 hover:opacity-95 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
               </div>
             </div>
-            ${isJsMotion && compiled ? `
+            ${isCode3d ? `
+              <div class="bg-[#090714] border-b border-[#00f5d4]/15">
+                <iframe id="frame-${artifactId}" class="w-full h-80 border-0" sandbox="allow-scripts allow-forms allow-same-origin" srcdoc="${escapeHtml(studioHtml3d)}"></iframe>
+              </div>
+            ` : isJsMotion && compiled ? `
               <div class="bg-[#0D0B14] border-b border-[#00f5d4]/15 flex items-center justify-center p-2">
                 <canvas id="inline-canvas-${artifactId}" width="640" height="360" class="w-full max-w-full rounded-lg block" data-art-id="${artifactId}"></canvas>
               </div>
@@ -3982,14 +3990,17 @@ requestAnimationFrame(loop);
                   </div>
                 ` : `
                   <div dir="auto" style="unicode-bidi: plaintext;" class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
-                  ${!state.readOnlyShared ? `
-                    <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-purple-200/80">
-                      ${m.is_edited ? '<span>(edited)</span>' : ''}
-                      <button type="button" data-msg-id="${m.id}" class="edit-msg-btn p-1 rounded-md hover:bg-white/15 opacity-80 hover:opacity-100 transition" title="Edit message" aria-label="Edit message">
+                  <div class="flex items-center justify-end gap-1.5 mt-1.5 text-[10px] text-purple-200/85">
+                    ${m.is_edited ? '<span class="mr-1">(edited)</span>' : ''}
+                    ${!state.readOnlyShared ? `
+                      <button type="button" data-msg-id="${m.id}" class="edit-msg-btn p-1 rounded-md hover:bg-white/15 opacity-85 hover:opacity-100 transition" title="Edit message" aria-label="Edit message">
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
                       </button>
-                    </div>
-                  ` : ''}
+                    ` : ''}
+                    <button type="button" data-msg-id="${m.id}" class="msg-copy-btn p-1 rounded-md hover:bg-white/15 opacity-85 hover:opacity-100 transition" title="Copy message" aria-label="Copy message">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                  </div>
                 `}
               </div>
             </div>
@@ -4178,7 +4189,14 @@ requestAnimationFrame(loop);
       container.querySelectorAll('.msg-copy-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const m = state.messages.find((x) => x.id === btn.dataset.msgId);
-          if (m) { try { await navigator.clipboard.writeText(m.content); } catch (e) {} showToast('Message copied!'); }
+          if (m) {
+            const voiceTx = (m.attachments || []).map((a) => a.transcript || (a.textContent || '').replace(/^\[Transcribed Speech-to-Text\]:\s*/i, '')).filter(Boolean).join(' ').trim();
+            const textToCopy = (m.content || '').trim() || voiceTx;
+            if (textToCopy) {
+              try { await navigator.clipboard.writeText(textToCopy); } catch (e) {}
+              showToast('Message copied!');
+            }
+          }
         });
       });
       container.querySelectorAll('.msg-like-btn').forEach((btn) => btn.addEventListener('click', () => { state.feedback[btn.dataset.msgId] = 'up'; renderMessages(); }));
@@ -4426,6 +4444,10 @@ requestAnimationFrame(loop);
         return;
       }
 
+      const pendingAttachments = [...state.attachments];
+      state.attachments = [];
+      renderComposerMeta();
+
       if (overridePrompt === null) inputEl.value = '';
       saveDraft('');
       inputEl.style.height = 'auto';
@@ -4436,7 +4458,7 @@ requestAnimationFrame(loop);
 
       try {
         if (!targetChatId) {
-          await createNewChat(rawText || (state.attachments.some((a) => a.audioDataUrl) ? 'Voice Message' : 'New Chat'));
+          await createNewChat(rawText || (pendingAttachments.some((a) => a.audioDataUrl) ? 'Voice Message' : 'New Chat'));
           targetChatId = state.activeChatId;
         }
         if (state.generatingChats[targetChatId]) {
@@ -4449,11 +4471,9 @@ requestAnimationFrame(loop);
           chat_id: targetChatId,
           role: 'user',
           content: rawText,
-          attachments: [...state.attachments],
+          attachments: pendingAttachments,
           is_edited: false
         };
-        state.attachments = [];
-        renderComposerMeta();
 
         if (!isTempChat(targetChatId) && !state.previewMode && sb && state.user) {
           const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, textContent: a.textContent || '', audioDataUrl: (a.audioDataUrl && a.audioDataUrl.length < 1500000) ? a.audioDataUrl : '', durationSec: a.durationSec || 0 }));
@@ -5474,9 +5494,11 @@ CHOOSE THE RIGHT OUTPUT MODE:
         - Add subtle interactive depth using \`ptr.nx\` / \`ptr.ny\` (e.g., \`panX += ptr.nx * 18 * rs\`) so moving the mouse or touching the video creates live parallax!
      4. DETERMINISTIC ONLY: NEVER use \`Math.random()\` inside \`renderFrame\`. Use \`seededNoise(i)\`, golden angle \`i * 2.39996\`, or \`Math.sin(i * 12.9898)\`.
 
-5. **INTERACTIVE 3D OBJECT / MODEL / SCENE** (when user asks for a 3D object, 3D model, 3D scene, or 3D visualization):
-   - Output a brief explanation + ONE \`[3D_SCENE:{"title":"Scene Title","background":"#090714","autoRotate":true,"objects":[{"type":"box|sphere|cylinder|cone|torus|torusKnot|icosahedron|octahedron|dodecahedron|plane|ring","name":"PartName","color":"#00f5d4","pos":[0,0,0],"rot":[0,0,0],"scale":[1,1,1],"params":[],"metalness":0.4,"roughness":0.3,"wireframe":false,"emissive":"#000000"}]}]\` tag!
-   - Compose multi-part 3D objects using multiple primitives (e.g. a rocket, car, building, planet with rings, robot, furniture) with realistic positions, rotations (radians), colors, and materials. The user can orbit, toggle wireframe, and export to \`.GLB\`, \`.OBJ\`, \`.STL\`, or \`.PNG\`.
+5. **INTERACTIVE 3D MODEL / SCENE (CODE-BASED, LIKE VIDEOS)** (when user asks for a 3D object, 3D model, 3D scene, or 3D visualization):
+   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:3d]\`, and provide ONE \`\`\`javascript\`\`\` code block containing procedural **Three.js** code (do NOT wrap in <html> or import statements).
+   - Already in scope: \`THREE\`, \`scene\`, \`camera\`, \`renderer\`, \`controls\`, \`group\` (add all your meshes/subgroups to \`group\` so the user can export to \`.GLB\`, \`.OBJ\`, \`.STL\`, or \`.PNG\`!).
+   - Craft detailed, multi-part 3D geometry using \`THREE.BoxGeometry\`, \`SphereGeometry\`, \`CylinderGeometry\`, \`ConeGeometry\`, \`TorusGeometry\`, \`LatheGeometry\`, \`ExtrudeGeometry\`, \`TubeGeometry\`, \`CatmullRomCurve3\`, \`MeshStandardMaterial\` (metalness, roughness, emissive), and custom lighting.
+   - To animate parts in real time, assign \`onFrame = (elapsed) => { ... };\`.
 6. **INTERACTIVE MAP / ROUTE / LOCATIONS** (when user asks for an interactive map, travel map, route, or pinned places):
    - Output a brief explanation + ONE \`[MAP_VIEW:{"title":"Map Title","center":[lat,lng],"zoom":12,"style":"dark|street|satellite","markers":[{"lat":30.0444,"lng":31.2357,"title":"Place","description":"Details","color":"#00f5d4"}],"routes":[{"name":"Route","color":"#a855f7","points":[[lat1,lng1],[lat2,lng2]]}]}]\` tag!
    - The user can pan, zoom, switch Dark/Street/Satellite layers, click markers, and export to \`.GeoJSON\`, \`.KML\`, or \`.HTML\`.
@@ -5798,9 +5820,14 @@ ${recentConversation}`;
         } catch (e) {}
       }
       const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
-      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'css'].includes((match[1] || '').toLowerCase()))) {
+      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'threejs', 'css'].includes((match[1] || '').toLowerCase()))) {
         const lang = match[1] || 'html';
         const fmt = explicitFormat || detectExportFormat(reply, lang);
+        if ((fmt === '3d' || fmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(reply)) && ['javascript', 'js', 'threejs', ''].includes(lang.toLowerCase())) {
+          const studio3dHtml = wrapThreeCodeToStudioHtml(match[2], 'Nixoora 3D Model');
+          openCanvasWithCode(studio3dHtml, 'html', 'html', { prompt: userPrompt });
+          return;
+        }
         state.motionAudioCues = parseAudioCues(cleanReply);
         let voiceCues = parseVoiceCues(cleanReply);
         if (voiceCues.length === 0 && fmt === 'mp4' && userPrompt && !/\b(no voice|silent|mute|without voice)\b/i.test(userPrompt)) {
@@ -6111,7 +6138,22 @@ ${recentConversation}`;
         let textContent = isText ? await file.text() : '';
         let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
         let audioDataUrl = isAudio ? await readFileAsDataUrl(file) : '';
-        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')), textContent, dataUrl, audioDataUrl };
+        let transcript = '';
+        if (isAudio && audioDataUrl && state.model !== 'Nix 4 Lite') {
+          try {
+            const sttRes = await fetch('/api/nixoora', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: state.lang })
+            });
+            if (sttRes.ok) {
+              const sttData = await sttRes.json();
+              transcript = (sttData.text || sttData.transcript || '').trim();
+              if (transcript) textContent = `[Transcribed Speech-to-Text]: ${transcript}`;
+            }
+          } catch (e) {}
+        }
+        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')), textContent, transcript, dataUrl, audioDataUrl };
         state.attachments.push(item);
         if (isImage && dataUrl) {
           const idx = state.uploadedAssets.length;
@@ -6188,47 +6230,163 @@ ${recentConversation}`;
       document.getElementById('voiceTranscriptText').textContent = '';
     }
 
+    async function transcribeWithElevenLabs(audioBlobOrDataUrl, langHint = state.lang) {
+      try {
+        const audioDataUrl = typeof audioBlobOrDataUrl === 'string'
+          ? audioBlobOrDataUrl
+          : await readFileAsDataUrl(audioBlobOrDataUrl);
+        const res = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: langHint })
+        });
+        if (!res.ok) return '';
+        const d = await res.json();
+        return (d.text || d.transcript || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
     async function speakText(text) {
-      const clean = text.replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/[*#`]/g, '').slice(0, 600);
+      const rawClean = text.replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/[*#`]/g, '').slice(0, 600);
+      const voiceLang = detectVoiceLanguage(rawClean);
+      const clean = cleanTtsText(rawClean, voiceLang) || rawClean;
       const orb = document.getElementById('voiceOrb');
       orb.classList.add('speaking');
       document.getElementById('voiceStatusText').textContent = `${state.model} is speaking...`;
 
-      const usePuterTts = (state.model === 'Nix 4 Lite') || (isLimitReached('message') && state.puterAuthorized);
-      if (!usePuterTts) {
+      const isNix4Lite = state.model === 'Nix 4 Lite';
+      const puterLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
+
+      if (!isNix4Lite) {
+        // Primary for Nix 5 & Nix 4.1: ElevenLabs API via /api/nixoora (Vercel secret) — never Puter
         try {
           const res = await fetch('/api/nixoora', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'tts', text: clean })
+            body: JSON.stringify({
+              action: 'tts',
+              text: clean,
+              lang: voiceLang,
+              language_code: voiceLang,
+              model_id: 'eleven_multilingual_v2',
+              voice_settings: {
+                stability: voiceLang === 'ar' ? 0.62 : 0.55,
+                similarity_boost: 0.82,
+                style: 0.25,
+                use_speaker_boost: true
+              }
+            })
           });
           if (!res.ok) throw new Error('ElevenLabs limit/error');
           const data = await res.json();
+          if (!data.audioUrl) throw new Error('Missing audioUrl');
           currentAudio = new Audio(data.audioUrl);
           currentAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
           await currentAudio.play();
           return;
         } catch (e) {}
+      } else {
+        // Puter TTS ONLY for Nix 4 Lite (fallback model)
+        try {
+          if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
+            const puterAudio = await window.puter.ai.txt2speech(clean, {
+              language: puterLangMap[voiceLang] || 'en-US',
+              engine: 'neural'
+            });
+            currentAudio = puterAudio;
+            puterAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
+            await puterAudio.play();
+            return;
+          }
+        } catch (e) {}
       }
-
-      try {
-        if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-          const puterAudio = await window.puter.ai.txt2speech(clean);
-          currentAudio = puterAudio;
-          puterAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
-          await puterAudio.play();
-          return;
-        }
-      } catch (e) {}
 
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = puterLangMap[voiceLang] || 'en-US';
         utter.onend = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
       } else orb.classList.remove('speaking');
     }
 
-    document.getElementById('voiceListenBtn').addEventListener('click', () => {
+    let liveVoiceRecorder = null;
+    let liveVoiceStream = null;
+    let liveVoiceChunks = [];
+    let liveVoiceFallbackTranscript = '';
+
+    function stopLiveVoiceCapture() {
+      if (recognition) { try { recognition.stop(); } catch (e) {} recognition = null; }
+      if (liveVoiceStream) { liveVoiceStream.getTracks().forEach((t) => t.stop()); liveVoiceStream = null; }
+    }
+
+    document.getElementById('voiceListenBtn').addEventListener('click', async () => {
+      const isNix4Lite = state.model === 'Nix 4 Lite';
+
+      // If currently recording in Live Voice Mode, stop and transcribe with ElevenLabs STT
+      if (liveVoiceRecorder && liveVoiceRecorder.state === 'recording') {
+        const recRef = liveVoiceRecorder;
+        liveVoiceRecorder = null;
+        document.getElementById('voiceStatusText').textContent = 'Transcribing...';
+        document.getElementById('voiceListenLabel').textContent = 'Start Listening';
+
+        await new Promise((resolve) => {
+          recRef.onstop = resolve;
+          try { recRef.stop(); } catch (e) { resolve(); }
+        });
+        stopLiveVoiceCapture();
+
+        const audioBlob = new Blob(liveVoiceChunks, { type: recRef.mimeType || 'audio/webm' });
+        let transcript = await transcribeWithElevenLabs(audioBlob, state.lang);
+        if (!transcript) transcript = liveVoiceFallbackTranscript.trim();
+
+        if (!transcript) {
+          document.getElementById('voiceStatusText').textContent = 'Could not hear clearly. Tap to try again.';
+          return;
+        }
+        document.getElementById('voiceTranscriptText').textContent = `"${transcript}"`;
+        document.getElementById('voiceStatusText').textContent = `Thinking with ${state.model}...`;
+        await handleSend(transcript);
+        const last = state.messages[state.messages.length - 1];
+        if (last && last.role === 'assistant') await speakText(last.content);
+        return;
+      }
+
+      // Nix 5 & Nix 4.1: Record audio for ElevenLabs STT (with optional live SpeechRec preview)
+      if (!isNix4Lite && navigator.mediaDevices?.getUserMedia) {
+        try {
+          liveVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          liveVoiceChunks = [];
+          liveVoiceFallbackTranscript = '';
+          liveVoiceRecorder = new MediaRecorder(liveVoiceStream);
+          liveVoiceRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) liveVoiceChunks.push(ev.data); };
+          liveVoiceRecorder.start(200);
+
+          if (SpeechRec) {
+            recognition = new SpeechRec();
+            recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.onresult = (event) => {
+              let full = '';
+              for (let i = 0; i < event.results.length; i++) full += event.results[i][0].transcript + ' ';
+              liveVoiceFallbackTranscript = full.trim();
+              if (liveVoiceFallbackTranscript) document.getElementById('voiceTranscriptText').textContent = `"${liveVoiceFallbackTranscript}"`;
+            };
+            try { recognition.start(); } catch (e) {}
+          }
+
+          document.getElementById('voiceStatusText').textContent = 'Listening... Tap again to send';
+          document.getElementById('voiceListenLabel').textContent = 'Tap to Send';
+          return;
+        } catch (err) {
+          stopLiveVoiceCapture();
+          liveVoiceRecorder = null;
+        }
+      }
+
+      // Nix 4 Lite or fallback if MediaRecorder unavailable: Browser SpeechRec
       if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
       recognition = new SpeechRec();
       recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
@@ -6250,9 +6408,16 @@ ${recentConversation}`;
     });
 
     document.getElementById('voiceStopAudioBtn').addEventListener('click', () => {
+      if (liveVoiceRecorder && liveVoiceRecorder.state !== 'inactive') {
+        liveVoiceRecorder.onstop = null;
+        try { liveVoiceRecorder.stop(); } catch (e) {}
+        liveVoiceRecorder = null;
+      }
+      stopLiveVoiceCapture();
       if (currentAudio) { currentAudio.pause(); currentAudio = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       document.getElementById('voiceOrb').classList.remove('speaking');
+      document.getElementById('voiceListenLabel').textContent = 'Start Listening';
       document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
     });
 
@@ -6352,21 +6517,16 @@ ${recentConversation}`;
       stopVoiceNoteResources();
 
       const newBlob = new Blob(voiceNoteChunks, { type: recRef.mimeType || 'audio/webm' });
-      let spokenText = voiceNoteTranscript.trim();
+      let spokenText = '';
 
+      if (state.model !== 'Nix 4 Lite') {
+        spokenText = await transcribeWithElevenLabs(newBlob, state.lang);
+      }
       if (!spokenText) {
-        try {
-          const tmpUrl = await readFileAsDataUrl(newBlob);
-          const res = await fetch('/api/nixoora', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'stt', audio: tmpUrl, lang: state.lang })
-          });
-          if (res.ok) {
-            const d = await res.json();
-            spokenText = (d.text || d.transcript || '').trim();
-          }
-        } catch (e) {}
+        spokenText = voiceNoteTranscript.trim();
+      }
+      if (!spokenText) {
+        spokenText = await transcribeWithElevenLabs(newBlob, state.lang);
       }
 
       if (targetContinueIdx !== null && state.attachments[targetContinueIdx]) {
@@ -8086,6 +8246,70 @@ Return exact JSON schema:
           showToast(`Exported 3D model (.${ext.toUpperCase()})`);
         }, { binary: true });
       }
+    }
+
+    function wrapThreeCodeToStudioHtml(jsCode, title = 'Nixoora 3D Studio') {
+      const safeCode = String(jsCode || '').replace(/<\/script>/gi, '<\\/script>');
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;overflow:hidden;background:#090714;font-family:Inter,system-ui,sans-serif;color:#f8fafc}
+  .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10}
+  .hud-pill{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:rgba(12,9,24,0.82);backdrop-filter:blur(12px);border:1px solid rgba(0,245,212,0.3);font-size:12px}
+  .hud-btn{pointer-events:auto;cursor:pointer;padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#e2e8f0;font-size:11px;font-weight:600;transition:all .15s}
+  .hud-btn:hover{border-color:#00f5d4;color:#00f5d4;background:rgba(0,245,212,0.12)}
+  .hud-btn.accent{background:rgba(0,245,212,0.16);border-color:rgba(0,245,212,0.45);color:#00f5d4}
+  #err3d{position:fixed;bottom:14px;left:14px;right:14px;padding:10px 14px;border-radius:12px;background:rgba(239,68,68,0.2);border:1px solid rgba(239,68,68,0.5);color:#fecaca;font-size:12px;display:none;z-index:20}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"><\/script>
+</head><body>
+<div class="hud-top">
+  <div class="hud-pill"><span style="width:8px;height:8px;border-radius:50%;background:#00f5d4;display:inline-block"></span><strong>${escapeHtml(title)}</strong><span style="opacity:.65">Drag to Orbit · Scroll to Zoom</span></div>
+  <div class="hud-pill">
+    <button class="hud-btn" id="bRot">Auto-Rotate</button>
+    <button class="hud-btn" id="bWire">Wireframe</button>
+    <button class="hud-btn" id="bReset">Reset</button>
+    <button class="hud-btn accent" id="eGlb">.GLB</button>
+    <button class="hud-btn" id="eObj">.OBJ</button>
+    <button class="hud-btn" id="eStl">.STL</button>
+    <button class="hud-btn" id="ePng">.PNG</button>
+  </div>
+</div>
+<div id="err3d"></div>
+<script>
+const scene=new THREE.Scene();scene.background=new THREE.Color('#090714');
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.1,300);camera.position.set(4.2,3.2,5.0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));document.body.appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.autoRotate=true;controls.autoRotateSpeed=1.4;
+scene.add(new THREE.AmbientLight(0xffffff,0.7));
+scene.add(new THREE.HemisphereLight(0x00f5d4,0x3b0764,0.55));
+const dir=new THREE.DirectionalLight(0xffffff,1.15);dir.position.set(6,10,7);scene.add(dir);
+const rim=new THREE.PointLight(0x00f5d4,0.85,40);rim.position.set(-5,4,-5);scene.add(rim);
+const grid=new THREE.GridHelper(14,14,0x9333ea,0x1e1b4b);grid.position.y=-1.6;scene.add(grid);
+const group=new THREE.Group();scene.add(group);
+let onFrame=null;
+try {
+${safeCode}
+} catch(err) {
+  const el=document.getElementById('err3d');el.textContent='3D Script Error: '+(err.message||err);el.style.display='block';
+}
+let wire=false;
+const dl=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;a.click();};
+bRot.onclick=()=>controls.autoRotate=!controls.autoRotate;
+bWire.onclick=()=>{wire=!wire;group.traverse(x=>{if(x.isMesh&&x.material)x.material.wireframe=wire;});};
+bReset.onclick=()=>{camera.position.set(4.2,3.2,5.0);controls.reset();};
+ePng.onclick=()=>dl(renderer.domElement.toDataURL('image/png'),'nixoora-3d.png');
+eObj.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.OBJExporter().parse(group)],{type:'text/plain'})),'nixoora-3d.obj');
+eStl.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.STLExporter().parse(group)],{type:'application/octet-stream'})),'nixoora-3d.stl');
+eGlb.onclick=()=>new THREE.GLTFExporter().parse(group,res=>{const b=res instanceof ArrayBuffer?new Blob([res],{type:'model/gltf-binary'}):new Blob([JSON.stringify(res)],{type:'model/gltf+json'});dl(URL.createObjectURL(b),'nixoora-3d'+(res instanceof ArrayBuffer?'.glb':'.gltf'));},{binary:true});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+const t0=performance.now();
+(function loop(now){requestAnimationFrame(loop);const elapsed=(now-t0)/1000;if(typeof onFrame==='function'){try{onFrame(elapsed);}catch(e){}}controls.update();renderer.render(scene,camera);})(t0);
+<\/script></body></html>`;
     }
 
     function generateStandaloneThreeHtml(cfg) {
