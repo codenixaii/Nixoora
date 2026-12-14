@@ -759,8 +759,21 @@
               </button>
             </div>
 
-            <input id="fileInput" type="file" multiple accept="image/*,.txt,.md,.js,.ts,.jsx,.tsx,.html,.css,.py,.json,.csv,.pdf" class="hidden" />
+            <input id="fileInput" type="file" multiple accept="image/*,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.txt,.md,.js,.ts,.jsx,.tsx,.html,.css,.py,.json,.csv,.pdf" class="hidden" />
             <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <!-- Voice Note Recording Bar -->
+            <div id="voiceNoteRecordingBar" class="hidden mb-2 px-3.5 py-2.5 rounded-2xl bg-[#151024] border border-red-500/45 flex items-center justify-between gap-3 text-xs text-white shadow-lg">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="relative w-2.5 h-2.5 rounded-full bg-red-500 recording-dot shrink-0"></span>
+                <span id="voiceNoteTimer" class="font-mono font-bold text-red-400 shrink-0">00:00</span>
+                <span id="voiceNoteLiveTranscript" class="text-slate-300 truncate italic">Listening... speak now</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="cancelVoiceNoteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-medium">Cancel</button>
+                <button id="sendVoiceNoteBtn" type="button" class="px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold">Send Voice</button>
+              </div>
+            </div>
 
             <!-- Pill Composer -->
             <div class="bg-[#f6f3fc] dark:bg-[#120e1e] cyber-border cyber-shadow rounded-3xl p-2 sm:p-2.5 transition-all focus-within:border-[#00f5d4]">
@@ -775,6 +788,9 @@
                 <div class="flex items-center gap-1 shrink-0">
                   <button id="dictateBtn" type="button" class="p-2 rounded-full hover:bg-purple-200/50 dark:hover:bg-purple-900/40 text-slate-600 dark:text-slate-300 transition" title="Voice Dictation">
                     <i data-lucide="mic" class="w-4 h-4"></i>
+                  </button>
+                  <button id="recordVoiceNoteBtn" type="button" class="p-2 rounded-full hover:bg-red-500/15 text-slate-600 dark:text-slate-300 hover:text-red-400 transition" title="Send Voice Message (Speech-to-Text)">
+                    <i data-lucide="disc" class="w-4 h-4"></i>
                   </button>
                   <button id="voiceModeBtn" type="button" class="p-2 rounded-full bg-purple-600/15 dark:bg-[#00f5d4]/15 text-purple-700 dark:text-[#00f5d4] hover:bg-purple-600/25 transition" title="Live Voice Mode">
                     <i data-lucide="audio-waveform" class="w-4 h-4"></i>
@@ -3942,12 +3958,23 @@ requestAnimationFrame(loop);
 
         if (isUser) {
           const imgAtts = (m.attachments || []).filter((a) => a.dataUrl);
+          const audioAtts = (m.attachments || []).filter((a) => a.audioDataUrl);
           return `
             <div class="flex justify-end group msg-animate-in">
               <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
                 ${imgAtts.length > 0 ? `
                   <div class="flex flex-wrap gap-2 mb-2">
                     ${imgAtts.map((a) => `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-24 h-24 object-cover rounded-xl border border-white/25" />`).join('')}
+                  </div>
+                ` : ''}
+                ${audioAtts.length > 0 ? `
+                  <div class="space-y-1.5 mb-2">
+                    ${audioAtts.map((a) => `
+                      <div class="flex items-center gap-2 bg-black/25 px-2.5 py-1.5 rounded-xl border border-white/20">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00f5d4]">Voice${a.durationSec ? ` · ${a.durationSec}s` : ''}</span>
+                        <audio controls src="${a.audioDataUrl}" class="h-7 max-w-[210px]"></audio>
+                      </div>
+                    `).join('')}
                   </div>
                 ` : ''}
                 ${isEditing ? `
@@ -5752,6 +5779,14 @@ ${recentConversation}`;
 
     function autoDetectCanvasCode(reply, explicitFormat = null, userPrompt = '') {
       const cleanReply = String(reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '');
+      const scene3dMatch = cleanReply.match(/\[3D_SCENE:(\{[\s\S]*?\})\]/i);
+      if (scene3dMatch) {
+        try {
+          const cfg3d = JSON.parse(scene3dMatch[1].trim());
+          openCanvasWithCode(generateStandaloneThreeHtml(cfg3d), 'html', 'html', { prompt: userPrompt });
+          return;
+        } catch (e) {}
+      }
       const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
       if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'css'].includes((match[1] || '').toLowerCase()))) {
         const lang = match[1] || 'html';
@@ -6061,10 +6096,12 @@ ${recentConversation}`;
       if (!files.length) return;
       for (const file of files) {
         const isImage = (file.type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(file.name);
+        const isAudio = (file.type || '').startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a)$/i.test(file.name);
         const isText = (file.type || '').startsWith('text/') || /\.(md|txt|js|ts|jsx|tsx|html|css|py|json|csv|xml|yaml|yml)$/i.test(file.name);
         let textContent = isText ? await file.text() : '';
         let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
-        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (file.type || 'file'), textContent, dataUrl };
+        let audioDataUrl = isAudio ? await readFileAsDataUrl(file) : '';
+        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')), textContent, dataUrl, audioDataUrl };
         state.attachments.push(item);
         if (isImage && dataUrl) {
           const idx = state.uploadedAssets.length;
@@ -6219,6 +6256,133 @@ ${recentConversation}`;
       };
       rec.start();
       showToast('Listening for dictation...');
+    });
+
+    // ============ VOICE MESSAGE RECORDER + SPEECH-TO-TEXT -> AI REPLY ============
+    let voiceNoteRecorder = null;
+    let voiceNoteStream = null;
+    let voiceNoteChunks = [];
+    let voiceNoteRec = null;
+    let voiceNoteTranscript = '';
+    let voiceNoteTimerId = null;
+    let voiceNoteStartedAt = 0;
+
+    function stopVoiceNoteResources() {
+      clearInterval(voiceNoteTimerId);
+      if (voiceNoteRec) { try { voiceNoteRec.stop(); } catch (e) {} voiceNoteRec = null; }
+      if (voiceNoteStream) { voiceNoteStream.getTracks().forEach((t) => t.stop()); voiceNoteStream = null; }
+      document.getElementById('voiceNoteRecordingBar')?.classList.add('hidden');
+    }
+
+    document.getElementById('recordVoiceNoteBtn')?.addEventListener('click', async () => {
+      if (voiceNoteRecorder && voiceNoteRecorder.state === 'recording') {
+        document.getElementById('sendVoiceNoteBtn')?.click();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast('Microphone access is not supported in this browser.');
+        return;
+      }
+      try {
+        voiceNoteStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        voiceNoteChunks = [];
+        voiceNoteTranscript = '';
+        voiceNoteStartedAt = Date.now();
+        voiceNoteRecorder = new MediaRecorder(voiceNoteStream);
+        voiceNoteRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) voiceNoteChunks.push(ev.data); };
+        voiceNoteRecorder.start(200);
+
+        if (SpeechRec) {
+          voiceNoteRec = new SpeechRec();
+          voiceNoteRec.continuous = true;
+          voiceNoteRec.interimResults = true;
+          voiceNoteRec.lang = state.lang === 'ar' ? 'ar-EG' : (state.lang === 'es' ? 'es-ES' : (state.lang === 'fr' ? 'fr-FR' : 'en-US'));
+          voiceNoteRec.onresult = (e) => {
+            let full = '';
+            for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + ' ';
+            voiceNoteTranscript = full.trim();
+            const liveEl = document.getElementById('voiceNoteLiveTranscript');
+            if (liveEl && voiceNoteTranscript) liveEl.textContent = voiceNoteTranscript;
+          };
+          try { voiceNoteRec.start(); } catch (err) {}
+        }
+
+        const bar = document.getElementById('voiceNoteRecordingBar');
+        const timerEl = document.getElementById('voiceNoteTimer');
+        const liveEl = document.getElementById('voiceNoteLiveTranscript');
+        if (liveEl) liveEl.textContent = 'Listening... speak now';
+        if (timerEl) timerEl.textContent = '00:00';
+        bar?.classList.remove('hidden');
+
+        voiceNoteTimerId = setInterval(() => {
+          const sec = Math.floor((Date.now() - voiceNoteStartedAt) / 1000);
+          if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }, 500);
+      } catch (err) {
+        showToast('Microphone permission denied.');
+      }
+    });
+
+    document.getElementById('cancelVoiceNoteBtn')?.addEventListener('click', () => {
+      if (voiceNoteRecorder && voiceNoteRecorder.state !== 'inactive') {
+        voiceNoteRecorder.onstop = null;
+        try { voiceNoteRecorder.stop(); } catch (e) {}
+      }
+      voiceNoteRecorder = null;
+      stopVoiceNoteResources();
+      showToast('Voice recording cancelled.');
+    });
+
+    document.getElementById('sendVoiceNoteBtn')?.addEventListener('click', async () => {
+      if (!voiceNoteRecorder) return;
+      const durSec = Math.max(1, Math.round((Date.now() - voiceNoteStartedAt) / 1000));
+      const recRef = voiceNoteRecorder;
+      voiceNoteRecorder = null;
+
+      await new Promise((resolve) => {
+        recRef.onstop = resolve;
+        try { recRef.stop(); } catch (e) { resolve(); }
+      });
+      stopVoiceNoteResources();
+
+      const blob = new Blob(voiceNoteChunks, { type: recRef.mimeType || 'audio/webm' });
+      const audioDataUrl = await readFileAsDataUrl(blob);
+      let spokenText = voiceNoteTranscript.trim();
+
+      if (!spokenText) {
+        try {
+          const res = await fetch('/api/nixoora', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: state.lang })
+          });
+          if (res.ok) {
+            const d = await res.json();
+            spokenText = (d.text || d.transcript || '').trim();
+          }
+        } catch (e) {}
+      }
+
+      if (!spokenText) {
+        spokenText = '[Voice message sent — please respond]';
+        showToast('Voice attached (no speech detected by browser STT).');
+      }
+
+      state.attachments.push({
+        name: `voice-message-${durSec}s.webm`,
+        type: 'audio',
+        textContent: `[Transcribed Speech-to-Text]: ${spokenText}`,
+        dataUrl: '',
+        audioDataUrl,
+        durationSec: durSec
+      });
+      const inp = document.getElementById('promptInput');
+      if (inp) {
+        inp.value = spokenText;
+        saveDraft(spokenText);
+      }
+      renderComposerMeta();
+      await sendMessage();
     });
 
     document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
@@ -7905,26 +8069,72 @@ Return exact JSON schema:
     }
 
     function generateStandaloneThreeHtml(cfg) {
-      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(cfg.title || 'Nixoora 3D')}</title>
-<style>body{margin:0;overflow:hidden;background:${cfg.background || '#090714'}}</style>
+      return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(cfg.title || 'Nixoora 3D Studio')}</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;overflow:hidden;background:${cfg.background || '#090714'};font-family:Inter,system-ui,sans-serif;color:#f8fafc}
+  .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10}
+  .hud-pill{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;background:rgba(12,9,24,0.82);backdrop-filter:blur(12px);border:1px solid rgba(0,245,212,0.3);font-size:12px}
+  .hud-btn{pointer-events:auto;cursor:pointer;padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#e2e8f0;font-size:11px;font-weight:600;transition:all .15s}
+  .hud-btn:hover{border-color:#00f5d4;color:#00f5d4;background:rgba(0,245,212,0.12)}
+  .hud-btn.accent{background:rgba(0,245,212,0.16);border-color:rgba(0,245,212,0.45);color:#00f5d4}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script></head><body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/OBJExporter.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/STLExporter.js"><\/script>
+</head><body>
+<div class="hud-top">
+  <div class="hud-pill"><span style="width:8px;height:8px;border-radius:50%;background:#00f5d4;display:inline-block"></span><strong>${escapeHtml(cfg.title || '3D Object')}</strong><span style="opacity:.65">Drag to Orbit · Scroll to Zoom</span></div>
+  <div class="hud-pill">
+    <button class="hud-btn" id="bRot">Auto-Rotate</button>
+    <button class="hud-btn" id="bWire">Wireframe</button>
+    <button class="hud-btn" id="bReset">Reset</button>
+    <button class="hud-btn accent" id="eGlb">.GLB</button>
+    <button class="hud-btn" id="eObj">.OBJ</button>
+    <button class="hud-btn" id="eStl">.STL</button>
+    <button class="hud-btn" id="ePng">.PNG</button>
+  </div>
+</div>
 <script>
 const cfg=${JSON.stringify(cfg)};
 const s=new THREE.Scene();s.background=new THREE.Color(cfg.background||'#090714');
 const c=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.1,200);c.position.set(3.8,2.8,4.5);
-const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.appendChild(r.domElement);
-const ctrl=new THREE.OrbitControls(c,r.domElement);ctrl.enableDamping=true;ctrl.autoRotate=cfg.autoRotate!==false;
-s.add(new THREE.AmbientLight(0xffffff,0.7));const d=new THREE.DirectionalLight(0xffffff,1.1);d.position.set(6,10,7);s.add(d);
-s.add(new THREE.GridHelper(12,12,0x9333ea,0x1e1b4b));
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio||1,2));document.body.appendChild(r.domElement);
+const ctrl=new THREE.OrbitControls(c,r.domElement);ctrl.enableDamping=true;ctrl.autoRotate=cfg.autoRotate!==false;ctrl.autoRotateSpeed=1.6;
+s.add(new THREE.AmbientLight(0xffffff,0.68));
+s.add(new THREE.HemisphereLight(0x00f5d4,0x3b0764,0.55));
+const d=new THREE.DirectionalLight(0xffffff,1.15);d.position.set(6,10,7);s.add(d);
+const rim=new THREE.PointLight(0x00f5d4,0.85,30);rim.position.set(-5,4,-5);s.add(rim);
+const grid=new THREE.GridHelper(12,12,0x9333ea,0x1e1b4b);grid.position.y=-1.5;s.add(grid);
+const grp=new THREE.Group();
 (cfg.objects||[]).forEach(o=>{let g;const p=o.params||[];const t=(o.type||'box').toLowerCase();
-if(t==='sphere')g=new THREE.SphereGeometry(p[0]||0.8,32,24);
-else if(t==='cylinder')g=new THREE.CylinderGeometry(p[0]??0.5,p[1]??0.5,p[2]||1.5,32);
-else if(t==='cone')g=new THREE.ConeGeometry(p[0]||0.7,p[1]||1.5,32);
-else if(t==='torus')g=new THREE.TorusGeometry(p[0]||0.8,p[1]||0.25,16,48);
+if(t==='sphere')g=new THREE.SphereGeometry(p[0]||0.8,p[1]||32,p[2]||24);
+else if(t==='cylinder')g=new THREE.CylinderGeometry(p[0]??0.5,p[1]??0.5,p[2]||1.5,p[3]||32);
+else if(t==='cone')g=new THREE.ConeGeometry(p[0]||0.7,p[1]||1.5,p[2]||32);
+else if(t==='torus')g=new THREE.TorusGeometry(p[0]||0.8,p[1]||0.25,p[2]||16,p[3]||48);
+else if(t==='torusknot')g=new THREE.TorusKnotGeometry(p[0]||0.6,p[1]||0.2,100,16);
+else if(t==='icosahedron')g=new THREE.IcosahedronGeometry(p[0]||0.9,p[1]||0);
+else if(t==='octahedron')g=new THREE.OctahedronGeometry(p[0]||0.9,p[1]||0);
+else if(t==='dodecahedron')g=new THREE.DodecahedronGeometry(p[0]||0.9,p[1]||0);
+else if(t==='plane')g=new THREE.PlaneGeometry(p[0]||3,p[1]||3);
+else if(t==='ring')g=new THREE.RingGeometry(p[0]||0.6,p[1]||1.1,p[2]||32);
 else g=new THREE.BoxGeometry(p[0]||1.2,p[1]||1.2,p[2]||1.2);
-const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:o.color||'#00f5d4',metalness:o.metalness??0.35,roughness:o.roughness??0.35}));
-if(o.pos)m.position.set(...o.pos);if(o.rot)m.rotation.set(...o.rot);if(o.scale)m.scale.set(...o.scale);s.add(m);});
+const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:o.color||'#00f5d4',metalness:o.metalness??0.35,roughness:o.roughness??0.35,wireframe:!!o.wireframe,emissive:o.emissive||'#000000',side:THREE.DoubleSide}));
+m.name=o.name||t;if(o.pos)m.position.set(...o.pos);if(o.rot)m.rotation.set(...o.rot);if(o.scale)m.scale.set(...o.scale);grp.add(m);});
+s.add(grp);
+let wire=false;
+const dl=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;a.click();};
+const base=(cfg.title||'nixoora-3d').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+bRot.onclick=()=>ctrl.autoRotate=!ctrl.autoRotate;
+bWire.onclick=()=>{wire=!wire;grp.traverse(x=>{if(x.isMesh&&x.material)x.material.wireframe=wire;});};
+bReset.onclick=()=>{c.position.set(3.8,2.8,4.5);ctrl.reset();};
+ePng.onclick=()=>dl(r.domElement.toDataURL('image/png'),base+'.png');
+eObj.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.OBJExporter().parse(grp)],{type:'text/plain'})),base+'.obj');
+eStl.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.STLExporter().parse(grp)],{type:'application/octet-stream'})),base+'.stl');
+eGlb.onclick=()=>new THREE.GLTFExporter().parse(grp,res=>{const b=res instanceof ArrayBuffer?new Blob([res],{type:'model/gltf-binary'}):new Blob([JSON.stringify(res)],{type:'model/gltf+json'});dl(URL.createObjectURL(b),base+(res instanceof ArrayBuffer?'.glb':'.gltf'));},{binary:true});
+addEventListener('resize',()=>{c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
 (function loop(){requestAnimationFrame(loop);ctrl.update();r.render(s,c);})();
 <\/script></body></html>`;
     }
