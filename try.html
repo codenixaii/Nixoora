@@ -51,33 +51,162 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; transition: background 0.55s ease, color 0.35s ease; }
+    :root {
+      --nx-bg: #fcfcfd;
+      --nx-sidebar: #f4f4f6;
+      --nx-surface: #ffffff;
+      --nx-surface-2: #f4f4f7;
+      --nx-surface-hover: #eceef2;
+      --nx-border: rgba(15, 23, 42, 0.08);
+      --nx-border-strong: rgba(15, 23, 42, 0.14);
+      --nx-text: #18181b;
+      --nx-text-secondary: #52525b;
+      --nx-text-muted: #71717a;
+      --nx-accent: #7c3aed;
+      --nx-accent-hover: #6d28d9;
+      --nx-accent-soft: rgba(124, 58, 237, 0.10);
+      --nx-teal: #0d9488;
+      --nx-teal-soft: rgba(13, 148, 136, 0.10);
+      --nx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --nx-shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --nx-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+    }
+    .dark {
+      --nx-bg: #0c0c0f;
+      --nx-sidebar: #111116;
+      --nx-surface: #16161c;
+      --nx-surface-2: #1c1c24;
+      --nx-surface-hover: #24242e;
+      --nx-border: rgba(255, 255, 255, 0.08);
+      --nx-border-strong: rgba(255, 255, 255, 0.14);
+      --nx-text: #f4f4f6;
+      --nx-text-secondary: #a1a1aa;
+      --nx-text-muted: #71717a;
+      --nx-accent: #8b5cf6;
+      --nx-accent-hover: #7c3aed;
+      --nx-accent-soft: rgba(139, 92, 246, 0.14);
+      --nx-teal: #14b8a6;
+      --nx-teal-soft: rgba(20, 184, 166, 0.14);
+      --nx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --nx-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --nx-shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.50);
+    }
+
+    html, body {
+      background-color: var(--nx-bg);
+      color: var(--nx-text);
+      font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    [dir="rtl"], [lang="ar"] {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    /* Refined minimal scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(147, 51, 234, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 245, 212, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(113, 113, 122, 0.48); }
 
-    .cyber-border { border: 1px solid rgba(147, 51, 234, 0.24); }
-    .dark body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(147, 51, 234, 0.12), transparent 70%),
-        radial-gradient(ellipse 55% 40% at 85% 85%, rgba(0, 245, 212, 0.08), transparent 70%);
+    /* Calm surface utilities replacing heavy neon styles */
+    .cyber-border { border: 1px solid var(--nx-border-strong); }
+    .dark .cyber-shadow { box-shadow: var(--nx-shadow-md); }
+    .cyber-shadow { box-shadow: var(--nx-shadow-md); }
+    .nix-surface { background-color: var(--nx-surface); border: 1px solid var(--nx-border); }
+    .nix-popover {
+      background-color: var(--nx-surface);
+      border: 1px solid var(--nx-border-strong);
+      box-shadow: var(--nx-shadow-lg);
+      animation: popoverIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
-    body:not(.dark)::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(147, 51, 234, 0.07), transparent 70%),
-        radial-gradient(ellipse 55% 40% at 85% 85%, rgba(20, 184, 166, 0.06), transparent 70%);
+    @keyframes popoverIn {
+      from { opacity: 0; transform: translateY(4px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
+
+    /* Disable noisy ambient blobs */
+    .dark body::before, body:not(.dark)::before { display: none !important; }
+    #nix5BackdropFX { display: none !important; }
+
+    /* Editorial AI prose typography */
+    .prose-nix {
+      font-size: 0.96875rem;
+      line-height: 1.72;
+      color: var(--nx-text);
+      letter-spacing: -0.004em;
+    }
+    .prose-nix p { margin-bottom: 0.85em; }
+    .prose-nix p:last-child { margin-bottom: 0; }
+    .prose-nix h1, .prose-nix h2, .prose-nix h3 {
+      font-family: 'Space Grotesk', 'Inter', 'Cairo', sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin-top: 1.25em;
+      margin-bottom: 0.5em;
+      color: var(--nx-text);
+    }
+    .prose-nix h1 { font-size: 1.35rem; }
+    .prose-nix h2 { font-size: 1.15rem; }
+    .prose-nix h3 { font-size: 1.02rem; }
+    .prose-nix ul, .prose-nix ol { padding-left: 1.35rem; margin: 0.65em 0; }
+    .prose-nix li { margin: 0.3em 0; }
+    .prose-nix blockquote {
+      border-left: 2px solid var(--nx-accent);
+      padding-left: 0.95rem;
+      margin: 0.85em 0;
+      color: var(--nx-text-secondary);
+    }
+    .prose-nix table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+      border: 1px solid var(--nx-border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .prose-nix th {
+      background: var(--nx-surface-2);
+      font-weight: 600;
+      text-align: left;
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid var(--nx-border-strong);
+    }
+    .prose-nix td {
+      padding: 0.55rem 0.85rem;
+      border-bottom: 1px solid var(--nx-border);
+    }
+    .prose-nix tr:last-child td { border-bottom: none; }
+    .prose-nix pre {
+      border: 1px solid var(--nx-border);
+      border-radius: 0.875rem;
+      overflow: hidden;
+      margin: 0.9rem 0;
+    }
+    .prose-nix :not(pre) > code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      padding: 0.14rem 0.38rem;
+      border-radius: 0.375rem;
+      background: var(--nx-surface-2);
+      border: 1px solid var(--nx-border);
+    }
+    .composer-shell {
+      background-color: var(--nx-surface);
+      border: 1px solid var(--nx-border-strong);
+      box-shadow: var(--nx-shadow-md);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .composer-shell:focus-within {
+      border-color: var(--nx-accent);
+      box-shadow: 0 0 0 3px var(--nx-accent-soft), var(--nx-shadow-md);
+    }
+    .sidebar-transition {
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.22s cubic-bezier(0.22, 1, 0.3, 1);
+    }
+
     @keyframes msgFadeIn {
       from { opacity: 0; transform: translateY(8px) scale(0.992); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -115,8 +244,7 @@
       color: #00f5d4;
       box-shadow: 0 1px 0 rgba(0, 245, 212, 0.2);
     }
-    .dark .cyber-shadow { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(147, 51, 234, 0.14); }
-    .cyber-shadow { box-shadow: 0 8px 28px rgba(126, 34, 206, 0.10); }
+    
 
     @keyframes orbPulse {
       0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(147, 51, 234, 0.6), 0 0 80px rgba(0, 245, 212, 0.35); }
@@ -473,7 +601,7 @@
     .recording-dot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background-color: #ef4444; animation: pulse-ring 1.5s infinite; }
   </style>
 </head>
-<body class="bg-white dark:bg-[#06050a] text-slate-900 dark:text-slate-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
+<body class="bg-[#fcfcfd] dark:bg-[#0c0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
   <!-- Nix 5 Animated Studio Backdrop -->
   <div id="nix5BackdropFX" class="fixed inset-0 z-0 overflow-hidden">
@@ -487,9 +615,9 @@
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
   <!-- Left Sidebar (Collapsible on both Mobile and PC) -->
-  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#f8f6fc] dark:bg-[#0e0b16] border-r border-purple-200/80 dark:border-purple-900/40 flex flex-col transform -translate-x-full lg:translate-x-0 transition-all duration-200 shrink-0">
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#f4f4f6] dark:bg-[#111116] border-r border-zinc-200/80 dark:border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 sidebar-transition shrink-0">
     <!-- Brand Header -->
-    <div class="p-4 flex items-center justify-between border-b border-purple-200/60 dark:border-purple-900/30">
+    <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-200/70 dark:border-white/[0.06] shrink-0">
       <div class="flex items-center gap-2.5">
         <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40"
           onerror="this.style.display='none';document.getElementById('sidebarLogoFallback').style.display='flex';" />
@@ -511,19 +639,19 @@
 
     <!-- Primary Actions -->
     <div class="p-3 space-y-1.5">
-      <button id="newChatBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-medium text-sm transition shadow-sm shadow-purple-600/25">
+      <button id="newChatBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium text-sm transition active:scale-[0.99]">
         <i data-lucide="plus" class="w-4 h-4"></i>
         <span data-i18n="newChat">New Chat</span>
       </button>
       <div class="relative">
-        <button id="navMenuToggleBtn" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/70 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 hover:border-[#00f5d4] text-sm font-medium transition">
+        <button id="navMenuToggleBtn" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-[#16161c] border border-zinc-200/90 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.16] text-sm font-medium text-zinc-700 dark:text-zinc-200 transition">
           <span class="flex items-center gap-2.5">
             <i data-lucide="layout-grid" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
             <span>Workspace Tools</span>
           </span>
           <i id="navMenuChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200"></i>
         </button>
-        <div id="navMenuDrawer" class="hidden mt-1.5 p-1.5 rounded-2xl bg-white/95 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 shadow-lg space-y-1">
+        <div id="navMenuDrawer" class="hidden mt-1.5 p-1.5 rounded-xl nix-popover space-y-0.5">
           <button id="navImagesBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-purple-100 dark:hover:bg-[#19132b] text-sm font-medium transition">
             <i data-lucide="image" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4]"></i>
             <span data-i18n="images">Images</span>
@@ -563,7 +691,7 @@
     <div class="px-3 pt-2.5 pb-1.5 space-y-2">
       <div class="relative">
         <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/75 dark:bg-[#140f24] border border-purple-200/80 dark:border-purple-800/60 text-xs focus:outline-none focus:border-[#00f5d4] transition" />
+        <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white dark:bg-[#16161c] border border-zinc-200/90 dark:border-white/[0.08] text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:border-violet-500 transition" />
       </div>
       <div class="space-y-1">
         <div class="px-1 flex items-center justify-between">
@@ -582,8 +710,8 @@
     <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
 
     <!-- Compact Daily Quota & Profile Footer -->
-    <div class="p-2.5 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/75 dark:bg-[#0b0812] space-y-2">
-      <div class="rounded-xl bg-purple-50/70 dark:bg-[#130e20] border border-purple-200/60 dark:border-purple-900/40 p-2 space-y-1.5 text-[11px]">
+    <div class="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-[#0e0e13] space-y-2">
+      <div class="rounded-xl bg-zinc-100/80 dark:bg-[#16161d] border border-zinc-200/80 dark:border-white/[0.07] p-2.5 space-y-1.5 text-[11px]">
         <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           <span class="inline-flex items-center gap-1"><i data-lucide="gauge" class="w-3 h-3 text-purple-600 dark:text-[#00f5d4]"></i>Usage</span>
           <span id="quotaResetLabel" class="font-mono text-[10px] text-slate-400">Resets in 24h</span>
@@ -654,31 +782,63 @@
   <!-- Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0 h-full relative z-10">
     <!-- Clean Top Header -->
-    <header class="h-14 px-3 sm:px-5 border-b border-purple-200/70 dark:border-purple-900/35 flex items-center justify-between bg-white/80 dark:bg-[#06050a]/85 backdrop-blur-md z-20 shrink-0">
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40" aria-label="Open menu">
+    <header class="h-14 px-3 sm:px-5 border-b border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between bg-[#fcfcfd]/90 dark:bg-[#0c0c0f]/90 backdrop-blur-md z-20 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition" aria-label="Open menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
         </button>
-        <button id="desktopSidebarOpenBtn" type="button" class="hidden p-2 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40" title="Open sidebar">
+        <button id="desktopSidebarOpenBtn" type="button" class="hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition" title="Open sidebar">
           <i data-lucide="panel-left-open" class="w-4 h-4"></i>
         </button>
 
-        <div class="inline-flex items-center gap-2 bg-purple-50 dark:bg-[#130f20] border border-purple-200 dark:border-purple-800/70 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
-          <span id="modelDot" class="w-2 h-2 rounded-full bg-[#00f5d4]"></span>
-          <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
-            <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5 (HTML · Motion · Artifacts)</option>
-            <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
+        <!-- Polished Custom Model Picker (synced with #modelSelect) -->
+        <div class="relative">
+          <button id="modelPickerBtn" type="button" aria-expanded="false" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200/80 dark:hover:border-white/[0.08] text-sm font-semibold text-zinc-900 dark:text-zinc-100 transition">
+            <span id="modelDot" class="w-2 h-2 rounded-full bg-teal-500"></span>
+            <span id="modelPickerLabel">Nix 5</span>
+            <span id="modelPickerSub" class="hidden sm:inline text-xs font-normal text-zinc-500 dark:text-zinc-400">Studio</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+          </button>
+
+          <select id="modelSelect" aria-label="Select AI Model" class="sr-only">
+            <option value="Nix 5">Nix 5</option>
+            <option value="Nix 4.1">Nix 4.1</option>
           </select>
+
+          <div id="modelPickerMenu" class="hidden absolute left-0 top-full mt-1.5 w-72 sm:w-80 rounded-2xl p-1.5 nix-popover z-40">
+            <button type="button" data-model-choice="Nix 5" class="model-choice-btn w-full flex items-start justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-left transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+                  <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Nix 5</span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">Studio</span>
+                </div>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">Deep reasoning, Canvas apps, 3D, Motion, Maps &amp; Web Search.</p>
+              </div>
+              <i data-lucide="check" class="model-check-icon w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5"></i>
+            </button>
+            <button type="button" data-model-choice="Nix 4.1" class="model-choice-btn w-full flex items-start justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-left transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span>
+                  <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Nix 4.1</span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300">Fast</span>
+                </div>
+                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">Fast everyday chat, vision, voice &amp; image generation.</p>
+              </div>
+              <i data-lucide="check" class="model-check-icon hidden w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5"></i>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="tempChatBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-purple-200 dark:border-purple-800/70 hover:border-[#00f5d4] transition" title="Start a Temporary Chat (not saved)">
-          <i data-lucide="ghost" class="w-3.5 h-3.5 text-purple-600 dark:text-[#00f5d4]"></i>
-          <span>Temporary Chat</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="tempChatBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition" title="Start a Temporary Chat (not saved)">
+          <i data-lucide="ghost" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
+          <span class="hidden sm:inline">Temporary</span>
         </button>
-        <button id="shareChatHeaderBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-purple-200 dark:border-purple-800/70 hover:border-[#00f5d4] transition">
-          <i data-lucide="share-2" class="w-3.5 h-3.5 text-purple-600 dark:text-[#00f5d4]"></i>
+        <button id="shareChatHeaderBtn" type="button" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
           <span data-i18n="share">Share</span>
         </button>
       </div>
@@ -705,47 +865,46 @@
         <!-- Messages Container -->
         <div id="chatScroll" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6">
           <!-- Hero Empty State -->
-          <div id="heroState" class="min-h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-2 py-4">
-            <div class="relative mb-5">
-              <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-purple-600 to-[#00f5d4] blur-xl opacity-35"></div>
-              <img src="images/logo.png" alt="Nixoora Logo" class="relative w-16 h-16 rounded-2xl object-cover border border-purple-400/50 shadow-xl"
+          <div id="heroState" class="min-h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-3 py-6">
+            <div class="mb-5">
+              <img src="images/logo.png" alt="Nixoora Logo" class="w-12 h-12 rounded-2xl object-cover border border-zinc-200 dark:border-white/[0.10] shadow-sm"
                 onerror="this.style.display='none';document.getElementById('heroLogoFallback').style.display='flex';" />
-              <div id="heroLogoFallback" style="display:none" class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-600 via-purple-500 to-[#00f5d4] items-center justify-center text-white font-bold text-2xl shadow-xl">N</div>
+              <div id="heroLogoFallback" style="display:none" class="w-12 h-12 rounded-2xl bg-zinc-900 dark:bg-zinc-100 items-center justify-center text-white dark:text-zinc-900 font-bold text-lg shadow-sm">N</div>
             </div>
-            <div id="nix5HeroBadge" class="hidden mb-3 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#00f5d4]/15 via-indigo-500/20 to-pink-500/15 border border-[#00f5d4]/40 text-xs font-semibold text-teal-700 dark:text-[#00f5d4]">
-              <span class="inline-flex items-center gap-1.5"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> Nix 5 Creative Studio</span>
+            <div id="nix5HeroBadge" class="hidden mb-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-[11px] font-medium text-teal-700 dark:text-teal-300">
+              <span>Nix 5 Studio</span>
             </div>
-            <h1 data-i18n="heroTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Where should we start?</h1>
-            <p id="heroSubText" data-i18n="heroSub" class="text-sm text-slate-500 dark:text-slate-400 mb-6 max-w-md">
-              Powered by Nix 5 &amp; Nix 4.1. Build full HTML websites, studio-grade Canvas images, and 60fps looping MP4 motion graphics.
+            <h1 data-i18n="heroTitle" class="font-display text-2xl sm:text-[2rem] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 mb-2">Where should we start?</h1>
+            <p id="heroSubText" data-i18n="heroSub" class="text-sm text-zinc-500 dark:text-zinc-400 mb-7 max-w-md leading-relaxed">
+              Create interactive web apps, 3D models, maps, and motion graphics with Nix 5 &amp; Nix 4.1.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
-              <button type="button" data-prompt="Build a full responsive cyber-teal & purple SaaS landing page project with hero, pricing, and interactive animations in HTML, CSS, and JS" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-purple-600 dark:text-[#00f5d4] mb-0.5">Full HTML Website</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Build a complete SaaS landing page</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full max-w-2xl text-left">
+              <button type="button" data-prompt="Build a full responsive modern SaaS landing page project with hero, pricing, and interactive animations in HTML, CSS, and JS" class="quick-prompt p-3.5 rounded-2xl bg-white dark:bg-[#14141a] border border-zinc-200/85 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.18] hover:bg-zinc-50 dark:hover:bg-[#191921] transition">
+                <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Web Application</div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">Build a responsive SaaS landing page</div>
               </button>
-              <button type="button" data-prompt="Design a photorealistic Apple-style glassmorphic cyberpunk city poster with glowing neon reflections and crisp typography on HTML5 Canvas" class="quick-prompt p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-purple-600 dark:text-purple-400 mb-0.5">HD Canvas Image</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Photorealistic glassmorphic poster</div>
+              <button type="button" data-prompt="Create an interactive 3D Three.js architectural pavilion with orbit controls and clean studio lighting" class="quick-prompt p-3.5 rounded-2xl bg-white dark:bg-[#14141a] border border-zinc-200/85 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.18] hover:bg-zinc-50 dark:hover:bg-[#191921] transition">
+                <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Interactive 3D</div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">Generate &amp; export a 3D Three.js scene</div>
               </button>
-              <button type="button" data-prompt="Create a cinematic 60fps looping fintech wealth & portfolio growth motion graphic video on HTML5 Canvas with glowing spline curves and glassmorphic KPI cards" class="quick-prompt sm:col-span-2 p-3.5 rounded-2xl bg-[#f8f6fc] dark:bg-[#110d1c] border border-purple-200/80 dark:border-purple-900/50 hover:border-[#00f5d4] transition">
-                <div class="text-xs font-semibold text-teal-600 dark:text-[#00f5d4] mb-0.5">60fps Motion Graphic Video</div>
-                <div class="text-xs text-slate-600 dark:text-slate-300">Generate seamless looping HD Canvas video &amp; export MP4</div>
+              <button type="button" data-prompt="Create a cinematic 60fps looping fintech wealth & portfolio growth motion graphic video on HTML5 Canvas with smooth spline curves and clean KPI cards" class="quick-prompt p-3.5 rounded-2xl bg-white dark:bg-[#14141a] border border-zinc-200/85 dark:border-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.18] hover:bg-zinc-50 dark:hover:bg-[#191921] transition">
+                <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">Motion Video</div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">60fps looping Canvas animation &amp; export</div>
               </button>
             </div>
           </div>
 
           <!-- Active Messages List -->
-          <div id="messagesContainer" class="hidden max-w-3xl mx-auto space-y-5 pb-6"></div>
+          <div id="messagesContainer" class="hidden max-w-[46rem] mx-auto space-y-6 pb-8"></div>
         </div>
 
         <!-- Composer Area -->
-        <div class="px-2.5 sm:px-6 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 shrink-0 relative bg-white/90 dark:bg-[#06050a]/90 backdrop-blur-md">
-          <div class="max-w-3xl mx-auto relative">
+        <div class="px-3 sm:px-6 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-1.5 shrink-0 relative bg-gradient-to-t from-[#fcfcfd] via-[#fcfcfd]/95 to-transparent dark:from-[#0c0c0f] dark:via-[#0c0c0f]/95">
+          <div class="max-w-[46rem] mx-auto relative">
             <div id="composerMetaBar" class="flex flex-wrap gap-2 mb-2"></div>
 
             <!-- Plus (+) Popover Menu -->
-            <div id="plusMenu" class="hidden absolute bottom-full left-0 mb-2 w-60 bg-white dark:bg-[#151024] border border-purple-200 dark:border-purple-800/70 rounded-2xl p-1.5 shadow-2xl z-30">
+            <div id="plusMenu" class="hidden absolute bottom-full left-0 mb-2 w-64 rounded-2xl p-1.5 nix-popover z-30">
               <button id="menuTakeImageBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-purple-100 dark:hover:bg-purple-900/40 text-xs sm:text-sm font-medium text-left transition">
                 <i data-lucide="camera" class="w-4 h-4 text-[#00f5d4]"></i>
                 <span data-i18n="takeImage">Take Image</span>
@@ -785,7 +944,7 @@
               </button>
             </div>
 
-            <input id="fileInput" type="file" multiple accept="image/*,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.txt,.md,.js,.ts,.jsx,.tsx,.html,.css,.py,.json,.csv,.pdf" class="hidden" />
+            <input id="fileInput" type="file" multiple accept="image/*,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.txt,.md,.js,.mjs,.ts,.tsx,.jsx,.html,.css,.scss,.py,.json,.csv,.tsv,.xml,.yaml,.yml,.sql,.log,.env,.ini,.conf,.toml,.sh,.svg,.pdf" class="hidden" />
             <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
             <!-- Voice Note Recording Bar -->
@@ -802,7 +961,7 @@
             </div>
 
             <!-- Pill Composer -->
-            <div class="bg-[#f6f3fc] dark:bg-[#120e1e] cyber-border cyber-shadow rounded-3xl p-2 sm:p-2.5 transition-all focus-within:border-[#00f5d4]">
+            <div class="composer-shell rounded-[22px] p-2 sm:p-2.5">
               <div class="flex items-end gap-2">
                 <button id="attachBtn" type="button" class="p-2.5 rounded-full hover:bg-purple-200/60 dark:hover:bg-purple-900/50 text-slate-600 dark:text-slate-300 transition shrink-0" title="Tools & Files">
                   <i data-lucide="plus" class="w-5 h-5"></i>
@@ -821,7 +980,7 @@
                   <button id="stopGenBtn" type="button" class="hidden p-2.5 rounded-full bg-red-500 hover:bg-red-600 text-white transition shadow-md shadow-red-500/25" title="Stop Generating (Counts as 0.5 message)">
                     <i data-lucide="square" class="w-4 h-4 fill-current"></i>
                   </button>
-                  <button id="sendBtn" type="button" class="p-2.5 rounded-full bg-gradient-to-r from-purple-600 to-teal-500 text-white hover:opacity-95 disabled:opacity-40 transition shadow-md shadow-purple-600/20" title="Send">
+                  <button id="sendBtn" type="button" class="p-2 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 disabled:opacity-30 transition" title="Send">
                     <i data-lucide="arrow-up" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -832,8 +991,8 @@
       </main>
 
       <!-- Gemini-Style Canvas & Motion Artifact Studio Panel -->
-      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[50%] xl:w-[48%] bg-white dark:bg-[#0b0813] border-l border-purple-200 dark:border-purple-900/50 flex flex-col transition-all duration-200">
-        <div class="h-14 px-3 sm:px-4 border-b border-purple-200/80 dark:border-purple-900/40 flex items-center justify-between gap-2 shrink-0">
+      <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[50%] xl:w-[48%] bg-[#fcfcfd] dark:bg-[#0e0e12] border-l border-zinc-200/80 dark:border-white/[0.08] flex flex-col transition-all duration-200">
+        <div class="h-14 px-3 sm:px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <i data-lucide="file-code-2" class="w-4 h-4 text-purple-600 dark:text-[#00f5d4] shrink-0"></i>
             <span id="canvasTitle" class="font-semibold text-sm truncate">Artifact Studio</span>
@@ -4132,7 +4291,7 @@ requestAnimationFrame(loop);
           const audioAtts = (m.attachments || []).filter((a) => a.audioDataUrl);
           return `
             <div class="flex justify-end group msg-animate-in">
-              <div class="max-w-[85%] sm:max-w-[75%] bg-gradient-to-br from-purple-600 to-purple-700 text-white rounded-3xl rounded-tr-md px-4 py-3 shadow-md">
+              <div class="max-w-[85%] sm:max-w-[74%] bg-zinc-100 dark:bg-[#1b1b22] text-zinc-900 dark:text-zinc-100 border border-zinc-200/70 dark:border-white/[0.07] rounded-2xl rounded-tr-sm px-4 py-2.5">
                 ${imgAtts.length > 0 ? `
                   <div class="flex flex-wrap gap-2 mb-2">
                     ${imgAtts.map((a) => `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-24 h-24 object-cover rounded-xl border border-white/25" />`).join('')}
@@ -4156,7 +4315,7 @@ requestAnimationFrame(loop);
                   </div>
                 ` : `
                   <div dir="auto" style="unicode-bidi: plaintext;" class="text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(m.content)}</div>
-                  <div class="flex items-center justify-end gap-1.5 mt-1.5 text-[10px] text-purple-200/85">
+                  <div class="flex items-center justify-end gap-1.5 mt-1 text-[10px] text-zinc-400 dark:text-zinc-500">
                     ${m.is_edited ? '<span class="mr-1">(edited)</span>' : ''}
                     ${!state.readOnlyShared ? `
                       <button type="button" data-msg-id="${m.id}" class="edit-msg-btn p-1 rounded-md hover:bg-white/15 opacity-85 hover:opacity-100 transition" title="Edit message" aria-label="Edit message">
@@ -4174,12 +4333,12 @@ requestAnimationFrame(loop);
         }
 
         return `
-          <div class="flex items-start gap-3 msg-animate-in">
-            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-purple-500/40 shrink-0 mt-0.5"
+          <div class="flex items-start gap-3.5 group msg-animate-in">
+            <img src="images/logo.png" alt="Nixoora" class="w-7 h-7 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.10] shrink-0 mt-1"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5">N</div>
+            <div style="display:none" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-zinc-100 items-center justify-center text-white dark:text-zinc-900 text-[11px] font-bold shrink-0 mt-1">N</div>
             <div class="flex-1 min-w-0">
-              <div class="bg-[#f8f6fc] dark:bg-[#110d1d] border border-purple-200/70 dark:border-purple-900/45 rounded-3xl rounded-tl-md px-4 py-3.5 prose-nix text-sm leading-relaxed">
+              <div class="prose-nix py-0.5">
                 ${m.image_url ? `
                   <div class="relative mb-3 max-w-full sm:max-w-md rounded-2xl overflow-hidden border border-purple-500/40 bg-[#0b0813] shadow-lg">
                     <div class="img-template-loader h-52 w-full bg-gradient-to-br from-purple-900/45 via-purple-600/25 to-[#00f5d4]/20 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-[#00f5d4]">
@@ -4191,7 +4350,7 @@ requestAnimationFrame(loop);
                 ` : ''}
                 <div>${formatMarkdown(m.content, m.id)}</div>
               </div>
-              <div class="flex items-center gap-1 mt-1.5 pl-1 text-slate-500 dark:text-slate-400 relative">
+              <div class="flex items-center gap-0.5 mt-2 text-zinc-400 dark:text-zinc-500 opacity-85 group-hover:opacity-100 transition-opacity relative">
                 <button type="button" data-msg-id="${m.id}" class="msg-copy-btn p-1.5 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/40 hover:text-purple-600 dark:hover:text-[#00f5d4] transition" title="Copy">
                   <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                 </button>
@@ -6815,6 +6974,57 @@ requestAnimationFrame(loop);
         showToast('Failed to delete chats.');
       }
     });
+    
+    // Custom Model Picker sync with #modelSelect
+    (function initModelPicker() {
+      const btn = document.getElementById('modelPickerBtn');
+      const menu = document.getElementById('modelPickerMenu');
+      const label = document.getElementById('modelPickerLabel');
+      const sub = document.getElementById('modelPickerSub');
+      const sel = document.getElementById('modelSelect');
+      if (!btn || !menu || !sel) return;
+
+      function syncPickerUI(modelName) {
+        if (label) label.textContent = modelName;
+        if (sub) sub.textContent = modelName === 'Nix 5' ? 'Studio' : 'Fast';
+        menu.querySelectorAll('.model-choice-btn').forEach((choice) => {
+          const isMatch = choice.dataset.modelChoice === modelName;
+          const icon = choice.querySelector('.model-check-icon');
+          if (icon) icon.classList.toggle('hidden', !isMatch);
+          choice.classList.toggle('bg-zinc-100', isMatch);
+          choice.classList.toggle('dark:bg-white/[0.06]', isMatch);
+        });
+      }
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = menu.classList.toggle('hidden');
+        btn.setAttribute('aria-expanded', String(!open));
+      });
+
+      menu.querySelectorAll('.model-choice-btn').forEach((choice) => {
+        choice.addEventListener('click', () => {
+          const val = choice.dataset.modelChoice;
+          if (val) {
+            sel.value = val;
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            syncPickerUI(val);
+          }
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      sel.addEventListener('change', () => syncPickerUI(sel.value));
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      syncPickerUI(sel.value || 'Nix 5');
+    })();
+
     document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Switched to ${state.model}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
