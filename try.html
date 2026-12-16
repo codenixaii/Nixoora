@@ -13,7 +13,6 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://js.puter.com/v2/"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -582,24 +581,36 @@
     <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
 
     <!-- Daily Quota & Profile Footer -->
-    <div class="p-2.5 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/75 dark:bg-[#0b0812] space-y-2">
-      <div class="rounded-xl bg-purple-50/80 dark:bg-[#130e22] border border-purple-200/60 dark:border-purple-800/40 px-2.5 py-2 space-y-1.5">
-        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          <span>Daily Usage</span>
-          <span id="quotaResetLabel" data-i18n="resets24h" class="text-[9.5px] font-mono text-purple-600 dark:text-[#00f5d4]">24h reset</span>
+    <div class="p-2.5 border-t border-purple-200/70 dark:border-purple-900/40 bg-white/80 dark:bg-[#0b0812] space-y-2.5">
+      <div class="rounded-2xl bg-gradient-to-br from-purple-50/90 to-white dark:from-[#140e24] dark:to-[#0f0b1a] border border-purple-200/70 dark:border-purple-800/45 p-2.5 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00f5d4]"></span>
+            <span class="text-[10.5px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">Daily Usage</span>
+          </div>
+          <span id="quotaResetLabel" data-i18n="resets24h" class="px-1.5 py-0.5 rounded-md bg-purple-500/10 dark:bg-[#00f5d4]/10 text-[9.5px] font-mono font-semibold text-purple-700 dark:text-[#00f5d4]">24h reset</span>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 text-[10px]">
-          <div class="space-y-1">
-            <div class="flex justify-between items-center"><span class="text-slate-500 dark:text-slate-400">Nix 5</span><span id="nix5QuotaText" class="font-mono font-bold text-teal-600 dark:text-[#00f5d4]">0/10</span></div>
-            <div class="h-1 rounded-full bg-purple-200/70 dark:bg-purple-950 overflow-hidden"><div id="nix5QuotaBar" class="h-full bg-gradient-to-r from-[#00f5d4] to-purple-500 transition-all duration-300" style="width: 0%"></div></div>
+        <div class="grid grid-cols-3 gap-2 text-[10.5px]">
+          <div class="rounded-xl bg-white/75 dark:bg-black/25 border border-purple-200/50 dark:border-purple-800/35 px-2 py-1.5 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-500 dark:text-slate-400 font-medium truncate">Nix 5</span>
+              <span id="nix5QuotaText" class="font-mono font-bold text-teal-600 dark:text-[#00f5d4]">0/10</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-purple-200/70 dark:bg-purple-950 overflow-hidden"><div id="nix5QuotaBar" class="h-full bg-gradient-to-r from-[#00f5d4] to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
-          <div class="space-y-1">
-            <div class="flex justify-between items-center"><span data-i18n="dailyMessages" class="text-slate-500 dark:text-slate-400">Msgs</span><span id="msgQuotaText" class="font-mono font-bold text-purple-700 dark:text-[#00f5d4]">0/30</span></div>
-            <div class="h-1 rounded-full bg-purple-200/70 dark:bg-purple-950 overflow-hidden"><div id="msgQuotaBar" class="h-full bg-gradient-to-r from-purple-600 to-[#00f5d4] transition-all duration-300" style="width: 0%"></div></div>
+          <div class="rounded-xl bg-white/75 dark:bg-black/25 border border-purple-200/50 dark:border-purple-800/35 px-2 py-1.5 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span data-i18n="dailyMessages" class="text-slate-500 dark:text-slate-400 font-medium truncate">Msgs</span>
+              <span id="msgQuotaText" class="font-mono font-bold text-purple-700 dark:text-[#00f5d4]">0/30</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-purple-200/70 dark:bg-purple-950 overflow-hidden"><div id="msgQuotaBar" class="h-full bg-gradient-to-r from-purple-600 to-[#00f5d4] rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
-          <div class="space-y-1">
-            <div class="flex justify-between items-center"><span data-i18n="dailyImages" class="text-slate-500 dark:text-slate-400">Imgs</span><span id="imgQuotaText" class="font-mono font-bold text-purple-700 dark:text-purple-300">0/5</span></div>
-            <div class="h-1 rounded-full bg-purple-200/70 dark:bg-purple-950 overflow-hidden"><div id="imgQuotaBar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-300" style="width: 0%"></div></div>
+          <div class="rounded-xl bg-white/75 dark:bg-black/25 border border-purple-200/50 dark:border-purple-800/35 px-2 py-1.5 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <span data-i18n="dailyImages" class="text-slate-500 dark:text-slate-400 font-medium truncate">Imgs</span>
+              <span id="imgQuotaText" class="font-mono font-bold text-purple-700 dark:text-purple-300">0/5</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-purple-200/70 dark:bg-purple-950 overflow-hidden"><div id="imgQuotaBar" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 rounded-full transition-all duration-300" style="width: 0%"></div></div>
           </div>
         </div>
       </div>
@@ -644,7 +655,6 @@
           <select id="modelSelect" aria-label="Select AI Model" class="bg-transparent focus:outline-none cursor-pointer pr-1 text-xs sm:text-sm font-semibold text-purple-900 dark:text-slate-100">
             <option value="Nix 5" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 5 (HTML · Motion · Artifacts)</option>
             <option value="Nix 4.1" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4.1</option>
-            <option value="Nix 4 Lite" class="bg-white dark:bg-[#130f20] text-slate-900 dark:text-slate-100">Nix 4 Lite (Puter)</option>
           </select>
         </div>
       </div>
@@ -904,8 +914,8 @@
               <button id="motionSoundBtn" type="button" class="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-[#00f5d4] shrink-0" title="Toggle Video Sound">
                 <i id="motionSoundIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
               </button>
-              <span id="motionVoiceBadge" class="hidden px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-[10px] font-semibold text-purple-200 shrink-0">🎙️ Voice</span>
-              <button id="motionVoiceMuteBtn" type="button" class="px-2 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-[10.5px] font-semibold text-purple-200 shrink-0 transition" title="Mute / Unmute AI Voiceover">🎙️ Voice On</button>
+              <span id="motionVoiceBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-[10px] font-semibold text-purple-200 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Voice</span></span>
+              <button id="motionVoiceMuteBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/35 text-[10.5px] font-semibold text-purple-200 shrink-0 transition" title="Mute / Unmute AI Voiceover"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Voice On</span></button>
               <span id="motionTimeCurrent" class="text-[11px] font-mono text-white/75 w-10 text-right shrink-0">0.00s</span>
               <input id="motionScrubber" type="range" min="0" max="1000" value="0" class="flex-1 h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-purple-500 min-w-0" />
               <span id="motionTimeTotal" class="text-[11px] font-mono text-white/50 w-10 shrink-0">4.00s</span>
@@ -973,22 +983,19 @@
     </div>
   </div>
 
-  <!-- Daily Limit Reached Modal (Redirect to Nix 4 Lite via Puter.js OR Wait 24h) -->
+  <!-- Daily Limit Reached Modal -->
   <div id="limitModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-300 dark:border-purple-700/70 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-[#00f5d4] flex items-center justify-center text-white mx-auto">
-        <i data-lucide="zap" class="w-6 h-6"></i>
+        <i data-lucide="clock" class="w-6 h-6"></i>
       </div>
-      <h2 data-i18n="limitTitle" class="text-lg font-bold">Nix 4.1 Credits Finished</h2>
+      <h2 data-i18n="limitTitle" class="text-lg font-bold">Daily Credits Reached</h2>
       <p id="limitDescText" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-        Your Nix 4.1 daily credits are finished. Sign in with Puter to continue immediately on Nix 4 Lite, or wait 24 hours for your quota to reset.
+        Your daily credits for this model have been used. Your quota automatically resets every 24 hours.
       </p>
       <div class="flex flex-col gap-2.5 pt-2">
-        <button id="limitPuterContinueBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition">
-          Continue with Nix 4 Lite (Puter)
-        </button>
-        <button id="limitWaitBtn" type="button" class="w-full py-2.5 rounded-xl bg-purple-100 dark:bg-[#1a132b] text-slate-700 dark:text-slate-300 font-medium text-xs hover:opacity-90 transition">
-          Wait 24 Hours
+        <button id="limitWaitBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition">
+          Got It
         </button>
       </div>
     </div>
@@ -1016,16 +1023,6 @@
           <option value="es">Español (Spanish)</option>
           <option value="fr">Français (French)</option>
         </select>
-      </div>
-
-      <div class="p-4 rounded-2xl bg-purple-50 dark:bg-[#181229] border border-purple-200 dark:border-purple-800/50 flex items-center justify-between">
-        <div>
-          <div class="text-sm font-semibold">Puter Account (Nix 4 Lite)</div>
-          <div id="puterStatusText" class="text-xs text-slate-500 dark:text-slate-400">Unlocks Nix 4 Lite automatically when Nix 4.1 credits finish</div>
-        </div>
-        <button id="linkPuterBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-600 text-white text-xs font-semibold hover:bg-purple-700 transition">
-          Link Puter
-        </button>
       </div>
 
       <div class="space-y-2.5">
@@ -1261,86 +1258,201 @@
     </div>
   </div>
 
-  <!-- Upgraded Quick Feedback Modal -->
-  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white dark:bg-[#110d1d] border border-[#00f5d4]/40 p-5 sm:p-6 shadow-2xl space-y-4 nix-glass">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="p-2 rounded-2xl bg-gradient-to-br from-[#00f5d4]/20 to-purple-600/20 border border-[#00f5d4]/30 text-[#00f5d4]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-          </span>
-          <div>
-            <h3 class="text-base font-bold text-slate-900 dark:text-white">Share Feedback</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">2× phone shake on mobile · Ctrl+Shift+F on desktop</p>
-          </div>
+  <!-- Full-Screen Live & Active Feedback Studio -->
+  <div id="shakeFeedbackModal" class="hidden fixed inset-0 z-50 w-full h-full bg-[#07050f]/95 backdrop-blur-2xl flex flex-col text-slate-100 overflow-hidden">
+    <!-- Top Live Header -->
+    <header class="h-16 px-4 sm:px-8 border-b border-purple-500/25 bg-[#0c0918]/90 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600/30 to-[#00f5d4]/25 border border-[#00f5d4]/40 flex items-center justify-center text-[#00f5d4] shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
         </div>
-        <button id="closeFeedbackModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-purple-500/15 text-slate-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-      </div>
-
-      <div id="feedbackFormView" class="space-y-4">
-        <div class="space-y-1.5">
-          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Category</label>
-          <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
-            <button type="button" data-ftype="bug" class="fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left">Bug / Error</button>
-            <button type="button" data-ftype="ai_quality" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">AI Response</button>
-            <button type="button" data-ftype="media" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Video / Voice</button>
-            <button type="button" data-ftype="ui_ux" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">UI / Design</button>
-            <button type="button" data-ftype="performance" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Speed / Lag</button>
-            <button type="button" data-ftype="feature" class="fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left">Feature Idea</button>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">Nixoora Live Feedback</h3>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10.5px] font-semibold text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>LIVE &amp; ACTIVE</span>
+            </span>
           </div>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Experience Rating</label>
-            <span id="feedbackRatingLabel" class="text-[11px] font-semibold text-purple-600 dark:text-[#00f5d4]">5 / 5 — Loved it!</span>
-          </div>
-          <div id="feedbackStarsRow" class="flex items-center gap-1.5">
-            <button type="button" data-star="1" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="1 star"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button type="button" data-star="2" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="2 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button type="button" data-star="3" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="3 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button type="button" data-star="4" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="4 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button type="button" data-star="5" class="fb-star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition" aria-label="5 stars"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-fbtag="Slow response" class="fb-quick-tag px-2.5 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-[11px] text-purple-700 dark:text-purple-300 transition">+ Slow response</button>
-          <button type="button" data-fbtag="Wrong answer" class="fb-quick-tag px-2.5 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-[11px] text-purple-700 dark:text-purple-300 transition">+ Wrong answer</button>
-          <button type="button" data-fbtag="Voice / audio issue" class="fb-quick-tag px-2.5 py-1 rounded-full bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/25 text-[11px] text-purple-700 dark:text-purple-300 transition">+ Voice issue</button>
-          <button type="button" data-fbtag="Love the new UI!" class="fb-quick-tag px-2.5 py-1 rounded-full bg-[#00f5d4]/10 hover:bg-[#00f5d4]/20 border border-[#00f5d4]/30 text-[11px] text-teal-700 dark:text-[#00f5d4] transition">+ Love the UI</button>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your Message</label>
-            <span id="feedbackCharCount" class="text-[10px] text-slate-400">0 / 1000</span>
-          </div>
-          <textarea id="shakeFeedbackInput" maxlength="1000" rows="4" placeholder="Tell us what happened, what you expected, or what we should build next..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a142b] border border-purple-400/35 text-xs focus:outline-none focus:border-[#00f5d4]"></textarea>
-        </div>
-
-        <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-          <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-purple-600" />
-          <span>Include active model &amp; chat ID for faster debugging</span>
-        </label>
-
-        <div id="feedbackStatusMsg" class="hidden text-xs px-3 py-2 rounded-xl"></div>
-
-        <div class="flex justify-end gap-2 pt-1">
-          <button id="cancelFeedbackBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-[#1b152d] text-xs font-medium hover:opacity-90 transition">Cancel</button>
-          <button id="submitShakeFeedbackBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold hover:opacity-95 transition shadow-md shadow-purple-600/20">Send Feedback</button>
+          <p class="text-[11px] text-slate-400 truncate">2x phone shake on mobile · Ctrl+Shift+F on desktop · Instant diagnostics</p>
         </div>
       </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="fbCopyReportBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-slate-200 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>Copy Report</span>
+        </button>
+        <button id="closeFeedbackModalBtn" type="button" class="p-2 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-slate-300 hover:text-red-300 transition" title="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </header>
 
-      <div id="feedbackSuccessView" class="hidden py-4 text-center space-y-3">
-        <div class="w-12 h-12 mx-auto rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/50 flex items-center justify-center text-[#00f5d4]">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    <!-- Main Full-Screen Content -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div id="feedbackFormView" class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Interactive Column -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- SVG Mood & Rating -->
+          <div class="rounded-3xl bg-[#110c21]/90 border border-purple-500/25 p-5 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase tracking-wider text-slate-300">How does it feel right now?</label>
+              <span id="feedbackRatingLabel" class="text-xs font-semibold text-[#00f5d4]">5 / 5 — Loved it!</span>
+            </div>
+            <div id="feedbackStarsRow" class="grid grid-cols-5 gap-2">
+              <button type="button" data-star="1" class="fb-star-btn flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-2xl border border-purple-500/20 bg-white/5 hover:bg-purple-500/15 text-red-400 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M7.5 8 10 9"/><path d="m14 9 2.5-1"/><path d="M9 10h.01"/><path d="M15 10h.01"/></svg>
+                <span class="text-[10px] text-slate-300 font-medium">Broken</span>
+              </button>
+              <button type="button" data-star="2" class="fb-star-btn flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-2xl border border-purple-500/20 bg-white/5 hover:bg-purple-500/15 text-amber-400 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+                <span class="text-[10px] text-slate-300 font-medium">Confused</span>
+              </button>
+              <button type="button" data-star="3" class="fb-star-btn flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-2xl border border-purple-500/20 bg-white/5 hover:bg-purple-500/15 text-slate-300 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+                <span class="text-[10px] text-slate-300 font-medium">Okay</span>
+              </button>
+              <button type="button" data-star="4" class="fb-star-btn flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-2xl border border-purple-500/20 bg-white/5 hover:bg-purple-500/15 text-purple-300 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+                <span class="text-[10px] text-slate-300 font-medium">Good</span>
+              </button>
+              <button type="button" data-star="5" class="fb-star-btn flex flex-col items-center gap-1.5 py-2.5 px-2 rounded-2xl border border-[#00f5d4] bg-[#00f5d4]/15 text-[#00f5d4] transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0-9-9c0 1.488.36 2.891 1 4.127L3 21l4.873-1c1.236.64 2.64 1 4.127 1Z"/><path d="M8 12s1.5 2 4 2 4-2 4-2"/></svg>
+                <span class="text-[10px] text-[#00f5d4] font-semibold">Loved it!</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SVG Category Selection -->
+          <div class="rounded-3xl bg-[#110c21]/90 border border-purple-500/25 p-5 space-y-3 shadow-xl">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Category</label>
+            <div id="feedbackTypeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <button type="button" data-ftype="bug" class="fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-[#00f5d4] bg-[#00f5d4]/15 text-[#00f5d4] font-semibold text-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/></svg>
+                <span>Bug / Error</span>
+              </button>
+              <button type="button" data-ftype="ai_quality" class="fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-purple-800/60 bg-white/5 text-slate-300 font-medium text-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>AI Response</span>
+              </button>
+              <button type="button" data-ftype="media" class="fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-purple-800/60 bg-white/5 text-slate-300 font-medium text-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 8 6 4-6 4Z"/></svg>
+                <span>Video / 3D / Map</span>
+              </button>
+              <button type="button" data-ftype="ui_ux" class="fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-purple-800/60 bg-white/5 text-slate-300 font-medium text-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>
+                <span>UI / Design</span>
+              </button>
+              <button type="button" data-ftype="performance" class="fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-purple-800/60 bg-white/5 text-slate-300 font-medium text-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span>Speed / Lag</span>
+              </button>
+              <button type="button" data-ftype="feature" class="fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-purple-800/60 bg-white/5 text-slate-300 font-medium text-left">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                <span>Feature Idea</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick SVG Tag Actions + Message -->
+          <div class="rounded-3xl bg-[#110c21]/90 border border-purple-500/25 p-5 space-y-3 shadow-xl">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Quick Tags &amp; Message</label>
+              <div class="flex items-center gap-2">
+                <button id="fbClearTextBtn" type="button" class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  <span>Clear</span>
+                </button>
+                <span id="feedbackCharCount" class="text-[11px] font-mono text-[#00f5d4]">0 / 1000</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-fbtag="Connection error" class="fb-quick-tag inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-500/15 hover:bg-red-500/25 border border-red-400/30 text-[11px] text-red-200 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+                <span>Connection error</span>
+              </button>
+              <button type="button" data-fbtag="Slow response" class="fb-quick-tag inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] text-purple-200 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Slow response</span>
+              </button>
+              <button type="button" data-fbtag="Wrong answer" class="fb-quick-tag inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] text-purple-200 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>
+                <span>Wrong answer</span>
+              </button>
+              <button type="button" data-fbtag="Canvas / 3D issue" class="fb-quick-tag inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-[11px] text-purple-200 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+                <span>Canvas / 3D</span>
+              </button>
+              <button type="button" data-fbtag="Love the new UI!" class="fb-quick-tag inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#00f5d4]/15 hover:bg-[#00f5d4]/25 border border-[#00f5d4]/35 text-[11px] text-[#00f5d4] transition">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                <span>Love the UI</span>
+              </button>
+            </div>
+            <textarea id="shakeFeedbackInput" maxlength="1000" rows="5" placeholder="Describe what happened, paste an error, or share an idea..." class="w-full px-4 py-3 rounded-2xl bg-[#090612] border border-purple-500/35 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#00f5d4]"></textarea>
+            <div class="w-full h-1 rounded-full bg-white/10 overflow-hidden">
+              <div id="fbCharProgressBar" class="h-full bg-gradient-to-r from-purple-500 to-[#00f5d4] transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer pt-1">
+              <input id="feedbackIncludeContext" type="checkbox" checked class="rounded accent-[#00f5d4]" />
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Attach live session diagnostics (active model, chat ID, viewport &amp; browser)</span>
+            </label>
+            <div id="feedbackStatusMsg" class="hidden text-xs px-3.5 py-2.5 rounded-xl"></div>
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <button id="cancelFeedbackBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold transition">Cancel</button>
+              <button id="submitShakeFeedbackBtn" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs sm:text-sm font-bold hover:opacity-95 transition shadow-lg shadow-purple-600/30">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                <span>Send Live Feedback</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <div class="space-y-1">
-          <h4 class="text-sm font-bold text-slate-900 dark:text-white">Feedback Received!</h4>
-          <p id="feedbackSuccessSummary" class="text-xs text-slate-500 dark:text-slate-400"></p>
+
+        <!-- Right Live Preview & Active Telemetry Column -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="rounded-3xl bg-[#110c21]/90 border border-[#00f5d4]/30 p-5 space-y-4 shadow-xl">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#00f5d4]">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+                <span>Live Report Preview</span>
+              </span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Active</span>
+            </div>
+            <div class="rounded-2xl bg-[#090612] border border-purple-500/25 p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span id="fbPreviewBadge" class="px-2.5 py-1 rounded-full bg-purple-600/25 text-[#00f5d4] font-semibold">Bug / Error</span>
+                <span id="fbPreviewEmoji" class="text-[#00f5d4] inline-flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
+                </span>
+              </div>
+              <p id="fbPreviewText" class="text-xs text-slate-300 leading-relaxed min-h-[56px] whitespace-pre-wrap italic opacity-75">Start typing to see your live feedback card...</p>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Live Session Diagnostics</div>
+              <div id="fbLiveDiagnostics" class="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[9.5px]">MODEL</span><span id="fbDiagModel" class="text-[#00f5d4] font-bold">Nix 5</span></div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[9.5px]">NETWORK</span><span id="fbDiagNet" class="text-emerald-400 font-bold">Online</span></div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[9.5px]">VIEWPORT</span><span id="fbDiagView" class="text-slate-200">—</span></div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10"><span class="text-slate-400 block text-[9.5px]">TRIGGER</span><span id="fbDiagTrig" class="text-purple-300">manual</span></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <button id="doneFeedbackBtn" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-semibold">Done</button>
+      </div>
+
+      <!-- Full-Screen Success View -->
+      <div id="feedbackSuccessView" class="hidden max-w-lg mx-auto my-12 rounded-3xl bg-[#110c21]/95 border border-[#00f5d4]/40 p-8 text-center space-y-4 shadow-2xl">
+        <div class="w-16 h-16 mx-auto rounded-full bg-[#00f5d4]/20 border border-[#00f5d4]/50 flex items-center justify-center text-[#00f5d4]">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <div class="space-y-1.5">
+          <h4 class="text-xl font-bold text-white">Feedback Sent!</h4>
+          <p id="feedbackSuccessSummary" class="text-xs sm:text-sm text-slate-300"></p>
+        </div>
+        <div class="flex items-center justify-center gap-3 pt-2">
+          <button id="fbSendAnotherBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition">Send Another</button>
+          <button id="doneFeedbackBtn" type="button" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-teal-500 text-white text-xs font-bold shadow-lg">Back to Workspace</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1491,7 +1603,6 @@
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
     const NIX5_DAILY_LIMIT = 10;
-    const PUTER_SUPPORTED_MODEL = 'gpt-4o-mini';
 
     // Vidy-style Deterministic Math, Easing & Canvas 2D Prelude
     if (typeof CanvasGradient !== 'undefined' && !CanvasGradient.prototype.__nixSafe) {
@@ -2115,7 +2226,6 @@
       mapViewStore: {},
       forcedTool: 'auto',
       webSearchEnabled: false,
-      puterAuthorized: false,
       model: 'Nix 5',
       lang: 'en',
       sidebarOpenDesktop: true,
@@ -2208,7 +2318,7 @@
       state.langPref = savedLang || 'auto';
       state.lang = state.langPref === 'auto' ? detectBrowserLanguage() : (I18N[state.langPref] ? state.langPref : detectBrowserLanguage());
       const savedModel = localStorage.getItem('nixoora_model');
-      if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1' || savedModel === 'Nix 4 Lite') state.model = savedModel;
+      if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1') state.model = savedModel;
     } catch (e) {}
 
     function saveDraft(text) {
@@ -2225,7 +2335,7 @@
 
     function setModel(model, animateSwitch = true) {
       const prevModel = state.model;
-      if (model === 'Nix 4.1' || model === 'Nix 4 Lite' || model === 'Nix 5') state.model = model;
+      if (model === 'Nix 4.1' || model === 'Nix 5') state.model = model;
       else state.model = 'Nix 5';
       try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
 
@@ -2247,18 +2357,15 @@
       if (dot) {
         dot.className = isNix5
           ? 'w-2 h-2 rounded-full bg-[#00f5d4] animate-ping'
-          : state.model === 'Nix 4 Lite'
-            ? 'w-2 h-2 rounded-full bg-amber-400'
-            : 'w-2 h-2 rounded-full bg-[#00f5d4]';
+          : 'w-2 h-2 rounded-full bg-[#00f5d4]';
       }
       const lbl = document.getElementById('sidebarModelLabel');
-      if (lbl) lbl.textContent = isNix5 ? 'Nix 5 · Studio' : state.model === 'Nix 4 Lite' ? 'Nix 4 Lite · Puter' : 'Nix 4.1';
+      if (lbl) lbl.textContent = isNix5 ? 'Nix 5 · Studio' : 'Nix 4.1';
       const badge = document.getElementById('sidebarBrandBadge');
       if (badge) badge.textContent = state.model;
       const inp = document.getElementById('promptInput');
       if (inp) {
         if (isNix5) inp.placeholder = 'Ask Nix 5 to build HTML websites, HD Canvas images, or 60fps MP4 videos...';
-        else if (state.model === 'Nix 4 Lite') inp.placeholder = 'Ask Nix 4 Lite (Puter.js) anything...';
         else inp.placeholder = I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...';
       }
     }
@@ -2410,7 +2517,7 @@
         _liveAudioCtx.resume().catch(() => {});
       }
 
-      const puterLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
+      const voiceLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
 
       for (let i = 0; i < voiceCues.length && i < 8; i++) {
         const cue = voiceCues[i];
@@ -2421,7 +2528,7 @@
         let audioEl = null;
         let audioUrl = '';
 
-        const isNix4Lite = state.model === 'Nix 4 Lite';
+        const isNix4Lite = false;
 
         // 1) Nix 5 & Nix 4.1: ElevenLabs API via /api/nixoora (Vercel secret) — never Puter
         if (!isNix4Lite) {
@@ -2446,17 +2553,6 @@
             if (res.ok) {
               const d = await res.json();
               audioUrl = d.audioUrl || '';
-            }
-          } catch (e) {}
-        } else {
-          // 2) Nix 4 Lite fallback model only: Puter.js txt2speech
-          try {
-            if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-              audioEl = await withTimeout(window.puter.ai.txt2speech(cleanText, {
-                language: puterLangMap[voiceLang] || 'en-US',
-                engine: 'neural'
-              }), 16000);
-              audioUrl = audioEl?.src || '';
             }
           } catch (e) {}
         }
@@ -3177,10 +3273,7 @@ requestAnimationFrame(loop);
       if (window.lucide) lucide.createIcons();
       const isIsolatedPreview = window.location.protocol === 'about:' || window.location.href.includes('srcdoc') || window.location.protocol === 'file:';
 
-      if (window.puter && window.puter.auth && window.puter.auth.isSignedIn()) {
-        state.puterAuthorized = true;
-      }
-      updatePuterStatus();
+
 
       try {
         const savedDraft = localStorage.getItem('nixoora_message_draft');
@@ -3256,11 +3349,7 @@ requestAnimationFrame(loop);
       window.history.replaceState({}, '', url.toString());
     }
 
-    function updatePuterStatus() {
-      const statusEl = document.getElementById('puterStatusText');
-      const linked = state.puterAuthorized || (window.puter && window.puter.auth && window.puter.auth.isSignedIn());
-      statusEl.textContent = linked ? 'Puter linked & Nix 4 Lite ready' : 'Unlocks Nix 4 Lite automatically when Nix 4.1 credits finish';
-    }
+
 
     function loadLocalFallback() {
       try {
@@ -3487,7 +3576,6 @@ requestAnimationFrame(loop);
       renderMessages();
       renderMemories();
       renderComposerMeta();
-      updatePuterStatus();
       const shareBtn = document.getElementById('shareChatHeaderBtn');
       const showShare = Boolean(state.activeChatId && state.messages.length > 0 && !state.readOnlyShared);
       shareBtn.classList.toggle('hidden', !showShare);
@@ -3850,7 +3938,7 @@ requestAnimationFrame(loop);
         const durMatch = tText.match(/^(Thought for [^\n]+)/i);
         const durBadge = durMatch ? `<span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-600 dark:text-[#00f5d4] font-mono">${escapeHtml(durMatch[1])}</span>` : '';
         const formattedThink = escapeHtml(tText).replace(/\[STEP:\s*([^\]]+)\]/gi, '<div class="flex items-center gap-1.5 text-purple-700 dark:text-[#00f5d4] font-semibold py-0.5"><span><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg></span><span>$1</span></div>');
-        const thinkHtml = `<details class="my-2 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3.5 py-2.5 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span>🧠</span><span>Agent Thinking</span>${durBadge}</summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-64 overflow-y-auto">${formattedThink}</div></details>`;
+        const thinkHtml = `<details class="my-2 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50/70 dark:bg-purple-950/30 px-3.5 py-2.5 text-xs"><summary class="cursor-pointer select-none font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5"><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block text-purple-500 dark:text-[#00f5d4]"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/></svg></span><span>Agent Thinking</span>${durBadge}</summary><div class="mt-2 pt-2 border-t border-purple-200/70 dark:border-purple-500/20 text-slate-600 dark:text-slate-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-64 overflow-y-auto">${formattedThink}</div></details>`;
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
 
@@ -4621,17 +4709,6 @@ requestAnimationFrame(loop);
       const nix41LimitHit = !isNix5 && state.model === 'Nix 4.1' && isLimitReached(limitType);
 
       if (nix41LimitHit) {
-        if (!state.puterAuthorized && !(window.puter?.auth?.isSignedIn?.())) {
-          openLimitModal(rawText);
-          return;
-        }
-        state.puterAuthorized = true;
-        setModel('Nix 4 Lite');
-        showToast('Nix 4.1 credits finished. Redirected to Nix 4 Lite (Puter.js).');
-      }
-
-      const usePuterNow = state.model === 'Nix 4 Lite';
-      if (usePuterNow && !state.puterAuthorized && !(window.puter?.auth?.isSignedIn?.())) {
         openLimitModal(rawText);
         return;
       }
@@ -4727,13 +4804,13 @@ requestAnimationFrame(loop);
           if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
             startNix5LoadingOverlay();
           }
-          let result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, null, targetChatId, abortCtrl.signal);
+          let result = await generateWithNix5(chatMsgsSnapshot, userMsg.attachments, null, targetChatId, abortCtrl.signal);
           const replyNoThink = result.reply.replace(/<think>[\s\S]*?<\/think>/gi, '');
           const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
           const wantsVideoOutput = forceVideoMode || (hasVideoPromptIntent(rawText) && !/\b(website|webpage|landing page|web app|html file)\b/i.test(rawText));
           if (wantsVideoOutput && (!codeMatch || !['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase()))) {
             pushThinkingStep(targetChatId, 'Refining output into 60fps MP4 Canvas code...');
-            result = await generateWithNix5Puter(
+            result = await generateWithNix5(
               chatMsgsSnapshot,
               userMsg.attachments,
               'You returned HTML or non-JavaScript output for a VIDEO request. Return ONLY a ```javascript``` code block containing the body of renderFrame(ctx, w, h, t, assets, elapsed, duration) and [EXPORT_FORMAT:mp4]. Do NOT return HTML.',
@@ -4744,7 +4821,7 @@ requestAnimationFrame(loop);
             if (!check.fn) {
               pushThinkingStep(targetChatId, 'Auto-fixing Canvas rendering script...');
               const fixFeedback = check.error || 'Code failed to draw visible graphics on canvas.';
-              result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, fixFeedback, targetChatId);
+              result = await generateWithNix5(chatMsgsSnapshot, userMsg.attachments, fixFeedback, targetChatId);
             }
           }
           if (result.duration && Number(result.duration) > 0) {
@@ -4765,7 +4842,7 @@ requestAnimationFrame(loop);
             .replace(/<think>[\s\S]*?<\/think>/gi, '')
             .replace(/<think>[\s\S]*$/gi, '')
             .trim();
-          if (isNix5) await incrementNix5Usage(); else if (!usePuterNow) await incrementUsage('message');
+          if (isNix5) await incrementNix5Usage(); else await incrementUsage('message');
           if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
           stopNix5LoadingOverlay();
           delete state.generatingChats[targetChatId];
@@ -4779,20 +4856,18 @@ requestAnimationFrame(loop);
           state.isGeneratingImage = true;
           renderMessages();
           const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
-          const imageUrl = usePuterNow ? await callPuterImage(cleanPrompt) : await callImageBackend(cleanPrompt);
+          const imageUrl = await callImageBackend(cleanPrompt);
           state.isGeneratingImage = false;
-          if (!usePuterNow) await incrementUsage('image');
+          await incrementUsage('image');
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl, targetChatId);
         } else {
           pushThinkingStep(targetChatId, 'Generating response...');
-          const result = usePuterNow
-            ? await callPuterChat(chatMsgsSnapshot)
-            : await callChatBackend(chatMsgsSnapshot, userMsg.attachments);
+          const result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments);
           if (result.tool === 'image' && result.imageUrl) {
-            if (!usePuterNow && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
+            if (state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
             await appendAssistantMessage(result.reply, result.imageUrl, targetChatId);
           } else {
-            if (!usePuterNow && !result.usedPuter) await incrementUsage('message');
+            await incrementUsage('message');
             await appendAssistantMessage(result.reply, null, targetChatId);
             if (state.activeChatId === targetChatId) autoDetectCanvasCode(result.reply);
           }
@@ -4806,7 +4881,7 @@ requestAnimationFrame(loop);
         savePendingJob(targetChatId, null);
         if (err?.name === 'AbortError') {
           if (isNix5) await incrementNix5Usage(0.5);
-          else if (!usePuterNow) await incrementUsage('message', 0.5);
+          else await incrementUsage('message', 0.5);
           await appendAssistantMessage('*[Stopped by user — 0.5 message counted in quota]*', null, targetChatId);
           showToast('Generation stopped (0.5 message counted).');
         } else {
@@ -4881,19 +4956,6 @@ requestAnimationFrame(loop);
         timerId = setTimeout(() => reject(new Error(timeoutMsg)), ms);
       });
       return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
-    }
-
-    function extractPuterResponseText(response) {
-      if (typeof response === 'string') return response;
-      if (response?.message?.content) {
-        if (Array.isArray(response.message.content)) {
-          return response.message.content.map((c) => c.text || '').join('');
-        }
-        return response.message.content;
-      }
-      if (response?.text) return response.text;
-      if (response?.error) throw new Error(typeof response.error === 'string' ? response.error : (response.error.message || 'AI model error'));
-      return JSON.stringify(response || '');
     }
 
     function normalizeNix5Reply(rawText, userPrompt) {
@@ -5587,7 +5649,7 @@ requestAnimationFrame(loop);
           try {
             const ghRes = await withTimeout(fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(gq)}&sort=stars&per_page=5`).then((r) => r.json()), 4500, 'GitHub API timeout');
             if (Array.isArray(ghRes?.items) && ghRes.items.length > 0) {
-              parts.push('Top GitHub Repositories:\n' + ghRes.items.map((r) => `- ${r.full_name} (★ ${Number(r.stargazers_count || 0).toLocaleString()}, ${r.language || 'Code'}) — ${(r.description || '').slice(0, 100)} (${r.html_url})`).join('\n'));
+              parts.push('Top GitHub Repositories:\n' + ghRes.items.map((r) => `- ${r.full_name} (Stars: ${Number(r.stargazers_count || 0).toLocaleString()}, ${r.language || 'Code'}) — ${(r.description || '').slice(0, 100)} (${r.html_url})`).join('\n'));
               sources.push({ name: 'GitHub REST API', url: 'https://docs.github.com/en/rest' });
             }
           } catch (e) {}
@@ -5612,17 +5674,27 @@ requestAnimationFrame(loop);
       return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
     }
 
-    async function generateWithNix5Puter(msgs, attachments = [], repairError = null, targetChatId = null, abortSignal = null) {
-      if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
-        return await callNix5Backend(msgs, attachments);
+    async function parseBackendResponse(res, serviceName = 'Backend') {
+      const rawText = await res.text();
+      if (/^\s*(?:<!doctype|<html|<\!--\[if)/i.test(rawText) || /<title>[^<]*(?:cloudflare|error|502|503|504|403|404)/i.test(rawText)) {
+        const titleMatch = rawText.match(/<title>([^<]+)<\/title>/i);
+        const cleanTitle = titleMatch ? titleMatch[1].replace(/\s+/g, ' ').trim() : `HTTP ${res.status}`;
+        throw new Error(`${serviceName} is currently unreachable (${cleanTitle}). Please try again shortly.`);
       }
+      let data = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch (e) {
+        throw new Error(`${serviceName} returned an unexpected response (HTTP ${res.status}).`);
+      }
+      if (!res.ok) {
+        const errMsg = String(data?.error || data?.message || `${serviceName} error (HTTP ${res.status})`);
+        throw new Error(/<html|<!doctype/i.test(errMsg) ? `${serviceName} error (HTTP ${res.status}).` : errMsg);
+      }
+      return data;
+    }
 
-      if (window.puter.auth && !window.puter.auth.isSignedIn()) {
-        try {
-          await window.puter.auth.signIn();
-          state.puterAuthorized = true;
-        } catch (e) {}
-      }
+    async function generateWithNix5(msgs, attachments = [], repairError = null, targetChatId = null, abortSignal = null) {
 
       const rawLastUser = (msgs[msgs.length - 1]?.content || '').trim();
       const voiceAttText = (attachments || []).filter((a) => a.type === 'audio' && a.textContent).map((a) => a.textContent.replace(/^\[Transcribed Speech-to-Text\]:\s*/i, '')).join(' ').trim();
@@ -5654,7 +5726,7 @@ requestAnimationFrame(loop);
 
       let webSearchData = { hasData: false, summaryText: '', sources: [] };
       if (state.webSearchEnabled || /\b(search the web|web search|look up online|latest news|current price|بحث في الويب|ابحث في الانترنت)\b/i.test(lastUserText)) {
-        if (chatId) pushThinkingStep(chatId, 'Searching the web for live sources...');
+        if (targetChatId) pushThinkingStep(targetChatId, 'Searching the web for live sources...');
         webSearchData = await fetchWebSearchForPrompt(lastUserText);
       }
       const currentModeHint = state.forcedTool === 'video' ? 'ACTIVE MODE: VIDEO (MP4)' : state.forcedTool === 'image' ? 'ACTIVE MODE: IMAGE (PNG)' : state.forcedTool === 'canvas' ? 'ACTIVE MODE: CANVAS (HTML/CODE)' : '';
@@ -5751,34 +5823,12 @@ ${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\
 RECENT CONVERSATION:
 ${recentConversation}`;
 
-      const fullPrompt = `${systemPrompt}\n\nUSER REQUEST: ${lastUserText}`;
-
       if (abortSignal?.aborted) throw new DOMException('Aborted', 'AbortError');
-      const raceAbort = (p) => {
-        if (!abortSignal) return p;
-        return Promise.race([
-          p,
-          new Promise((_, rej) => {
-            if (abortSignal.aborted) rej(new DOMException('Aborted', 'AbortError'));
-            abortSignal.addEventListener('abort', () => rej(new DOMException('Aborted', 'AbortError')), { once: true });
-          })
-        ]);
-      };
-      let response;
-      try {
-        try {
-          response = await raceAbort(withTimeout(window.puter.ai.chat(fullPrompt), 1500000));
-        } catch (primaryErr) {
-          if (primaryErr?.name === 'AbortError') throw primaryErr;
-          response = await raceAbort(withTimeout(window.puter.ai.chat(fullPrompt, { model: 'gpt-4o' }), 1500000));
-        }
-      } catch (puterErr) {
-        if (puterErr?.name === 'AbortError') throw puterErr;
-        console.warn('Puter Nix 5 failed, falling back to /api/nix5:', puterErr);
-        return await callNix5Backend(msgs, attachments, abortSignal);
-      }
-
-      let rawText = extractPuterResponseText(response);
+      const backendData = await callNix5Backend(msgs, attachments, abortSignal, {
+        systemPrompt,
+        webSearch: webSearchData?.hasData ? webSearchData : null
+      });
+      let rawText = String(backendData?.reply || backendData?.text || '');
       const normalized = normalizeNix5Reply(rawText, lastUserText);
       if (quranData?.isQuranQuery && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
         if (quranData.ayahAudios?.length && !/\[AYAH_AUDIO:/i.test(normalized.reply)) {
@@ -5810,7 +5860,7 @@ ${recentConversation}`;
       return normalized;
     }
 
-    async function callNix5Backend(msgs, attachments = [], abortSignal = null) {
+    async function callNix5Backend(msgs, attachments = [], abortSignal = null, extra = {}) {
       const memories = state.memories.slice(0, 10).map((m) => m.summary);
       const safeAttachments = attachments.map((a) => ({
         name: a.name,
@@ -5824,56 +5874,47 @@ ${recentConversation}`;
         if (abortSignal.aborted) controller.abort();
         else abortSignal.addEventListener('abort', () => controller.abort(), { once: true });
       }
+      const payload = {
+        messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+        memories,
+        forcedTool: state.forcedTool,
+        systemPrompt: extra.systemPrompt || undefined,
+        webSearch: extra.webSearch || undefined,
+        attachments: safeAttachments,
+        lang: state.lang,
+        conversationId: state.nix5ConversationIds[state.activeChatId] || '',
+        userId: state.user?.id || 'guest-user'
+      };
       try {
-        const res = await fetch('/api/nix5', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            messages: msgs.map((m) => ({ role: m.role, content: m.content })),
-            memories,
-            forcedTool: state.forcedTool,
-            attachments: safeAttachments,
-            lang: state.lang,
-            conversationId: state.nix5ConversationIds[state.activeChatId] || '',
-            userId: state.user?.id || 'guest-user'
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Nix 5 API error');
-        if (data.conversationId && state.activeChatId) {
-          state.nix5ConversationIds[state.activeChatId] = data.conversationId;
+        try {
+          const res = await fetch('/api/nix5', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify(payload)
+          });
+          const data = await parseBackendResponse(res, 'Nix 5');
+          if (data.conversationId && state.activeChatId) {
+            state.nix5ConversationIds[state.activeChatId] = data.conversationId;
+          }
+          return data;
+        } catch (primaryErr) {
+          if (primaryErr?.name === 'AbortError' || abortSignal?.aborted) throw primaryErr;
+          const fallbackRes = await fetch('/api/nixoora', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({ action: 'chat', model: 'Nix 5', ...payload })
+          });
+          const fallbackData = await parseBackendResponse(fallbackRes, 'Nixoora Nix 5');
+          return fallbackData;
         }
-        return data;
       } catch (err) {
-        if (err.name === 'AbortError') throw new Error('Nix 5 timed out after 25 minutes. Please try again.');
+        if (err.name === 'AbortError') throw new Error('Request cancelled or timed out. Please try again.');
         throw err;
       } finally {
         clearTimeout(timeoutId);
       }
-    }
-
-    async function callPuterImage(prompt) {
-      if (window.puter && window.puter.ai && window.puter.ai.txt2img) {
-        const imgEl = await window.puter.ai.txt2img(prompt);
-        return imgEl.src;
-      }
-      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true`;
-    }
-
-    async function callPuterChat(msgs) {
-      if (window.puter && window.puter.ai && window.puter.ai.chat) {
-        const historyText = msgs.map((m) => `${m.role === 'user' ? 'User' : 'Nix 4 Lite'}: ${m.content}`).join('\n');
-        let resp;
-        try {
-          resp = await window.puter.ai.chat(historyText, { model: PUTER_SUPPORTED_MODEL });
-        } catch (e) {
-          resp = await window.puter.ai.chat(msgs[msgs.length - 1]?.content || '');
-        }
-        const text = typeof resp === 'string' ? resp : (resp?.message?.content || resp?.text || String(resp));
-        return { tool: 'chat', reply: text, usedPuter: true };
-      }
-      return { tool: 'chat', reply: 'Puter.js is unavailable offline.', usedPuter: true };
     }
 
     async function callImageBackend(cleanPrompt) {
@@ -5883,12 +5924,10 @@ ${recentConversation}`;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'image', prompt: cleanPrompt })
         });
-        if (!res.ok) throw new Error('Backend unavailable');
-        const data = await res.json();
-        return data.imageUrl;
-      } catch (e) {
-        return await callPuterImage(cleanPrompt);
-      }
+        const data = await parseBackendResponse(res, 'Image Studio');
+        if (data?.imageUrl) return data.imageUrl;
+      } catch (e) {}
+      return `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=768&nologo=true`;
     }
 
     async function fetchWebSearchForPrompt(queryText) {
@@ -5946,14 +5985,7 @@ ${recentConversation}`;
           attachments
         })
       });
-      let data = null;
-      try {
-        data = await res.json();
-      } catch (parseErr) {
-        throw new Error(`Backend returned an invalid response (HTTP ${res.status}).`);
-      }
-      if (!res.ok) throw new Error(data?.error || `Chat API error (HTTP ${res.status})`);
-      return data;
+      return await parseBackendResponse(res, 'Nixoora AI');
     }
 
     async function appendAssistantMessage(content, imageUrl = null, targetChatId = state.activeChatId, opts = {}) {
@@ -6286,21 +6318,6 @@ ${recentConversation}`;
       showToast(`Inserted ${lastImg.name} into Canvas HTML!`);
     });
 
-    document.getElementById('limitPuterContinueBtn').addEventListener('click', async () => {
-      try {
-        if (window.puter && window.puter.auth) await window.puter.auth.signIn();
-        state.puterAuthorized = true;
-        setModel('Nix 4 Lite');
-        updatePuterStatus();
-        const modal = document.getElementById('limitModal');
-        const pending = modal.dataset.pendingPrompt;
-        modal.classList.add('hidden');
-        showToast('Puter connected! Switched to Nix 4 Lite.');
-        if (pending) await handleSend(pending);
-      } catch (e) {
-        showToast('Puter sign-in cancelled.');
-      }
-    });
     document.getElementById('limitWaitBtn').addEventListener('click', () => {
       document.getElementById('limitModal').classList.add('hidden');
     });
@@ -6399,7 +6416,7 @@ ${recentConversation}`;
         let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
         let audioDataUrl = isAudio ? await readFileAsDataUrl(file) : '';
         let transcript = '';
-        if (isAudio && audioDataUrl && state.model !== 'Nix 4 Lite') {
+        if (isAudio && audioDataUrl && true) {
           try {
             const sttRes = await fetch('/api/nixoora', {
               method: 'POST',
@@ -6525,11 +6542,8 @@ ${recentConversation}`;
       orb.classList.add('speaking');
       document.getElementById('voiceStatusText').textContent = `${state.model} is speaking...`;
 
-      const isNix4Lite = state.model === 'Nix 4 Lite';
-      const puterLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
-
-      if (!isNix4Lite) {
-        // Primary for Nix 5 & Nix 4.1: ElevenLabs API via /api/nixoora (Vercel secret) — never Puter
+      if (true) {
+        // Primary for Nix 5 & Nix 4.1: ElevenLabs API via /api/nixoora
         try {
           const res = await fetch('/api/nixoora', {
             method: 'POST',
@@ -6556,25 +6570,11 @@ ${recentConversation}`;
           await currentAudio.play();
           return;
         } catch (e) {}
-      } else {
-        // Puter TTS ONLY for Nix 4 Lite (fallback model)
-        try {
-          if (window.puter && window.puter.ai && window.puter.ai.txt2speech) {
-            const puterAudio = await window.puter.ai.txt2speech(clean, {
-              language: puterLangMap[voiceLang] || 'en-US',
-              engine: 'neural'
-            });
-            currentAudio = puterAudio;
-            puterAudio.onended = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
-            await puterAudio.play();
-            return;
-          }
-        } catch (e) {}
       }
 
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = puterLangMap[voiceLang] || 'en-US';
+        utter.lang = voiceLangMap[voiceLang] || 'en-US';
         utter.onend = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
       } else orb.classList.remove('speaking');
@@ -6591,7 +6591,7 @@ ${recentConversation}`;
     }
 
     document.getElementById('voiceListenBtn').addEventListener('click', async () => {
-      const isNix4Lite = state.model === 'Nix 4 Lite';
+      const isNix4Lite = false;
 
       // If currently recording in Live Voice Mode, stop and transcribe with ElevenLabs STT
       if (liveVoiceRecorder && liveVoiceRecorder.state === 'recording') {
@@ -6655,7 +6655,7 @@ ${recentConversation}`;
         }
       }
 
-      // Nix 4 Lite or fallback if MediaRecorder unavailable: Browser SpeechRec
+      // Fallback if MediaRecorder unavailable: Browser SpeechRec
       if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
       recognition = new SpeechRec();
       recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
@@ -6845,7 +6845,7 @@ ${recentConversation}`;
       const prevTranscript = (targetContinueIdx !== null && targetItem) ? (targetItem.transcript || '') : '';
       const transcribePromise = (async () => {
         let sttText = '';
-        if (state.model !== 'Nix 4 Lite') {
+        if (true) {
           sttText = await transcribeWithElevenLabs(newBlob, state.lang);
         }
         if (!sttText) sttText = liveFallback;
@@ -6963,16 +6963,6 @@ ${recentConversation}`;
     });
     document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Switched to ${state.model}`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
-
-    document.getElementById('linkPuterBtn').addEventListener('click', async () => {
-      if (!window.puter || !window.puter.auth) { showToast('Puter.js is still loading.'); return; }
-      try {
-        await window.puter.auth.signIn();
-        state.puterAuthorized = true;
-        updatePuterStatus();
-        showToast('Puter account linked for Nix 4 Lite!');
-      } catch (e) { showToast('Puter sign-in cancelled.'); }
-    });
 
     function closeMobileSidebar() {
       document.getElementById('sidebar').classList.add('-translate-x-full');
@@ -7384,8 +7374,8 @@ ${recentConversation}`;
       const stepper = document.getElementById('unlockLayerStepper');
       if (stepper) {
         const steps = [
-          `<span class="px-2 py-0.5 rounded-full bg-[#00f5d4]/20 text-[#00f5d4]">1 ✓</span>`,
-          `<span class="px-2 py-0.5 rounded-full ${layerNum === 2 ? 'bg-purple-600 text-white' : 'bg-[#00f5d4]/20 text-[#00f5d4]'}">${layerNum > 2 ? '2 ✓' : '2'}</span>`
+          `<span class="px-2 py-0.5 rounded-full bg-[#00f5d4]/20 text-[#00f5d4]">1 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg></span>`,
+          `<span class="px-2 py-0.5 rounded-full ${layerNum === 2 ? 'bg-purple-600 text-white' : 'bg-[#00f5d4]/20 text-[#00f5d4]'}">${layerNum > 2 ? '2 <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg>' : '2'}</span>`
         ];
         if (totalLayers === 3) {
           steps.push(`<span class="px-2 py-0.5 rounded-full ${layerNum === 3 ? 'bg-purple-600 text-white' : 'bg-white/10 text-slate-400'}">3</span>`);
@@ -7513,29 +7503,72 @@ ${recentConversation}`;
     let feedbackRating = 5;
     let feedbackTriggerMethod = 'manual';
     const RATING_LABELS = {
-      1: '1 / 5 — Needs work',
-      2: '2 / 5 — Fair',
+      1: '1 / 5 — Broken',
+      2: '2 / 5 — Confused',
       3: '3 / 5 — Okay',
       4: '4 / 5 — Good',
       5: '5 / 5 — Loved it!'
     };
+    const RATING_SVGS = {
+      1: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><path d="M7.5 8 10 9"/><path d="m14 9 2.5-1"/></svg>',
+      2: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>',
+      3: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" x2="16" y1="15" y2="15"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>',
+      4: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d8b4fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>',
+      5: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f5d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0-9-9c0 1.488.36 2.891 1 4.127L3 21l4.873-1c1.236.64 2.64 1 4.127 1Z"/><path d="M8 12s1.5 2 4 2 4-2 4-2"/></svg>'
+    };
+    const TYPE_LABELS = {
+      bug: 'Bug / Error',
+      ai_quality: 'AI Response',
+      media: 'Video / 3D / Map',
+      ui_ux: 'UI / Design',
+      performance: 'Speed / Lag',
+      feature: 'Feature Idea'
+    };
+
+    function updateFeedbackLivePreview() {
+      const txt = (document.getElementById('shakeFeedbackInput')?.value || '').trim();
+      const prevTxt = document.getElementById('fbPreviewText');
+      if (prevTxt) {
+        prevTxt.textContent = txt || 'Start typing to see your live feedback card...';
+        prevTxt.classList.toggle('italic', !txt);
+        prevTxt.classList.toggle('opacity-75', !txt);
+      }
+      const prevBadge = document.getElementById('fbPreviewBadge');
+      if (prevBadge) prevBadge.textContent = TYPE_LABELS[feedbackProblemType] || 'Bug / Error';
+      const prevEmoji = document.getElementById('fbPreviewEmoji');
+      if (prevEmoji) prevEmoji.innerHTML = RATING_SVGS[feedbackRating] || RATING_SVGS[5];
+      const bar = document.getElementById('fbCharProgressBar');
+      if (bar) bar.style.width = `${Math.min(100, (txt.length / 1000) * 100)}%`;
+      const mEl = document.getElementById('fbDiagModel');
+      if (mEl) mEl.textContent = state.model || 'Nix 5';
+      const vEl = document.getElementById('fbDiagView');
+      if (vEl) vEl.textContent = `${window.innerWidth}×${window.innerHeight}`;
+      const nEl = document.getElementById('fbDiagNet');
+      if (nEl) {
+        nEl.textContent = navigator.onLine ? '● Online' : '● Offline';
+        nEl.className = navigator.onLine ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold';
+      }
+      const tEl = document.getElementById('fbDiagTrig');
+      if (tEl) tEl.textContent = feedbackTriggerMethod || 'manual';
+    }
 
     function renderFeedbackControls() {
       document.querySelectorAll('.fb-type-btn').forEach((btn) => {
         const active = btn.dataset.ftype === feedbackProblemType;
         btn.className = active
-          ? 'fb-type-btn px-2.5 py-2 rounded-xl border border-[#00f5d4] bg-[#00f5d4]/15 text-teal-700 dark:text-[#00f5d4] font-semibold text-left'
-          : 'fb-type-btn px-2.5 py-2 rounded-xl border border-purple-300/40 dark:border-purple-800/60 text-slate-600 dark:text-slate-300 font-medium text-left';
+          ? 'fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-[#00f5d4] bg-[#00f5d4]/15 text-[#00f5d4] font-semibold text-left transition'
+          : 'fb-type-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-purple-800/60 bg-white/5 text-slate-300 font-medium text-left hover:bg-white/10 transition';
       });
       document.querySelectorAll('.fb-star-btn').forEach((btn) => {
         const val = Number(btn.dataset.star);
-        const lit = val <= feedbackRating;
-        btn.classList.toggle('text-amber-400', lit);
-        btn.classList.toggle('text-slate-400', !lit);
-        btn.classList.toggle('opacity-40', !lit);
+        const active = val === feedbackRating;
+        btn.className = active
+          ? 'fb-star-btn flex flex-col items-center gap-1 py-2.5 px-2 rounded-2xl border border-[#00f5d4] bg-[#00f5d4]/15 scale-105 transition'
+          : 'fb-star-btn flex flex-col items-center gap-1 py-2.5 px-2 rounded-2xl border border-purple-500/20 bg-white/5 hover:bg-purple-500/15 opacity-70 hover:opacity-100 transition';
       });
       const lbl = document.getElementById('feedbackRatingLabel');
       if (lbl) lbl.textContent = RATING_LABELS[feedbackRating] || `${feedbackRating} / 5`;
+      updateFeedbackLivePreview();
     }
 
     function openShakeFeedbackModal(trigger = 'manual') {
@@ -7574,12 +7607,30 @@ ${recentConversation}`;
         ta.value = ta.value.trim() ? `${ta.value.trim()} — ${tag}` : tag;
         const cc = document.getElementById('feedbackCharCount');
         if (cc) cc.textContent = `${ta.value.length} / 1000`;
+        updateFeedbackLivePreview();
         ta.focus();
       });
     });
     document.getElementById('shakeFeedbackInput')?.addEventListener('input', (e) => {
       const cc = document.getElementById('feedbackCharCount');
       if (cc) cc.textContent = `${e.target.value.length} / 1000`;
+      updateFeedbackLivePreview();
+    });
+    document.getElementById('fbClearTextBtn')?.addEventListener('click', () => {
+      const ta = document.getElementById('shakeFeedbackInput');
+      if (ta) { ta.value = ''; ta.focus(); }
+      const cc = document.getElementById('feedbackCharCount');
+      if (cc) cc.textContent = '0 / 1000';
+      updateFeedbackLivePreview();
+    });
+    document.getElementById('fbCopyReportBtn')?.addEventListener('click', () => {
+      const txt = (document.getElementById('shakeFeedbackInput')?.value || '').trim();
+      const summary = `[${TYPE_LABELS[feedbackProblemType] || feedbackProblemType}] Rating: ${feedbackRating}/5 | Model: ${state.model} | Viewport: ${window.innerWidth}x${window.innerHeight}\n${txt}`;
+      navigator.clipboard?.writeText(summary);
+      showToast('Copied live feedback report!');
+    });
+    document.getElementById('fbSendAnotherBtn')?.addEventListener('click', () => {
+      openShakeFeedbackModal('manual');
     });
 
     document.getElementById('closeFeedbackModalBtn')?.addEventListener('click', () => document.getElementById('shakeFeedbackModal').classList.add('hidden'));
@@ -8270,19 +8321,13 @@ Return exact JSON schema:
 
       let overview = null;
       try {
-        let raw = '';
-        if (window.puter?.ai?.chat) {
-          const res = await window.puter.ai.chat(prompt);
-          raw = extractPuterResponseText(res);
-        } else {
-          const r = await fetch('/api/nixoora', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'chat', messages: [{ role: 'user', content: prompt }], lang: state.lang })
-          });
-          const d = await r.json();
-          raw = d?.reply || '';
-        }
+        const r = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'chat', messages: [{ role: 'user', content: prompt }], lang: state.lang })
+        });
+        const d = await r.json();
+        const raw = d?.reply || '';
         const m = String(raw).match(/\{[\s\S]*\}/);
         if (m) overview = JSON.parse(m[0]);
       } catch (e) {}
