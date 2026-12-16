@@ -4667,7 +4667,7 @@ requestAnimationFrame(loop);
         };
 
         if (!isTempChat(targetChatId) && !state.previewMode && sb && state.user) {
-          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, textContent: a.textContent || '', audioDataUrl: (a.audioDataUrl && a.audioDataUrl.length < 1500000) ? a.audioDataUrl : '', durationSec: a.durationSec || 0 }));
+          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, mimeType: a.mimeType || '', textContent: a.textContent || '', dataUrl: (a.dataUrl && a.dataUrl.length < 1500000) ? a.dataUrl : '', audioDataUrl: (a.audioDataUrl && a.audioDataUrl.length < 1500000) ? a.audioDataUrl : '', durationSec: a.durationSec || 0 }));
           const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
             chat_id: targetChatId,
             user_id: state.user.id,
@@ -5627,14 +5627,41 @@ requestAnimationFrame(loop);
       return '';
     }
 
+    function serializeAttachmentsForModel(attachments = []) {
+      return (attachments || []).map((a) => ({
+        name: a.name || 'file',
+        type: a.type || 'file',
+        mimeType: a.mimeType || '',
+        textContent: a.textContent || '',
+        transcript: a.transcript || '',
+        dataUrl: a.dataUrl || ''
+      }));
+    }
+
+    function buildMessagesWithFileContext(msgs = [], currentAttachments = []) {
+      const mapped = (msgs || []).map((m, idx) => {
+        const isLastUser = m.role === 'user' && idx === msgs.length - 1;
+        const msgAtts = (m.attachments && m.attachments.length) ? m.attachments : (isLastUser ? currentAttachments : []);
+        let content = m.content || '';
+        const fileBlocks = (msgAtts || [])
+          .filter((a) => a && a.textContent && !content.includes(a.textContent.slice(0, 80)))
+          .map((a) => `[Attached File: ${a.name} (${a.type || 'file'})]\n\`\`\`\n${String(a.textContent).slice(0, 60000)}\n\`\`\``);
+        if (fileBlocks.length > 0) {
+          content = (content ? content + '\n\n' : '') + fileBlocks.join('\n\n');
+        }
+        const entry = { role: m.role, content };
+        if (msgAtts && msgAtts.length > 0) {
+          entry.attachments = serializeAttachmentsForModel(msgAtts);
+        }
+        return entry;
+      });
+      return mapped;
+    }
+
     async function callNix5Backend(msgs, attachments = [], abortSignal = null) {
       const memories = state.memories.slice(0, 10).map((m) => m.summary);
-      const safeAttachments = attachments.map((a) => ({
-        name: a.name,
-        type: a.type,
-        textContent: a.textContent || '',
-        dataUrl: a.dataUrl ? 'attached' : ''
-      }));
+      const safeAttachments = serializeAttachmentsForModel(attachments);
+      const formattedMessages = buildMessagesWithFileContext(msgs, attachments);
 
       const controller = new AbortController();
       let timedOut = false;
@@ -5651,7 +5678,7 @@ requestAnimationFrame(loop);
           headers,
           signal: controller.signal,
           body: JSON.stringify({
-            messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+            messages: formattedMessages,
             memories,
             forcedTool: state.forcedTool,
             webSearch: Boolean(state.webSearchEnabled),
@@ -5751,6 +5778,8 @@ requestAnimationFrame(loop);
 
     async function callChatBackend(msgs, attachments = [], abortSignal = null) {
       const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const safeAttachments = serializeAttachmentsForModel(attachments);
+      const formattedMessages = buildMessagesWithFileContext(msgs, attachments);
       const headers = await getAuthHeaders();
       const res = await fetch('/api/nixoora', {
         method: 'POST',
@@ -5758,11 +5787,11 @@ requestAnimationFrame(loop);
         signal: abortSignal || undefined,
         body: JSON.stringify({
           action: 'chat',
-          messages: msgs.map((m) => ({ role: m.role, content: m.content })),
+          messages: formattedMessages,
           memories,
           forcedTool: state.forcedTool,
           webSearch: Boolean(state.webSearchEnabled),
-          attachments
+          attachments: safeAttachments
         })
       });
       const rawText = await res.text();
@@ -6230,11 +6259,19 @@ requestAnimationFrame(loop);
       }
 
       for (const file of files) {
-        const isImage = (file.type || '').startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(file.name);
-        const isAudio = (file.type || '').startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a)$/i.test(file.name);
-        const isText = (file.type || '').startsWith('text/') || /\.(md|txt|js|ts|jsx|tsx|html|css|py|json|csv|xml|yaml|yml)$/i.test(file.name);
+        const mime = (file.type || '').toLowerCase();
+        const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i.test(file.name);
+        const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a)$/i.test(file.name);
+        const isSvg = mime === 'image/svg+xml' || /\.svg$/i.test(file.name);
+        const isText = mime.startsWith('text/')
+          || mime === 'application/json'
+          || mime === 'application/javascript'
+          || mime === 'application/xml'
+          || mime === 'application/sql'
+          || isSvg
+          || /\.(md|txt|js|mjs|cjs|ts|tsx|jsx|html|htm|css|scss|py|json|csv|tsv|xml|yaml|yml|sql|log|env|ini|conf|toml|sh|bash|zsh|bat|ps1|c|cpp|h|hpp|java|go|rs|rb|php|swift|kt|r|tex|svg)$/i.test(file.name);
         let textContent = isText ? await file.text() : '';
-        let dataUrl = isImage ? await readFileAsDataUrl(file) : '';
+        let dataUrl = (isImage || (!isText && !isAudio && file.size <= 8 * 1024 * 1024)) ? await readFileAsDataUrl(file) : '';
         let audioDataUrl = isAudio ? await readFileAsDataUrl(file) : '';
         let transcript = '';
         if (isAudio && audioDataUrl) {
@@ -6251,7 +6288,7 @@ requestAnimationFrame(loop);
             }
           } catch (e) {}
         }
-        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')), textContent, transcript, dataUrl, audioDataUrl };
+        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')), mimeType: file.type || '', size: file.size || 0, textContent, transcript, dataUrl, audioDataUrl };
         state.attachments.push(item);
         if (isImage && dataUrl) {
           const idx = state.uploadedAssets.length;
