@@ -665,6 +665,63 @@
       background-color: var(--nx-surface-hover);
       color: var(--nx-text);
     }
+
+    /* === UX Phase Stepper & Attachment Progress === */
+    .nx-phase-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .nx-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #71717a;
+      background: transparent;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    html.dark .nx-phase-pill { color: #a1a1aa; border-color: rgba(255,255,255,0.08); }
+    .nx-phase-pill.is-done {
+      color: #0d9488;
+      border-color: rgba(13,148,136,0.3);
+      background: rgba(13,148,136,0.08);
+    }
+    html.dark .nx-phase-pill.is-done { color: #2dd4bf; border-color: rgba(45,212,191,0.3); background: rgba(45,212,191,0.1); }
+    .nx-phase-pill.is-active {
+      color: #6d28d9;
+      border-color: rgba(124,58,237,0.4);
+      background: rgba(124,58,237,0.1);
+    }
+    html.dark .nx-phase-pill.is-active { color: #c4b5fd; border-color: rgba(139,92,246,0.45); background: rgba(139,92,246,0.16); }
+    .nx-phase-pill.is-failed {
+      color: #dc2626;
+      border-color: rgba(239,68,68,0.4);
+      background: rgba(239,68,68,0.1);
+    }
+    .nx-att-progress {
+      height: 3px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(148,163,184,0.22);
+      margin-top: 4px;
+    }
+    .nx-att-progress > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #0d9488);
+      transition: width 0.25s ease;
+    }
+    .nx-attachment-card.is-failed {
+      border-color: rgba(239,68,68,0.45) !important;
+      background: rgba(239,68,68,0.06) !important;
+    }
   </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -3897,7 +3954,7 @@ requestAnimationFrame(loop);
 
       let working = String(text)
         .replace(/\[ERROR_CARD\]([\s\S]*?)\[\/ERROR_CARD\]/gi, (_, errText) => {
-          return `<div class="my-2 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-700 dark:text-red-300 space-y-2.5"><div class="flex items-start gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12" y1="16" y2="16.01"/></svg><div><div class="font-bold">Generation Failed</div><div class="mt-0.5 opacity-90">${escapeHtml(errText.trim())}</div></div></div><div><button type="button" class="retry-last-btn px-3 py-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Retry</span></button></div></div>`;
+          return `<div class="nx-error-card my-2 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-700 dark:text-red-300 space-y-2.5"><div class="flex items-start gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12" y1="16" y2="16.01"/></svg><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-bold">Generation Failed</span><span class="nx-phase-pill is-failed">Failed</span></div><div class="mt-1 opacity-95 break-words leading-relaxed">${escapeHtml(errText.trim())}</div></div></div><div class="flex flex-wrap items-center gap-2"><button type="button" class="retry-last-btn px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Retry</span></button><button type="button" class="restore-failed-btn px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] text-zinc-800 dark:text-zinc-100 border border-zinc-300/70 dark:border-white/[0.12] font-semibold text-xs inline-flex items-center gap-1.5 transition"><span>Restore to composer</span></button><button type="button" class="dismiss-error-btn px-2.5 py-1.5 rounded-xl text-red-700/80 dark:text-red-300/80 hover:bg-red-500/10 font-medium text-xs transition">Dismiss</button></div></div>`;
         })
         .replace(/<think>([\s\S]*?)<\/think>/gi, (_, inner) => {
           const idx = thinkBlocks.length;
@@ -4459,18 +4516,28 @@ requestAnimationFrame(loop);
         `;
       }).join('');
 
+      const buildPhaseBar = (currentPhase) => {
+        const phases = ['Preparing', 'Processing', 'Generating', 'Rendering'];
+        const activeIdx = Math.max(0, phases.indexOf(currentPhase || 'Generating'));
+        return `<div class="nx-phase-bar">${phases.map((p, i) => `<span class="nx-phase-pill ${i < activeIdx ? 'is-done' : (i === activeIdx ? 'is-active' : '')}">${i < activeIdx ? '✓ ' : ''}${p}</span>`).join('')}</div>`;
+      };
       if (state.isGeneratingImage) {
+        const imgPhase = activeGen?.phase || 'Generating';
         html += `
           <div class="flex items-start gap-3">
             <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-violet-600 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#fafafa] dark:bg-[#16171d] border border-teal-500/25 space-y-2.5 shadow-xl">
-              <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#160e29] via-purple-900/45 to-[#082428] border border-violet-500/20 flex flex-col items-center justify-center gap-3">
+              <div class="flex items-center justify-between gap-2">
+                ${buildPhaseBar(imgPhase)}
+                <button type="button" data-cancel-chat="${escapeHtml(state.activeChatId)}" class="cancel-gen-inline-btn px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition shrink-0">Cancel</button>
+              </div>
+              <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#16171d] via-[#1f1b33] to-[#0f292c] border border-violet-500/20 flex flex-col items-center justify-center gap-3">
                 <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-teal-500/25 flex items-center justify-center animate-pulse">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                 </div>
-                <div class="text-xs font-semibold text-teal-600 dark:text-teal-300 tracking-wide animate-pulse">Generating image...</div>
+                <div class="text-xs font-semibold text-teal-300 tracking-wide">${escapeHtml(activeGen?.statusDetail || 'Generating image...')}</div>
               </div>
             </div>
           </div>
@@ -4479,6 +4546,7 @@ requestAnimationFrame(loop);
         const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeGen.startedAt || Date.now())) / 1000));
         const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
         const ss = String(elapsedSec % 60).padStart(2, '0');
+        const curPhase = activeGen.phase || 'Generating';
         const stepsHtml = (activeGen.steps || []).map((st, idx, arr) => `
           <div class="flex items-center gap-2 text-[11px] ${idx === arr.length - 1 ? 'text-violet-700 dark:text-teal-300 font-semibold' : 'text-zinc-500 dark:text-zinc-400'}">
             <span>${idx === arr.length - 1 ? '<span class="inline-block w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>' : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg>'}</span>
@@ -4490,19 +4558,23 @@ requestAnimationFrame(loop);
             <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-violet-600 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
-            <div class="bg-[#fafafa] dark:bg-[#16171d] border border-zinc-300 dark:border-white/[0.10] rounded-3xl rounded-tl-md px-4 py-3 space-y-2 max-w-md shadow-lg">
-              <div class="flex items-center justify-between gap-4 text-xs font-semibold text-violet-700 dark:text-teal-300">
-                <span class="flex items-center gap-2">
-                  <span>${escapeHtml(activeGen.model || state.model)} is thinking</span>
-                  <span class="flex items-center gap-1">
+            <div class="bg-[#fafafa] dark:bg-[#16171d] border border-zinc-300 dark:border-white/[0.10] rounded-3xl rounded-tl-md px-4 py-3 space-y-2.5 max-w-lg w-full shadow-lg">
+              <div class="flex items-center justify-between gap-3 text-xs font-semibold text-violet-700 dark:text-teal-300">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="truncate">${escapeHtml(activeGen.model || state.model)} · ${escapeHtml(curPhase)}</span>
+                  <span class="flex items-center gap-1 shrink-0">
                     <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-500"></span>
                     <span class="think-dot w-1.5 h-1.5 rounded-full bg-teal-500"></span>
                     <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-400"></span>
                   </span>
                 </span>
-                <span id="thinkingTimer-${escapeHtml(state.activeChatId)}" class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-violet-500/10 dark:bg-teal-500/12">${mm}:${ss}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span id="thinkingTimer-${escapeHtml(state.activeChatId)}" class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-violet-500/10 dark:bg-teal-500/12">${mm}:${ss}</span>
+                  <button type="button" data-cancel-chat="${escapeHtml(state.activeChatId)}" class="cancel-gen-inline-btn px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition">Cancel</button>
+                </div>
               </div>
-              <div id="thinkingSteps-${escapeHtml(state.activeChatId)}" class="space-y-1 border-t border-zinc-200/70 dark:border-white/[0.12]/40 pt-2">
+              ${buildPhaseBar(curPhase)}
+              <div id="thinkingSteps-${escapeHtml(state.activeChatId)}" class="space-y-1 border-t border-zinc-200/70 dark:border-white/[0.08] pt-2">
                 ${stepsHtml}
               </div>
             </div>
@@ -4706,8 +4778,59 @@ requestAnimationFrame(loop);
       });
       container.querySelectorAll('.retry-last-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
+          const failed = state.lastFailedRequest?.[state.activeChatId];
+          if (failed) {
+            if (Array.isArray(failed.attachments) && failed.attachments.length && state.attachments.length === 0) {
+              state.attachments = [...failed.attachments];
+            }
+            if (failed.forcedTool) state.forcedTool = failed.forcedTool;
+            if (typeof failed.webSearchEnabled === 'boolean') state.webSearchEnabled = failed.webSearchEnabled;
+            delete state.lastFailedRequest[state.activeChatId];
+            renderComposerMeta();
+            await handleSend(failed.prompt);
+            return;
+          }
           const lastUser = [...state.messages].reverse().find((x) => x.role === 'user');
-          if (lastUser) await handleSend(lastUser.content);
+          if (lastUser) {
+            if (Array.isArray(lastUser.attachments) && lastUser.attachments.length && state.attachments.length === 0) {
+              state.attachments = [...lastUser.attachments];
+              renderComposerMeta();
+            }
+            await handleSend(lastUser.content);
+          }
+        });
+      });
+      container.querySelectorAll('.restore-failed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const failed = state.lastFailedRequest?.[state.activeChatId];
+          const lastUser = failed ? null : [...state.messages].reverse().find((x) => x.role === 'user');
+          const promptText = failed ? failed.prompt : (lastUser?.content || '');
+          const atts = failed ? (failed.attachments || []) : (lastUser?.attachments || []);
+          const inputEl = document.getElementById('promptInput');
+          if (inputEl && promptText) {
+            inputEl.value = promptText;
+            inputEl.style.height = 'auto';
+            inputEl.style.height = Math.min(inputEl.scrollHeight, 180) + 'px';
+            inputEl.focus();
+            saveDraft(promptText);
+          }
+          if (atts.length > 0 && state.attachments.length === 0) {
+            state.attachments = [...atts];
+          }
+          renderComposerMeta();
+          showToast('Message and attachments restored to composer.');
+        });
+      });
+      container.querySelectorAll('.dismiss-error-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.nx-error-card');
+          if (card) card.remove();
+        });
+      });
+      container.querySelectorAll('.cancel-gen-inline-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.cancelChat || state.activeChatId;
+          abortChatGeneration(cid);
         });
       });
 
@@ -4777,43 +4900,80 @@ requestAnimationFrame(loop);
       const xSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
       const fileSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
 
+      if (state.attachments.length > 0) {
+        const regCount = countRegularAttachments(state.attachments);
+        const dailyUsed = state.usage?.files_used || 0;
+        const limitCls = (regCount >= MAX_FILES_PER_MESSAGE || dailyUsed >= DAILY_FILE_LIMIT)
+          ? 'text-amber-600 dark:text-amber-300 border-amber-500/30 bg-amber-500/10'
+          : 'text-zinc-500 dark:text-zinc-400 border-zinc-200 dark:border-white/[0.08] bg-zinc-100/70 dark:bg-white/[0.04]';
+        chips.push(`<div class="w-full flex items-center justify-between gap-2 text-[10.5px] px-2.5 py-1 rounded-lg border ${limitCls}"><span>Files: <strong>${regCount}/${MAX_FILES_PER_MESSAGE}</strong> per message · <strong>${dailyUsed}/${DAILY_FILE_LIMIT}</strong> today</span><span class="hidden sm:inline opacity-80">Voice recordings don't count</span></div>`);
+      }
+
       state.attachments.forEach((a, i) => {
         const sizeLabel = formatFileSize(a.size || (a.audioBlob ? a.audioBlob.size : 0));
         const typeLabel = getFileTypeLabel(a);
-        const metaLine = [typeLabel, sizeLabel].filter(Boolean).join(' · ');
+        const isReading = a.extractionStatus === 'reading';
+        const isFailed = a.extractionStatus === 'failed';
+        const statusParts = [typeLabel, sizeLabel];
+        if (a.metaSummary) statusParts.push(a.metaSummary);
+        if (a.truncated) statusParts.push('chunked');
+        const metaLine = statusParts.filter(Boolean).join(' · ');
+        const progressBar = isReading ? `<div class="nx-att-progress"><span style="width:${Math.min(100, Math.max(8, Number(a.progressPct || 25)))}%"></span></div>` : '';
+        const statusBadge = isReading
+          ? `<span class="text-[9.5px] font-semibold text-violet-600 dark:text-violet-300">${escapeHtml(a.statusLabel || 'Reading...')}</span>`
+          : (isFailed
+            ? `<span class="text-[9.5px] font-semibold text-red-600 dark:text-red-400" title="${escapeHtml(a.extractionError || 'Could not extract file content')}">Failed</span>`
+            : (a.isVoiceRecording
+              ? `<span class="text-[9.5px] font-semibold text-teal-600 dark:text-teal-300">No limit</span>`
+              : (a.textContent || a.type === 'image' ? `<span class="text-[9.5px] font-semibold text-teal-600 dark:text-teal-300">Ready</span>` : '')));
+        const errorLine = isFailed && a.extractionError ? `<div class="text-[9.5px] text-red-600 dark:text-red-400 truncate mt-0.5" title="${escapeHtml(a.extractionError)}">${escapeHtml(a.extractionError)}</div>` : '';
+
         if (a.audioDataUrl) {
+          const isVoice = Boolean(a.isVoiceRecording);
           chips.push(`
-            <div class="nx-attachment-card inline-flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl text-xs max-w-full">
+            <div class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex flex-wrap items-center gap-2 px-3 py-2 rounded-2xl text-xs max-w-full">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+                <span class="w-2 h-2 rounded-full ${isVoice ? 'bg-teal-500' : 'bg-violet-500'} shrink-0"></span>
                 <div class="min-w-0">
-                  <div class="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[140px]" title="${escapeHtml(a.name || 'Voice message')}">Voice${a.durationSec ? ` (${a.durationSec}s)` : ''}</div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-semibold text-zinc-900 dark:text-zinc-100 truncate max-w-[140px]" title="${escapeHtml(a.name || 'Audio')}">${isVoice ? `Voice${a.durationSec ? ` (${a.durationSec}s)` : ''}` : escapeHtml(a.name || 'Audio file')}</span>
+                    ${statusBadge}
+                  </div>
                   <div class="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">${escapeHtml(metaLine || 'AUDIO')}</div>
+                  ${progressBar}${errorLine}
                 </div>
               </div>
               <audio controls src="${a.audioDataUrl}" class="h-7 w-40 sm:w-44"></audio>
-              <button type="button" data-cidx="${i}" class="cont-voice-btn px-2 py-1 rounded-lg bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-teal-300 text-[10.5px] font-semibold transition" title="Continue recording on this voice message">+ Continue</button>
+              ${isVoice ? `<button type="button" data-cidx="${i}" class="cont-voice-btn px-2 py-1 rounded-lg bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-teal-300 text-[10.5px] font-semibold transition" title="Continue recording on this voice message">+ Continue</button>` : ''}
               <button type="button" data-idx="${i}" aria-label="Remove attachment" title="Remove attachment" class="rm-att-btn p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition">${xSvg}</button>
             </div>
           `);
-        } else if (a.dataUrl) {
+        } else if (a.dataUrl && a.type === 'image') {
           chips.push(`
-            <div class="nx-attachment-card inline-flex items-center gap-2.5 pl-1.5 pr-2 py-1.5 rounded-xl text-xs max-w-[260px]">
-              <img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-9 h-9 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0" />
+            <div class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex items-center gap-2.5 pl-1.5 pr-2 py-1.5 rounded-xl text-xs max-w-[290px]">
+              <img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-10 h-10 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0" />
               <div class="min-w-0 flex-1">
-                <div class="font-medium text-zinc-900 dark:text-zinc-100 truncate" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
-                <div class="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">${escapeHtml(metaLine || 'IMAGE')}</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-medium text-zinc-900 dark:text-zinc-100 truncate" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono truncate">${escapeHtml(metaLine || 'IMAGE')}</div>
+                ${progressBar}${errorLine}
               </div>
               <button type="button" data-idx="${i}" aria-label="Remove ${escapeHtml(a.name)}" title="Remove attachment" class="rm-att-btn p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition shrink-0">${xSvg}</button>
             </div>
           `);
         } else {
           chips.push(`
-            <div class="nx-attachment-card inline-flex items-center gap-2.5 pl-2 pr-2 py-1.5 rounded-xl text-xs max-w-[260px]">
-              <span class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/[0.07] text-violet-600 dark:text-teal-300 inline-flex items-center justify-center shrink-0">${fileSvg}</span>
+            <div class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex items-center gap-2.5 pl-2 pr-2 py-1.5 rounded-xl text-xs max-w-[300px]">
+              <span class="w-8 h-8 rounded-lg ${isFailed ? 'bg-red-500/15 text-red-500' : 'bg-zinc-100 dark:bg-white/[0.07] text-violet-600 dark:text-teal-300'} inline-flex items-center justify-center shrink-0">${fileSvg}</span>
               <div class="min-w-0 flex-1">
-                <div class="font-medium text-zinc-900 dark:text-zinc-100 truncate" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
-                <div class="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">${escapeHtml(metaLine || 'FILE')}</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-medium text-zinc-900 dark:text-zinc-100 truncate" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono truncate">${escapeHtml(metaLine || 'FILE')}</div>
+                ${progressBar}${errorLine}
               </div>
               <button type="button" data-idx="${i}" aria-label="Remove ${escapeHtml(a.name)}" title="Remove attachment" class="rm-att-btn p-1 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition shrink-0">${xSvg}</button>
             </div>
@@ -4914,6 +5074,19 @@ requestAnimationFrame(loop);
       }
 
       const pendingAttachments = [...state.attachments];
+      const stillReading = pendingAttachments.some((a) => a.extractionStatus === 'reading');
+      if (stillReading) {
+        showToast('Please wait a moment while your attached files finish processing.');
+        return;
+      }
+      state.lastFailedRequest = state.lastFailedRequest || {};
+      const requestSnapshot = {
+        prompt: rawText,
+        attachments: [...pendingAttachments],
+        forcedTool: state.forcedTool,
+        webSearchEnabled: state.webSearchEnabled,
+        model: state.model
+      };
       state.attachments = [];
       renderComposerMeta();
 
@@ -4970,7 +5143,9 @@ requestAnimationFrame(loop);
         state.generatingChats[targetChatId] = {
           startedAt,
           model: state.model,
-          steps: []
+          phase: 'Preparing',
+          statusDetail: 'Preparing request...',
+          steps: ['Preparing message and attachments...']
         };
         if (!isTempChat(targetChatId)) {
           savePendingJob(targetChatId, {
@@ -5004,8 +5179,11 @@ requestAnimationFrame(loop);
           if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
             startNix5LoadingOverlay();
           }
-          pushThinkingStep(targetChatId, state.webSearchEnabled ? 'Searching web & generating with Nix 5...' : 'Generating response with Nix 5...');
+          setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Analyzing ${userMsg.attachments.length} attachment(s) & context...` : 'Processing prompt context...');
+          await new Promise((r) => setTimeout(r, 30));
+          setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix 5...' : 'Generating response with Nix 5...');
           let result = await callNix5Backend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
+          setGenerationPhase(targetChatId, 'Rendering', 'Formatting output...');
           let cleanReply = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
           const titleMatch = cleanReply.match(/\[CHAT_TITLE:([^\]]+)\]/i);
           if (titleMatch && titleMatch[1]) {
@@ -5030,17 +5208,21 @@ requestAnimationFrame(loop);
           if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, result.exportFormat, rawText);
         } else if (autoImageIntent) {
           state.isGeneratingImage = true;
+          setGenerationPhase(targetChatId, 'Generating', 'Generating image...');
           renderMessages();
           const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
           const imageUrl = await callImageBackend(cleanPrompt, abortCtrl.signal);
+          setGenerationPhase(targetChatId, 'Rendering', 'Rendering final image...');
           state.isGeneratingImage = false;
           if (state.previewMode || !sb || !state.user) await incrementUsage('image');
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl, targetChatId);
         } else {
-          pushThinkingStep(targetChatId, 'Generating response with Nix 4.1...');
+          setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Processing ${userMsg.attachments.length} attachment(s)...` : 'Processing context...');
+          setGenerationPhase(targetChatId, 'Generating', 'Generating response with Nix 4.1...');
           const result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
+          setGenerationPhase(targetChatId, 'Rendering', 'Formatting response...');
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
           if (result.tool === 'image' && result.imageUrl) {
@@ -5054,27 +5236,43 @@ requestAnimationFrame(loop);
         }
 
         savePendingJob(targetChatId, null);
+        if (state.lastFailedRequest && targetChatId) delete state.lastFailedRequest[targetChatId];
         if (!isTempChat(targetChatId) && state.activeChatId === targetChatId && state.messages.length % 4 === 0) {
           await saveMemoryFromChat(targetChatId, state.messages);
         }
       } catch (err) {
         savePendingJob(targetChatId, null);
+        if (targetChatId) {
+          state.lastFailedRequest = state.lastFailedRequest || {};
+          state.lastFailedRequest[targetChatId] = requestSnapshot;
+        }
         if (err?.name === 'AbortError') {
           if (state.previewMode || !sb || !state.user) {
             if (isNix5) await incrementNix5Usage(0.5);
             else await incrementUsage('message', 0.5);
           }
-          await appendAssistantMessage('*[Stopped by user — generation cancelled]*', null, targetChatId);
-          showToast('Generation stopped.');
+          if (state.activeChatId === targetChatId && state.attachments.length === 0 && requestSnapshot.attachments.length) {
+            state.attachments = [...requestSnapshot.attachments];
+          }
+          await appendAssistantMessage('*[Stopped by user — generation cancelled. Your message and attachments can be restored or retried.]*', null, targetChatId);
+          showToast('Generation cancelled. Attachments preserved.');
         } else {
-          const rawErr = String(err?.message || 'Connection failed.').replace(/```[\s\S]*?```/g, '').trim();
-          const safeErr = rawErr.length > 220 ? rawErr.slice(0, 220) + '...' : rawErr;
+          const friendlyErr = formatFriendlyError(err);
+          if (state.activeChatId === targetChatId) {
+            if (inputEl && !inputEl.value.trim() && requestSnapshot.prompt) {
+              inputEl.value = requestSnapshot.prompt;
+              saveDraft(requestSnapshot.prompt);
+            }
+            if (state.attachments.length === 0 && requestSnapshot.attachments.length) {
+              state.attachments = [...requestSnapshot.attachments];
+            }
+          }
           await appendAssistantMessage(
-            `[ERROR_CARD]${safeErr}[/ERROR_CARD]`,
+            `[ERROR_CARD]${friendlyErr}[/ERROR_CARD]`,
             null,
             targetChatId
           );
-          showToast(safeErr || 'Request failed. Please try again.');
+          showToast(friendlyErr || 'Request failed. Your message & attachments were preserved.');
         }
       } finally {
         if (timerInterval) clearInterval(timerInterval);
@@ -5907,12 +6105,66 @@ requestAnimationFrame(loop);
       return '';
     }
 
+    function setGenerationPhase(chatId, phase, detail = '') {
+      const g = state.generatingChats?.[chatId];
+      if (!g) return;
+      g.phase = phase;
+      if (detail) g.statusDetail = detail;
+      if (detail && (!g.steps || g.steps[g.steps.length - 1] !== detail)) {
+        g.steps = [...(g.steps || []), detail];
+      }
+      if (state.activeChatId === chatId) renderMessages();
+    }
+
+    function abortChatGeneration(chatId) {
+      const ctrl = state.chatAbortControllers?.[chatId];
+      if (ctrl) {
+        try { ctrl.abort(); } catch (e) {}
+      }
+      stopNix5LoadingOverlay();
+    }
+
+    function formatFriendlyError(err) {
+      const raw = String(err?.message || 'Connection failed.').replace(/```[\s\S]*?```/g, '').trim();
+      const low = raw.toLowerCase();
+      let msg = raw;
+      if (!navigator.onLine || low.includes('failed to fetch') || low.includes('networkerror')) {
+        msg = 'Network error: Unable to reach the Nixoora server. Check your internet connection and tap Retry.';
+      } else if (low.includes('timed out') || low.includes('timeout')) {
+        msg = 'The request timed out before finishing. Your message and attachments are preserved—try again or split large files.';
+      } else if (low.includes('429') || low.includes('rate limit') || low.includes('quota')) {
+        msg = 'Rate or daily quota limit reached. Please wait a moment or switch models.';
+      } else if (low.includes('401') || low.includes('403') || low.includes('unauthorized')) {
+        msg = 'Session expired or unauthorized. Please sign in again and retry.';
+      }
+      return msg.length > 260 ? msg.slice(0, 260) + '...' : msg;
+    }
+
+    function buildChunkedFileContext(a, maxChars = 48000) {
+      const text = String(a?.textContent || '');
+      if (!text) return '';
+      if (text.length <= maxChars) return text;
+      const headSize = Math.floor(maxChars * 0.65);
+      const tailSize = Math.floor(maxChars * 0.25);
+      const head = text.slice(0, headSize);
+      const tail = text.slice(-tailSize);
+      return `${head}\n\n[... Context truncated: showing ${headSize + tailSize} of ${text.length} total characters from "${a.name}". Ask about a specific page, sheet, or section if needed. ...]\n\n${tail}`;
+    }
+
     function serializeAttachmentsForModel(attachments = []) {
-      return (attachments || []).map((a) => ({
+      const list = attachments || [];
+      const perFileBudget = list.length > 1 ? Math.max(18000, Math.floor(90000 / list.length)) : 52000;
+      return list.map((a) => ({
         name: a.name || 'file',
         type: a.type || 'file',
         mimeType: a.mimeType || '',
-        textContent: a.textContent || '',
+        size: Number(a.size || 0),
+        isVoiceRecording: Boolean(a.isVoiceRecording),
+        extractionStatus: a.extractionStatus || (a.textContent || a.type === 'image' ? 'ready' : 'unknown'),
+        extractionError: a.extractionError || '',
+        metaSummary: a.metaSummary || '',
+        truncated: Boolean(a.truncated || (a.textContent && a.textContent.length > perFileBudget)),
+        textContent: a.textContent ? buildChunkedFileContext(a, perFileBudget) : '',
         transcript: a.transcript || '',
         dataUrl: a.dataUrl || ''
       }));
@@ -5923,9 +6175,24 @@ requestAnimationFrame(loop);
         const isLastUser = m.role === 'user' && idx === msgs.length - 1;
         const msgAtts = (m.attachments && m.attachments.length) ? m.attachments : (isLastUser ? currentAttachments : []);
         let content = m.content || '';
-        const fileBlocks = (msgAtts || [])
-          .filter((a) => a && a.textContent && !content.includes(a.textContent.slice(0, 80)))
-          .map((a) => `[Attached File: ${a.name} (${a.type || 'file'})]\n\`\`\`\n${String(a.textContent).slice(0, 60000)}\n\`\`\``);
+        const perFileBudget = msgAtts.length > 1 ? Math.max(18000, Math.floor(90000 / msgAtts.length)) : 52000;
+        const fileBlocks = (msgAtts || []).map((a) => {
+          if (!a) return '';
+          if (a.extractionStatus === 'failed') {
+            return `[Attached File: ${a.name} (${a.mimeType || a.type || 'file'}) — EXTRACTION FAILED: ${a.extractionError || 'Content could not be read.'}. Do NOT pretend to have analyzed this file; clearly inform the user.]`;
+          }
+          if (a.textContent && !content.includes(a.textContent.slice(0, 80))) {
+            const metaTag = a.metaSummary ? ` | ${a.metaSummary}` : '';
+            const sizeTag = a.size ? ` | ${Math.round(a.size / 1024)} KB` : '';
+            const body = buildChunkedFileContext(a, perFileBudget);
+            const truncNote = (a.textContent.length > perFileBudget) ? '\n(Note: Large file was chunked to fit model context; mention this if asked for exhaustive details.)' : '';
+            return `[Attached File: ${a.name} | Type: ${a.mimeType || a.type || 'file'}${sizeTag}${metaTag}]\n\`\`\`\n${body}\n\`\`\`${truncNote}`;
+          }
+          if (a.type === 'image' && a.dataUrl) {
+            return `[Attached Image: ${a.name}${a.metaSummary ? ` (${a.metaSummary})` : ''} — analyze the visual content provided via vision input.]`;
+          }
+          return '';
+        }).filter(Boolean);
         if (fileBlocks.length > 0) {
           content = (content ? content + '\n\n' : '') + fileBlocks.join('\n\n');
         }
@@ -6497,93 +6764,316 @@ requestAnimationFrame(loop);
     }
 
     function countRegularAttachments(list) {
-      return (list || []).filter((a) => !(a && (a.isVoiceRecording || a.isVoice || a.isVoiceNote || a.type === 'audio' || String(a.type || '').startsWith('audio/')))).length;
+      // Only voice recordings created INSIDE Nixoora are excluded from file limits.
+      // Ordinary uploaded audio files MUST count toward the 3/message and 20/day limits.
+      return (list || []).filter((a) => !(a && a.isVoiceRecording === true)).length;
+    }
+
+    const _loadedExtScripts = {};
+    function loadExternalScriptOnce(url) {
+      if (_loadedExtScripts[url]) return _loadedExtScripts[url];
+      _loadedExtScripts[url] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error(`Failed to load parser library (${url}).`));
+        document.head.appendChild(s);
+      });
+      return _loadedExtScripts[url];
+    }
+
+    async function extractPdfText(file, onProgress) {
+      if (!window.pdfjsLib) {
+        onProgress?.(18, 'Loading PDF reader...');
+        await loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+        if (window.pdfjsLib?.GlobalWorkerOptions) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+      }
+      onProgress?.(35, 'Parsing PDF pages...');
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      const pages = [];
+      const total = pdf.numPages;
+      for (let p = 1; p <= total; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((it) => it.str || '').join(' ').replace(/\s+/g, ' ').trim();
+        if (pageText) pages.push(`--- Page ${p} of ${total} ---\n${pageText}`);
+        onProgress?.(35 + Math.round((p / total) * 58), `Reading page ${p}/${total}...`);
+      }
+      const joined = pages.join('\n\n').trim();
+      if (!joined) {
+        throw new Error('This PDF contains no selectable text (it may be scanned or image-only).');
+      }
+      return { text: joined, metaSummary: `${total} page${total === 1 ? '' : 's'}` };
+    }
+
+    async function extractDocxText(file, onProgress) {
+      if (!window.JSZip) throw new Error('DOCX reader library is unavailable.');
+      onProgress?.(40, 'Extracting DOCX...');
+      const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+      const docXml = zip.file('word/document.xml');
+      if (!docXml) throw new Error('Invalid or corrupted DOCX file (missing word/document.xml).');
+      const xmlStr = await docXml.async('string');
+      const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+      const blocks = [];
+      doc.querySelectorAll('w\\:p, p').forEach((p) => {
+        const line = Array.from(p.querySelectorAll('w\\:t, t')).map((t) => t.textContent || '').join('');
+        if (line.trim()) blocks.push(line.trim());
+      });
+      const text = blocks.join('\n\n').trim();
+      if (!text) throw new Error('DOCX file appears empty.');
+      return { text, metaSummary: `${blocks.length} paragraphs` };
+    }
+
+    async function extractPptxText(file, onProgress) {
+      if (!window.JSZip) throw new Error('PPTX reader library is unavailable.');
+      onProgress?.(40, 'Extracting slides...');
+      const zip = await window.JSZip.loadAsync(await file.arrayBuffer());
+      const slideNames = Object.keys(zip.files)
+        .filter((k) => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+        .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+      if (!slideNames.length) throw new Error('Invalid or empty PPTX file.');
+      const slides = [];
+      for (let i = 0; i < slideNames.length; i++) {
+        const xmlStr = await zip.file(slideNames[i]).async('string');
+        const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+        const parts = Array.from(doc.querySelectorAll('a\\:t, t')).map((t) => t.textContent || '').filter((s) => s.trim());
+        if (parts.length) slides.push(`--- Slide ${i + 1} ---\n${parts.join(' ')}`);
+        onProgress?.(40 + Math.round(((i + 1) / slideNames.length) * 52), `Slide ${i + 1}/${slideNames.length}...`);
+      }
+      const text = slides.join('\n\n').trim();
+      if (!text) throw new Error('No readable text found in PPTX slides.');
+      return { text, metaSummary: `${slideNames.length} slide${slideNames.length === 1 ? '' : 's'}` };
+    }
+
+    async function extractSpreadsheetText(file, onProgress) {
+      if (!window.XLSX) {
+        onProgress?.(20, 'Loading spreadsheet reader...');
+        await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+      }
+      onProgress?.(50, 'Parsing sheets...');
+      const wb = window.XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheetNames = wb.SheetNames || [];
+      if (!sheetNames.length) throw new Error('Spreadsheet contains no sheets.');
+      const parts = [];
+      let totalRows = 0;
+      for (const name of sheetNames) {
+        const ws = wb.Sheets[name];
+        const csv = window.XLSX.utils.sheet_to_csv(ws).trim();
+        if (csv) {
+          const rows = csv.split('\n').length;
+          totalRows += rows;
+          parts.push(`--- Sheet: ${name} (${rows} rows) ---\n${csv}`);
+        }
+      }
+      const text = parts.join('\n\n').trim();
+      if (!text) throw new Error('Spreadsheet appears empty.');
+      return { text, metaSummary: `${sheetNames.length} sheet${sheetNames.length === 1 ? '' : 's'} · ${totalRows} rows` };
+    }
+
+    function getImageDimensions(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(`${img.naturalWidth}×${img.naturalHeight}`);
+        img.onerror = () => resolve('');
+        img.src = dataUrl;
+      });
     }
 
     async function processUploadedFiles(fileList) {
       const files = Array.from(fileList || []);
       if (!files.length) return;
 
-      const regularIncoming = files.filter((f) => !((f.type || '').startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a)$/i.test(f.name)));
+      // ALL uploaded files (including uploaded audio files) count toward limits.
       const currentRegularCount = countRegularAttachments(state.attachments);
-
-      if (currentRegularCount + regularIncoming.length > MAX_FILES_PER_MESSAGE) {
-        showToast(`Maximum ${MAX_FILES_PER_MESSAGE} uploaded files allowed per message (voice recordings excluded).`);
+      if (currentRegularCount + files.length > MAX_FILES_PER_MESSAGE) {
+        showToast(`Maximum ${MAX_FILES_PER_MESSAGE} uploaded files allowed per message (voice recordings created in Nixoora excluded).`);
         return;
       }
 
-      if (regularIncoming.length > 0) {
-        if (!state.previewMode && sb && state.user) {
-          const { data: fq, error: fqErr } = await sb.rpc('nixoora_consume_file_upload_quota', {
-            p_regular_file_count: regularIncoming.length,
-            p_is_voice_only: false
-          });
-          if (fqErr || (fq && fq.allowed === false)) {
-            showToast(fq?.reason || `Daily upload limit of ${DAILY_FILE_LIMIT} files reached.`);
-            return;
-          }
-          if (fq && typeof fq.files_used === 'number') {
-            state.usage.files_used = fq.files_used;
-            renderQuota();
-          }
-        } else {
-          const used = state.usage.files_used || 0;
-          if (used + regularIncoming.length > DAILY_FILE_LIMIT) {
-            showToast(`Daily upload limit of ${DAILY_FILE_LIMIT} files reached. Resets in 24h.`);
-            return;
-          }
-          state.usage.files_used = used + regularIncoming.length;
-          saveLocalFallback();
+      if (!state.previewMode && sb && state.user) {
+        const { data: fq, error: fqErr } = await sb.rpc('nixoora_consume_file_upload_quota', {
+          p_regular_file_count: files.length,
+          p_is_voice_only: false
+        });
+        if (fqErr || (fq && fq.allowed === false)) {
+          showToast(fq?.reason || `Daily upload limit of ${DAILY_FILE_LIMIT} files reached.`);
+          return;
+        }
+        if (fq && typeof fq.files_used === 'number') {
+          state.usage.files_used = fq.files_used;
           renderQuota();
         }
+      } else {
+        const used = state.usage.files_used || 0;
+        if (used + files.length > DAILY_FILE_LIMIT) {
+          showToast(`Daily upload limit of ${DAILY_FILE_LIMIT} files reached. Resets in 24h.`);
+          return;
+        }
+        state.usage.files_used = used + files.length;
+        saveLocalFallback();
+        renderQuota();
       }
+
+      let readyCount = 0;
+      let failedCount = 0;
 
       for (const file of files) {
         const mime = (file.type || '').toLowerCase();
-        const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i.test(file.name);
-        const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a)$/i.test(file.name);
-        const isSvg = mime === 'image/svg+xml' || /\.svg$/i.test(file.name);
+        const name = file.name || ('upload-' + Date.now());
+        const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i.test(name);
+        const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a|aac|flac)$/i.test(name);
+        const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(name);
+        const isDocx = mime.includes('wordprocessingml') || /\.docx$/i.test(name);
+        const isPptx = mime.includes('presentationml') || /\.pptx$/i.test(name);
+        const isSheet = mime.includes('spreadsheetml') || mime === 'application/vnd.ms-excel' || /\.(xlsx|xls|ods)$/i.test(name);
+        const isSvg = mime === 'image/svg+xml' || /\.svg$/i.test(name);
         const isText = mime.startsWith('text/')
           || mime === 'application/json'
           || mime === 'application/javascript'
           || mime === 'application/xml'
           || mime === 'application/sql'
           || isSvg
-          || /\.(md|txt|js|mjs|cjs|ts|tsx|jsx|html|htm|css|scss|py|json|csv|tsv|xml|yaml|yml|sql|log|env|ini|conf|toml|sh|bash|zsh|bat|ps1|c|cpp|h|hpp|java|go|rs|rb|php|swift|kt|r|tex|svg)$/i.test(file.name);
-        let textContent = isText ? await file.text() : '';
-        let dataUrl = (isImage || (!isText && !isAudio && file.size <= 8 * 1024 * 1024)) ? await readFileAsDataUrl(file) : '';
-        let audioDataUrl = isAudio ? await readFileAsDataUrl(file) : '';
-        let transcript = '';
-        if (isAudio && audioDataUrl) {
-          try {
-            const sttRes = await fetch('/api/nixoora', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: state.lang })
-            });
-            if (sttRes.ok) {
-              const sttData = await sttRes.json();
-              transcript = (sttData.text || sttData.transcript || '').trim();
-              if (transcript) textContent = `[Transcribed Speech-to-Text]: ${transcript}`;
-            }
-          } catch (e) {}
-        }
-        const item = { name: file.name || ('pasted-' + Date.now() + '.png'), type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')), mimeType: file.type || '', size: file.size || 0, textContent, transcript, dataUrl, audioDataUrl };
+          || /\.(md|txt|js|mjs|cjs|ts|tsx|jsx|html|htm|css|scss|sass|less|py|json|jsonl|csv|tsv|xml|yaml|yml|sql|log|env|ini|conf|toml|sh|bash|zsh|bat|ps1|c|cpp|h|hpp|java|go|rs|rb|php|swift|kt|r|tex|svg|vue|svelte|graphql|dockerfile|gitignore)$/i.test(name);
+
+        const item = {
+          name,
+          type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')),
+          mimeType: file.type || '',
+          size: file.size || 0,
+          isVoiceRecording: false,
+          extractionStatus: 'reading',
+          statusLabel: 'Preparing...',
+          progressPct: 10,
+          metaSummary: '',
+          extractionError: '',
+          truncated: false,
+          textContent: '',
+          transcript: '',
+          dataUrl: '',
+          audioDataUrl: ''
+        };
         state.attachments.push(item);
-        if (isImage && dataUrl) {
-          const idx = state.uploadedAssets.length;
-          state.uploadedAssets.push(item);
-          const img = new Image();
-          img.src = dataUrl;
-          state.uploadedImagesMap[`asset_${idx}`] = img;
-          state.uploadedImagesMap[`{{ASSET_${idx}}}`] = img;
-          state.uploadedImagesMap[item.name] = img;
+        renderComposerMeta();
+
+        const setProgress = (pct, label) => {
+          item.progressPct = pct;
+          if (label) item.statusLabel = label;
+          renderComposerMeta();
+        };
+
+        try {
+          if (file.size > 25 * 1024 * 1024) {
+            throw new Error('File exceeds the 25 MB limit.');
+          }
+
+          if (isPdf) {
+            const { text, metaSummary } = await extractPdfText(file, setProgress);
+            item.textContent = text;
+            item.metaSummary = metaSummary;
+            item.truncated = text.length > 48000;
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+          } else if (isDocx) {
+            const { text, metaSummary } = await extractDocxText(file, setProgress);
+            item.textContent = text;
+            item.metaSummary = metaSummary;
+            item.truncated = text.length > 48000;
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+          } else if (isPptx) {
+            const { text, metaSummary } = await extractPptxText(file, setProgress);
+            item.textContent = text;
+            item.metaSummary = metaSummary;
+            item.truncated = text.length > 48000;
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+          } else if (isSheet) {
+            const { text, metaSummary } = await extractSpreadsheetText(file, setProgress);
+            item.textContent = text;
+            item.metaSummary = metaSummary;
+            item.truncated = text.length > 48000;
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+          } else if (isText) {
+            setProgress(45, 'Reading text...');
+            const text = await file.text();
+            const lineCount = text ? text.split(/\r?\n/).length : 0;
+            item.textContent = text;
+            item.metaSummary = `${lineCount} line${lineCount === 1 ? '' : 's'}`;
+            item.truncated = text.length > 48000;
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+          } else if (isImage) {
+            setProgress(45, 'Loading image...');
+            const dataUrl = await readFileAsDataUrl(file);
+            item.dataUrl = dataUrl;
+            item.metaSummary = await getImageDimensions(dataUrl);
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+            if (dataUrl) {
+              const idx = state.uploadedAssets.length;
+              state.uploadedAssets.push(item);
+              const img = new Image();
+              img.src = dataUrl;
+              state.uploadedImagesMap[`asset_${idx}`] = img;
+              state.uploadedImagesMap[`{{ASSET_${idx}}}`] = img;
+              state.uploadedImagesMap[item.name] = img;
+            }
+          } else if (isAudio) {
+            setProgress(35, 'Loading audio...');
+            const audioDataUrl = await readFileAsDataUrl(file);
+            item.audioDataUrl = audioDataUrl;
+            setProgress(65, 'Transcribing audio...');
+            try {
+              const sttRes = await fetch('/api/nixoora', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'stt', audio: audioDataUrl, lang: state.lang })
+              });
+              if (sttRes.ok) {
+                const sttData = await sttRes.json();
+                const transcript = (sttData.text || sttData.transcript || '').trim();
+                if (transcript) {
+                  item.transcript = transcript;
+                  item.textContent = `[Transcribed Speech-to-Text]: ${transcript}`;
+                  item.metaSummary = 'Transcribed';
+                }
+              }
+            } catch (e) {}
+            item.extractionStatus = 'ready';
+            item.progressPct = 100;
+            readyCount++;
+          } else {
+            throw new Error(`Unsupported file format (${name.split('.').pop()?.toUpperCase() || 'binary'}). Supported: PDF, DOCX, PPTX, XLSX/XLS/CSV, code/text, images, and audio.`);
+          }
+        } catch (err) {
+          item.extractionStatus = 'failed';
+          item.extractionError = err?.message || 'Could not read or process this file.';
+          item.progressPct = 100;
+          failedCount++;
         }
+        renderComposerMeta();
       }
-      renderComposerMeta();
+
       const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
       if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode === 'motion');
-      showToast(`Attached ${files.length} file${files.length > 1 ? 's' : ''}`);
+      if (failedCount > 0 && readyCount === 0) {
+        showToast(`Could not process ${failedCount} file${failedCount > 1 ? 's' : ''}. See error details above the composer.`);
+      } else if (failedCount > 0) {
+        showToast(`${readyCount} ready, ${failedCount} failed to extract.`);
+      } else {
+        showToast(`Attached ${readyCount} file${readyCount > 1 ? 's' : ''} (content ready for analysis)`);
+      }
     }
 
     async function handleFileSelection(e) {
@@ -6953,6 +7443,8 @@ requestAnimationFrame(loop);
         targetItem = {
           ...prev,
           name: `voice-message-${totalDur}s.webm`,
+          isVoiceRecording: true,
+          extractionStatus: 'ready',
           audioBlob: mergedBlob,
           audioDataUrl: mergedUrl,
           durationSec: totalDur,
@@ -6966,6 +7458,8 @@ requestAnimationFrame(loop);
         targetItem = {
           name: `voice-message-${durSec}s.webm`,
           type: 'audio',
+          isVoiceRecording: true,
+          extractionStatus: 'ready',
           textContent: parsedLive.cleanedText ? `[Transcribed Speech-to-Text]: ${parsedLive.cleanedText}` : '[Voice message attached]',
           transcript: parsedLive.cleanedText,
           dataUrl: '',
