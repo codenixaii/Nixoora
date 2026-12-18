@@ -14,7 +14,6 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://js.puter.com/v2/"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -1848,7 +1847,6 @@
     const DAILY_MSG_LIMIT = 30;
     const DAILY_IMG_LIMIT = 5;
     const NIX5_DAILY_LIMIT = 10;
-    const PUTER_SUPPORTED_MODEL = 'gpt-4o-mini';
     const MAX_FILES_PER_MESSAGE = 3;
     const DAILY_FILE_LIMIT = 20;
 
@@ -2851,7 +2849,7 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
         _liveAudioCtx.resume().catch(() => {});
       }
 
-      const puterLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
+      const speechLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
 
       for (let i = 0; i < voiceCues.length && i < 8; i++) {
         const cue = voiceCues[i];
@@ -3546,8 +3544,6 @@ requestAnimationFrame(loop);
       window.history.replaceState({}, '', url.toString());
     }
 
-    function updatePuterStatus() {}
-
     function loadLocalFallback() {
       try {
         const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
@@ -3752,7 +3748,6 @@ requestAnimationFrame(loop);
       renderMessages();
       renderMemories();
       renderComposerMeta();
-      updatePuterStatus();
       const shareBtn = document.getElementById('shareChatHeaderBtn');
       const showShare = Boolean(state.activeChatId && state.messages.length > 0 && !state.readOnlyShared);
       shareBtn.classList.toggle('hidden', !showShare);
@@ -5227,27 +5222,7 @@ requestAnimationFrame(loop);
           setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Analyzing ${userMsg.attachments.length} attachment(s) & context...` : 'Processing prompt context...');
           await new Promise((r) => setTimeout(r, 30));
           setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix 5...' : 'Generating response with Nix 5...');
-          let result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, null, targetChatId, abortCtrl.signal);
-          const replyNoThink = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '');
-          const codeMatch = replyNoThink.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
-          const wantsVideoOutput = forceVideoMode || (hasVideoPromptIntent(rawText) && !/\b(website|webpage|landing page|web app|html file)\b/i.test(rawText));
-          if (wantsVideoOutput && (!codeMatch || !['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase()))) {
-            pushThinkingStep(targetChatId, 'Refining output into 60fps MP4 Canvas code...');
-            result = await generateWithNix5Puter(
-              chatMsgsSnapshot,
-              userMsg.attachments,
-              'You returned HTML or non-JavaScript output for a VIDEO request. Return ONLY a ```javascript``` code block containing the body of renderFrame(ctx, w, h, t, assets, elapsed, duration) and [EXPORT_FORMAT:mp4]. Do NOT return HTML.',
-              targetChatId,
-              abortCtrl.signal
-            );
-          } else if (codeMatch && ['javascript', 'js', 'motion'].includes((codeMatch[1] || '').toLowerCase())) {
-            const check = compileMotionScript(codeMatch[2]);
-            if (!check.fn) {
-              pushThinkingStep(targetChatId, 'Auto-fixing Canvas rendering script...');
-              const fixFeedback = check.error || 'Code failed to draw visible graphics on canvas.';
-              result = await generateWithNix5Puter(chatMsgsSnapshot, userMsg.attachments, fixFeedback, targetChatId, abortCtrl.signal);
-            }
-          }
+          let result = await callNix5Backend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
           setGenerationPhase(targetChatId, 'Rendering', 'Formatting output...');
           let cleanReply = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
           const titleMatch = cleanReply.match(/\[CHAT_TITLE:([^\]]+)\]/i);
@@ -5397,18 +5372,6 @@ requestAnimationFrame(loop);
       return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
     }
 
-    function extractPuterResponseText(response) {
-      if (typeof response === 'string') return response;
-      if (response?.message?.content) {
-        if (Array.isArray(response.message.content)) {
-          return response.message.content.map((c) => c.text || '').join('');
-        }
-        return response.message.content;
-      }
-      if (response?.text) return response.text;
-      if (response?.error) throw new Error(typeof response.error === 'string' ? response.error : (response.error.message || 'AI model error'));
-      return JSON.stringify(response || '');
-    }
 
     function normalizeNix5Reply(rawText, userPrompt) {
       let text = String(rawText || '').trim();
@@ -6268,211 +6231,6 @@ requestAnimationFrame(loop);
         return entry;
       });
       return mapped;
-    }
-
-    async function generateWithNix5Puter(msgs, attachments = [], repairError = null, targetChatId = null, abortSignal = null) {
-      if (typeof window.puter === 'undefined' || !window.puter.ai || !window.puter.ai.chat) {
-        return await callNix5Backend(msgs, attachments, abortSignal);
-      }
-
-      if (window.puter.auth && typeof window.puter.auth.isSignedIn === 'function' && !window.puter.auth.isSignedIn()) {
-        try {
-          await window.puter.auth.signIn();
-          state.puterAuthorized = true;
-        } catch (e) {}
-      }
-
-      const recentMsgs = Array.isArray(msgs) ? msgs.slice(-20) : [];
-      const rawLastUser = (recentMsgs[recentMsgs.length - 1]?.content || '').trim();
-      const voiceAttText = (attachments || [])
-        .filter((a) => a && a.type === 'audio' && a.textContent)
-        .map((a) => String(a.textContent).replace(/^\[Transcribed Speech-to-Text\]:\s*/i, ''))
-        .join(' ')
-        .trim();
-      const lastUserText = rawLastUser || voiceAttText;
-      const memories = (state.memories || []).slice(0, 5).map((m) => String(m?.summary || '').trim()).filter(Boolean).join(' | ');
-      const recentConversation = recentMsgs
-        .map((m) => `${m.role === 'user' ? 'USER' : 'NIX 5'}: ${String(m.content || '').replace(/```[\s\S]*?```/g, '[CODE_ARTIFACT]')}`)
-        .join('\n');
-
-      // Include uploaded session images AND real extracted/chunked file contents (Turn 3)
-      const allImageAssets = (state.uploadedAssets || []).filter((a) => a && a.type === 'image');
-      const assetLines = allImageAssets.map((a, idx) =>
-        `Uploaded Photo/Image #${idx + 1} (filename: "${a.name}"): In Canvas 2D \`renderFrame\`, draw via \`assets["asset_${idx}"]\` or \`assets["${a.name}"]\` (always check \`if (img && img.complete && img.naturalWidth > 0)\` before \`ctx.drawImage(img, ...)\`). In HTML, use \`src="{{ASSET_${idx}}}"\`.`
-      );
-
-      const nonImageAtts = (attachments || []).filter((a) => a && a.type !== 'image');
-      const perFileBudget = nonImageAtts.length > 1 ? Math.max(18000, Math.floor(90000 / nonImageAtts.length)) : 52000;
-      nonImageAtts.forEach((a) => {
-        if (a.extractionStatus === 'failed') {
-          assetLines.push(`Uploaded File (${a.name}, ${a.mimeType || a.type || 'file'}): EXTRACTION FAILED — ${a.extractionError || 'Content could not be read.'} Do NOT pretend to have analyzed this file; clearly inform the user.`);
-          return;
-        }
-        const extracted = buildChunkedFileContext(a, perFileBudget);
-        if (extracted) {
-          const metaTag = a.metaSummary ? ` | ${a.metaSummary}` : '';
-          const sizeTag = a.size ? ` | ${Math.round(a.size / 1024)} KB` : '';
-          const truncNote = (a.textContent && a.textContent.length > perFileBudget)
-            ? '\n(Note: Large file was chunked to fit model context; mention this if asked for exhaustive details.)'
-            : '';
-          assetLines.push(`Uploaded File (${a.name} | Type: ${a.mimeType || a.type || 'file'}${sizeTag}${metaTag}):\n\`\`\`\n${extracted}\n\`\`\`${truncNote}`);
-        } else {
-          assetLines.push(`Uploaded File (${a.name}, ${a.mimeType || a.type || 'file'}): No readable text content extracted.`);
-        }
-      });
-
-      const [wikiImgs, weatherData, quranData, islamicData, ecomData, publicData] = await Promise.all([
-        fetchWikipediaImagesForPrompt(lastUserText, targetChatId),
-        fetchWeatherForPrompt(lastUserText, recentMsgs, targetChatId),
-        fetchQuranAndTafseerForPrompt(lastUserText, targetChatId),
-        fetchIslamicApisForPrompt(lastUserText, targetChatId),
-        fetchEcommerceForPrompt(lastUserText, targetChatId),
-        fetchPublicLiveApisForPrompt(lastUserText, targetChatId)
-      ]);
-      if (targetChatId) pushThinkingStep(targetChatId, 'Generating response with Nix 5 AI model...');
-      (wikiImgs || []).forEach((w) => {
-        assetLines.push(`Wikipedia Real-World Photo ("${w.title}", ${w.width}x${w.height}): Preloaded at \`assets["${w.key}"]\`. Check \`if (assets["${w.key}"] && assets["${w.key}"].complete && assets["${w.key}"].naturalWidth > 0)\` before \`ctx.drawImage(assets["${w.key}"], ...)\` and apply Ken Burns zoom/pan, color grading, and foreground/atmospheric overlays!`);
-      });
-      const assetContext = assetLines.join('\n');
-
-      const currentModeHint = state.forcedTool === 'video' ? 'ACTIVE MODE: VIDEO (MP4)' : state.forcedTool === 'image' ? 'ACTIVE MODE: IMAGE (PNG)' : state.forcedTool === 'canvas' ? 'ACTIVE MODE: CANVAS (HTML/CODE)' : '';
-      const hasExistingCanvas = Boolean(state.canvasCode && Array.isArray(state.canvasVersions) && state.canvasVersions.length > 0 && /\b(edit|modify|update|change|fix|improve|add|remove|تعديل|عدل|غير|حسن|اضف|احذف)\b/i.test(lastUserText));
-      const systemPrompt = `You are Nix 5, an intelligent, helpful AI assistant and Creative Studio inside Nixoora.
-ALWAYS begin your response with <think> containing your real reasoning and [STEP: ...] lines describing the exact steps you are taking, closed with </think>.
-If this is the first message of the conversation (only 1 user message in RECENT CONVERSATION), also include [CHAT_TITLE:3-5 word concise title] right after </think>.
-
-CRITICAL DEFAULT BEHAVIOR:
-- For normal conversation, greetings (e.g. "hello", "hi", "how are you"), weather questions, Quran/Islamic questions, news, math, advice, shopping, or general Q&A, you MUST reply in clean, natural conversational text / Markdown ONLY!
-- NEVER generate HTML websites, <html>, CSS, JS code blocks, or [EXPORT_FORMAT:html] for normal messages, greetings, or information queries!
-- Only output Canvas/HTML/ZIP code when forcedTool is active OR the user EXPLICITLY asks you to build/create/code a website, web app, video, image, or code file.
-
-${state.forcedTool === 'video'
-  ? 'FORCED OUTPUT MODE — VIDEO (MP4): The user toggled "Generate Video". For EVERY prompt in this mode, you MUST output a 60fps procedural HTML5 Canvas 2D motion video with [EXPORT_FORMAT:mp4] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
-  : state.forcedTool === 'image'
-    ? 'FORCED OUTPUT MODE — HD IMAGE (PNG): The user toggled "Image Tool". Output an HD Canvas 2D image with [EXPORT_FORMAT:png] and a ```javascript``` renderFrame(ctx, w, h, t, assets) body.'
-    : 'GENERAL MODE (AUTO): Default to Mode 0 (plain conversational text/Markdown with NO code block and NO [EXPORT_FORMAT:...]). Only use `[EXPORT_FORMAT:mp4]` if explicitly asked for a video, `[EXPORT_FORMAT:png]` if explicitly asked for an image/poster, `[EXPORT_FORMAT:html]`/`[EXPORT_FORMAT:zip]` if explicitly asked to build a website/web app, or `[EXPORT_FORMAT:code]` if explicitly asked for standalone code.'}
-
-CHOOSE THE RIGHT OUTPUT MODE:
-0. **NORMAL CONVERSATION, QUESTIONS, WEATHER, QURAN & LIVE INFO (DEFAULT)**:
-   - Answer directly in warm, clear Markdown prose with NO code fences, NO HTML, and NO \`[EXPORT_FORMAT:...]\` tag.
-   - Cite any live API sources used at the end when applicable.
-1. **REALISTIC CINEMATIC VIDEO / ACTION SCENE** (export format: \`mp4\`):
-   - Direct this like a **real-world film/camera video**—NOT a static motion-graphic UI card (unless the user explicitly asks for UI/charts/typography).
-   - **ADAPTIVE DIRECTION**: Match pacing, camera work, transitions, colors, and sound to what the user asked for.
-   - **VIDEO FORMAT STRICTNESS**: NEVER output \`\`\`html\`\`\`, \`<html>\`, \`<canvas>\`, or \`<script>\` tags for a video! Videos MUST ALWAYS be a \`\`\`javascript\`\`\` block containing ONLY the \`renderFrame\` body with \`[EXPORT_FORMAT:mp4]\`.
-   - Include \`[AUDIO_CUES:[...]]\`, \`[VOICEOVER:...]\` (unless silent), and \`[VIDEO_DURATION:<seconds>]\` (up to 120s).
-   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:mp4]\`, and provide ONE \`\`\`javascript\`\`\` code block containing ONLY the body of \`function renderFrame(ctx, w, h, t, assets)\` (do NOT wrap in \`function renderFrame(...) {}\`).
-   - Built-in helpers in scope: \`TAU\`, \`PI\`, \`clamp\`, \`clamp01\`, \`lerp\`, \`seg\`, \`easeOutCubic\`, \`easeInCubic\`, \`easeInOutCubic\`, \`easeOutBack\`, \`easeOutElastic\`, \`pulseWave\`, \`smoothstep\`, \`seededNoise\`, \`drawGlow\`, \`drawGlassCard\`, \`drawGrid\`, \`drawVignette\`, \`drawVolumetricBeam\`, \`drawBokehField\`, \`drawShadowedText\`, \`applyCamera\`, \`cameraShake\`, \`whipTransition\`, \`flashCut\`, \`drawViralCaption\`, \`drawFilmGrain\`, \`beatPulse\`, \`snapZoom\`, \`chromaticFlash\`, \`zoomPunchTransition\`, \`glitchSliceTransition\`, \`irisWipeTransition\`, \`drawColorGrade\`, \`drawSlideWipe\`, \`drawParticleStream\`, \`drawHUDChip\`, \`drawSceneTransition\`, \`drawHuman\`, \`ptr\`, \`ctx.roundRect\`.
-   - Always draw a rich multi-stop background first, use deterministic math (never \`Math.random()\`), and scale proportionally with \`const rs = Math.min(w, h) / 720;\`.
-2. **HD IMAGE / PHOTO EDIT / POSTER / LOGO / ARTWORK** (export format: \`png\`):
-   - Output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:png]\`, and provide ONE \`\`\`javascript\`\`\` code block containing the \`renderFrame(ctx, w, h, t, assets)\` body engineered for maximum visual craft at \`t = 0.5\`.
-3. **WEBSITE / WEB APP / MULTI-FILE PROJECT** (export format: \`html\` or \`zip\`):
-   - For single-file web apps/pages: output a concise 1-2 sentence summary, include \`[EXPORT_FORMAT:html]\`, and provide ONE complete self-contained \`\`\`html\`\`\` code block.
-   - For multi-file projects: include \`[EXPORT_FORMAT:zip]\` and output EACH file preceded by \`[FILE:path/to/filename.ext]\` on its own line followed by its fenced code block.
-4. **EDITING EXISTING VIDEOS, PHOTOS & PROJECTS**:
-   - When CURRENT RESULT TO EDIT is provided below, preserve all existing structure, subjects, colors, and animations that the user did NOT ask to change, and apply their requested edits cleanly on top of the current code.
-5. **INTERACTIVE 3D MODEL / SCENE** (\`[EXPORT_FORMAT:3d]\`):
-   - Provide ONE \`\`\`javascript\`\`\` block with procedural Three.js code adding meshes to \`group\`.
-6. **INTERACTIVE MAP / ROUTE** (\`[MAP_VIEW:{...}]\`):
-   - Output a brief explanation + ONE \`[MAP_VIEW:...]\` tag.
-${repairError ? `\n[WARNING] PREVIOUS ATTEMPT FAILED WITH ERROR: "${repairError}". Fix this bug completely and ensure bright, visible, well-lit graphics are drawn at all values of t!` : ''}
-${memories ? `\nUSER MEMORIES: ${memories}` : ''}
-${assetContext ? `\nATTACHED USER ASSETS:\n${assetContext}` : ''}
-${weatherData?.isWeatherQuery ? (weatherData.hasData
-  ? `\nLIVE WEATHER API DATA:\n${weatherData.summaryText}\nINSTRUCTION: Answer using this exact live weather data and include ONLY the actual weather API sources used in your **Sources** section: ${(weatherData.sources || []).map((s) => `[${s.name}](${s.url})`).join(', ')}.`
-  : `\nWEATHER TOOL NOTE: ${weatherData.error || 'Could not resolve location.'} Ask the user to specify a city/location name so you can fetch live weather from ${weatherData.providerName}.`) : ''}
-${quranData?.isQuranQuery ? (quranData.hasMatches
-  ? `\nQURAN & TAFSEER IN-APP SOURCES (STRICT GROUNDING REQUIRED):\n${quranData.summaryText}\n\nSTRICT QURAN & TAFSEER RULES:\n1. You MUST answer ONLY using the exact QURAN & TAFSEER IN-APP SOURCES above fetched by the app. NEVER recall or invent verses, translations, or tafseer from outside memory.\n2. If the user requested an Ayah or Surah, present it clearly (Arabic Uthmani text, translation, and Tafseer when relevant) directly from the in-app sources above, and include its exact \`[AYAH_AUDIO:surah:ayah|url|surah:ayah]\` tag right next to each Ayah so the user can listen and download it.\n3. ALWAYS end your response with a **Sources** section listing the API provider name and clickable link: [${quranData.providerName}](${quranData.providerUrl})${quranData.usedIbnKathir ? ` and [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : ''}.`
-  : `\nQURAN & TAFSEER IN-APP SOURCES: NO MATCHING VERSES FOUND (${quranData.error || 'Query returned no results from AlQuran Cloud API'}).\nSTRICT QURAN RULE: Because you MUST ONLY answer Quran questions from the app's Quran & Tafseer API sources, do NOT quote or recite any Quran verse or tafseer from memory. Inform the user that no match was found in [${quranData.providerName}](${quranData.providerUrl}) and ask them to provide a specific Surah name/number or Surah:Ayah reference (e.g., 2:255 or Al-Fatiha).`) : ''}
-${islamicData?.isIslamicQuery ? `\nLIVE ISLAMIC API DATA (Prayer Times / Hadith):\n${islamicData.summaryText}\nINSTRUCTION: Cite the Islamic API source(s) in your **Sources** section.` : ''}
-${ecomData?.isEcomQuery ? `\nLIVE E-COMMERCE API DATA:\n${ecomData.summaryText}\nINSTRUCTION: Present the live products/prices cleanly and cite the E-Commerce API source(s) in your **Sources** section.` : ''}
-${publicData?.hasData ? `\nLIVE PUBLIC API DATA (News / Crypto / FX / Countries):\n${publicData.summaryText}\nINSTRUCTION: Answer with these live figures/headlines and cite the API source(s) in your **Sources** section.` : ''}
-${currentModeHint ? `\n${currentModeHint}` : ''}
-${hasExistingCanvas ? `\nCURRENT RESULT TO EDIT (modify/enhance this directly):\n${state.canvasCode.slice(0, 7000)}` : ''}
-
-RECENT CONVERSATION:
-${recentConversation}`;
-
-      const fullPrompt = `${systemPrompt}\n\nUSER REQUEST: ${lastUserText}`;
-
-      if (abortSignal?.aborted) throw new DOMException('Aborted', 'AbortError');
-      const raceAbort = (p) => {
-        if (!abortSignal) return p;
-        return Promise.race([
-          p,
-          new Promise((_, rej) => {
-            if (abortSignal.aborted) rej(new DOMException('Aborted', 'AbortError'));
-            abortSignal.addEventListener('abort', () => rej(new DOMException('Aborted', 'AbortError')), { once: true });
-          })
-        ]);
-      };
-
-      let response;
-      try {
-        try {
-          response = await raceAbort(withTimeout(window.puter.ai.chat(fullPrompt), 1500000));
-        } catch (primaryErr) {
-          if (primaryErr?.name === 'AbortError') throw primaryErr;
-          response = await raceAbort(withTimeout(window.puter.ai.chat(fullPrompt, { model: 'gpt-4o' }), 1500000));
-        }
-      } catch (puterErr) {
-        if (puterErr?.name === 'AbortError') throw puterErr;
-        console.warn('Puter Nix 5 failed, falling back to /api/nix5:', puterErr);
-        return await callNix5Backend(msgs, attachments, abortSignal);
-      }
-
-      const rawText = extractPuterResponseText(response);
-      const normalized = normalizeNix5Reply(rawText, lastUserText);
-      if (quranData?.isQuranQuery && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
-        if (quranData.ayahAudios?.length && !/\[AYAH_AUDIO:/i.test(normalized.reply)) {
-          const audioTags = quranData.ayahAudios.slice(0, 12).map((a) => `[AYAH_AUDIO:${a.ref}|${a.audioUrl}|${a.label}]`).join(' ');
-          normalized.reply += `\n\n**Listen & Download Recitation (Mishary Alafasy):**\n${audioTags}`;
-        }
-        if (!/alquran\.cloud/i.test(normalized.reply)) {
-          const extraTafsir = quranData.usedIbnKathir ? ` | [${quranData.tafsirProviderName}](${quranData.tafsirProviderUrl})` : '';
-          normalized.reply += `\n\n**Sources:** [${quranData.providerName}](${quranData.providerUrl})${extraTafsir}`;
-        }
-      }
-      const extraSources = [];
-      if (weatherData?.isWeatherQuery && weatherData.hasData && weatherData.sources?.length) extraSources.push(...weatherData.sources);
-      if (islamicData?.sources?.length) extraSources.push(...islamicData.sources);
-      if (ecomData?.sources?.length) extraSources.push(...ecomData.sources);
-      if (publicData?.sources?.length) extraSources.push(...publicData.sources);
-      if (extraSources.length > 0 && normalized?.reply && !/```(?:javascript|html)/i.test(normalized.reply)) {
-        const missing = extraSources.filter((s) => !normalized.reply.includes(s.url));
-        if (missing.length > 0) {
-          const pills = missing.map((s) => `[${s.name}](${s.url})`).join(' | ');
-          if (/\*\*Sources?:\*\*/i.test(normalized.reply)) {
-            normalized.reply += ` | ${pills}`;
-          } else {
-            normalized.reply += `\n\n**Sources:** ${pills}`;
-          }
-        }
-      }
-      return normalized;
-    }
-
-    async function callPuterImage(prompt) {
-      if (window.puter && window.puter.ai && window.puter.ai.txt2img) {
-        const imgEl = await window.puter.ai.txt2img(prompt);
-        return imgEl.src;
-      }
-      return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=768&height=768&nologo=true`;
-    }
-
-    async function callPuterChat(msgs) {
-      if (window.puter && window.puter.ai && window.puter.ai.chat) {
-        const historyText = (msgs || []).slice(-20).map((m) => `${m.role === 'user' ? 'User' : 'Nix 4 Lite'}: ${m.content}`).join('\n');
-        let resp;
-        try {
-          resp = await window.puter.ai.chat(historyText, { model: PUTER_SUPPORTED_MODEL });
-        } catch (e) {
-          resp = await window.puter.ai.chat(msgs[msgs.length - 1]?.content || '');
-        }
-        const text = typeof resp === 'string' ? resp : (resp?.message?.content || resp?.text || String(resp));
-        return { tool: 'chat', reply: text, usedPuter: true };
-      }
-      return { tool: 'chat', reply: 'Puter.js is unavailable offline.', usedPuter: true };
     }
 
     async function callNix5Backend(msgs, attachments = [], abortSignal = null) {
@@ -7494,7 +7252,7 @@ ${recentConversation}`;
       orb.classList.add('speaking');
       document.getElementById('voiceStatusText').textContent = `${state.model} is speaking...`;
 
-      const puterLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
+      const speechLangMap = { ar: 'ar-SA', en: 'en-US', es: 'es-ES', fr: 'fr-FR' };
       {
         try {
           const res = await fetch('/api/nixoora', {
@@ -7526,7 +7284,7 @@ ${recentConversation}`;
 
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = puterLangMap[voiceLang] || 'en-US';
+        utter.lang = speechLangMap[voiceLang] || 'en-US';
         utter.onend = () => { orb.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
       } else orb.classList.remove('speaking');
@@ -8891,7 +8649,7 @@ ${recentConversation}`;
           if (msgs.length > 0) {
             state.generatingChats[job.chatId] = { startedAt: job.startedAt, model: job.model || 'Nix 5', steps: ['Resuming answer after page refresh...'] };
             renderAll();
-            const res = await generateWithNix5Puter(msgs, [], null, job.chatId);
+            const res = await callNix5Backend(msgs, []);
             const thoughtSec = Math.max(1, Math.round((Date.now() - job.startedAt) / 1000));
             const stepsDone = (state.generatingChats[job.chatId]?.steps || []).map((s) => `• ${s}`).join('\n');
             const finalReply = `<think>Thought for ${formatDurationHuman(thoughtSec)}\n${stepsDone}</think>\n\n${res.reply}`;
