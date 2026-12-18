@@ -6256,7 +6256,7 @@ requestAnimationFrame(loop);
 
       const controller = new AbortController();
       let timedOut = false;
-      const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 180000);
+      const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 1500000); // 25 minutes max wait
       if (abortSignal) {
         if (abortSignal.aborted) { clearTimeout(timeoutId); throw new DOMException('Aborted', 'AbortError'); }
         abortSignal.addEventListener('abort', () => controller.abort(), { once: true });
@@ -6300,9 +6300,11 @@ requestAnimationFrame(loop);
               if (payload === '[DONE]') continue;
               try {
                 const parsed = JSON.parse(payload);
-                const delta = parsed.delta || parsed.text || parsed.reply || parsed.choices?.[0]?.delta?.content || '';
+                if (parsed.error) throw new Error(parsed.error);
+                const delta = parsed.delta || parsed.answer || parsed.text || parsed.reply || parsed.choices?.[0]?.delta?.content || '';
                 if (delta) fullReply += delta;
-                if (parsed.conversationId && state.activeChatId) state.nix5ConversationIds[state.activeChatId] = parsed.conversationId;
+                const convId = parsed.conversationId || parsed.conversation_id;
+                if (convId && state.activeChatId) state.nix5ConversationIds[state.activeChatId] = convId;
               } catch (e) {
                 fullReply += payload;
               }
@@ -6340,7 +6342,7 @@ requestAnimationFrame(loop);
           throw new DOMException('Aborted', 'AbortError');
         }
         if (timedOut || err.name === 'AbortError') {
-          throw new Error('Nix 5 request timed out. Please check your connection or retry.');
+          throw new Error('Nix 5 request timed out after 25 minutes. Please check your connection or retry.');
         }
         throw err;
       } finally {
