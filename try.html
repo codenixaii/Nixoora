@@ -1164,7 +1164,7 @@
 
         <div class="flex-1 relative overflow-hidden flex flex-col min-h-0">
           <!-- HTML Website Iframe Preview -->
-          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts allow-forms"></iframe>
+          <iframe id="canvasPreviewFrame" class="w-full h-full bg-white border-0" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
 
           <!-- Vidy-Style 60fps Motion & HD Image Canvas Stage -->
           <div id="canvasMotionStage" class="hidden flex-1 flex flex-col min-h-0 bg-[#09090B] text-white">
@@ -1443,7 +1443,7 @@
       <div id="vaultChangeModeBanner" class="hidden p-3 rounded-2xl bg-teal-500/12 border border-teal-500/25 text-[11px] text-teal-800 dark:text-teal-300 font-semibold">Credentials verified! Enter your new Layer 1, Layer 2, or Layer 3 passwords below and save.</div>
       <div class="p-3 rounded-2xl bg-violet-500/[0.08] border border-zinc-200 dark:border-white/[0.08] text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed space-y-1.5">
         <div><strong>How Unlocking Works:</strong> Type your <strong>Layer 1 Password</strong> in the sidebar search bar and press <span class="kbd-cap">Enter</span>. If Layer 2 or Layer 3 are enabled, you will verify them step-by-step before hidden chats appear.</div>
-        <div class="text-[10.5px] text-amber-600 dark:text-amber-300/90"><strong>Privacy Notice:</strong> Hidden Vault is a UI access lock using salted PBKDF2-SHA-256 credentials and rate-limited attempts. It does not end-to-end encrypt stored conversation text in the database.</div>
+        <div class="text-[10.5px] text-amber-600 dark:text-amber-300/90"><strong>Privacy Notice:</strong> Hidden Vault is a UI access lock using salted PBKDF2-SHA-256 credentials and rate-limited attempts. It does not provide database encryption or end-to-end encryption (E2EE) for stored conversation text.</div>
       </div>
 
       <div class="space-y-1.5">
@@ -3924,17 +3924,46 @@ requestAnimationFrame(loop);
       return map[lang.toLowerCase()] || `canvas.${lang || 'txt'}`;
     }
 
+    function wrapIsolatedPreviewHtml(rawHtml, allowThreeCdn = false) {
+      const html = String(rawHtml || '');
+      const scriptAllow = allowThreeCdn ? "'unsafe-inline' https://cdn.jsdelivr.net" : "'unsafe-inline'";
+      const cspMeta = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${scriptAllow}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src data: blob: https:; connect-src 'none'; form-action 'none'; base-uri 'none';">`;
+      if (/<head\b[^>]*>/i.test(html)) {
+        return html.replace(/<head\b[^>]*>/i, (m) => `${m}${cspMeta}`);
+      }
+      if (/<html\b[^>]*>/i.test(html)) {
+        return html.replace(/<html\b[^>]*>/i, (m) => `${m}<head>${cspMeta}</head>`);
+      }
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8" />${cspMeta}</head><body>${html}</body></html>`;
+    }
+
+    function sanitizeSvgContent(rawSvg) {
+      const input = String(rawSvg || '');
+      if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+        return window.DOMPurify.sanitize(input, {
+          USE_PROFILES: { svg: true, svgFilters: false },
+          FORBID_TAGS: ['script', 'foreignObject', 'iframe', 'object', 'embed', 'animate', 'set'],
+          FORBID_ATTR: ['onload', 'onerror', 'onclick', 'onmouseover', 'onfocus', 'href', 'xlink:href']
+        });
+      }
+      return input.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    }
+
     function sanitizeSmartHtml(raw) {
       const input = String(raw || '');
       if (window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
-        return window.DOMPurify.sanitize(input, {
+        const clean = window.DOMPurify.sanitize(input, {
           ALLOWED_TAGS: ['div', 'span', 'p', 'h1', 'h2', 'h3', 'h4', 'strong', 'em', 'b', 'i', 'u', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'button', 'a', 'br', 'hr', 'header', 'section', 'article', 'main', 'aside', 'nav', 'code', 'pre', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon'],
           ALLOWED_ATTR: ['class', 'href', 'target', 'rel', 'type', 'aria-label', 'viewBox', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'd', 'cx', 'cy', 'r', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'points', 'data-suggest', 'data-tab', 'data-target', 'disabled'],
-          FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'textarea', 'foreignObject'],
-          FORBID_ATTR: ['style', 'onerror', 'onload', 'onclick', 'onmouseover', 'onfocus'],
+          FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'textarea', 'foreignObject', 'meta', 'link', 'base'],
+          FORBID_ATTR: ['style', 'onerror', 'onload', 'onclick', 'onmouseover', 'onfocus', 'onanimationstart', 'onanimationend', 'ontransitionend', 'onpointerdown', 'ontouchstart', 'oninput', 'onchange', 'onsubmit', 'onkeydown', 'onkeyup', 'oncopy', 'onpaste'],
           ALLOW_DATA_ATTR: false,
           ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i
         });
+        const tpl = document.createElement('template');
+        tpl.innerHTML = clean;
+        tpl.content.querySelectorAll('a[target="_blank"]').forEach((a) => a.setAttribute('rel', 'noopener noreferrer'));
+        return tpl.innerHTML;
       }
       const div = document.createElement('div');
       div.textContent = input;
@@ -4360,7 +4389,7 @@ requestAnimationFrame(loop);
                 <span class="font-mono font-semibold truncate">${escapeHtml(filename)}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-teal-600 dark:text-teal-300 font-mono">Artifact · ${escapeHtml(exportFmt.toUpperCase())}</span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+              <div class="art-header-actions flex items-center gap-1.5 shrink-0">
                 <button type="button" class="art-smart-export-btn px-2.5 py-1 rounded-lg bg-teal-500/12 hover:bg-teal-500/25 text-teal-600 dark:text-teal-300 text-[11px] font-semibold transition" data-art-id="${artifactId}">Export ${escapeHtml(exportFmt.toUpperCase())}</button>
                 <button type="button" class="copy-code-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
                 <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 hover:opacity-95 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
@@ -4368,7 +4397,7 @@ requestAnimationFrame(loop);
             </div>
             ${isCode3d ? `
               <div class="bg-[#0e0f14] border-b border-white/[0.07]">
-                <iframe id="frame-${artifactId}" class="w-full h-80 border-0" sandbox="allow-scripts allow-forms" srcdoc="${escapeHtml(studioHtml3d)}"></iframe>
+                <iframe id="frame-${artifactId}" class="w-full h-80 border-0" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${escapeHtml(wrapIsolatedPreviewHtml(studioHtml3d, true))}"></iframe>
               </div>
             ` : isJsMotion && compiled ? `
               <div class="bg-[#0D0B14] border-b border-white/[0.07] flex items-center justify-center p-2">
@@ -4376,7 +4405,7 @@ requestAnimationFrame(loop);
               </div>
             ` : isHtmlArtifact ? `
               <div class="bg-white border-b border-white/[0.07]">
-                <iframe id="frame-${artifactId}" class="w-full h-72 border-0" sandbox="allow-scripts allow-forms" srcdoc="${escapeHtml(resolved)}"></iframe>
+                <iframe id="frame-${artifactId}" class="w-full h-72 border-0" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc="${escapeHtml(wrapIsolatedPreviewHtml(resolved, false))}"></iframe>
               </div>
             ` : ''}
             <div class="code-file-body ${(isHtmlArtifact || (isJsMotion && compiled)) ? 'hidden' : ''}">
@@ -4616,6 +4645,9 @@ requestAnimationFrame(loop);
       container.querySelectorAll('.cancel-edit-btn').forEach((btn) => btn.addEventListener('click', () => { state.editingMessageId = null; renderMessages(); }));
       container.querySelectorAll('.save-edit-btn').forEach((btn) => btn.addEventListener('click', () => handleSaveEdit(btn.dataset.msgId)));
 
+      container.querySelectorAll('.art-header-actions').forEach((el) => {
+        el.addEventListener('click', (e) => e.stopPropagation());
+      });
       container.querySelectorAll('.code-file-header').forEach((hdr) => {
         hdr.addEventListener('click', () => {
           const body = hdr.parentElement?.querySelector('.code-file-body');
@@ -5049,28 +5081,39 @@ requestAnimationFrame(loop);
         return;
       }
 
-      // Atomic server-side quota check when authenticated
+      // Atomic server-side quota check when authenticated (FAIL CLOSED on RPC error)
       if (!state.previewMode && sb && state.user && !isTempChat(state.activeChatId)) {
         try {
           if (isNix5) {
-            const { data: q5 } = await sb.rpc('nix5_consume_quota', { p_amount: 1 });
-            if (q5 && q5.allowed === false) {
+            const { data: q5, error: q5Err } = await sb.rpc('nix5_consume_quota', { p_amount: 1 });
+            if (q5Err || !q5) {
+              showToast('Could not verify usage quota right now. Please try again.');
+              return;
+            }
+            if (q5.allowed === false) {
               setModel('Nix 4.1');
               showToast(q5.reason || 'Nix 5 daily limit reached. Switched to Nix 4.1.');
               return;
             }
-            if (q5 && typeof q5.messages_used !== 'undefined') state.nix5Usage.messages_used = q5.messages_used;
+            if (typeof q5.messages_used !== 'undefined') state.nix5Usage.messages_used = q5.messages_used;
           } else {
-            const { data: q4 } = await sb.rpc('nixoora_consume_quota', { p_type: limitType, p_amount: 1 });
-            if (q4 && q4.allowed === false) {
+            const { data: q4, error: q4Err } = await sb.rpc('nixoora_consume_quota', { p_type: limitType, p_amount: 1 });
+            if (q4Err || !q4) {
+              showToast('Could not verify usage quota right now. Please try again.');
+              return;
+            }
+            if (q4.allowed === false) {
               openLimitModal(rawText);
               return;
             }
-            if (q4 && typeof q4.messages_used !== 'undefined') state.usage.messages_used = q4.messages_used;
-            if (q4 && typeof q4.images_used !== 'undefined') state.usage.images_used = q4.images_used;
+            if (typeof q4.messages_used !== 'undefined') state.usage.messages_used = q4.messages_used;
+            if (typeof q4.images_used !== 'undefined') state.usage.images_used = q4.images_used;
           }
           renderQuota();
-        } catch (qErr) {}
+        } catch (qErr) {
+          showToast('Quota verification failed. Request blocked to protect limits—please retry.');
+          return;
+        }
       }
 
       const pendingAttachments = [...state.attachments];
@@ -6206,9 +6249,10 @@ requestAnimationFrame(loop);
     }
 
     async function callNix5Backend(msgs, attachments = [], abortSignal = null) {
-      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const memories = (state.memories || []).slice(0, 5).map((m) => String(m?.summary || '').trim()).filter(Boolean);
       const safeAttachments = serializeAttachmentsForModel(attachments);
-      const formattedMessages = buildMessagesWithFileContext(msgs, attachments);
+      const recentMsgs = Array.isArray(msgs) ? msgs.slice(-20) : [];
+      const formattedMessages = buildMessagesWithFileContext(recentMsgs, attachments);
 
       const controller = new AbortController();
       let timedOut = false;
@@ -6231,8 +6275,7 @@ requestAnimationFrame(loop);
             webSearch: Boolean(state.webSearchEnabled),
             attachments: safeAttachments,
             lang: state.lang,
-            conversationId: state.nix5ConversationIds[state.activeChatId] || '',
-            userId: state.user?.id || 'guest-user'
+            conversationId: state.nix5ConversationIds[state.activeChatId] || ''
           })
         });
 
@@ -6324,9 +6367,10 @@ requestAnimationFrame(loop);
     }
 
     async function callChatBackend(msgs, attachments = [], abortSignal = null) {
-      const memories = state.memories.slice(0, 10).map((m) => m.summary);
+      const memories = (state.memories || []).slice(0, 5).map((m) => String(m?.summary || '').trim()).filter(Boolean);
       const safeAttachments = serializeAttachmentsForModel(attachments);
-      const formattedMessages = buildMessagesWithFileContext(msgs, attachments);
+      const recentMsgs = Array.isArray(msgs) ? msgs.slice(-20) : [];
+      const formattedMessages = buildMessagesWithFileContext(recentMsgs, attachments);
       const headers = await getAuthHeaders();
       const res = await fetch('/api/nixoora', {
         method: 'POST',
@@ -6689,23 +6733,44 @@ requestAnimationFrame(loop);
 
     document.getElementById('createShareLinkBtn').addEventListener('click', async () => {
       const pin = document.getElementById('sharePinInput').value.trim();
-      if (pin.length < 4) { showToast('Please enter a 4–6 digit PIN.'); return; }
-      const pinHash = await sha256(pin);
+      if (!/^\d{4,6}$/.test(pin)) { showToast('Please enter a 4–6 digit numeric PIN (6 digits recommended).'); return; }
       const chat = state.chats.find((c) => c.id === state.activeChatId);
       let shareId = 'local-share-' + Date.now();
 
       if (!state.previewMode && sb && state.user) {
-        const { data, error } = await sb.from('nixoora_shared_chats').insert({
-          chat_id: state.activeChatId,
-          user_id: state.user.id,
-          title: chat?.title || 'Shared Conversation',
-          messages: state.messages,
-          pin_hash: pinHash
-        }).select('id').single();
-        if (error) { showToast(error.message); return; }
-        shareId = data.id;
+        // Prefer server-side PIN hashing (bcrypt/argon2 + rate limit + expiry) when RPC is deployed
+        let createdViaRpc = false;
+        try {
+          const { data: rpcData, error: rpcErr } = await sb.rpc('nixoora_create_shared_chat', {
+            p_chat_id: state.activeChatId,
+            p_title: chat?.title || 'Shared Conversation',
+            p_messages: state.messages,
+            p_pin: pin
+          });
+          if (!rpcErr && rpcData?.id) {
+            shareId = rpcData.id;
+            createdViaRpc = true;
+          }
+        } catch (e) {}
+
+        if (!createdViaRpc) {
+          // Fallback: use salted PBKDF2-SHA-256 (150k iterations) instead of fast unsalted SHA-256
+          const hashed = typeof hashVaultCredential === 'function'
+            ? await hashVaultCredential(pin)
+            : { hash: await sha256(pin), salt: '' };
+          const pinPayload = hashed.salt ? `pbkdf2$${hashed.salt}$${hashed.hash}` : hashed.hash;
+          const { data, error } = await sb.from('nixoora_shared_chats').insert({
+            chat_id: state.activeChatId,
+            user_id: state.user.id,
+            title: chat?.title || 'Shared Conversation',
+            messages: state.messages,
+            pin_hash: pinPayload
+          }).select('id').single();
+          if (error) { showToast(error.message); return; }
+          shareId = data.id;
+        }
       }
-      const shareUrl = `${window.location.origin}${window.location.pathname}?share=${shareId}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?share=${encodeURIComponent(shareId)}`;
       document.getElementById('shareResultUrl').value = shareUrl;
       document.getElementById('shareResultBox').classList.remove('hidden');
     });
@@ -6716,22 +6781,51 @@ requestAnimationFrame(loop);
       showToast('24h Share Link copied!');
     });
 
+    const _shareUnlockAttempts = {};
     document.getElementById('unlockShareBtn').addEventListener('click', async () => {
       const modal = document.getElementById('unlockShareModal');
       const shareId = modal.dataset.shareId;
       const pin = document.getElementById('unlockPinInput').value.trim();
       const errEl = document.getElementById('unlockErrorText');
       if (!pin) return;
-      const pinHash = await sha256(pin);
 
-      if (!sb) { errEl.textContent = 'Supabase unavailable.'; errEl.classList.remove('hidden'); return; }
-      const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
-      if (error || !data || data.length === 0) {
-        errEl.textContent = 'Invalid PIN or this 24-hour shared link has expired.';
+      const attKey = shareId || 'default';
+      const rec = _shareUnlockAttempts[attKey] || { count: 0, lockedUntil: 0 };
+      if (Date.now() < rec.lockedUntil) {
+        const waitSec = Math.ceil((rec.lockedUntil - Date.now()) / 1000);
+        errEl.textContent = `Too many failed attempts. Try again in ${waitSec}s.`;
         errEl.classList.remove('hidden');
         return;
       }
-      const shared = data[0];
+
+      if (!sb) { errEl.textContent = 'Supabase unavailable.'; errEl.classList.remove('hidden'); return; }
+      let shared = null;
+      // Prefer server-side PIN verification RPC (rate limited + bcrypt/argon2) when deployed
+      try {
+        const { data: vData, error: vErr } = await sb.rpc('nixoora_unlock_shared_chat', { p_share_id: shareId, p_pin: pin });
+        if (!vErr && vData && vData.length > 0) shared = vData[0];
+      } catch (e) {}
+
+      if (!shared) {
+        const pinHash = await sha256(pin);
+        const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
+        if (!error && data && data.length > 0) shared = data[0];
+      }
+
+      if (!shared) {
+        rec.count += 1;
+        if (rec.count >= 5) {
+          rec.lockedUntil = Date.now() + 60000;
+          rec.count = 0;
+          errEl.textContent = 'Too many failed attempts. Locked for 60 seconds.';
+        } else {
+          errEl.textContent = `Invalid PIN or this 24-hour shared link has expired (${5 - rec.count} attempts left).`;
+        }
+        _shareUnlockAttempts[attKey] = rec;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      delete _shareUnlockAttempts[attKey];
       state.activeChatId = shared.id;
       state.messages = shared.messages || [];
       state.readOnlyShared = true;
@@ -7003,11 +7097,12 @@ requestAnimationFrame(loop);
             item.progressPct = 100;
             readyCount++;
           } else if (isText) {
-            setProgress(45, 'Reading text...');
-            const text = await file.text();
+            setProgress(45, isSvg ? 'Sanitizing & reading SVG...' : 'Reading text...');
+            const rawFileText = await file.text();
+            const text = isSvg ? sanitizeSvgContent(rawFileText) : rawFileText;
             const lineCount = text ? text.split(/\r?\n/).length : 0;
             item.textContent = text;
-            item.metaSummary = `${lineCount} line${lineCount === 1 ? '' : 's'}`;
+            item.metaSummary = isSvg ? `SVG sanitized · ${lineCount} line${lineCount === 1 ? '' : 's'}` : `${lineCount} line${lineCount === 1 ? '' : 's'}`;
             item.truncated = text.length > 48000;
             item.extractionStatus = 'ready';
             item.progressPct = 100;
