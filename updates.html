@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Updating Nixoora — Be Right Back | Nixoora AI</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Space Grotesk', 'sans-serif'] } } }
+    };
+  </script>
+  <style>
+    .ambient-grid {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    html.dark .ambient-grid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes indeterminate {
+      0% { transform: translateX(-100%); }
+      50% { transform: translateX(65%); }
+      100% { transform: translateX(220%); }
+    }
+    .spin-ring { animation: spinSlow 7.5s linear infinite; }
+    .prog-indet { animation: indeterminate 2.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f5f6fa] dark:bg-[#07080c] text-zinc-900 dark:text-zinc-100 flex flex-col relative overflow-x-hidden transition-colors">
+  <div class="fixed inset-0 ambient-grid pointer-events-none"></div>
+  <div class="fixed -top-32 left-1/2 -translate-x-1/2 w-[540px] h-[340px] rounded-full bg-violet-500/16 dark:bg-violet-600/22 blur-[130px] pointer-events-none"></div>
+  <div class="fixed bottom-0 right-10 w-[360px] h-[300px] rounded-full bg-teal-400/15 dark:bg-teal-500/14 blur-[120px] pointer-events-none"></div>
+
+  <!-- Minimal Header -->
+  <header class="relative z-10 max-w-5xl w-full mx-auto px-5 py-5 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-teal-400 flex items-center justify-center text-white font-display font-bold text-sm shadow-md">N</div>
+      <span class="font-display font-semibold tracking-tight text-base">Nixoora</span>
+    </div>
+    <button id="themeToggle" type="button" aria-label="Toggle theme" class="w-8 h-8 rounded-lg flex items-center justify-center bg-zinc-200/60 dark:bg-white/[0.06] border border-zinc-300/60 dark:border-white/[0.10] text-zinc-700 dark:text-zinc-300 hover:border-teal-400/50 transition">
+      <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </header>
+
+  <!-- Main Waiting Card -->
+  <main class="relative z-10 flex-1 flex items-center justify-center px-5 pb-12">
+    <div class="w-full max-w-lg text-center rounded-3xl p-8 sm:p-10 bg-white/85 dark:bg-[#0e1017]/85 border border-zinc-200/80 dark:border-white/[0.08] backdrop-blur-2xl shadow-2xl">
+      <!-- Animated SVG Orbit / Spark Emblem -->
+      <div class="relative inline-flex items-center justify-center w-24 h-24 mb-6">
+        <svg class="spin-ring absolute inset-0 w-full h-full text-teal-400/45" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="2" stroke-dasharray="14 10" stroke-linecap="round"/>
+        </svg>
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-600/20 to-teal-500/20 border border-teal-400/30 flex items-center justify-center">
+          <svg class="w-8 h-8 text-violet-600 dark:text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/12 border border-teal-400/30 text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-300 mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+        <span>Updating Studio · Be Right Back</span>
+      </div>
+
+      <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-tight mb-2.5">Installing new updates</h1>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm mx-auto mb-6">
+        We're deploying fresh features and upgrades to Nixoora AI Studio. Your chats and settings are safe—we'll be back in a moment.
+      </p>
+
+      <!-- Live Animated Progress Bar -->
+      <div class="max-w-xs mx-auto mb-6">
+        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-white/[0.08] overflow-hidden mb-2">
+          <div class="prog-indet h-full w-2/5 rounded-full bg-gradient-to-r from-violet-500 via-teal-400 to-violet-500"></div>
+        </div>
+        <div id="updateStepText" class="text-xs font-medium text-violet-600 dark:text-teal-300">Deploying latest Nix 5 features...</div>
+      </div>
+
+      <!-- Compact Upcoming Highlights -->
+      <div class="text-left rounded-2xl p-4 bg-zinc-50/90 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.07] mb-6 space-y-2 text-xs text-zinc-600 dark:text-zinc-300">
+        <div class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">In this update</div>
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0"></span>
+          <span>Spatial Live Voice Mode with Auto-Send &amp; Noise Filter</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-violet-400 shrink-0"></span>
+          <span>Upgraded Canvas previews, Console &amp; 60fps video fixes</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+          <span>Faster startup &amp; live Supabase token sync</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
+        <button id="refreshBtn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-500 text-white text-sm font-semibold hover:opacity-95 transition shadow-lg shadow-violet-600/20 inline-flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Check Now</span>
+        </button>
+        <a href="bugs.html" class="px-5 py-2.5 rounded-xl bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.10] text-sm font-medium hover:border-teal-400/50 transition">
+          Maintenance Page
+        </a>
+      </div>
+
+      <p id="checkStatus" class="text-[11px] text-zinc-400">
+        Auto-checking in <span id="countdownVal" class="font-mono font-semibold text-zinc-600 dark:text-zinc-200">30</span>s
+      </p>
+    </div>
+  </main>
+
+  <script>
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem('nixoora_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+    try { const s = localStorage.getItem('nixoora_theme'); setTheme(s ? s === 'dark' : true); } catch (e) {}
+    document.getElementById('themeToggle').addEventListener('click', () => setTheme(!document.documentElement.classList.contains('dark')));
+
+    const steps = [
+      'Deploying latest Nix 5 features...',
+      'Refreshing interface assets & styles...',
+      'Warming up voice & canvas engines...',
+      'Almost ready — verifying connections...'
+    ];
+    let si = 0;
+    const stepEl = document.getElementById('updateStepText');
+    setInterval(() => {
+      si = (si + 1) % steps.length;
+      if (stepEl) stepEl.textContent = steps[si];
+    }, 3400);
+
+    let secs = 30;
+    const statusEl = document.getElementById('checkStatus');
+    async function checkSite() {
+      statusEl.textContent = 'Checking if the update is complete...';
+      try {
+        const res = await fetch('index.html', { method: 'HEAD', cache: 'no-store' });
+        if (res.ok) {
+          window.location.href = 'index.html';
+          return;
+        }
+      } catch (e) {}
+      secs = 30;
+      statusEl.innerHTML = 'Update still in progress · checking again in <span id="countdownVal" class="font-mono font-semibold text-zinc-600 dark:text-zinc-200">30</span>s';
+    }
+    document.getElementById('refreshBtn').addEventListener('click', checkSite);
+    setInterval(() => {
+      secs -= 1;
+      const c = document.getElementById('countdownVal');
+      if (c) c.textContent = String(Math.max(0, secs));
+      if (secs <= 0) checkSite();
+    }, 1000);
+  </script>
+</body>
+</html>
