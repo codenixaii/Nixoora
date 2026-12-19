@@ -151,14 +151,20 @@ async function handleChat(req, res) {
         body: JSON.stringify({
           model: 'nvidia/nemotron-3-ultra-550b-a55b',
           messages: formattedMessages,
-          temperature: 0.7,
+          temperature: 1,
           top_p: 0.95,
-          max_tokens: 4096
+          max_tokens: 16384,
+          chat_template_kwargs: { enable_thinking: true },
+          stream: false
         })
       });
       const d = await r.json().catch(() => ({}));
-      if (r.ok && d?.choices?.[0]?.message?.content) {
-        reply = d.choices[0].message.content;
+      const nvMsg = d?.choices?.[0]?.message;
+      if (r.ok && nvMsg?.content) {
+        const nvReasoning = nvMsg.reasoning_content ? `<think>${nvMsg.reasoning_content}</think>
+
+` : '';
+        reply = `${nvReasoning}${nvMsg.content}`;
         usedProvider = 'Nix 5 (NVIDIA Nemotron 3 Ultra)';
       } else {
         const msg = d?.error?.message || d?.detail || d?.message || `HTTP ${r.status}`;
@@ -180,7 +186,7 @@ async function handleChat(req, res) {
           parts: [{ text: String(m.content || '') }]
         }));
         const r = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(process.env.GEMINI_API)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -228,7 +234,7 @@ async function handleChat(req, res) {
           reply = d.choices[0].message.content;
           usedProvider = 'Nix 5 (Fallback: OpenRouter)';
         } else {
-          const msg = d?.error?.message || d?.message || `HTTP ${r.status}`;
+          const msg = d?.error?.metadata?.raw || d?.error?.message || d?.message || `HTTP ${r.status}`;
           providerErrors.push(`OpenRouter (HTTP ${r.status}): ${String(msg).slice(0, 140)}`);
         }
       } catch (e) {
