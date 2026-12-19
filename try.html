@@ -1581,13 +1581,13 @@
                   <button id="recordVoiceNoteBtn" type="button" aria-label="Record voice message" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition" title="Record voice message">
                     <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
                   </button>
-                  <button id="voiceModeBtn" type="button" aria-label="Live Voice Mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-100 hover:bg-zinc-200/80 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] text-zinc-700 dark:text-zinc-200 transition" title="Live Voice Mode">
-                    <i data-lucide="audio-waveform" class="w-[18px] h-[18px]"></i>
-                  </button>
-                  <button id="stopGenBtn" type="button" aria-label="Stop generating" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white transition shadow-sm" title="Stop generating (counts as 0.5 message)">
+                  <button id="stopGenBtn" type="button" aria-label="Stop generating" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white transition shadow-sm" title="Stop generating">
                     <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
                   </button>
-                  <button id="sendBtn" type="button" aria-label="Send message" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-sm" title="Send message (Enter)">
+                  <button id="voiceModeBtn" type="button" aria-label="Live Voice Mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 transition shadow-sm" title="Live Voice Mode">
+                    <i data-lucide="audio-waveform" class="w-[18px] h-[18px]"></i>
+                  </button>
+                  <button id="sendBtn" type="button" aria-label="Send message" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-sm" title="Send message (Enter)">
                     <i data-lucide="arrow-up" class="w-[18px] h-[18px]"></i>
                   </button>
                 </div>
@@ -1807,12 +1807,16 @@
         <button id="voiceHmmToggle" type="button" class="voice-toggle-pill is-on" title="Play soft thinking hmm sound">Hmm</button>
       </div>
 
-      <div class="flex items-center gap-4">
-        <button id="voiceListenBtn" type="button" class="h-14 px-7 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-sm flex items-center gap-2.5 shadow-2xl shadow-black/50 transition active:scale-95">
-          <i data-lucide="mic" class="w-5 h-5"></i>
-          <span id="voiceListenLabel">Start</span>
+      <div class="flex items-center gap-3.5">
+        <button id="voiceMicMuteBtn" type="button" class="h-14 px-5 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.14] text-white font-medium text-sm flex items-center gap-2 transition active:scale-95" title="Close/Mute your mic (model keeps speaking)">
+          <i id="voiceMicMuteIcon" data-lucide="mic" class="w-5 h-5 text-teal-300"></i>
+          <span id="voiceMicMuteLabel">Mic On</span>
         </button>
-        <button id="voiceStopAudioBtn" type="button" class="w-14 h-14 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.14] flex items-center justify-center transition active:scale-95" title="Stop">
+        <button id="voiceListenBtn" type="button" class="h-14 px-7 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-sm flex items-center gap-2.5 shadow-2xl shadow-black/50 transition active:scale-95">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="voiceListenLabel">Send Now</span>
+        </button>
+        <button id="voiceStopAudioBtn" type="button" class="w-14 h-14 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.14] flex items-center justify-center transition active:scale-95" title="Stop everything">
           <i data-lucide="square" class="w-4 h-4"></i>
         </button>
       </div>
@@ -8199,9 +8203,20 @@ requestAnimationFrame(loop);
     let currentAudio = null;
 
     function openVoiceModal() {
-      document.getElementById('voiceModal').classList.remove('hidden');
-      document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak';
+      const modal = document.getElementById('voiceModal');
+      if (modal) modal.classList.remove('hidden');
+      if (typeof voiceMicMuted !== 'undefined') voiceMicMuted = false;
+      if (typeof syncVoiceMicMuteUI === 'function') syncVoiceMicMuteUI();
+      if (typeof voicePrefs !== 'undefined') {
+        voicePrefs.autoSend = true;
+        if (typeof syncVoiceTogglePills === 'function') syncVoiceTogglePills();
+      }
       document.getElementById('voiceTranscriptText').textContent = '';
+      if (typeof startLiveVoiceListening === 'function') {
+        setTimeout(() => {
+          if (modal && !modal.classList.contains('hidden')) startLiveVoiceListening();
+        }, 80);
+      }
     }
 
     function setVoiceNotice(msg = '') {
@@ -8331,8 +8346,128 @@ requestAnimationFrame(loop);
     let liveVoiceLastSpeechAt = 0;
     let liveVoiceNoiseFloor = 0.015;
     let liveVoiceAutoSendBusy = false;
+    let voiceMicMuted = false;
+    let bargeInStream = null;
+    let bargeInCtx = null;
+    let bargeInAnalyser = null;
+    let bargeInRaf = null;
+    let bargeInSpeechStart = 0;
     let _hmmIntervalId = null;
     let _hmmAudioCtx = null;
+
+    function syncVoiceMicMuteUI() {
+      const btn = document.getElementById('voiceMicMuteBtn');
+      const icon = document.getElementById('voiceMicMuteIcon');
+      const lbl = document.getElementById('voiceMicMuteLabel');
+      if (btn) {
+        btn.classList.toggle('bg-red-500/20', voiceMicMuted);
+        btn.classList.toggle('border-red-400/40', voiceMicMuted);
+        btn.classList.toggle('text-red-200', voiceMicMuted);
+        btn.classList.toggle('bg-white/[0.09]', !voiceMicMuted);
+        btn.classList.toggle('border-white/[0.14]', !voiceMicMuted);
+      }
+      if (icon) {
+        icon.setAttribute('data-lucide', voiceMicMuted ? 'mic-off' : 'mic');
+        icon.className = voiceMicMuted ? 'w-5 h-5 text-red-300' : 'w-5 h-5 text-teal-300';
+      }
+      if (lbl) lbl.textContent = voiceMicMuted ? 'Mic Off' : 'Mic On';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function stopBargeInMonitor() {
+      if (bargeInRaf) { cancelAnimationFrame(bargeInRaf); bargeInRaf = null; }
+      if (bargeInCtx) { try { bargeInCtx.close(); } catch (e) {} bargeInCtx = null; }
+      bargeInAnalyser = null;
+      if (bargeInStream) { bargeInStream.getTracks().forEach((t) => t.stop()); bargeInStream = null; }
+      bargeInSpeechStart = 0;
+      const ring = document.getElementById('voiceAutoSendRing');
+      if (ring && document.getElementById('voiceModal')?.dataset.voiceState !== 'listening') {
+        ring.style.strokeDashoffset = '691.15';
+      }
+    }
+
+    // Keeps user's mic open while the model is speaking; speaking continuously > 2s interrupts the model!
+    async function startBargeInMonitor() {
+      stopBargeInMonitor();
+      if (voiceMicMuted) return;
+      const modal = document.getElementById('voiceModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (!navigator.mediaDevices?.getUserMedia) return;
+      try {
+        bargeInStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
+        });
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        bargeInCtx = new Ctx();
+        const src = bargeInCtx.createMediaStreamSource(bargeInStream);
+        const hp = bargeInCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 120;
+        const lp = bargeInCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 3800;
+        bargeInAnalyser = bargeInCtx.createAnalyser();
+        bargeInAnalyser.fftSize = 512;
+        bargeInAnalyser.smoothingTimeConstant = 0.72;
+        src.connect(hp).connect(lp).connect(bargeInAnalyser);
+
+        const buf = new Uint8Array(bargeInAnalyser.frequencyBinCount);
+        const BARGE_MS = 2000;
+        let noiseFloor = 0.018;
+        bargeInSpeechStart = 0;
+        const ring = document.getElementById('voiceAutoSendRing');
+
+        const step = () => {
+          if (voiceMicMuted || !bargeInAnalyser) return;
+          const m = document.getElementById('voiceModal');
+          if (!m || m.classList.contains('hidden') || (m.dataset.voiceState !== 'speaking' && m.dataset.voiceState !== 'thinking')) {
+            stopBargeInMonitor();
+            return;
+          }
+          bargeInAnalyser.getByteTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const v = (buf[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / buf.length);
+          const gate = voicePrefs.noiseFilter ? Math.max(0.032, noiseFloor * 2.5) : 0.022;
+          const now = performance.now();
+
+          if (rms > gate) {
+            if (!bargeInSpeechStart) bargeInSpeechStart = now;
+            const held = now - bargeInSpeechStart;
+            if (ring) {
+              const frac = Math.min(1, held / BARGE_MS);
+              ring.style.strokeDashoffset = (691.15 * (1 - frac)).toFixed(2);
+            }
+            if (held >= BARGE_MS) {
+              // Interrupt the model and switch straight to listening!
+              stopBargeInMonitor();
+              stopHmmLoop();
+              if (currentAudio) { try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {} currentAudio = null; }
+              if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+              liveVoiceAutoSendBusy = false;
+              setVoiceVisualState('listening', 'Interrupted — listening to you');
+              startLiveVoiceListening();
+              return;
+            }
+          } else {
+            // Reset timer on brief pauses / ambient clicks
+            if (bargeInSpeechStart && (now - bargeInSpeechStart) > 250) {
+              bargeInSpeechStart = 0;
+              if (ring) ring.style.strokeDashoffset = '691.15';
+            }
+            noiseFloor = noiseFloor * 0.94 + rms * 0.06;
+          }
+          bargeInRaf = requestAnimationFrame(step);
+        };
+        bargeInRaf = requestAnimationFrame(step);
+      } catch (e) {
+        stopBargeInMonitor();
+      }
+    }
 
     const voicePrefs = {
       autoSend: localStorage.getItem('nixoora_voice_autosend') !== '0',
@@ -8525,16 +8660,20 @@ requestAnimationFrame(loop);
       const last = state.messages[state.messages.length - 1];
       const modal = document.getElementById('voiceModal');
       if (last && last.role === 'assistant' && modal && !modal.classList.contains('hidden')) {
-        setVoiceVisualState('speaking', `${state.model} is speaking...`);
+        setVoiceVisualState('speaking', voiceMicMuted ? `${state.model} is speaking (mic muted)` : `${state.model} is speaking · speak 2s to interrupt`);
+        startBargeInMonitor();
         await speakText(last.content);
-        if (voicePrefs.autoSend && modal && !modal.classList.contains('hidden')) {
+        stopBargeInMonitor();
+        if (modal && !modal.classList.contains('hidden')) {
           liveVoiceAutoSendBusy = false;
-          setTimeout(() => {
-            if (voicePrefs.autoSend && !modal.classList.contains('hidden') && !liveVoiceRecorder && modal.dataset.voiceState !== 'speaking') {
-              startLiveVoiceListening();
-            }
-          }, 350);
-          return;
+          if (!voiceMicMuted) {
+            setTimeout(() => {
+              if (!voiceMicMuted && !modal.classList.contains('hidden') && !liveVoiceRecorder && modal.dataset.voiceState !== 'speaking') {
+                startLiveVoiceListening();
+              }
+            }, 300);
+            return;
+          }
         }
       }
       liveVoiceAutoSendBusy = false;
@@ -8542,6 +8681,8 @@ requestAnimationFrame(loop);
     }
 
     async function startLiveVoiceListening() {
+      if (voiceMicMuted) return;
+      stopBargeInMonitor();
       if (liveVoiceRecorder && liveVoiceRecorder.state === 'recording') return;
       stopHmmLoop();
       if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
@@ -8725,8 +8866,41 @@ requestAnimationFrame(loop);
       await startLiveVoiceListening();
     });
 
+    document.getElementById('voiceMicMuteBtn')?.addEventListener('click', () => {
+      voiceMicMuted = !voiceMicMuted;
+      syncVoiceMicMuteUI();
+      const modal = document.getElementById('voiceModal');
+      const curState = modal?.dataset.voiceState || 'idle';
+      if (voiceMicMuted) {
+        // Close ONLY the user's mic — do NOT stop the model speaking!
+        stopBargeInMonitor();
+        if (liveVoiceRecorder && liveVoiceRecorder.state !== 'inactive') {
+          liveVoiceRecorder.onstop = null;
+          try { liveVoiceRecorder.stop(); } catch (e) {}
+          liveVoiceRecorder = null;
+        }
+        stopLiveVoiceCapture();
+        if (curState === 'speaking') {
+          document.getElementById('voiceStatusText').textContent = `${state.model} is speaking (mic muted)`;
+        } else if (curState === 'listening') {
+          setVoiceVisualState('idle', 'Mic is muted — tap Mic Off to speak');
+        }
+      } else {
+        // Re-open the user's mic
+        if (curState === 'speaking' || curState === 'thinking') {
+          if (curState === 'speaking') {
+            document.getElementById('voiceStatusText').textContent = `${state.model} is speaking · speak 2s to interrupt`;
+          }
+          startBargeInMonitor();
+        } else {
+          startLiveVoiceListening();
+        }
+      }
+    });
+
     document.getElementById('voiceStopAudioBtn').addEventListener('click', () => {
       stopHmmLoop();
+      stopBargeInMonitor();
       liveVoiceAutoSendBusy = false;
       if (liveVoiceRecorder && liveVoiceRecorder.state !== 'inactive') {
         liveVoiceRecorder.onstop = null;
@@ -8736,9 +8910,39 @@ requestAnimationFrame(loop);
       stopLiveVoiceCapture();
       if (currentAudio) { currentAudio.pause(); currentAudio = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      document.getElementById('voiceListenLabel').textContent = 'Start Listening';
-      setVoiceVisualState('idle', 'Tap the mic to speak');
+      document.getElementById('voiceListenLabel').textContent = 'Start';
+      setVoiceVisualState('idle', 'Tap mic to talk');
     });
+
+    // Dynamic Composer Action Button: hide Send when prompt is empty, replace with Voice Mode button
+    function syncComposerActionButton() {
+      const inp = document.getElementById('promptInput');
+      const sendB = document.getElementById('sendBtn');
+      const voiceB = document.getElementById('voiceModeBtn');
+      const stopB = document.getElementById('stopGenBtn');
+      if (!inp || !sendB || !voiceB) return;
+      const hasText = inp.value.trim().length > 0;
+      const hasFiles = Array.isArray(state.pendingFiles) && state.pendingFiles.length > 0;
+      const isGen = stopB && !stopB.classList.contains('hidden');
+      if (isGen) {
+        sendB.classList.add('hidden');
+        voiceB.classList.add('hidden');
+      } else if (hasText || hasFiles) {
+        voiceB.classList.add('hidden');
+        sendB.classList.remove('hidden');
+      } else {
+        sendB.classList.add('hidden');
+        voiceB.classList.remove('hidden');
+      }
+    }
+    const _promptElForSwap = document.getElementById('promptInput');
+    if (_promptElForSwap) {
+      _promptElForSwap.addEventListener('input', syncComposerActionButton);
+      _promptElForSwap.addEventListener('change', syncComposerActionButton);
+      _promptElForSwap.addEventListener('keyup', syncComposerActionButton);
+    }
+    document.getElementById('sendBtn')?.addEventListener('click', () => setTimeout(syncComposerActionButton, 30));
+    syncComposerActionButton();
 
     // ============ VOICE MESSAGE RECORDER (ATTACH AS FILE + CONTINUE + SPEECH-TO-TEXT) ============
     let voiceNoteRecorder = null;
