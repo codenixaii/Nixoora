@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nixoora — Nix 5 &amp; Nix 4.1 AI Workspace</title>
+  <title>Nixoora — Nix 5 AI Studio</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -851,41 +851,34 @@
           <span class="inline-flex items-center gap-1"><i data-lucide="gauge" class="w-3 h-3 text-violet-600 dark:text-teal-300"></i>Usage</span>
           <span id="quotaResetLabel" class="font-mono text-[10px] text-slate-400">Resets in 24h</span>
         </div>
-        <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5">
+        <div class="space-y-1.5">
           <div>
             <div class="flex justify-between items-center">
-              <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-2.5 h-2.5 text-teal-600 dark:text-teal-300"></i>Nix 5</span>
-              <span id="nix5QuotaText" class="font-semibold text-teal-600 dark:text-teal-300">0/10</span>
+              <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="cpu" class="w-2.5 h-2.5 text-teal-600 dark:text-teal-300"></i>Tokens</span>
+              <span id="tokenQuotaText" class="font-semibold text-teal-600 dark:text-teal-300 font-mono text-[10.5px]">0 / 150k</span>
             </div>
-            <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-              <div id="nix5QuotaBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
+            <div class="h-1.5 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
+              <div id="tokenQuotaBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
-          <div>
-            <div class="flex justify-between items-center">
-              <span data-i18n="dailyMessages" class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="message-square" class="w-2.5 h-2.5 text-violet-500"></i>Nix 4.1</span>
-              <span id="msgQuotaText" class="font-semibold text-violet-700 dark:text-teal-300">0/30</span>
+          <div class="grid grid-cols-2 gap-x-2.5">
+            <div>
+              <div class="flex justify-between items-center">
+                <span data-i18n="dailyImages" class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="image" class="w-2.5 h-2.5 text-fuchsia-400"></i>Images</span>
+                <span id="imgQuotaText" class="font-semibold text-violet-700 dark:text-violet-300">0/5</span>
+              </div>
+              <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
+                <div id="imgQuotaBar" class="h-full bg-violet-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
             </div>
-            <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-              <div id="msgQuotaBar" class="h-full bg-violet-500 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-          <div>
-            <div class="flex justify-between items-center">
-              <span data-i18n="dailyImages" class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="image" class="w-2.5 h-2.5 text-fuchsia-400"></i>Images</span>
-              <span id="imgQuotaText" class="font-semibold text-violet-700 dark:text-violet-300">0/5</span>
-            </div>
-            <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-              <div id="imgQuotaBar" class="h-full bg-violet-400 transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </div>
-          <div>
-            <div class="flex justify-between items-center">
-              <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-2.5 h-2.5 text-cyan-400"></i>Files</span>
-              <span id="fileQuotaText" class="font-semibold text-cyan-600 dark:text-teal-300">20 left</span>
-            </div>
-            <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-              <div id="fileQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
+            <div>
+              <div class="flex justify-between items-center">
+                <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-2.5 h-2.5 text-cyan-400"></i>Files</span>
+                <span id="fileQuotaText" class="font-semibold text-cyan-600 dark:text-teal-300">20 left</span>
+              </div>
+              <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
+                <div id="fileQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -926,45 +919,15 @@
           <i data-lucide="panel-left-open" class="w-4 h-4"></i>
         </button>
 
-        <!-- Polished Custom Model Picker (synced with #modelSelect) -->
-        <div class="relative">
-          <button id="modelPickerBtn" type="button" aria-expanded="false" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-transparent hover:border-zinc-200/80 dark:hover:border-white/[0.08] text-sm font-semibold text-zinc-900 dark:text-zinc-100 transition">
-            <span id="modelDot" class="w-2 h-2 rounded-full bg-teal-500"></span>
-            <span id="modelPickerLabel">Nix 5</span>
-            <span id="modelPickerSub" class="hidden sm:inline text-xs font-normal text-zinc-500 dark:text-zinc-400">Studio</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
-          </button>
-
-          <select id="modelSelect" aria-label="Select AI Model" class="sr-only">
-            <option value="Nix 5">Nix 5</option>
-            <option value="Nix 4.1">Nix 4.1</option>
-          </select>
-
-          <div id="modelPickerMenu" class="hidden absolute left-0 top-full mt-1.5 w-72 sm:w-80 rounded-2xl p-1.5 nix-popover z-40">
-            <button type="button" data-model-choice="Nix 5" class="model-choice-btn w-full flex items-start justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-left transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
-                  <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Nix 5</span>
-                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">Studio</span>
-                </div>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">Deep reasoning, Canvas apps, 3D, Motion, Maps &amp; Web Search.</p>
-              </div>
-              <i data-lucide="check" class="model-check-icon w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5"></i>
-            </button>
-            <button type="button" data-model-choice="Nix 4.1" class="model-choice-btn w-full flex items-start justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-left transition">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-violet-500 shrink-0"></span>
-                  <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Nix 4.1</span>
-                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-violet-500/10 text-violet-700 dark:text-violet-300">Fast</span>
-                </div>
-                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">Fast everyday chat, vision, voice &amp; image generation.</p>
-              </div>
-              <i data-lucide="check" class="model-check-icon hidden w-4 h-4 text-violet-600 dark:text-violet-400 shrink-0 mt-0.5"></i>
-            </button>
-          </div>
+        <!-- Static Active Model Badge (Nix 5 Only) -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] text-sm font-semibold text-zinc-900 dark:text-zinc-100 select-none">
+          <span id="modelDot" class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+          <span>Nix 5</span>
+          <span class="hidden sm:inline text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">Studio</span>
         </div>
+        <select id="modelSelect" aria-label="AI Model" class="sr-only">
+          <option value="Nix 5" selected>Nix 5</option>
+        </select>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
@@ -1011,7 +974,7 @@
             </div>
             <h1 data-i18n="heroTitle" class="font-display text-2xl sm:text-[2rem] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 mb-1.5">Where should we start?</h1>
             <p id="heroSubText" data-i18n="heroSub" class="text-sm text-zinc-500 dark:text-zinc-400 max-w-md leading-relaxed">
-              Ask anything, upload files, or build with Nix 5 &amp; Nix 4.1.
+              Ask anything, upload files, or build with Nix 5.
             </p>
           </div>
 
@@ -1244,7 +1207,7 @@
     <div class="w-full max-w-lg flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse"></span>
-        <span class="text-sm font-semibold tracking-wide">Nixoora Live Voice · Nix 4.1</span>
+        <span class="text-sm font-semibold tracking-wide">Nixoora Live Voice · Nix 5</span>
       </div>
       <button id="closeVoiceBtn" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition">
         <i data-lucide="x" class="w-5 h-5"></i>
@@ -1278,9 +1241,9 @@
       <div class="w-12 h-12 rounded-2xl bg-zinc-900 dark:bg-violet-600 flex items-center justify-center text-white mx-auto">
         <i data-lucide="clock" class="w-6 h-6"></i>
       </div>
-      <h2 data-i18n="limitTitle" class="text-lg font-bold">Daily Credits Reached</h2>
+      <h2 data-i18n="limitTitle" class="text-lg font-bold">Daily Token Limit Reached</h2>
       <p id="limitDescText" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-        Your daily credits for this model have been reached. Your allowance automatically resets every 24 hours.
+        You've reached your daily Nix 5 token allowance (150k tokens / 24h). Your budget resets automatically every 24 hours.
       </p>
       <div class="flex flex-col gap-2.5 pt-2">
         <button id="limitWaitBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm hover:opacity-95 transition">
@@ -1844,11 +1807,43 @@
     const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    const DAILY_MSG_LIMIT = 30;
+    const DAILY_TOKEN_LIMIT = 150000;
     const DAILY_IMG_LIMIT = 5;
-    const NIX5_DAILY_LIMIT = 10;
     const MAX_FILES_PER_MESSAGE = 3;
     const DAILY_FILE_LIMIT = 20;
+
+    function estimateTokens(text) {
+      const s = String(text || '');
+      if (!s) return 0;
+      let nonAscii = 0;
+      for (let i = 0; i < s.length; i++) {
+        if (s.charCodeAt(i) > 127) nonAscii++;
+      }
+      const ascii = s.length - nonAscii;
+      return Math.max(1, Math.ceil((ascii / 4) + (nonAscii / 2.5)));
+    }
+
+    function estimateAttachmentsTokens(attachments = []) {
+      let total = 0;
+      for (const a of (attachments || [])) {
+        if (!a) continue;
+        if (a.type === 'image' || /^image\//i.test(a.mimeType || '')) {
+          total += 800;
+        } else if (a.textContent) {
+          total += estimateTokens(String(a.textContent).slice(0, 12000));
+        } else {
+          total += 120;
+        }
+      }
+      return total;
+    }
+
+    function formatTokens(n) {
+      const num = Math.max(0, Math.round(Number(n) || 0));
+      if (num >= 100000) return `${Math.round(num / 1000)}k`;
+      if (num >= 1000) return `${(num / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+      return String(num);
+    }
 
     // Vidy-style Deterministic Math, Easing & Canvas 2D Prelude
     if (typeof CanvasGradient !== 'undefined' && !CanvasGradient.prototype.__nixSafe) {
@@ -2418,39 +2413,39 @@
     const I18N = {
       en: {
         newChat: 'New Chat', images: 'Images', canvasStudio: 'Canvas Studio', memoryVault: 'Memory Vault',
-        settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Messages',
-        dailyImages: 'Daily Images', resets24h: 'Resets every 24h', share: 'Share',
+        settings: 'Settings', recents: 'Recents', unlimited: 'Unlimited', dailyMessages: 'Daily Tokens',
+        dailyImages: 'Images', resets24h: 'Resets every 24h', share: 'Share',
         heroTitle: 'Where should we start?',
-        heroSub: 'Powered by Nix 5 & Nix 4.1. Build full HTML websites, studio-grade Canvas images, and 60fps looping MP4 motion graphics.',
-        placeholder: 'Ask Nix 4.1 anything...', takeImage: 'Take Image', uploadFile: 'Upload Image / File',
-        canvasTool: 'Canvas Tool', imageTool: 'Image Tool', videoTool: 'Generate Video', limitTitle: 'Nix 4.1 Credits Finished', languageLabel: 'Language'
+        heroSub: 'Powered by Nix 5. Build full HTML websites, studio-grade Canvas images, 3D scenes, and 60fps MP4 motion graphics.',
+        placeholder: 'Ask Nix 5 anything...', takeImage: 'Take Image', uploadFile: 'Upload Image / File',
+        canvasTool: 'Canvas Tool', imageTool: 'Image Tool', videoTool: 'Generate Video', limitTitle: 'Daily Token Limit Reached', languageLabel: 'Language'
       },
       ar: {
         newChat: 'محادثة جديدة', images: 'الصور', canvasStudio: 'استوديو كانفاس', memoryVault: 'خزنة الذاكرة',
-        settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرسائل اليومية',
-        dailyImages: 'الصور اليومية', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
+        settings: 'الإعدادات', recents: 'الأخيرة', unlimited: 'غير محدود', dailyMessages: 'الرموز اليومية',
+        dailyImages: 'الصور', resets24h: 'يتجدد كل 24 ساعة', share: 'مشاركة',
         heroTitle: 'من أين نبدأ؟',
-        heroSub: 'مدعوم بنموذج Nix 5 و Nix 4.1. أنشئ مواقع HTML كاملة وصور كانفاس احترافية وفيديوهات MP4 بتردد 60 إطاراً.',
-        placeholder: 'اسأل Nix 4.1 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع صورة / ملف',
-        canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', videoTool: 'إنشاء فيديو', limitTitle: 'انتهت نقاط Nix 4.1', languageLabel: 'اللغة'
+        heroSub: 'مدعوم بنموذج Nix 5. أنشئ مواقع HTML كاملة وصور كانفاس احترافية ومشاهد ثلاثية الأبعاد وفيديوهات MP4 بتردد 60 إطاراً.',
+        placeholder: 'اسأل Nix 5 عن أي شيء...', takeImage: 'التقاط صورة', uploadFile: 'رفع صورة / ملف',
+        canvasTool: 'أداة كانفاس', imageTool: 'أداة الصور', videoTool: 'إنشاء فيديو', limitTitle: 'انتهى حد الرموز اليومي', languageLabel: 'اللغة'
       },
       es: {
         newChat: 'Nuevo Chat', images: 'Imágenes', canvasStudio: 'Estudio Canvas', memoryVault: 'Memoria',
-        settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Mensajes diarios',
-        dailyImages: 'Imágenes diarias', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
+        settings: 'Ajustes', recents: 'Recientes', unlimited: 'Ilimitado', dailyMessages: 'Tokens diarios',
+        dailyImages: 'Imágenes', resets24h: 'Se reinicia cada 24h', share: 'Compartir',
         heroTitle: '¿Por dónde empezamos?',
-        heroSub: 'Impulsado por Nix 5 y Nix 4.1. Crea sitios HTML completos, imágenes Canvas HD y videos MP4 a 60fps.',
-        placeholder: 'Pregunta cualquier cosa a Nix 4.1...', takeImage: 'Tomar foto', uploadFile: 'Subir imagen / archivo',
-        canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', videoTool: 'Generar Video', limitTitle: 'Créditos de Nix 4.1 agotados', languageLabel: 'Idioma'
+        heroSub: 'Impulsado por Nix 5. Crea sitios HTML completos, imágenes Canvas HD, escenas 3D y videos MP4 a 60fps.',
+        placeholder: 'Pregunta cualquier cosa a Nix 5...', takeImage: 'Tomar foto', uploadFile: 'Subir imagen / archivo',
+        canvasTool: 'Herramienta Canvas', imageTool: 'Herramienta Imagen', videoTool: 'Generar Video', limitTitle: 'Límite diario de tokens alcanzado', languageLabel: 'Idioma'
       },
       fr: {
         newChat: 'Nouveau Chat', images: 'Images', canvasStudio: 'Studio Canvas', memoryVault: 'Mémoire',
-        settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Messages quotidiens',
-        dailyImages: 'Images quotidiennes', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
+        settings: 'Paramètres', recents: 'Récents', unlimited: 'Illimité', dailyMessages: 'Tokens quotidiens',
+        dailyImages: 'Images', resets24h: 'Réinitialisé toutes les 24h', share: 'Partager',
         heroTitle: 'Par où commençons-nous ?',
-        heroSub: 'Propulsé par Nix 5 et Nix 4.1. Créez des sites HTML, des images Canvas HD et des vidéos MP4 à 60fps.',
-        placeholder: 'Demandez n’importe quoi à Nix 4.1...', takeImage: 'Prendre une photo', uploadFile: 'Importer image / fichier',
-        canvasTool: 'Outil Canvas', imageTool: 'Outil Image', videoTool: 'Générer Vidéo', limitTitle: 'Crédits Nix 4.1 épuisés', languageLabel: 'Langue'
+        heroSub: 'Propulsé par Nix 5. Créez des sites HTML, des images Canvas HD, des scènes 3D et des vidéos MP4 à 60fps.',
+        placeholder: 'Demandez n’importe quoi à Nix 5...', takeImage: 'Prendre une photo', uploadFile: 'Importer image / fichier',
+        canvasTool: 'Outil Canvas', imageTool: 'Outil Image', videoTool: 'Générer Vidéo', limitTitle: 'Limite quotidienne de tokens atteinte', languageLabel: 'Langue'
       }
     };
 
@@ -2461,8 +2456,8 @@
       activeChatId: null,
       messages: [],
       memories: [],
-      usage: { messages_used: 0, images_used: 0, files_used: 0, last_reset_at: new Date().toISOString() },
-      nix5Usage: { messages_used: 0, last_reset_at: new Date().toISOString() },
+      usage: { tokens_used: 0, input_tokens: 0, output_tokens: 0, images_used: 0, files_used: 0, last_reset_at: new Date().toISOString() },
+      nix5Usage: { tokens_used: 0, last_reset_at: new Date().toISOString() },
       nix5ConversationIds: {},
       attachments: [],
       uploadedAssets: [],
@@ -2565,8 +2560,8 @@
       const savedLang = localStorage.getItem('nixoora_lang');
       state.langPref = savedLang || 'auto';
       state.lang = state.langPref === 'auto' ? detectBrowserLanguage() : (I18N[state.langPref] ? state.langPref : detectBrowserLanguage());
-      const savedModel = localStorage.getItem('nixoora_model');
-      if (savedModel === 'Nix 5' || savedModel === 'Nix 4.1') state.model = savedModel;
+      state.model = 'Nix 5';
+      localStorage.setItem('nixoora_model', 'Nix 5');
     } catch (e) {}
 
     function saveDraft(text) {
@@ -2581,41 +2576,22 @@
       return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
-    function setModel(model, animateSwitch = true) {
-      const prevModel = state.model;
-      if (model === 'Nix 4.1' || model === 'Nix 5') state.model = model;
-      else state.model = 'Nix 5';
-      try { localStorage.setItem('nixoora_model', state.model); } catch (e) {}
-
-      const isNix5 = state.model === 'Nix 5';
-      document.body.classList.toggle('nix5-mode', isNix5);
-      document.getElementById('nix5HeroBadge').classList.toggle('hidden', !isNix5);
-
-      if (animateSwitch && isNix5 && prevModel !== 'Nix 5') {
-        const overlay = document.getElementById('nix5TransitionOverlay');
-        overlay.classList.remove('hidden', 'nix5-sweep-active');
-        void overlay.offsetWidth;
-        overlay.classList.add('nix5-sweep-active');
-        setTimeout(() => overlay.classList.add('hidden'), 760);
-      }
-
+    function setModel() {
+      state.model = 'Nix 5';
+      try { localStorage.setItem('nixoora_model', 'Nix 5'); } catch (e) {}
+      document.body.classList.add('nix5-mode');
+      const heroBadge = document.getElementById('nix5HeroBadge');
+      if (heroBadge) heroBadge.classList.remove('hidden');
       const sel = document.getElementById('modelSelect');
-      if (sel) sel.value = state.model;
+      if (sel) sel.value = 'Nix 5';
       const dot = document.getElementById('modelDot');
-      if (dot) {
-        dot.className = isNix5
-          ? 'w-2 h-2 rounded-full bg-teal-500 animate-pulse'
-          : 'w-2 h-2 rounded-full bg-purple-400';
-      }
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-teal-500 animate-pulse';
       const lbl = document.getElementById('sidebarModelLabel');
-      if (lbl) lbl.textContent = isNix5 ? 'Nix 5 · Studio' : 'Nix 4.1';
+      if (lbl) lbl.textContent = 'Nix 5 · Studio';
       const badge = document.getElementById('sidebarBrandBadge');
-      if (badge) badge.textContent = state.model;
+      if (badge) badge.textContent = 'Nix 5';
       const inp = document.getElementById('promptInput');
-      if (inp) {
-        if (isNix5) inp.placeholder = 'Ask Nix 5 anything (websites, HD images, 60fps videos, or web search)...';
-        else inp.placeholder = I18N[state.lang]?.placeholder || 'Ask Nix 4.1 anything...';
-      }
+      if (inp) inp.placeholder = I18N[state.lang]?.placeholder || 'Ask Nix 5 anything (websites, HD images, 3D, 60fps videos, or web search)...';
     }
 
     function resolveAssetPlaceholders(rawCode) {
@@ -2860,7 +2836,7 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
         let audioEl = null;
         let audioUrl = '';
 
-        // Nix 5 & Nix 4.1: ElevenLabs API via /api/nixoora
+        // Nix 5: ElevenLabs API via /api/nixoora
         {
           try {
             const res = await withTimeout(fetch('/api/nixoora', {
@@ -3547,9 +3523,16 @@ requestAnimationFrame(loop);
     function loadLocalFallback() {
       try {
         const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
-        if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) state.usage = u;
-        const u5 = JSON.parse(localStorage.getItem('nix5_usage_local') || 'null');
-        if (u5 && (Date.now() - new Date(u5.last_reset_at).getTime()) < 86400000) state.nix5Usage = u5;
+        if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) {
+          state.usage = {
+            tokens_used: Number(u.tokens_used || 0),
+            input_tokens: Number(u.input_tokens || 0),
+            output_tokens: Number(u.output_tokens || 0),
+            images_used: Number(u.images_used || 0),
+            files_used: Number(u.files_used || 0),
+            last_reset_at: u.last_reset_at || new Date().toISOString()
+          };
+        }
         state.projects = JSON.parse(localStorage.getItem('nixoora_projects_local') || '[]');
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
@@ -3559,7 +3542,6 @@ requestAnimationFrame(loop);
     function saveLocalFallback() {
       try {
         localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
-        localStorage.setItem('nix5_usage_local', JSON.stringify(state.nix5Usage));
         localStorage.setItem('nixoora_projects_local', JSON.stringify(state.projects));
         localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
         localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
@@ -3569,49 +3551,72 @@ requestAnimationFrame(loop);
     async function loadUsage() {
       if (state.previewMode || !sb) return;
       const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
-      if (!error && data) state.usage = data;
+      if (!error && data) {
+        const localTok = (() => {
+          try {
+            const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
+            if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) return u;
+          } catch (e) {}
+          return null;
+        })();
+        state.usage = {
+          tokens_used: Number(data.tokens_used ?? localTok?.tokens_used ?? 0),
+          input_tokens: Number(data.input_tokens ?? localTok?.input_tokens ?? 0),
+          output_tokens: Number(data.output_tokens ?? localTok?.output_tokens ?? 0),
+          images_used: Number(data.images_used ?? localTok?.images_used ?? 0),
+          files_used: Number(data.files_used ?? localTok?.files_used ?? 0),
+          last_reset_at: data.last_reset_at || localTok?.last_reset_at || new Date().toISOString()
+        };
+      }
     }
 
     async function loadNix5Usage() {
-      if (state.previewMode || !sb) return;
-      const { data, error } = await sb.rpc('nix5_get_or_reset_usage');
-      if (!error && data) state.nix5Usage = data;
+      return;
     }
 
-    async function incrementUsage(type, amount = 1) {
-      if (type === 'image') state.usage.images_used += amount;
-      else state.usage.messages_used = Math.round(((state.usage.messages_used || 0) + amount) * 10) / 10;
-
-      if (state.previewMode || !sb || !state.user) {
+    function maybeResetUsageWindow() {
+      const baseMs = new Date(state.usage.last_reset_at || Date.now()).getTime();
+      if (Date.now() - baseMs >= 86400000) {
+        state.usage = {
+          tokens_used: 0,
+          input_tokens: 0,
+          output_tokens: 0,
+          images_used: 0,
+          files_used: 0,
+          last_reset_at: new Date().toISOString()
+        };
         saveLocalFallback();
-        renderQuota();
-        return;
       }
-      await sb.from('nixoora_usage').upsert({
-        user_id: state.user.id,
-        messages_used: state.usage.messages_used,
-        images_used: state.usage.images_used,
-        last_reset_at: state.usage.last_reset_at,
-        updated_at: new Date().toISOString()
-      });
-      renderQuota();
     }
 
-    async function incrementNix5Usage(amount = 1) {
-      state.nix5Usage.messages_used = Math.round(((state.nix5Usage.messages_used || 0) + amount) * 10) / 10;
-
-      if (state.previewMode || !sb || !state.user) {
-        saveLocalFallback();
-        renderQuota();
-        return;
+    async function incrementUsage(type, amount = 1, meta = {}) {
+      maybeResetUsageWindow();
+      if (type === 'image') {
+        state.usage.images_used = (state.usage.images_used || 0) + amount;
+      } else {
+        const addTok = Math.max(0, Math.round(Number(amount) || 0));
+        state.usage.tokens_used = (state.usage.tokens_used || 0) + addTok;
+        if (meta.inputTokens) state.usage.input_tokens = (state.usage.input_tokens || 0) + Math.round(meta.inputTokens);
+        if (meta.outputTokens) state.usage.output_tokens = (state.usage.output_tokens || 0) + Math.round(meta.outputTokens);
       }
-      await sb.from('nix5_usage').upsert({
-        user_id: state.user.id,
-        messages_used: state.nix5Usage.messages_used,
-        last_reset_at: state.nix5Usage.last_reset_at,
-        updated_at: new Date().toISOString()
-      });
+
+      saveLocalFallback();
       renderQuota();
+      if (!state.previewMode && sb && state.user) {
+        try {
+          await sb.from('nixoora_usage').upsert({
+            user_id: state.user.id,
+            messages_used: Math.min(999999, Math.round(state.usage.tokens_used / 1000)),
+            images_used: state.usage.images_used,
+            last_reset_at: state.usage.last_reset_at,
+            updated_at: new Date().toISOString()
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function incrementNix5Usage(amount = 0, meta = {}) {
+      return incrementUsage('tokens', amount, meta);
     }
 
     async function loadProjects() {
@@ -3759,7 +3764,7 @@ requestAnimationFrame(loop);
     }
 
     function getQuotaResetLabel() {
-      const baseIso = state.usage.last_reset_at || state.nix5Usage.last_reset_at;
+      const baseIso = state.usage.last_reset_at;
       if (!baseIso) return 'Resets in 24h';
       const resetMs = new Date(baseIso).getTime() + 86400000;
       const diffMs = Math.max(0, resetMs - Date.now());
@@ -3769,17 +3774,32 @@ requestAnimationFrame(loop);
     }
 
     function renderQuota() {
-      const m5 = state.nix5Usage.messages_used || 0;
-      const m = state.usage.messages_used || 0;
-      const im = state.usage.images_used || 0;
-      const fu = state.usage.files_used || 0;
+      maybeResetUsageWindow();
+      const tok = Number(state.usage.tokens_used || 0);
+      const inTok = Number(state.usage.input_tokens || 0);
+      const outTok = Number(state.usage.output_tokens || 0);
+      const im = Number(state.usage.images_used || 0);
+      const fu = Number(state.usage.files_used || 0);
       const filesRem = Math.max(0, DAILY_FILE_LIMIT - fu);
-      document.getElementById('nix5QuotaText').textContent = `${m5}/${NIX5_DAILY_LIMIT}`;
-      document.getElementById('nix5QuotaBar').style.width = `${Math.min(100, (m5 / NIX5_DAILY_LIMIT) * 100)}%`;
-      document.getElementById('msgQuotaText').textContent = `${m}/${DAILY_MSG_LIMIT}`;
-      document.getElementById('msgQuotaBar').style.width = `${Math.min(100, (m / DAILY_MSG_LIMIT) * 100)}%`;
-      document.getElementById('imgQuotaText').textContent = `${im}/${DAILY_IMG_LIMIT}`;
-      document.getElementById('imgQuotaBar').style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
+      const pct = Math.min(100, (tok / DAILY_TOKEN_LIMIT) * 100);
+
+      const tokTxt = document.getElementById('tokenQuotaText');
+      const tokBar = document.getElementById('tokenQuotaBar');
+      if (tokTxt) {
+        tokTxt.textContent = `${formatTokens(tok)} / ${formatTokens(DAILY_TOKEN_LIMIT)}`;
+        tokTxt.title = `Input: ${formatTokens(inTok)} · Output: ${formatTokens(outTok)}`;
+      }
+      if (tokBar) {
+        tokBar.style.width = `${pct}%`;
+        tokBar.classList.remove('bg-teal-500', 'bg-amber-500', 'bg-rose-500');
+        if (pct >= 90) tokBar.classList.add('bg-rose-500');
+        else if (pct >= 75) tokBar.classList.add('bg-amber-500');
+        else tokBar.classList.add('bg-teal-500');
+      }
+      const imgTxt = document.getElementById('imgQuotaText');
+      const imgBar = document.getElementById('imgQuotaBar');
+      if (imgTxt) imgTxt.textContent = `${im}/${DAILY_IMG_LIMIT}`;
+      if (imgBar) imgBar.style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
       const fqTxt = document.getElementById('fileQuotaText');
       const fqBar = document.getElementById('fileQuotaBar');
       const rstLbl = document.getElementById('quotaResetLabel');
@@ -4551,7 +4571,7 @@ requestAnimationFrame(loop);
         const imgPhase = activeGen?.phase || 'Generating';
         html += `
           <div class="flex items-start gap-3">
-            <img src="images/logo.png" alt="Nix 4.1" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25 shrink-0 mt-0.5 animate-pulse"
+            <img src="images/logo.png" alt="Nix 5" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-violet-600 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#fafafa] dark:bg-[#16171d] border border-teal-500/25 space-y-2.5 shadow-xl">
@@ -5033,11 +5053,14 @@ requestAnimationFrame(loop);
     }
 
     function isLimitReached(type) {
-      return type === 'image' ? state.usage.images_used >= DAILY_IMG_LIMIT : state.usage.messages_used >= DAILY_MSG_LIMIT;
+      maybeResetUsageWindow();
+      return type === 'image'
+        ? (state.usage.images_used || 0) >= DAILY_IMG_LIMIT
+        : (state.usage.tokens_used || 0) >= DAILY_TOKEN_LIMIT;
     }
 
     function isNix5LimitReached() {
-      return (state.nix5Usage.messages_used || 0) >= NIX5_DAILY_LIMIT;
+      return isLimitReached('tokens');
     }
 
     function openLimitModal(pendingPrompt) {
@@ -5059,58 +5082,18 @@ requestAnimationFrame(loop);
         return;
       }
 
-      if (state.model === 'Nix 5' && isNix5LimitReached()) {
-        setModel('Nix 4.1');
-        showToast('Nix 5 daily limit (10/10) reached. Switched to Nix 4.1.');
-      }
-
-      const isNix5 = state.model === 'Nix 5';
-      const autoImageIntent = !isNix5 && (
+      state.model = 'Nix 5';
+      const isNix5 = true;
+      const autoImageIntent = (
         state.forcedTool === 'image' ||
         rawText.toLowerCase().startsWith('/image ') ||
         /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText)
       );
-      const limitType = autoImageIntent ? 'image' : 'message';
-      const nix41LimitHit = !isNix5 && state.model === 'Nix 4.1' && isLimitReached(limitType);
+      const limitType = autoImageIntent ? 'image' : 'tokens';
 
-      if (nix41LimitHit) {
+      if (isLimitReached(limitType)) {
         openLimitModal(rawText);
         return;
-      }
-
-      // Atomic server-side quota check when authenticated (FAIL CLOSED on RPC error)
-      if (!state.previewMode && sb && state.user && !isTempChat(state.activeChatId)) {
-        try {
-          if (isNix5) {
-            const { data: q5, error: q5Err } = await sb.rpc('nix5_consume_quota', { p_amount: 1 });
-            if (q5Err || !q5) {
-              showToast('Could not verify usage quota right now. Please try again.');
-              return;
-            }
-            if (q5.allowed === false) {
-              setModel('Nix 4.1');
-              showToast(q5.reason || 'Nix 5 daily limit reached. Switched to Nix 4.1.');
-              return;
-            }
-            if (typeof q5.messages_used !== 'undefined') state.nix5Usage.messages_used = q5.messages_used;
-          } else {
-            const { data: q4, error: q4Err } = await sb.rpc('nixoora_consume_quota', { p_type: limitType, p_amount: 1 });
-            if (q4Err || !q4) {
-              showToast('Could not verify usage quota right now. Please try again.');
-              return;
-            }
-            if (q4.allowed === false) {
-              openLimitModal(rawText);
-              return;
-            }
-            if (typeof q4.messages_used !== 'undefined') state.usage.messages_used = q4.messages_used;
-            if (typeof q4.images_used !== 'undefined') state.usage.images_used = q4.images_used;
-          }
-          renderQuota();
-        } catch (qErr) {
-          showToast('Quota verification failed. Request blocked to protect limits—please retry.');
-          return;
-        }
       }
 
       const pendingAttachments = [...state.attachments];
@@ -5215,38 +5198,11 @@ requestAnimationFrame(loop);
           : [...((state.chats.find((c) => c.id === targetChatId)?.messages) || [userMsg])];
 
         const forceVideoMode = state.forcedTool === 'video';
-        if (isNix5 || forceVideoMode) {
-          if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
-            startNix5LoadingOverlay();
-          }
-          setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Analyzing ${userMsg.attachments.length} attachment(s) & context...` : 'Processing prompt context...');
-          await new Promise((r) => setTimeout(r, 30));
-          setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix 5...' : 'Generating response with Nix 5...');
-          let result = await callNix5Backend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
-          setGenerationPhase(targetChatId, 'Rendering', 'Formatting output...');
-          let cleanReply = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
-          const titleMatch = cleanReply.match(/\[CHAT_TITLE:([^\]]+)\]/i);
-          if (titleMatch && titleMatch[1]) {
-            const newTitle = titleMatch[1].trim().slice(0, 60);
-            cleanReply = cleanReply.replace(/\[CHAT_TITLE:[^\]]+\]\s*/gi, '').trim();
-            updateChatTitle(targetChatId, newTitle);
-          }
-          if (result.duration && Number(result.duration) > 0) {
-            state.motionDuration = Math.min(120, Math.max(2, Number(result.duration)));
-            const durBadge = document.getElementById('motionDurationBadge');
-            if (durBadge) durBadge.textContent = state.motionDuration.toFixed(1) + 's';
-            const totEl = document.getElementById('motionTimeTotal');
-            if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
-          }
-          if (state.previewMode || !sb || !state.user) {
-            if (isNix5) await incrementNix5Usage(); else await incrementUsage('message');
-          }
-          delete state.generatingChats[targetChatId];
-          delete state.chatAbortControllers[targetChatId];
-          stopNix5LoadingOverlay();
-          await appendAssistantMessage(cleanReply, null, targetChatId);
-          if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, result.exportFormat, rawText);
-        } else if (autoImageIntent) {
+        const promptInputTokens = estimateTokens(
+          chatMsgsSnapshot.slice(-20).map((m) => String(m?.content || '')).join('\n')
+        ) + estimateAttachmentsTokens(userMsg.attachments);
+
+        if (autoImageIntent) {
           state.isGeneratingImage = true;
           setGenerationPhase(targetChatId, 'Generating', 'Generating image...');
           renderMessages();
@@ -5254,24 +5210,49 @@ requestAnimationFrame(loop);
           const imageUrl = await callImageBackend(cleanPrompt, abortCtrl.signal);
           setGenerationPhase(targetChatId, 'Rendering', 'Rendering final image...');
           state.isGeneratingImage = false;
-          if (state.previewMode || !sb || !state.user) await incrementUsage('image');
+          await incrementUsage('image', 1);
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl, targetChatId);
         } else {
-          setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Processing ${userMsg.attachments.length} attachment(s)...` : 'Processing context...');
-          setGenerationPhase(targetChatId, 'Generating', 'Generating response with Nix 4.1...');
+          if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
+            startNix5LoadingOverlay();
+          }
+          setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Analyzing ${userMsg.attachments.length} attachment(s) & context...` : 'Processing prompt context...');
+          await new Promise((r) => setTimeout(r, 30));
+          setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix 5...' : 'Generating response with Nix 5...');
           const result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
-          setGenerationPhase(targetChatId, 'Rendering', 'Formatting response...');
+          setGenerationPhase(targetChatId, 'Rendering', 'Formatting output...');
+          stopNix5LoadingOverlay();
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
+
           if (result.tool === 'image' && result.imageUrl) {
-            if ((state.previewMode || !sb || !state.user) && state.usage.images_used < DAILY_IMG_LIMIT) await incrementUsage('image');
+            if ((state.usage.images_used || 0) < DAILY_IMG_LIMIT) await incrementUsage('image', 1);
             await appendAssistantMessage(result.reply, result.imageUrl, targetChatId);
           } else {
-            if (state.previewMode || !sb || !state.user) await incrementUsage('message');
-            await appendAssistantMessage(result.reply, null, targetChatId);
-            if (state.activeChatId === targetChatId) autoDetectCanvasCode(result.reply);
+            let cleanReply = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
+            const titleMatch = cleanReply.match(/\[CHAT_TITLE:([^\]]+)\]/i);
+            if (titleMatch && titleMatch[1]) {
+              const newTitle = titleMatch[1].trim().slice(0, 60);
+              cleanReply = cleanReply.replace(/\[CHAT_TITLE:[^\]]+\]\s*/gi, '').trim();
+              updateChatTitle(targetChatId, newTitle);
+            }
+            const durMatch = cleanReply.match(/\[VIDEO_DURATION:\s*([0-9.]+)\s*\]/i);
+            if (durMatch && Number(durMatch[1]) > 0) {
+              state.motionDuration = Math.min(120, Math.max(2, Number(durMatch[1])));
+              const durBadge = document.getElementById('motionDurationBadge');
+              if (durBadge) durBadge.textContent = state.motionDuration.toFixed(1) + 's';
+              const totEl = document.getElementById('motionTimeTotal');
+              if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
+            }
+            const outputTokens = estimateTokens(cleanReply);
+            await incrementUsage('tokens', promptInputTokens + outputTokens, {
+              inputTokens: promptInputTokens,
+              outputTokens
+            });
+            await appendAssistantMessage(cleanReply, null, targetChatId);
+            if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, result.exportFormat || detectExportFormat(cleanReply), rawText);
           }
         }
 
@@ -5287,10 +5268,8 @@ requestAnimationFrame(loop);
           state.lastFailedRequest[targetChatId] = requestSnapshot;
         }
         if (err?.name === 'AbortError') {
-          if (state.previewMode || !sb || !state.user) {
-            if (isNix5) await incrementNix5Usage(0.5);
-            else await incrementUsage('message', 0.5);
-          }
+          const cancelledInTok = estimateTokens(rawText) + estimateAttachmentsTokens(requestSnapshot.attachments);
+          await incrementUsage('tokens', cancelledInTok, { inputTokens: cancelledInTok, outputTokens: 0 });
           if (state.activeChatId === targetChatId && state.attachments.length === 0 && requestSnapshot.attachments.length) {
             state.attachments = [...requestSnapshot.attachments];
           }
@@ -6234,6 +6213,9 @@ requestAnimationFrame(loop);
     }
 
     async function callNix5Backend(msgs, attachments = [], abortSignal = null) {
+      return callChatBackend(msgs, attachments, abortSignal);
+    }
+    async function _legacyCallNix5Unused(msgs, attachments = [], abortSignal = null) {
       const memories = (state.memories || []).slice(0, 5).map((m) => String(m?.summary || '').trim()).filter(Boolean);
       const safeAttachments = serializeAttachmentsForModel(attachments);
       const recentMsgs = Array.isArray(msgs) ? msgs.slice(-20) : [];
@@ -6380,9 +6362,9 @@ requestAnimationFrame(loop);
       try {
         data = JSON.parse(rawText);
       } catch (e) {
-        throw new Error(`Nix 4.1 returned invalid JSON (HTTP ${res.status}).`);
+        throw new Error(`Nix 5 returned invalid JSON (HTTP ${res.status}).`);
       }
-      if (!res.ok) throw new Error(data.error || `Nix 4.1 API error (HTTP ${res.status})`);
+      if (!res.ok) throw new Error(data.error || `Nix 5 API error (HTTP ${res.status})`);
       return data;
     }
 
@@ -7331,7 +7313,7 @@ requestAnimationFrame(loop);
         return;
       }
 
-      // Nix 5 & Nix 4.1: Record audio for ElevenLabs STT (with optional live SpeechRec preview)
+      // Nix 5: Record audio for ElevenLabs STT (with optional live SpeechRec preview)
       if (navigator.mediaDevices?.getUserMedia) {
         try {
           liveVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -7720,10 +7702,10 @@ requestAnimationFrame(loop);
           btn.setAttribute('aria-expanded', 'false');
         }
       });
-      syncPickerUI(sel.value || 'Nix 5');
+      setModel('Nix 5', false);
     })();
 
-    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Switched to ${state.model}`); });
+    document.getElementById('modelSelect').addEventListener('change', (e) => { setModel(e.target.value, true); showToast(`Active model: Nix 5`); });
     document.getElementById('languageSelect').addEventListener('change', (e) => { applyLanguage(e.target.value); showToast('Language updated.'); });
 
 
@@ -8856,7 +8838,7 @@ requestAnimationFrame(loop);
       const totalMsgs = chats.reduce((sum, c) => sum + (Number(c.message_count) || (c.messages?.length || 0)), 0);
       const modelCounts = {};
       chats.forEach((c) => {
-        const m = c.model || 'Nix 4.1';
+        const m = c.model || 'Nix 5';
         modelCounts[m] = (modelCounts[m] || 0) + 1;
       });
       const topModel = Object.entries(modelCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || state.model || 'Nix 5';
