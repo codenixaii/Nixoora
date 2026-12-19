@@ -135,9 +135,12 @@ async function handleChat(req, res) {
 
   let reply = '';
   let usedProvider = '';
+  const providerErrors = [];
 
-  // Primary: NVIDIA Nemotron 3 Ultra (Nix 4.1)
-  if (process.env.NVIDIA_API) {
+  // Primary: NVIDIA Nemotron 3 Ultra (Nix 5)
+  if (!process.env.NVIDIA_API) {
+    providerErrors.push('NVIDIA: NVIDIA_API env var is missing.');
+  } else {
     try {
       const r = await fetch('https://integrate.api.nvidia.com/v1/chat/completions', {
         method: 'POST',
@@ -153,67 +156,91 @@ async function handleChat(req, res) {
           max_tokens: 4096
         })
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       if (r.ok && d?.choices?.[0]?.message?.content) {
         reply = d.choices[0].message.content;
-        usedProvider = 'Nix 4.1 (NVIDIA Nemotron 3 Ultra)';
+        usedProvider = 'Nix 5 (NVIDIA Nemotron 3 Ultra)';
+      } else {
+        const msg = d?.error?.message || d?.detail || d?.message || `HTTP ${r.status}`;
+        providerErrors.push(`NVIDIA (HTTP ${r.status}): ${String(msg).slice(0, 140)}`);
       }
-    } catch (e) {}
+    } catch (e) {
+      providerErrors.push(`NVIDIA: ${e?.message || 'Request error'}`);
+    }
   }
 
   // Fallback 1: Gemini API
-  if (!reply && process.env.GEMINI_API) {
-    try {
-      const geminiContents = messages.map((m) => ({
-        role: m.role === 'assistant' ? 'model' : 'user',
-        parts: [{ text: m.content }]
-      }));
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: geminiContents
-          })
+  if (!reply) {
+    if (!process.env.GEMINI_API) {
+      providerErrors.push('Gemini: GEMINI_API env var is missing.');
+    } else {
+      try {
+        const geminiContents = messages.map((m) => ({
+          role: m.role === 'assistant' ? 'model' : 'user',
+          parts: [{ text: String(m.content || '') }]
+        }));
+        const r = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(process.env.GEMINI_API)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: geminiContents
+            })
+          }
+        );
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d?.candidates?.[0]?.content?.parts?.[0]?.text) {
+          reply = d.candidates[0].content.parts[0].text;
+          usedProvider = 'Nix 5 (Fallback: Gemini)';
+        } else {
+          const msg = d?.error?.message || d?.message || `HTTP ${r.status}`;
+          providerErrors.push(`Gemini (HTTP ${r.status}): ${String(msg).slice(0, 140)}`);
         }
-      );
-      const d = await r.json();
-      if (r.ok && d?.candidates?.[0]?.content?.parts?.[0]?.text) {
-        reply = d.candidates[0].content.parts[0].text;
-        usedProvider = 'Nix 4.1 (Fallback: Gemini)';
+      } catch (e) {
+        providerErrors.push(`Gemini: ${e?.message || 'Request error'}`);
       }
-    } catch (e) {}
+    }
   }
 
   // Fallback 2: OpenRouter API
-  if (!reply && process.env.OPENROUTER_API) {
-    try {
-      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENROUTER_API}`,
-          'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://nixoora.vercel.app',
-          'X-Title': 'Nixoora AI'
-        },
-        body: JSON.stringify({
-          model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-          messages: formattedMessages
-        })
-      });
-      const d = await r.json();
-      if (r.ok && d?.choices?.[0]?.message?.content) {
-        reply = d.choices[0].message.content;
-        usedProvider = 'Nix 4.1 (Fallback: OpenRouter)';
+  if (!reply) {
+    if (!process.env.OPENROUTER_API) {
+      providerErrors.push('OpenRouter: OPENROUTER_API env var is missing.');
+    } else {
+      try {
+        const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${process.env.OPENROUTER_API}`,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': 'https://nixoora.vercel.app',
+            'X-Title': 'Nixoora AI'
+          },
+          body: JSON.stringify({
+            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+            messages: formattedMessages
+          })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d?.choices?.[0]?.message?.content) {
+          reply = d.choices[0].message.content;
+          usedProvider = 'Nix 5 (Fallback: OpenRouter)';
+        } else {
+          const msg = d?.error?.message || d?.message || `HTTP ${r.status}`;
+          providerErrors.push(`OpenRouter (HTTP ${r.status}): ${String(msg).slice(0, 140)}`);
+        }
+      } catch (e) {
+        providerErrors.push(`OpenRouter: ${e?.message || 'Request error'}`);
       }
-    } catch (e) {}
+    }
   }
 
   if (!reply) {
     return res.status(502).json({
-      error: 'All Nix 4.1 providers failed. Check NVIDIA_API, GEMINI_API, and OPENROUTER_API in Vercel Environment Variables.'
+      error: 'All Nix 5 providers failed. See details below:',
+      details: providerErrors
     });
   }
 
