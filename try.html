@@ -722,6 +722,319 @@
       border-color: rgba(239,68,68,0.45) !important;
       background: rgba(239,68,68,0.06) !important;
     }
+
+    /* =====================================================================
+       USER-SELECTABLE COLOR THEMES (Black/White, Black/Blue, Black/Purple, etc.)
+       ===================================================================== */
+    html[data-accent="mono"] {
+      --nx-accent: #18181b;
+      --nx-accent-hover: #27272a;
+      --nx-accent-soft: rgba(24, 24, 27, 0.08);
+      --nx-accent-border: rgba(24, 24, 27, 0.24);
+      --nx-teal: #3f3f46;
+      --nx-teal-hover: #27272a;
+      --nx-teal-soft: rgba(63, 63, 70, 0.10);
+      --nx-teal-border: rgba(63, 63, 70, 0.24);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="mono"] {
+      --nx-bg: #050506;
+      --nx-bg-elevated: #0e0e10;
+      --nx-sidebar: #0a0a0c;
+      --nx-surface: #111113;
+      --nx-surface-2: #19191c;
+      --nx-surface-3: #222226;
+      --nx-surface-hover: #202024;
+      --nx-accent: #f4f4f5;
+      --nx-accent-hover: #e4e4e7;
+      --nx-accent-soft: rgba(244, 244, 245, 0.12);
+      --nx-accent-border: rgba(244, 244, 245, 0.30);
+      --nx-teal: #ffffff;
+      --nx-teal-hover: #d4d4d8;
+      --nx-teal-soft: rgba(255, 255, 255, 0.10);
+      --nx-teal-border: rgba(255, 255, 255, 0.26);
+      --nx-accent-fg: #09090b;
+    }
+
+    html[data-accent="blue"] {
+      --nx-accent: #2563eb;
+      --nx-accent-hover: #1d4ed8;
+      --nx-accent-soft: rgba(37, 99, 235, 0.10);
+      --nx-accent-border: rgba(37, 99, 235, 0.28);
+      --nx-teal: #0284c7;
+      --nx-teal-hover: #0369a1;
+      --nx-teal-soft: rgba(2, 132, 199, 0.10);
+      --nx-teal-border: rgba(2, 132, 199, 0.28);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="blue"] {
+      --nx-bg: #05080f;
+      --nx-bg-elevated: #0c1220;
+      --nx-sidebar: #080d17;
+      --nx-surface: #0e1525;
+      --nx-surface-2: #141d31;
+      --nx-surface-3: #1b2740;
+      --nx-surface-hover: #1a243b;
+      --nx-accent: #3b82f6;
+      --nx-accent-hover: #2563eb;
+      --nx-accent-soft: rgba(59, 130, 246, 0.16);
+      --nx-accent-border: rgba(59, 130, 246, 0.34);
+      --nx-teal: #60a5fa;
+      --nx-teal-hover: #3b82f6;
+      --nx-teal-soft: rgba(96, 165, 250, 0.14);
+      --nx-teal-border: rgba(96, 165, 250, 0.32);
+      --nx-accent-fg: #ffffff;
+    }
+
+    html[data-accent="purple"] {
+      --nx-accent: #7c3aed;
+      --nx-accent-hover: #6d28d9;
+      --nx-accent-soft: rgba(124, 58, 237, 0.10);
+      --nx-accent-border: rgba(124, 58, 237, 0.26);
+      --nx-teal: #9333ea;
+      --nx-teal-hover: #7e22ce;
+      --nx-teal-soft: rgba(147, 51, 234, 0.10);
+      --nx-teal-border: rgba(147, 51, 234, 0.26);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="purple"] {
+      --nx-bg: #08060e;
+      --nx-bg-elevated: #120e1c;
+      --nx-sidebar: #0d0a16;
+      --nx-surface: #141020;
+      --nx-surface-2: #1c162b;
+      --nx-surface-3: #251d38;
+      --nx-surface-hover: #231b35;
+      --nx-accent: #a855f7;
+      --nx-accent-hover: #9333ea;
+      --nx-accent-soft: rgba(168, 85, 247, 0.16);
+      --nx-accent-border: rgba(168, 85, 247, 0.34);
+      --nx-teal: #c084fc;
+      --nx-teal-hover: #a855f7;
+      --nx-teal-soft: rgba(192, 132, 252, 0.14);
+      --nx-teal-border: rgba(192, 132, 252, 0.30);
+      --nx-accent-fg: #ffffff;
+    }
+
+    html[data-accent="teal"] {
+      --nx-accent: #0d9488;
+      --nx-accent-hover: #0f766e;
+      --nx-accent-soft: rgba(13, 148, 136, 0.10);
+      --nx-accent-border: rgba(13, 148, 136, 0.28);
+      --nx-teal: #0d9488;
+      --nx-teal-hover: #0f766e;
+      --nx-teal-soft: rgba(13, 148, 136, 0.10);
+      --nx-teal-border: rgba(13, 148, 136, 0.28);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="teal"] {
+      --nx-bg: #050a0a;
+      --nx-bg-elevated: #0c1616;
+      --nx-sidebar: #081111;
+      --nx-surface: #0e1919;
+      --nx-surface-2: #142424;
+      --nx-surface-3: #1b2f2f;
+      --nx-surface-hover: #192b2b;
+      --nx-accent: #14b8a6;
+      --nx-accent-hover: #0d9488;
+      --nx-accent-soft: rgba(20, 184, 166, 0.16);
+      --nx-accent-border: rgba(20, 184, 166, 0.34);
+      --nx-teal: #2dd4bf;
+      --nx-teal-hover: #14b8a6;
+      --nx-teal-soft: rgba(45, 212, 191, 0.14);
+      --nx-teal-border: rgba(45, 212, 191, 0.30);
+      --nx-accent-fg: #042f2e;
+    }
+
+    html[data-accent="emerald"] {
+      --nx-accent: #059669;
+      --nx-accent-hover: #047857;
+      --nx-accent-soft: rgba(5, 150, 105, 0.10);
+      --nx-accent-border: rgba(5, 150, 105, 0.28);
+      --nx-teal: #10b981;
+      --nx-teal-hover: #059669;
+      --nx-teal-soft: rgba(16, 185, 129, 0.10);
+      --nx-teal-border: rgba(16, 185, 129, 0.28);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="emerald"] {
+      --nx-bg: #050a07;
+      --nx-bg-elevated: #0c1710;
+      --nx-sidebar: #08110c;
+      --nx-surface: #0e1a13;
+      --nx-surface-2: #14251b;
+      --nx-surface-3: #1b3124;
+      --nx-surface-hover: #182c20;
+      --nx-accent: #10b981;
+      --nx-accent-hover: #059669;
+      --nx-accent-soft: rgba(16, 185, 129, 0.16);
+      --nx-accent-border: rgba(16, 185, 129, 0.34);
+      --nx-teal: #34d399;
+      --nx-teal-hover: #10b981;
+      --nx-teal-soft: rgba(52, 211, 153, 0.14);
+      --nx-teal-border: rgba(52, 211, 153, 0.30);
+      --nx-accent-fg: #022c22;
+    }
+
+    html[data-accent="rose"] {
+      --nx-accent: #e11d48;
+      --nx-accent-hover: #be123c;
+      --nx-accent-soft: rgba(225, 29, 72, 0.10);
+      --nx-accent-border: rgba(225, 29, 72, 0.28);
+      --nx-teal: #ec4899;
+      --nx-teal-hover: #db2777;
+      --nx-teal-soft: rgba(236, 72, 153, 0.10);
+      --nx-teal-border: rgba(236, 72, 153, 0.28);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="rose"] {
+      --nx-bg: #0c0508;
+      --nx-bg-elevated: #170b10;
+      --nx-sidebar: #12080c;
+      --nx-surface: #1b0d13;
+      --nx-surface-2: #24121a;
+      --nx-surface-3: #2e1822;
+      --nx-surface-hover: #2a151e;
+      --nx-accent: #f43f5e;
+      --nx-accent-hover: #e11d48;
+      --nx-accent-soft: rgba(244, 63, 94, 0.16);
+      --nx-accent-border: rgba(244, 63, 94, 0.34);
+      --nx-teal: #fb7185;
+      --nx-teal-hover: #f43f5e;
+      --nx-teal-soft: rgba(251, 113, 133, 0.14);
+      --nx-teal-border: rgba(251, 113, 133, 0.30);
+      --nx-accent-fg: #ffffff;
+    }
+
+    html[data-accent="amber"] {
+      --nx-accent: #d97706;
+      --nx-accent-hover: #b45309;
+      --nx-accent-soft: rgba(217, 119, 6, 0.10);
+      --nx-accent-border: rgba(217, 119, 6, 0.28);
+      --nx-teal: #f59e0b;
+      --nx-teal-hover: #d97706;
+      --nx-teal-soft: rgba(245, 158, 11, 0.10);
+      --nx-teal-border: rgba(245, 158, 11, 0.28);
+      --nx-accent-fg: #ffffff;
+    }
+    html.dark[data-accent="amber"] {
+      --nx-bg: #0b0804;
+      --nx-bg-elevated: #161108;
+      --nx-sidebar: #110c06;
+      --nx-surface: #1a1309;
+      --nx-surface-2: #241b0d;
+      --nx-surface-3: #2f2311;
+      --nx-surface-hover: #2a1f0f;
+      --nx-accent: #f59e0b;
+      --nx-accent-hover: #d97706;
+      --nx-accent-soft: rgba(245, 158, 11, 0.16);
+      --nx-accent-border: rgba(245, 158, 11, 0.34);
+      --nx-teal: #fbbf24;
+      --nx-teal-hover: #f59e0b;
+      --nx-teal-soft: rgba(251, 191, 36, 0.14);
+      --nx-teal-border: rgba(251, 191, 36, 0.30);
+      --nx-accent-fg: #1c1917;
+    }
+
+    /* Apply selected accent across surfaces & primary Tailwind tokens */
+    html[data-accent] body {
+      background-color: var(--nx-bg) !important;
+      color: var(--nx-text) !important;
+    }
+    html[data-accent] header {
+      background-color: color-mix(in srgb, var(--nx-bg) 90%, transparent) !important;
+    }
+    html[data-accent] #composerWrap {
+      background: linear-gradient(to top, var(--nx-bg) 45%, color-mix(in srgb, var(--nx-bg) 85%, transparent) 80%, transparent) !important;
+    }
+    html[data-accent] .composer-shell {
+      background-color: var(--nx-surface) !important;
+    }
+    html[data-accent] #settingsModal > div,
+    html[data-accent] #memoryModal > div,
+    html[data-accent] #shareModal > div,
+    html[data-accent] #limitModal > div,
+    html[data-accent] #projectModal > div,
+    html[data-accent] #assignProjectModal > div,
+    html[data-accent] #shortcutsModal > div {
+      background-color: var(--nx-surface) !important;
+    }
+    html[data-accent] #tokenQuotaBar,
+    html[data-accent] #fileQuotaBar,
+    html[data-accent] #modelDot {
+      background-color: var(--nx-teal) !important;
+    }
+    html[data-accent] #imgQuotaBar {
+      background-color: var(--nx-accent) !important;
+    }
+    html[data-accent] .bg-violet-600 {
+      background-color: var(--nx-accent) !important;
+      color: var(--nx-accent-fg, #ffffff) !important;
+    }
+    html[data-accent] .hover\:bg-violet-700:hover {
+      background-color: var(--nx-accent-hover) !important;
+    }
+    html[data-accent] .text-violet-600,
+    html[data-accent] .text-violet-500,
+    html[data-accent] .text-violet-700 {
+      color: var(--nx-accent) !important;
+    }
+    html.dark[data-accent] .dark\:text-teal-300,
+    html.dark[data-accent] .text-teal-300,
+    html[data-accent] .text-teal-600,
+    html[data-accent] .text-teal-700 {
+      color: var(--nx-teal) !important;
+    }
+    html[data-accent] .bg-teal-500\/10,
+    html[data-accent] .bg-teal-500\/12,
+    html[data-accent] .bg-violet-500\/10 {
+      background-color: var(--nx-accent-soft) !important;
+    }
+    html[data-accent] .border-teal-500,
+    html[data-accent] .focus\:border-teal-500:focus,
+    html[data-accent] .hover\:border-teal-500:hover {
+      border-color: var(--nx-teal) !important;
+    }
+    html.dark[data-accent] #sendBtn {
+      background-color: var(--nx-accent) !important;
+      color: var(--nx-accent-fg, #ffffff) !important;
+    }
+    html.dark[data-accent] #newChatBtn {
+      background-color: var(--nx-accent) !important;
+      color: var(--nx-accent-fg, #ffffff) !important;
+    }
+    html[data-accent] .chat-item.font-semibold {
+      background-color: var(--nx-accent-soft) !important;
+      border-color: var(--nx-accent-border) !important;
+      color: var(--nx-teal) !important;
+    }
+
+    /* Cursor Painter Canvas */
+    #cursorPaintCanvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+      background-image:
+        linear-gradient(45deg, rgba(148,163,184,0.16) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148,163,184,0.16) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148,163,184,0.16) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148,163,184,0.16) 75%);
+      background-size: 14px 14px;
+      background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    }
+    #cursorPreviewCanvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .theme-swatch-btn.is-active {
+      border-color: var(--nx-accent) !important;
+      box-shadow: 0 0 0 2px var(--nx-accent-soft);
+    }
+    .cursor-preset-btn.is-active {
+      border-color: var(--nx-accent) !important;
+      background-color: var(--nx-accent-soft) !important;
+      color: var(--nx-teal) !important;
+    }
   </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -1275,6 +1588,96 @@
           <option value="es">Español (Spanish)</option>
           <option value="fr">Français (French)</option>
         </select>
+      </div>
+
+      <!-- Theme Color Palette -->
+      <div class="space-y-2.5 pt-1 border-t border-zinc-200/70 dark:border-white/[0.07]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Appearance &amp; Theme</span>
+          <div class="inline-flex rounded-lg p-0.5 bg-zinc-100 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] text-[11px]">
+            <button id="settingsModeDarkBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold transition">Dark</button>
+            <button id="settingsModeLightBtn" type="button" class="px-2.5 py-1 rounded-md font-semibold transition">Light</button>
+          </div>
+        </div>
+        <div id="accentThemeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+          <button type="button" data-accent-theme="mono" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#050506 50%,#ffffff 50%)"></span>
+            <span class="truncate font-medium">Black / White</span>
+          </button>
+          <button type="button" data-accent-theme="blue" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#05080f 50%,#3b82f6 50%)"></span>
+            <span class="truncate font-medium">Black / Blue</span>
+          </button>
+          <button type="button" data-accent-theme="purple" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#08060e 50%,#a855f7 50%)"></span>
+            <span class="truncate font-medium">Black / Purple</span>
+          </button>
+          <button type="button" data-accent-theme="teal" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#050a0a 50%,#14b8a6 50%)"></span>
+            <span class="truncate font-medium">Black / Teal</span>
+          </button>
+          <button type="button" data-accent-theme="emerald" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#050a07 50%,#10b981 50%)"></span>
+            <span class="truncate font-medium">Black / Emerald</span>
+          </button>
+          <button type="button" data-accent-theme="rose" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#0c0508 50%,#f43f5e 50%)"></span>
+            <span class="truncate font-medium">Black / Rose</span>
+          </button>
+          <button type="button" data-accent-theme="amber" class="theme-swatch-btn flex items-center gap-2 px-2.5 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] transition text-left">
+            <span class="w-4 h-4 rounded-full shrink-0 border border-white/25" style="background:linear-gradient(135deg,#0b0804 50%,#f59e0b 50%)"></span>
+            <span class="truncate font-medium">Black / Amber</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cursor Shape & Custom Cursor Painter -->
+      <div class="space-y-2.5 pt-1 border-t border-zinc-200/70 dark:border-white/[0.07]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Cursor Shape</span>
+          <button id="toggleCursorPainterBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.12] hover:border-teal-500 transition">Paint My Cursor</button>
+        </div>
+        <div id="cursorPresetGrid" class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button type="button" data-cursor-preset="default" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Default</button>
+          <button type="button" data-cursor-preset="crosshair" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Crosshair</button>
+          <button type="button" data-cursor-preset="dot" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Dot</button>
+          <button type="button" data-cursor-preset="ring" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Neon Ring</button>
+          <button type="button" data-cursor-preset="arrow" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Cyber Arrow</button>
+          <button type="button" data-cursor-preset="star" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Star</button>
+          <button type="button" data-cursor-preset="heart" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Heart</button>
+          <button type="button" data-cursor-preset="diamond" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Diamond</button>
+          <button type="button" data-cursor-preset="custom" class="cursor-preset-btn px-2 py-2 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] font-medium transition">Painted</button>
+        </div>
+
+        <div id="cursorPainterPanel" class="hidden p-3 rounded-2xl bg-zinc-50 dark:bg-[#121319] border border-zinc-200 dark:border-white/[0.10] space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="font-semibold text-zinc-700 dark:text-zinc-200">Draw 32×32 Custom Cursor</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] text-zinc-500">Preview:</span>
+              <canvas id="cursorPreviewCanvas" width="32" height="32" class="w-7 h-7 rounded border border-zinc-300 dark:border-white/20 bg-black/20"></canvas>
+            </div>
+          </div>
+          <div class="flex justify-center">
+            <canvas id="cursorPaintCanvas" width="32" height="32" class="w-[192px] h-[192px] rounded-xl border border-zinc-300 dark:border-white/20 cursor-crosshair"></canvas>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <label class="inline-flex items-center gap-1.5">
+              <span class="text-zinc-500">Color</span>
+              <input id="cursorBrushColor" type="color" value="#3b82f6" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer" />
+            </label>
+            <label class="inline-flex items-center gap-1.5">
+              <span class="text-zinc-500">Size</span>
+              <input id="cursorBrushSize" type="range" min="1" max="5" value="2" class="w-20 accent-blue-500" />
+              <span id="cursorBrushSizeVal" class="font-mono text-[10px] w-4">2</span>
+            </label>
+            <button id="cursorEraserBtn" type="button" class="px-2 py-1 rounded-lg bg-zinc-200/70 dark:bg-white/[0.08] font-medium transition">Eraser</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <button id="cursorUndoBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-white/[0.08] hover:opacity-90 font-medium transition">Undo</button>
+            <button id="cursorClearBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-zinc-200/70 dark:bg-white/[0.08] hover:opacity-90 font-medium transition">Clear</button>
+            <button id="cursorApplyBtn" type="button" class="ml-auto px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold transition">Apply My Cursor</button>
+          </div>
+        </div>
       </div>
 
       <div class="space-y-2.5">
@@ -2530,9 +2933,112 @@
       return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    const ACCENT_THEMES = ['mono', 'blue', 'purple', 'teal', 'emerald', 'rose', 'amber'];
+    function syncThemeSettingsUI() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const dBtn = document.getElementById('settingsModeDarkBtn');
+      const lBtn = document.getElementById('settingsModeLightBtn');
+      if (dBtn && lBtn) {
+        dBtn.className = isDark
+          ? 'px-2.5 py-1 rounded-md font-semibold transition bg-violet-600 text-white'
+          : 'px-2.5 py-1 rounded-md font-semibold transition text-zinc-500 dark:text-zinc-400';
+        lBtn.className = !isDark
+          ? 'px-2.5 py-1 rounded-md font-semibold transition bg-violet-600 text-white'
+          : 'px-2.5 py-1 rounded-md font-semibold transition text-zinc-500 dark:text-zinc-400';
+      }
+      const curAccent = document.documentElement.getAttribute('data-accent') || 'purple';
+      document.querySelectorAll('.theme-swatch-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.accentTheme === curAccent);
+      });
+    }
+
     function setTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
       try { localStorage.setItem('nixoora_theme', dark ? 'dark' : 'light'); } catch (e) {}
+      syncThemeSettingsUI();
+    }
+
+    function setAccentTheme(accent) {
+      const safe = ACCENT_THEMES.includes(accent) ? accent : 'purple';
+      document.documentElement.setAttribute('data-accent', safe);
+      try { localStorage.setItem('nixoora_accent_theme', safe); } catch (e) {}
+      syncThemeSettingsUI();
+      if (typeof refreshPresetCursorIfActive === 'function') refreshPresetCursorIfActive();
+    }
+
+    function getAccentHex() {
+      const accent = document.documentElement.getAttribute('data-accent') || 'purple';
+      const isDark = document.documentElement.classList.contains('dark');
+      const map = {
+        mono: isDark ? '#ffffff' : '#18181b',
+        blue: isDark ? '#60a5fa' : '#2563eb',
+        purple: isDark ? '#a855f7' : '#7c3aed',
+        teal: isDark ? '#2dd4bf' : '#0d9488',
+        emerald: isDark ? '#34d399' : '#059669',
+        rose: isDark ? '#fb7185' : '#e11d48',
+        amber: isDark ? '#fbbf24' : '#d97706'
+      };
+      return map[accent] || '#a855f7';
+    }
+
+    function buildPresetCursorDataUrl(preset) {
+      const col = getAccentHex();
+      const stroke = document.documentElement.classList.contains('dark') ? '#09090b' : '#ffffff';
+      const svgs = {
+        dot: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="6" fill="${col}" stroke="${stroke}" stroke-width="2"/></svg>`,
+        ring: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="${col}" stroke-width="2.5"/><circle cx="16" cy="16" r="2.2" fill="${col}"/></svg>`,
+        arrow: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 3 L24 14 L15 16.5 L12 26 Z" fill="${col}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/></svg>`,
+        star: `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><path d="M15 2 L18.7 10.6 L28 11.4 L21 17.5 L23.1 26.6 L15 21.8 L6.9 26.6 L9 17.5 L2 11.4 L11.3 10.6 Z" fill="${col}" stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+        heart: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M14 24 C14 24 3 16.8 3 9.8 C3 6.2 5.9 3.5 9.2 3.5 C11.4 3.5 13.1 4.7 14 6.5 C14.9 4.7 16.6 3.5 18.8 3.5 C22.1 3.5 25 6.2 25 9.8 C25 16.8 14 24 14 24 Z" fill="${col}" stroke="${stroke}" stroke-width="1.6"/></svg>`,
+        diamond: `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M14 2 L25 14 L14 26 L3 14 Z" fill="${col}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+      };
+      const hotspots = { dot: [14, 14], ring: [16, 16], arrow: [4, 3], star: [15, 15], heart: [14, 14], diamond: [14, 14] };
+      const raw = svgs[preset];
+      if (!raw) return null;
+      return { url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw), hx: hotspots[preset][0], hy: hotspots[preset][1] };
+    }
+
+    function applyCursorStyle(preset, customDataUrl = null) {
+      let styleEl = document.getElementById('nixooraCustomCursorStyle');
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'nixooraCustomCursorStyle';
+        document.head.appendChild(styleEl);
+      }
+      const mode = preset || 'default';
+      document.querySelectorAll('.cursor-preset-btn').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.cursorPreset === mode);
+      });
+      if (mode === 'default') {
+        styleEl.textContent = '';
+      } else if (mode === 'crosshair') {
+        styleEl.textContent = 'html, body, body * { cursor: crosshair !important; } input[type="text"], textarea { cursor: text !important; }';
+      } else if (mode === 'custom') {
+        let imgUrl = customDataUrl;
+        if (!imgUrl) {
+          try { imgUrl = localStorage.getItem('nixoora_custom_cursor_img') || ''; } catch (e) {}
+        }
+        if (imgUrl) {
+          styleEl.textContent = `html, body, body * { cursor: url("${imgUrl}") 4 4, auto !important; } button, a, [role="button"], select { cursor: url("${imgUrl}") 4 4, pointer !important; }`;
+        } else {
+          styleEl.textContent = '';
+        }
+      } else {
+        const info = buildPresetCursorDataUrl(mode);
+        if (info) {
+          styleEl.textContent = `html, body, body * { cursor: url("${info.url}") ${info.hx} ${info.hy}, auto !important; } button, a, [role="button"], select { cursor: url("${info.url}") ${info.hx} ${info.hy}, pointer !important; }`;
+        }
+      }
+      try { localStorage.setItem('nixoora_cursor_preset', mode); } catch (e) {}
+    }
+
+    function refreshPresetCursorIfActive() {
+      try {
+        const preset = localStorage.getItem('nixoora_cursor_preset') || 'default';
+        if (preset !== 'default' && preset !== 'custom' && preset !== 'crosshair') {
+          applyCursorStyle(preset);
+        }
+      } catch (e) {}
     }
 
     function detectBrowserLanguage() {
@@ -2562,8 +3068,12 @@
     }
 
     try {
+      const savedAccent = localStorage.getItem('nixoora_accent_theme') || 'purple';
+      document.documentElement.setAttribute('data-accent', ACCENT_THEMES.includes(savedAccent) ? savedAccent : 'purple');
       const savedTheme = localStorage.getItem('nixoora_theme');
       setTheme(savedTheme ? savedTheme === 'dark' : true);
+      const savedCursor = localStorage.getItem('nixoora_cursor_preset') || 'default';
+      if (savedCursor !== 'default') applyCursorStyle(savedCursor);
       const savedLang = localStorage.getItem('nixoora_lang');
       state.langPref = savedLang || 'auto';
       state.lang = state.langPref === 'auto' ? detectBrowserLanguage() : (I18N[state.langPref] ? state.langPref : detectBrowserLanguage());
@@ -3529,17 +4039,7 @@ requestAnimationFrame(loop);
 
     function loadLocalFallback() {
       try {
-        const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
-        if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) {
-          state.usage = {
-            tokens_used: Number(u.tokens_used || 0),
-            input_tokens: Number(u.input_tokens || 0),
-            output_tokens: Number(u.output_tokens || 0),
-            images_used: Number(u.images_used || 0),
-            files_used: Number(u.files_used || 0),
-            last_reset_at: u.last_reset_at || new Date().toISOString()
-          };
-        }
+        localStorage.removeItem('nixoora_usage_local');
         state.projects = JSON.parse(localStorage.getItem('nixoora_projects_local') || '[]');
         state.chats = JSON.parse(localStorage.getItem('nixoora_chats_local') || '[]');
         state.memories = JSON.parse(localStorage.getItem('nixoora_memories_local') || '[]');
@@ -3548,60 +4048,105 @@ requestAnimationFrame(loop);
 
     function saveLocalFallback() {
       try {
-        localStorage.setItem('nixoora_usage_local', JSON.stringify(state.usage));
+        localStorage.removeItem('nixoora_usage_local');
         localStorage.setItem('nixoora_projects_local', JSON.stringify(state.projects));
         localStorage.setItem('nixoora_chats_local', JSON.stringify(state.chats));
         localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
       } catch (e) {}
     }
 
+    let _usageRealtimeChannel = null;
+
+    function applyRemoteUsageRow(row) {
+      if (!row || typeof row !== 'object') return;
+      state.usage = {
+        tokens_used: Number(row.tokens_used || 0),
+        input_tokens: Number(row.input_tokens || 0),
+        output_tokens: Number(row.output_tokens || 0),
+        images_used: Number(row.images_used || 0),
+        files_used: Number(row.files_used || 0),
+        last_reset_at: row.last_reset_at || new Date().toISOString()
+      };
+      renderQuota();
+    }
+
+    function subscribeUsageRealtime() {
+      if (state.previewMode || !sb || !state.user) return;
+      try {
+        if (_usageRealtimeChannel) {
+          sb.removeChannel(_usageRealtimeChannel);
+          _usageRealtimeChannel = null;
+        }
+        _usageRealtimeChannel = sb
+          .channel('nixoora_usage_live_' + state.user.id)
+          .on(
+            'postgres_changes',
+            {
+              event: '*',
+              schema: 'public',
+              table: 'nixoora_usage',
+              filter: `user_id=eq.${state.user.id}`
+            },
+            (payload) => {
+              if (payload?.new) {
+                applyRemoteUsageRow(payload.new);
+              }
+            }
+          )
+          .subscribe();
+      } catch (e) {}
+    }
+
+    async function syncUsageRowToSupabase() {
+      if (state.previewMode || !sb || !state.user) return;
+      try {
+        await sb.from('nixoora_usage').upsert({
+          user_id: state.user.id,
+          tokens_used: state.usage.tokens_used,
+          input_tokens: state.usage.input_tokens,
+          output_tokens: state.usage.output_tokens,
+          messages_used: Math.min(999999, Math.round(state.usage.tokens_used / 1000)),
+          images_used: state.usage.images_used,
+          files_used: state.usage.files_used,
+          last_reset_at: state.usage.last_reset_at,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+
     async function loadUsage() {
-      const localTok = (() => {
-        try {
-          const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
-          if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) return u;
-        } catch (e) {}
-        return null;
-      })();
-      if (localTok) {
-        state.usage = {
-          tokens_used: Number(localTok.tokens_used || 0),
-          input_tokens: Number(localTok.input_tokens || 0),
-          output_tokens: Number(localTok.output_tokens || 0),
-          images_used: Number(localTok.images_used || 0),
-          files_used: Number(localTok.files_used || 0),
-          last_reset_at: localTok.last_reset_at || new Date().toISOString()
-        };
-      }
-      if (state.previewMode || !sb) return;
+      try { localStorage.removeItem('nixoora_usage_local'); } catch (e) {}
+      if (state.previewMode || !sb || !state.user) return;
       try {
         const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
         if (!error && data) {
-          const remoteResetMs = new Date(data.last_reset_at || 0).getTime();
-          const remoteActive = Number.isFinite(remoteResetMs) && (Date.now() - remoteResetMs) < 86400000;
-          const sameWindow = remoteActive && localTok
-            ? Math.abs(remoteResetMs - new Date(localTok.last_reset_at).getTime()) < 86400000
-            : false;
-          state.usage = {
-            tokens_used: sameWindow
-              ? Math.max(Number(data.tokens_used || 0), Number(localTok.tokens_used || 0))
-              : Number(data.tokens_used || 0),
-            input_tokens: sameWindow
-              ? Math.max(Number(data.input_tokens || 0), Number(localTok.input_tokens || 0))
-              : Number(data.input_tokens || 0),
-            output_tokens: sameWindow
-              ? Math.max(Number(data.output_tokens || 0), Number(localTok.output_tokens || 0))
-              : Number(data.output_tokens || 0),
-            images_used: sameWindow
-              ? Math.max(Number(data.images_used || 0), Number(localTok.images_used || 0))
-              : Number(data.images_used || 0),
-            files_used: sameWindow
-              ? Math.max(Number(data.files_used || 0), Number(localTok.files_used || 0))
-              : Number(data.files_used || 0),
-            last_reset_at: data.last_reset_at || localTok?.last_reset_at || new Date().toISOString()
-          };
-          saveLocalFallback();
+          applyRemoteUsageRow(data);
+        } else {
+          const { data: rowData } = await sb
+            .from('nixoora_usage')
+            .select('*')
+            .eq('user_id', state.user.id)
+            .maybeSingle();
+          if (rowData) {
+            applyRemoteUsageRow(rowData);
+          } else {
+            await syncUsageRowToSupabase();
+          }
         }
+        const baseMs = new Date(state.usage.last_reset_at || Date.now()).getTime();
+        if (Date.now() - baseMs >= 86400000) {
+          state.usage = {
+            tokens_used: 0,
+            input_tokens: 0,
+            output_tokens: 0,
+            images_used: 0,
+            files_used: 0,
+            last_reset_at: new Date().toISOString()
+          };
+          await syncUsageRowToSupabase();
+          renderQuota();
+        }
+        subscribeUsageRealtime();
       } catch (e) {}
     }
 
@@ -3620,7 +4165,9 @@ requestAnimationFrame(loop);
           files_used: 0,
           last_reset_at: new Date().toISOString()
         };
-        saveLocalFallback();
+        if (!state.previewMode && sb && state.user) {
+          syncUsageRowToSupabase();
+        }
       }
     }
 
@@ -3635,32 +4182,30 @@ requestAnimationFrame(loop);
         if (meta.outputTokens) state.usage.output_tokens = (state.usage.output_tokens || 0) + Math.round(meta.outputTokens);
       }
 
-      saveLocalFallback();
       renderQuota();
       if (!state.previewMode && sb && state.user) {
         try {
           if (type === 'image') {
-            await sb.rpc('nixoora_consume_image_quota', { p_amount: Math.max(1, Math.round(amount || 1)) });
+            const { data: imgData, error: imgErr } = await sb.rpc('nixoora_consume_image_quota', { p_amount: Math.max(1, Math.round(amount || 1)) });
+            if (!imgErr && imgData && typeof imgData === 'object' && ('images_used' in imgData || 'tokens_used' in imgData)) {
+              applyRemoteUsageRow({ ...state.usage, ...imgData });
+            } else if (imgErr) {
+              await syncUsageRowToSupabase();
+            }
           } else {
-            const { error: rpcErr } = await sb.rpc('nixoora_consume_tokens', {
+            const { data: tokData, error: rpcErr } = await sb.rpc('nixoora_consume_tokens', {
               p_input_tokens: Math.max(0, Math.round(meta.inputTokens || amount || 0)),
               p_output_tokens: Math.max(0, Math.round(meta.outputTokens || 0))
             });
-            if (rpcErr) {
-              await sb.from('nixoora_usage').upsert({
-                user_id: state.user.id,
-                tokens_used: state.usage.tokens_used,
-                input_tokens: state.usage.input_tokens,
-                output_tokens: state.usage.output_tokens,
-                messages_used: Math.min(999999, Math.round(state.usage.tokens_used / 1000)),
-                images_used: state.usage.images_used,
-                files_used: state.usage.files_used,
-                last_reset_at: state.usage.last_reset_at,
-                updated_at: new Date().toISOString()
-              });
+            if (!rpcErr && tokData && typeof tokData === 'object' && ('tokens_used' in tokData || 'input_tokens' in tokData)) {
+              applyRemoteUsageRow({ ...state.usage, ...tokData });
+            } else if (rpcErr) {
+              await syncUsageRowToSupabase();
             }
           }
-        } catch (e) {}
+        } catch (e) {
+          await syncUsageRowToSupabase();
+        }
       }
     }
 
@@ -7686,6 +8231,148 @@ requestAnimationFrame(loop);
 
     document.getElementById('profileSettingsBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); closeMobileSidebar(); });
     document.getElementById('closeSettingsModalBtn').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+
+    // Theme Color Palette & Dark/Light mode buttons in Settings
+    document.getElementById('settingsModeDarkBtn')?.addEventListener('click', () => setTheme(true));
+    document.getElementById('settingsModeLightBtn')?.addEventListener('click', () => setTheme(false));
+    document.querySelectorAll('.theme-swatch-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setAccentTheme(btn.dataset.accentTheme);
+        showToast(`Theme switched to ${btn.textContent.trim()}.`);
+      });
+    });
+    syncThemeSettingsUI();
+
+    // Cursor Preset Picker & Custom 32x32 Cursor Painter
+    (function initCursorStudio() {
+      const painterBtn = document.getElementById('toggleCursorPainterBtn');
+      const painterPanel = document.getElementById('cursorPainterPanel');
+      const canvas = document.getElementById('cursorPaintCanvas');
+      const preview = document.getElementById('cursorPreviewCanvas');
+      const colorInput = document.getElementById('cursorBrushColor');
+      const sizeInput = document.getElementById('cursorBrushSize');
+      const sizeVal = document.getElementById('cursorBrushSizeVal');
+      const eraserBtn = document.getElementById('cursorEraserBtn');
+      const undoBtn = document.getElementById('cursorUndoBtn');
+      const clearBtn = document.getElementById('cursorClearBtn');
+      const applyBtn = document.getElementById('cursorApplyBtn');
+      if (!canvas || !preview) return;
+
+      const ctx = canvas.getContext('2d');
+      const pCtx = preview.getContext('2d');
+      let painting = false;
+      let erasing = false;
+      let undoStack = [];
+
+      function syncPreview() {
+        pCtx.clearRect(0, 0, 32, 32);
+        pCtx.drawImage(canvas, 0, 0);
+      }
+
+      function pushUndo() {
+        try {
+          if (undoStack.length >= 20) undoStack.shift();
+          undoStack.push(ctx.getImageData(0, 0, 32, 32));
+        } catch (e) {}
+      }
+
+      // Restore previously painted cursor into canvas if saved
+      try {
+        const savedImg = localStorage.getItem('nixoora_custom_cursor_img');
+        if (savedImg) {
+          const im = new Image();
+          im.onload = () => { ctx.clearRect(0, 0, 32, 32); ctx.drawImage(im, 0, 0, 32, 32); syncPreview(); };
+          im.src = savedImg;
+        }
+        const savedPreset = localStorage.getItem('nixoora_cursor_preset') || 'default';
+        document.querySelectorAll('.cursor-preset-btn').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.cursorPreset === savedPreset);
+        });
+      } catch (e) {}
+
+      function drawAtEvent(ev) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        const x = Math.floor(((clientX - rect.left) / rect.width) * 32);
+        const y = Math.floor(((clientY - rect.top) / rect.height) * 32);
+        const sz = Math.max(1, Math.min(5, Number(sizeInput?.value || 2)));
+        const half = Math.floor(sz / 2);
+        if (erasing) {
+          ctx.clearRect(x - half, y - half, sz, sz);
+        } else {
+          ctx.fillStyle = colorInput?.value || '#3b82f6';
+          ctx.fillRect(x - half, y - half, sz, sz);
+        }
+        syncPreview();
+      }
+
+      canvas.addEventListener('pointerdown', (ev) => {
+        pushUndo();
+        painting = true;
+        canvas.setPointerCapture?.(ev.pointerId);
+        drawAtEvent(ev);
+      });
+      canvas.addEventListener('pointermove', (ev) => {
+        if (!painting) return;
+        drawAtEvent(ev);
+      });
+      window.addEventListener('pointerup', () => { painting = false; });
+
+      painterBtn?.addEventListener('click', () => {
+        const hidden = painterPanel?.classList.toggle('hidden');
+        if (!hidden && colorInput) colorInput.value = getAccentHex();
+      });
+
+      sizeInput?.addEventListener('input', () => {
+        if (sizeVal) sizeVal.textContent = sizeInput.value;
+      });
+
+      eraserBtn?.addEventListener('click', () => {
+        erasing = !erasing;
+        eraserBtn.classList.toggle('bg-violet-600', erasing);
+        eraserBtn.classList.toggle('text-white', erasing);
+        eraserBtn.textContent = erasing ? 'Eraser On' : 'Eraser';
+      });
+
+      undoBtn?.addEventListener('click', () => {
+        const prev = undoStack.pop();
+        if (prev) {
+          ctx.putImageData(prev, 0, 0);
+          syncPreview();
+        }
+      });
+
+      clearBtn?.addEventListener('click', () => {
+        pushUndo();
+        ctx.clearRect(0, 0, 32, 32);
+        syncPreview();
+      });
+
+      applyBtn?.addEventListener('click', () => {
+        const dataUrl = canvas.toDataURL('image/png');
+        try { localStorage.setItem('nixoora_custom_cursor_img', dataUrl); } catch (e) {}
+        applyCursorStyle('custom', dataUrl);
+        showToast('Custom painted cursor applied!');
+      });
+
+      document.querySelectorAll('.cursor-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.cursorPreset;
+          if (preset === 'custom') {
+            let hasSaved = false;
+            try { hasSaved = Boolean(localStorage.getItem('nixoora_custom_cursor_img')); } catch (e) {}
+            if (!hasSaved) {
+              painterPanel?.classList.remove('hidden');
+              showToast('Paint your cursor below and click Apply My Cursor.');
+              return;
+            }
+          }
+          applyCursorStyle(preset);
+          showToast(`Cursor set to ${btn.textContent.trim()}.`);
+        });
+      });
+    })();
 
     document.getElementById('settingsFeedbackBtn')?.addEventListener('click', () => { document.getElementById('settingsModal').classList.add('hidden'); openShakeFeedbackModal('shake_2x'); });
 
