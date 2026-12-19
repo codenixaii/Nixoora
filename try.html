@@ -3996,11 +3996,37 @@ requestAnimationFrame(loop);
       const scene3dBlocks = [];
       const mapViewBlocks = [];
       const thinkBlocks = [];
+      const errorCardBlocks = [];
       const detectedFmt = detectExportFormat(text, 'html');
 
       let working = String(text)
         .replace(/\[ERROR_CARD\]([\s\S]*?)\[\/ERROR_CARD\]/gi, (_, errText) => {
-          return `<div class="nx-error-card my-2 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-700 dark:text-red-300 space-y-2.5"><div class="flex items-start gap-2"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12" y1="16" y2="16.01"/></svg><div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap"><span class="font-bold">Generation Failed</span><span class="nx-phase-pill is-failed">Failed</span></div><div class="mt-1 opacity-95 break-words leading-relaxed">${escapeHtml(errText.trim())}</div></div></div><div class="flex flex-wrap items-center gap-2"><button type="button" class="retry-last-btn px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Retry</span></button><button type="button" class="restore-failed-btn px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] text-zinc-800 dark:text-zinc-100 border border-zinc-300/70 dark:border-white/[0.12] font-semibold text-xs inline-flex items-center gap-1.5 transition"><span>Restore to composer</span></button><button type="button" class="dismiss-error-btn px-2.5 py-1.5 rounded-xl text-red-700/80 dark:text-red-300/80 hover:bg-red-500/10 font-medium text-xs transition">Dismiss</button></div></div>`;
+          const clean = String(errText || '').replace(/<\/?div[^>]*>/gi, '').trim();
+          const lines = clean.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+          const headline = escapeHtml(lines[0] || 'Unable to generate a response.');
+          const detailItems = lines.slice(1).map((l) => `<li class="font-mono text-[11px] opacity-90 break-words">${escapeHtml(l)}</li>`).join('');
+          const detailsHtml = detailItems
+            ? `<ul class="mt-2 pt-2 border-t border-red-500/20 space-y-1 list-disc list-inside">${detailItems}</ul>`
+            : '';
+          const idx = errorCardBlocks.length;
+          errorCardBlocks.push(
+            `<div class="nx-error-card my-2 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/35 text-xs text-red-700 dark:text-red-300 space-y-2.5">` +
+              `<div class="flex items-start gap-2.5">` +
+                `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12" y1="16" y2="16.01"/></svg>` +
+                `<div class="min-w-0 flex-1">` +
+                  `<div class="flex items-center gap-2 flex-wrap"><span class="font-bold">Generation Failed</span><span class="nx-phase-pill is-failed">Failed</span></div>` +
+                  `<div class="mt-1 opacity-95 break-words leading-relaxed">${headline}</div>` +
+                  detailsHtml +
+                `</div>` +
+              `</div>` +
+              `<div class="flex flex-wrap items-center gap-2">` +
+                `<button type="button" class="retry-last-btn px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span>Retry</span></button>` +
+                `<button type="button" class="restore-failed-btn px-3 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] text-zinc-800 dark:text-zinc-100 border border-zinc-300/70 dark:border-white/[0.12] font-semibold text-xs inline-flex items-center gap-1.5 transition"><span>Restore to composer</span></button>` +
+                `<button type="button" class="dismiss-error-btn px-2.5 py-1.5 rounded-xl text-red-700/80 dark:text-red-300/80 hover:bg-red-500/10 font-medium text-xs transition">Dismiss</button>` +
+              `</div>` +
+            `</div>`
+          );
+          return `@@ERRCARD_${idx}@@`;
         })
         .replace(/<think>([\s\S]*?)<\/think>/gi, (_, inner) => {
           const idx = thinkBlocks.length;
@@ -4194,6 +4220,9 @@ requestAnimationFrame(loop);
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
 
+      errorCardBlocks.forEach((eHtml, idx) => {
+        html = html.replace(`@@ERRCARD_${idx}@@`, eHtml);
+      });
       smartBlocks.forEach((sHtml, idx) => {
         html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
       });
@@ -6132,7 +6161,10 @@ requestAnimationFrame(loop);
     }
 
     function formatFriendlyError(err) {
-      const raw = String(err?.message || 'Connection failed.').replace(/```[\s\S]*?```/g, '').trim();
+      const raw = String(err?.message || 'Connection failed.')
+        .replace(/```[\s\S]*?```/g, '')
+        .replace(/<\/?div[^>]*>/gi, '')
+        .trim();
       const low = raw.toLowerCase();
       let msg = raw;
       if (!navigator.onLine || low.includes('failed to fetch') || low.includes('networkerror')) {
@@ -6140,11 +6172,11 @@ requestAnimationFrame(loop);
       } else if (low.includes('timed out') || low.includes('timeout')) {
         msg = 'The request timed out before finishing. Your message and attachments are preserved—try again or split large files.';
       } else if (low.includes('429') || low.includes('rate limit') || low.includes('quota')) {
-        msg = 'Rate or daily quota limit reached. Please wait a moment or switch models.';
+        msg = 'Rate or daily token limit reached. Please wait a moment and tap Retry.';
       } else if (low.includes('401') || low.includes('403') || low.includes('unauthorized')) {
-        msg = 'Session expired or unauthorized. Please sign in again and retry.';
+        msg = 'API authentication error or expired session. Please verify your login/API key and retry.';
       }
-      return msg.length > 260 ? msg.slice(0, 260) + '...' : msg;
+      return msg.length > 600 ? msg.slice(0, 600) + '...' : msg;
     }
 
     function buildChunkedFileContext(a, maxChars = 48000) {
@@ -6364,7 +6396,12 @@ requestAnimationFrame(loop);
       } catch (e) {
         throw new Error(`Nix 5 returned invalid JSON (HTTP ${res.status}).`);
       }
-      if (!res.ok) throw new Error(data.error || `Nix 5 API error (HTTP ${res.status})`);
+      if (!res.ok) {
+        const detailLines = Array.isArray(data?.details) && data.details.length
+          ? '\n' + data.details.map((d) => String(d).trim()).filter(Boolean).join('\n')
+          : '';
+        throw new Error((data.error || `Nix 5 API error (HTTP ${res.status})`) + detailLines);
+      }
       return data;
     }
 
