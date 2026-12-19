@@ -1811,6 +1811,13 @@
     const DAILY_IMG_LIMIT = 5;
     const MAX_FILES_PER_MESSAGE = 3;
     const DAILY_FILE_LIMIT = 20;
+    const GENERATION_TOKEN_COSTS = {
+      video: 18000,   // MP4 motion graphic
+      scene3d: 12000, // 3D Three.js scene
+      image: 8000,    // AI image generation
+      png: 6000,      // HD Canvas PNG poster/graphic
+      canvas: 5000    // HTML/ZIP web app or project
+    };
 
     function estimateTokens(text) {
       const s = String(text || '');
@@ -5240,6 +5247,12 @@ requestAnimationFrame(loop);
           setGenerationPhase(targetChatId, 'Rendering', 'Rendering final image...');
           state.isGeneratingImage = false;
           await incrementUsage('image', 1);
+          const imgTokCost = promptInputTokens + GENERATION_TOKEN_COSTS.image;
+          await incrementUsage('tokens', imgTokCost, {
+            inputTokens: promptInputTokens,
+            outputTokens: GENERATION_TOKEN_COSTS.image
+          });
+          showToast(`Image generated · ${formatTokens(imgTokCost)} tokens used`);
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
           await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl, targetChatId);
@@ -5258,6 +5271,12 @@ requestAnimationFrame(loop);
 
           if (result.tool === 'image' && result.imageUrl) {
             if ((state.usage.images_used || 0) < DAILY_IMG_LIMIT) await incrementUsage('image', 1);
+            const imgTokCost = promptInputTokens + GENERATION_TOKEN_COSTS.image;
+            await incrementUsage('tokens', imgTokCost, {
+              inputTokens: promptInputTokens,
+              outputTokens: GENERATION_TOKEN_COSTS.image
+            });
+            showToast(`Image generated · ${formatTokens(imgTokCost)} tokens used`);
             await appendAssistantMessage(result.reply, result.imageUrl, targetChatId);
           } else {
             let cleanReply = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
@@ -5275,13 +5294,36 @@ requestAnimationFrame(loop);
               const totEl = document.getElementById('motionTimeTotal');
               if (totEl) totEl.textContent = state.motionDuration.toFixed(2) + 's';
             }
-            const outputTokens = estimateTokens(cleanReply);
-            await incrementUsage('tokens', promptInputTokens + outputTokens, {
+            const baseOutputTokens = estimateTokens(cleanReply);
+            const detectedFmt = result.exportFormat || detectExportFormat(cleanReply);
+            const hasExportTag = /\[EXPORT_FORMAT:(?:mp4|webm|png|html|zip|3d|glb)\]/i.test(cleanReply);
+            const has3dTag = /\[3D_SCENE:\{/i.test(cleanReply);
+            let genSurcharge = 0;
+            let genLabel = '';
+            if (forceVideoMode || detectedFmt === 'mp4' || detectedFmt === 'webm' || /\[EXPORT_FORMAT:(?:mp4|webm)\]/i.test(cleanReply)) {
+              genSurcharge = GENERATION_TOKEN_COSTS.video;
+              genLabel = 'Video';
+            } else if (has3dTag || detectedFmt === '3d' || detectedFmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(cleanReply)) {
+              genSurcharge = GENERATION_TOKEN_COSTS.scene3d;
+              genLabel = '3D scene';
+            } else if (detectedFmt === 'png' && hasExportTag) {
+              genSurcharge = GENERATION_TOKEN_COSTS.png;
+              genLabel = 'HD graphic';
+            } else if (state.forcedTool === 'canvas' || (hasExportTag && (detectedFmt === 'html' || detectedFmt === 'zip'))) {
+              genSurcharge = GENERATION_TOKEN_COSTS.canvas;
+              genLabel = 'Canvas app';
+            }
+            const totalOutputTokens = baseOutputTokens + genSurcharge;
+            const totalCost = promptInputTokens + totalOutputTokens;
+            await incrementUsage('tokens', totalCost, {
               inputTokens: promptInputTokens,
-              outputTokens
+              outputTokens: totalOutputTokens
             });
+            if (genSurcharge > 0) {
+              showToast(`${genLabel} generated · ${formatTokens(totalCost)} tokens used`);
+            }
             await appendAssistantMessage(cleanReply, null, targetChatId);
-            if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, result.exportFormat || detectExportFormat(cleanReply), rawText);
+            if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, detectedFmt, rawText);
           }
         }
 
@@ -6518,7 +6560,9 @@ requestAnimationFrame(loop);
         } catch (e) {}
       }
       const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
-      if (match && (state.model === 'Nix 5' || state.forcedTool === 'canvas' || ['html', 'svg', 'javascript', 'js', 'motion', 'threejs', 'css'].includes((match[1] || '').toLowerCase()))) {
+      const hasExplicitExport = /\[EXPORT_FORMAT:(?:mp4|webm|png|html|zip|3d|glb)\]/i.test(cleanReply);
+      const isForcedStudio = state.forcedTool === 'canvas' || state.forcedTool === 'video';
+      if (match && (hasExplicitExport || isForcedStudio)) {
         const lang = match[1] || 'html';
         const fmt = explicitFormat || detectExportFormat(reply, lang);
         if ((fmt === '3d' || fmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(reply)) && ['javascript', 'js', 'threejs', ''].includes(lang.toLowerCase())) {
