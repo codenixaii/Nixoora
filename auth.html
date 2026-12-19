@@ -8,135 +8,293 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            nix: {
-              bg: '#07050c',
-              panel: '#100c1b',
-              purple: '#9333ea',
-              purpleLight: '#a855f7',
-              teal: '#00f5d4'
-            }
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif']
           }
         }
       }
     };
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .cyber-glow {
-      box-shadow: 0 0 36px rgba(147, 51, 234, 0.28), 0 0 18px rgba(0, 245, 212, 0.14);
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .ambient-grid {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    html.dark .ambient-grid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(18px, -14px, 0) scale(1.06); }
+    }
+    .orb-a { animation: floatSlow 12s ease-in-out infinite; }
+    .orb-b { animation: floatSlow 15s ease-in-out infinite reverse; }
+    .auth-card {
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.10),
+        0 1px 0 rgba(255, 255, 255, 0.8) inset;
+    }
+    html.dark .auth-card {
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        0 1px 0 rgba(255, 255, 255, 0.08) inset;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      animation: spin 0.7s linear infinite;
+    }
+    html:not(.dark) .spinner {
+      border-color: rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
     }
   </style>
 </head>
-<body class="min-h-screen bg-[#f8f6fc] dark:bg-[#07050c] text-slate-900 dark:text-slate-100 flex items-center justify-center p-4 transition-colors">
-  <div class="w-full max-w-md bg-white dark:bg-[#100c1b] border border-purple-200 dark:border-purple-900/50 rounded-3xl p-6 sm:p-8 cyber-glow relative overflow-hidden">
-    <div class="absolute -top-20 -right-20 w-44 h-44 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-[#00f5d4]/15 rounded-full blur-3xl pointer-events-none"></div>
+<body class="min-h-screen bg-[#f5f6fa] dark:bg-[#07080c] text-zinc-900 dark:text-zinc-100 flex items-center justify-center p-4 sm:p-6 relative overflow-x-hidden transition-colors duration-300">
+  <!-- Subtle ambient backdrop -->
+  <div class="fixed inset-0 ambient-grid pointer-events-none"></div>
+  <div class="orb-a fixed -top-32 -left-24 w-[420px] h-[420px] rounded-full bg-violet-500/15 dark:bg-violet-600/18 blur-[110px] pointer-events-none"></div>
+  <div class="orb-b fixed -bottom-32 -right-24 w-[420px] h-[420px] rounded-full bg-teal-400/15 dark:bg-teal-500/14 blur-[110px] pointer-events-none"></div>
 
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-6 relative z-10">
-      <div class="flex items-center gap-3">
-        <img src="images/logo.png" alt="Nixoora Logo" class="w-10 h-10 rounded-xl object-cover border border-purple-500/40"
-          onerror="this.style.display='none';document.getElementById('fallbackLogo').style.display='flex';" />
-        <div id="fallbackLogo" style="display:none" class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 to-[#00f5d4] items-center justify-center text-white font-bold text-lg">N</div>
+  <!-- Main Shell -->
+  <div class="auth-card relative z-10 w-full max-w-5xl rounded-[28px] overflow-hidden border border-zinc-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#0e1017]/90 backdrop-blur-2xl grid lg:grid-cols-[1.05fr_1fr]">
+
+    <!-- Left Brand Showcase (Desktop) -->
+    <aside class="hidden lg:flex flex-col justify-between p-10 bg-gradient-to-br from-[#0e0f17] via-[#101122] to-[#081518] text-white relative overflow-hidden border-r border-white/[0.06]">
+      <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-violet-600/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-teal-500/20 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center gap-3">
+        <img src="images/logo.png" alt="Nixoora Logo" class="w-10 h-10 rounded-xl object-cover border border-white/15 shadow-lg"
+          onerror="this.style.display='none';document.getElementById('showcaseLogoFallback').style.display='flex';" />
+        <div id="showcaseLogoFallback" style="display:none" class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-teal-400 items-center justify-center text-white font-display font-bold text-lg shadow-lg">N</div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight">Nixoora</h1>
-          <p class="text-xs text-purple-600 dark:text-[#00f5d4] font-medium">Nix 4.1 Intelligence</p>
+          <span class="font-display font-semibold text-lg tracking-tight">Nixoora</span>
+          <span class="ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-teal-300">Studio</span>
         </div>
       </div>
-      <button id="themeToggle" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium border border-purple-200 dark:border-purple-800 hover:border-[#00f5d4] transition">
-        Toggle Theme
-      </button>
-    </div>
 
-    <!-- Mode Tabs -->
-    <div class="flex bg-purple-50 dark:bg-[#181229] p-1 rounded-xl mb-5 relative z-10">
-      <button id="tabSignIn" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white transition">Sign In</button>
-      <button id="tabSignUp" type="button" class="flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 transition">Create Account</button>
-    </div>
+      <div class="relative z-10 my-auto py-8">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.10] text-xs font-medium text-teal-300 mb-5">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+          <span>Nix 5 &amp; 4.1 Intelligence</span>
+        </div>
+        <h2 class="font-display text-4xl font-semibold leading-[1.12] tracking-tight mb-4">
+          Think faster.<br />
+          <span class="bg-gradient-to-r from-violet-300 via-teal-200 to-white bg-clip-text text-transparent">Build beyond.</span>
+        </h2>
+        <p class="text-sm text-zinc-400 leading-relaxed max-w-sm mb-8">
+          One unified AI workspace for live voice conversations, instant Canvas apps, interactive visuals, and grounded knowledge.
+        </p>
 
-    <!-- OAuth Buttons (Google & GitHub) -->
-    <div class="grid grid-cols-2 gap-2.5 mb-5 relative z-10">
-      <button id="googleAuthBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-purple-50/70 dark:bg-[#171128] border border-purple-200 dark:border-purple-800/70 hover:border-[#00f5d4] text-xs sm:text-sm font-medium transition">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/>
-        </svg>
-        <span class="oauth-label">Google</span>
-      </button>
-      <button id="githubAuthBtn" type="button" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-purple-50/70 dark:bg-[#171128] border border-purple-200 dark:border-purple-800/70 hover:border-[#00f5d4] text-xs sm:text-sm font-medium transition">
-        <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 .5C5.7.5.6 5.6.6 11.9c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.7 5.3-5.2 5.6.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6 4.5-1.5 7.8-5.8 7.8-10.8C23.4 5.6 18.3.5 12 .5z"/>
-        </svg>
-        <span class="oauth-label">GitHub</span>
-      </button>
-    </div>
-
-    <div class="relative flex items-center justify-center mb-5 z-10">
-      <div class="border-t border-purple-200 dark:border-purple-900/60 w-full"></div>
-      <span class="px-3 text-[11px] uppercase tracking-wider text-slate-400 bg-white dark:bg-[#100c1b] whitespace-nowrap">or email</span>
-      <div class="border-t border-purple-200 dark:border-purple-900/60 w-full"></div>
-    </div>
-
-    <!-- Email / Password Form -->
-    <form id="authForm" class="space-y-4 relative z-10">
-      <div>
-        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Email Address</label>
-        <input id="emailInput" type="email" required placeholder="you@example.com"
-          class="w-full px-4 py-3 rounded-xl bg-purple-50/60 dark:bg-[#161026] border border-purple-200 dark:border-purple-800/70 focus:outline-none focus:border-[#00f5d4] text-sm" />
-      </div>
-      <div>
-        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
-        <input id="passwordInput" type="password" required minlength="6" placeholder="••••••••"
-          class="w-full px-4 py-3 rounded-xl bg-purple-50/60 dark:bg-[#161026] border border-purple-200 dark:border-purple-800/70 focus:outline-none focus:border-[#00f5d4] text-sm" />
-      </div>
-
-      <!-- Sign Up Only: Age & Embedded Policy Agreement -->
-      <div id="signUpChecks" class="hidden space-y-3 pt-1">
-        <label class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-          <input id="ageCheck" type="checkbox" class="mt-0.5 rounded border-purple-400 text-purple-600 focus:ring-[#00f5d4]" />
-          <span>I confirm that I am <strong>more than 15 years old</strong>.</span>
-        </label>
-
-        <div class="space-y-2">
-          <label class="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
-            <input id="policyCheck" type="checkbox" class="mt-0.5 rounded border-purple-400 text-purple-600 focus:ring-[#00f5d4]" />
-            <span>
-              I agree to the
-              <button id="togglePolicyEmbedBtn" type="button" class="text-purple-600 dark:text-[#00f5d4] font-semibold underline hover:opacity-80">
-                Codenix / Nixoora Policy
-              </button>
-              <a href="https://codenix.pages.dev/policy" target="_blank" rel="noopener noreferrer" class="text-[11px] text-slate-400 hover:text-[#00f5d4] ml-1">(open tab ↗)</a>
-            </span>
-          </label>
-
-          <!-- Embedded Policy Page -->
-          <div id="policyEmbedWrap" class="rounded-2xl overflow-hidden border border-purple-300 dark:border-purple-800/70 bg-white dark:bg-[#08060e]">
-            <div class="px-3 py-1.5 bg-purple-50 dark:bg-[#161026] border-b border-purple-200 dark:border-purple-800/60 flex items-center justify-between text-[11px]">
-              <span class="font-medium text-purple-700 dark:text-[#00f5d4]">Embedded Policy · codenix.pages.dev/policy</span>
-              <button id="collapsePolicyBtn" type="button" class="text-slate-400 hover:text-white">Hide</button>
+        <div class="space-y-3.5">
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-violet-500/15 border border-violet-400/20 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-violet-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+              </svg>
             </div>
-            <iframe src="https://codenix.pages.dev/policy" title="Codenix Policy" class="w-full h-44 bg-white border-0"></iframe>
+            <div>
+              <div class="text-sm font-medium text-white">Hands-Free Live Voice</div>
+              <div class="text-xs text-zinc-400">Natural voice dialogue with noise filtering and auto-send.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-teal-500/15 border border-teal-400/20 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-white">Live Canvas &amp; Console</div>
+              <div class="text-xs text-zinc-400">Preview web apps, SVG graphics, and 60fps motion directly.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-medium text-white">Verified Sources</div>
+              <div class="text-xs text-zinc-400">Live web context, weather, Quran, Hadith, and Wikipedia media.</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <div id="statusMsg" class="hidden text-xs p-3 rounded-xl"></div>
-      <button id="submitBtn" type="submit"
-        class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-purple-500 to-teal-500 text-white font-semibold text-sm hover:opacity-95 transition shadow-lg shadow-purple-600/25">
-        Sign In to Nixoora
-      </button>
-    </form>
+      <div class="relative z-10 flex items-center justify-between text-xs text-zinc-500 pt-4 border-t border-white/[0.07]">
+        <span>Secured by Supabase Auth</span>
+        <span>Free daily quota included</span>
+      </div>
+    </aside>
 
-    <p class="mt-5 text-center text-xs text-slate-500 dark:text-slate-400 relative z-10">
-      Daily limits: 30 messages &amp; 5 images · Resets every 24h
-    </p>
+    <!-- Right Auth Form Panel -->
+    <main class="p-6 sm:p-9 lg:p-10 flex flex-col justify-center">
+      <!-- Top Row: Mobile Brand + Theme Toggle -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <img src="images/logo.png" alt="Nixoora Logo" class="w-9 h-9 rounded-xl object-cover border border-zinc-200 dark:border-white/15"
+            onerror="this.style.display='none';document.getElementById('fallbackLogo').style.display='flex';" />
+          <div id="fallbackLogo" style="display:none" class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-teal-400 items-center justify-center text-white font-display font-bold text-base">N</div>
+          <div>
+            <div class="font-display font-semibold text-base leading-tight">Nixoora</div>
+            <div class="text-[11px] text-violet-600 dark:text-teal-300 font-medium">Nix 4.1 Intelligence</div>
+          </div>
+        </div>
+        <div class="hidden lg:block">
+          <h1 id="formHeading" class="font-display text-2xl font-semibold tracking-tight">Welcome back</h1>
+          <p id="formSubheading" class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Sign in to continue to your studio.</p>
+        </div>
+
+        <button id="themeToggle" type="button" aria-label="Toggle color theme"
+          class="w-9 h-9 rounded-xl flex items-center justify-center bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.10] text-zinc-600 dark:text-zinc-300 hover:border-teal-500/60 hover:text-zinc-900 dark:hover:text-white transition"
+          title="Toggle Theme">
+          <svg id="themeIconSun" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Segmented Mode Tabs -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-zinc-100 dark:bg-white/[0.05] border border-zinc-200/70 dark:border-white/[0.07] mb-5">
+        <button id="tabSignIn" type="button" class="py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white dark:bg-zinc-100 text-zinc-900 shadow-sm transition">
+          Sign In
+        </button>
+        <button id="tabSignUp" type="button" class="py-2 text-xs sm:text-sm font-semibold rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition">
+          Create Account
+        </button>
+      </div>
+
+      <!-- OAuth Providers -->
+      <div class="grid grid-cols-2 gap-2.5 mb-5">
+        <button id="googleAuthBtn" type="button"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.10] hover:bg-zinc-50 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.20] text-xs sm:text-sm font-medium transition shadow-sm">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+        <button id="githubAuthBtn" type="button"
+          class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.10] hover:bg-zinc-50 dark:hover:bg-white/[0.08] hover:border-zinc-300 dark:hover:border-white/[0.20] text-xs sm:text-sm font-medium transition shadow-sm">
+          <svg class="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 .5C5.7.5.6 5.6.6 11.9c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.3.9.1-.7.4-1.2.7-1.5-2.5-.3-5.2-1.3-5.2-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.7 5.3-5.2 5.6.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6 4.5-1.5 7.8-5.8 7.8-10.8C23.4 5.6 18.3.5 12 .5z"/>
+          </svg>
+          <span>GitHub</span>
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="relative flex items-center justify-center mb-5">
+        <div class="w-full border-t border-zinc-200 dark:border-white/[0.08]"></div>
+        <span class="px-3 text-[10.5px] font-medium uppercase tracking-wider text-zinc-400 dark:text-zinc-500 whitespace-nowrap bg-white/90 dark:bg-[#0e1017]/90">or continue with email</span>
+        <div class="w-full border-t border-zinc-200 dark:border-white/[0.08]"></div>
+      </div>
+
+      <!-- Auth Form -->
+      <form id="authForm" class="space-y-4">
+        <div>
+          <label for="emailInput" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Email address</label>
+          <div class="relative">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <input id="emailInput" type="email" required autocomplete="email" placeholder="you@example.com"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.10] text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label for="passwordInput" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">Password</label>
+          <div class="relative">
+            <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <input id="passwordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Enter your password"
+              class="w-full pl-10 pr-11 py-2.5 rounded-xl bg-zinc-50 dark:bg-white/[0.04] border border-zinc-200 dark:border-white/[0.10] text-sm placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 transition" />
+            <button id="togglePasswordBtn" type="button" aria-label="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition p-0.5">
+              <svg id="eyeIconShow" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="eyeIconHide" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sign Up Requirements -->
+        <div id="signUpChecks" class="hidden space-y-3 pt-1">
+          <label class="flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
+            <input id="ageCheck" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-white/20 accent-teal-500" />
+            <span>I confirm that I am <strong>more than 15 years old</strong>.</span>
+          </label>
+
+          <div class="space-y-2">
+            <label class="flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer select-none">
+              <input id="policyCheck" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-white/20 accent-teal-500" />
+              <span>
+                I agree to the
+                <button id="togglePolicyEmbedBtn" type="button" class="text-violet-600 dark:text-teal-300 font-semibold underline hover:opacity-80">
+                  Codenix / Nixoora Policy
+                </button>
+                <a href="https://codenix.pages.dev/policy" target="_blank" rel="noopener noreferrer" class="text-[11px] text-zinc-400 hover:text-teal-400 ml-1 inline-flex items-center gap-0.5">
+                  open tab
+                  <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+              </span>
+            </label>
+
+            <!-- Embedded Policy Viewer -->
+            <div id="policyEmbedWrap" class="rounded-2xl overflow-hidden border border-zinc-200 dark:border-white/[0.10] bg-white dark:bg-[#08090d]">
+              <div class="px-3 py-1.5 bg-zinc-50 dark:bg-white/[0.04] border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between text-[11px]">
+                <span class="font-medium text-zinc-600 dark:text-teal-300 truncate">codenix.pages.dev/policy</span>
+                <button id="collapsePolicyBtn" type="button" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-white font-medium ml-2">Hide</button>
+              </div>
+              <iframe src="https://codenix.pages.dev/policy" title="Codenix Policy" class="w-full h-40 bg-white border-0"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div id="statusMsg" class="hidden text-xs p-3 rounded-xl flex items-start gap-2"></div>
+
+        <button id="submitBtn" type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 via-violet-500 to-teal-500 hover:opacity-95 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-violet-600/20 disabled:opacity-60 disabled:cursor-not-allowed">
+          <span id="submitBtnText">Sign In to Nixoora</span>
+          <span id="submitSpinner" class="spinner hidden"></span>
+        </button>
+      </form>
+
+      <!-- Footer Meta -->
+      <div class="mt-6 pt-4 border-t border-zinc-200/70 dark:border-white/[0.07] flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
+        <span>30 messages &amp; 5 images daily</span>
+        <span>Resets every 24h</span>
+      </div>
+    </main>
   </div>
 
   <script>
@@ -149,8 +307,13 @@
     const tabSignUp = document.getElementById('tabSignUp');
     const signUpChecks = document.getElementById('signUpChecks');
     const submitBtn = document.getElementById('submitBtn');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const submitSpinner = document.getElementById('submitSpinner');
     const statusMsg = document.getElementById('statusMsg');
     const policyEmbedWrap = document.getElementById('policyEmbedWrap');
+    const formHeading = document.getElementById('formHeading');
+    const formSubheading = document.getElementById('formSubheading');
+    const passwordInput = document.getElementById('passwordInput');
 
     function setTheme(dark) {
       document.documentElement.classList.toggle('dark', dark);
@@ -165,6 +328,13 @@
       setTheme(!document.documentElement.classList.contains('dark'));
     });
 
+    document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      document.getElementById('eyeIconShow').classList.toggle('hidden', isHidden);
+      document.getElementById('eyeIconHide').classList.toggle('hidden', !isHidden);
+    });
+
     if (sb) {
       sb.auth.getSession().then(({ data }) => {
         if (data && data.session) {
@@ -176,15 +346,17 @@
     function switchMode(nextMode) {
       mode = nextMode;
       const isSignUp = mode === 'signup';
-      tabSignIn.className = !isSignUp
-        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white transition'
-        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 transition';
-      tabSignUp.className = isSignUp
-        ? 'flex-1 py-2 text-sm font-semibold rounded-lg bg-purple-600 text-white transition'
-        : 'flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 transition';
+      const activeCls = 'py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white dark:bg-zinc-100 text-zinc-900 shadow-sm transition';
+      const idleCls = 'py-2 text-xs sm:text-sm font-semibold rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition';
+      tabSignIn.className = !isSignUp ? activeCls : idleCls;
+      tabSignUp.className = isSignUp ? activeCls : idleCls;
+
+      if (formHeading) formHeading.textContent = isSignUp ? 'Create account' : 'Welcome back';
+      if (formSubheading) formSubheading.textContent = isSignUp ? 'Start building with Nixoora Studio.' : 'Sign in to continue to your studio.';
+      passwordInput.autocomplete = isSignUp ? 'new-password' : 'current-password';
 
       signUpChecks.classList.toggle('hidden', !isSignUp);
-      submitBtn.textContent = isSignUp ? 'Create Nixoora Account' : 'Sign In to Nixoora';
+      submitBtnText.textContent = isSignUp ? 'Create Nixoora Account' : 'Sign In to Nixoora';
       statusMsg.classList.add('hidden');
     }
 
@@ -201,9 +373,19 @@
     function showStatus(text, isError) {
       statusMsg.textContent = text;
       statusMsg.className = isError
-        ? 'text-xs p-3 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30'
-        : 'text-xs p-3 rounded-xl bg-teal-500/15 text-teal-400 border border-teal-500/30';
+        ? 'text-xs p-3 rounded-xl bg-red-500/10 text-red-500 dark:text-red-300 border border-red-500/25'
+        : 'text-xs p-3 rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25';
       statusMsg.classList.remove('hidden');
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitSpinner.classList.toggle('hidden', !loading);
+      if (loading) {
+        submitBtnText.textContent = mode === 'signin' ? 'Signing in...' : 'Creating account...';
+      } else {
+        submitBtnText.textContent = mode === 'signin' ? 'Sign In to Nixoora' : 'Create Nixoora Account';
+      }
     }
 
     function validateSignUpRequirements() {
@@ -249,9 +431,8 @@
       }
 
       const email = document.getElementById('emailInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-      submitBtn.disabled = true;
-      submitBtn.textContent = mode === 'signin' ? 'Signing in...' : 'Creating account...';
+      const password = passwordInput.value;
+      setLoading(true);
 
       try {
         if (mode === 'signin') {
@@ -279,8 +460,7 @@
       } catch (err) {
         showStatus(err.message || 'Authentication failed.', true);
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = mode === 'signin' ? 'Sign In to Nixoora' : 'Create Nixoora Account';
+        setLoading(false);
       }
     });
   </script>
