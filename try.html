@@ -855,7 +855,7 @@
           <div>
             <div class="flex justify-between items-center">
               <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="cpu" class="w-2.5 h-2.5 text-teal-600 dark:text-teal-300"></i>Tokens</span>
-              <span id="tokenQuotaText" class="font-semibold text-teal-600 dark:text-teal-300 font-mono text-[10.5px]">0 / 150k</span>
+              <span id="tokenQuotaText" class="font-semibold text-teal-600 dark:text-teal-300 font-mono text-[10.5px]">0 / 50k</span>
             </div>
             <div class="h-1.5 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
               <div id="tokenQuotaBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
@@ -1243,7 +1243,7 @@
       </div>
       <h2 data-i18n="limitTitle" class="text-lg font-bold">Daily Token Limit Reached</h2>
       <p id="limitDescText" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-        You've reached your daily Nix 5 token allowance (150k tokens / 24h). Your budget resets automatically every 24 hours.
+        You've reached your daily Nix 5 token allowance (50k tokens / 24h). Your budget resets automatically every 24 hours.
       </p>
       <div class="flex flex-col gap-2.5 pt-2">
         <button id="limitWaitBtn" type="button" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-semibold text-sm hover:opacity-95 transition">
@@ -1807,16 +1807,16 @@
     const SUPABASE_KEY = 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
-    const DAILY_TOKEN_LIMIT = 150000;
+    const DAILY_TOKEN_LIMIT = 50000;
     const DAILY_IMG_LIMIT = 5;
     const MAX_FILES_PER_MESSAGE = 3;
     const DAILY_FILE_LIMIT = 20;
     const GENERATION_TOKEN_COSTS = {
-      video: 18000,   // MP4 motion graphic
-      scene3d: 12000, // 3D Three.js scene
-      image: 8000,    // AI image generation
-      png: 6000,      // HD Canvas PNG poster/graphic
-      canvas: 5000    // HTML/ZIP web app or project
+      video: 10000,   // MP4 motion graphic
+      scene3d: 7000,  // 3D Three.js scene
+      image: 4000,    // AI image generation
+      png: 3500,      // HD Canvas PNG poster/graphic
+      canvas: 3000    // HTML/ZIP web app or project
     };
 
     function estimateTokens(text) {
@@ -3556,25 +3556,53 @@ requestAnimationFrame(loop);
     }
 
     async function loadUsage() {
-      if (state.previewMode || !sb) return;
-      const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
-      if (!error && data) {
-        const localTok = (() => {
-          try {
-            const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
-            if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) return u;
-          } catch (e) {}
-          return null;
-        })();
+      const localTok = (() => {
+        try {
+          const u = JSON.parse(localStorage.getItem('nixoora_usage_local') || 'null');
+          if (u && (Date.now() - new Date(u.last_reset_at).getTime()) < 86400000) return u;
+        } catch (e) {}
+        return null;
+      })();
+      if (localTok) {
         state.usage = {
-          tokens_used: Number(data.tokens_used ?? localTok?.tokens_used ?? 0),
-          input_tokens: Number(data.input_tokens ?? localTok?.input_tokens ?? 0),
-          output_tokens: Number(data.output_tokens ?? localTok?.output_tokens ?? 0),
-          images_used: Number(data.images_used ?? localTok?.images_used ?? 0),
-          files_used: Number(data.files_used ?? localTok?.files_used ?? 0),
-          last_reset_at: data.last_reset_at || localTok?.last_reset_at || new Date().toISOString()
+          tokens_used: Number(localTok.tokens_used || 0),
+          input_tokens: Number(localTok.input_tokens || 0),
+          output_tokens: Number(localTok.output_tokens || 0),
+          images_used: Number(localTok.images_used || 0),
+          files_used: Number(localTok.files_used || 0),
+          last_reset_at: localTok.last_reset_at || new Date().toISOString()
         };
       }
+      if (state.previewMode || !sb) return;
+      try {
+        const { data, error } = await sb.rpc('nixoora_get_or_reset_usage');
+        if (!error && data) {
+          const remoteResetMs = new Date(data.last_reset_at || 0).getTime();
+          const remoteActive = Number.isFinite(remoteResetMs) && (Date.now() - remoteResetMs) < 86400000;
+          const sameWindow = remoteActive && localTok
+            ? Math.abs(remoteResetMs - new Date(localTok.last_reset_at).getTime()) < 86400000
+            : false;
+          state.usage = {
+            tokens_used: sameWindow
+              ? Math.max(Number(data.tokens_used || 0), Number(localTok.tokens_used || 0))
+              : Number(data.tokens_used || 0),
+            input_tokens: sameWindow
+              ? Math.max(Number(data.input_tokens || 0), Number(localTok.input_tokens || 0))
+              : Number(data.input_tokens || 0),
+            output_tokens: sameWindow
+              ? Math.max(Number(data.output_tokens || 0), Number(localTok.output_tokens || 0))
+              : Number(data.output_tokens || 0),
+            images_used: sameWindow
+              ? Math.max(Number(data.images_used || 0), Number(localTok.images_used || 0))
+              : Number(data.images_used || 0),
+            files_used: sameWindow
+              ? Math.max(Number(data.files_used || 0), Number(localTok.files_used || 0))
+              : Number(data.files_used || 0),
+            last_reset_at: data.last_reset_at || localTok?.last_reset_at || new Date().toISOString()
+          };
+          saveLocalFallback();
+        }
+      } catch (e) {}
     }
 
     async function loadNix5Usage() {
@@ -3611,13 +3639,27 @@ requestAnimationFrame(loop);
       renderQuota();
       if (!state.previewMode && sb && state.user) {
         try {
-          await sb.from('nixoora_usage').upsert({
-            user_id: state.user.id,
-            messages_used: Math.min(999999, Math.round(state.usage.tokens_used / 1000)),
-            images_used: state.usage.images_used,
-            last_reset_at: state.usage.last_reset_at,
-            updated_at: new Date().toISOString()
-          });
+          if (type === 'image') {
+            await sb.rpc('nixoora_consume_image_quota', { p_amount: Math.max(1, Math.round(amount || 1)) });
+          } else {
+            const { error: rpcErr } = await sb.rpc('nixoora_consume_tokens', {
+              p_input_tokens: Math.max(0, Math.round(meta.inputTokens || amount || 0)),
+              p_output_tokens: Math.max(0, Math.round(meta.outputTokens || 0))
+            });
+            if (rpcErr) {
+              await sb.from('nixoora_usage').upsert({
+                user_id: state.user.id,
+                tokens_used: state.usage.tokens_used,
+                input_tokens: state.usage.input_tokens,
+                output_tokens: state.usage.output_tokens,
+                messages_used: Math.min(999999, Math.round(state.usage.tokens_used / 1000)),
+                images_used: state.usage.images_used,
+                files_used: state.usage.files_used,
+                last_reset_at: state.usage.last_reset_at,
+                updated_at: new Date().toISOString()
+              });
+            }
+          }
         } catch (e) {}
       }
     }
@@ -6560,9 +6602,7 @@ requestAnimationFrame(loop);
         } catch (e) {}
       }
       const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
-      const hasExplicitExport = /\[EXPORT_FORMAT:(?:mp4|webm|png|html|zip|3d|glb)\]/i.test(cleanReply);
-      const isForcedStudio = state.forcedTool === 'canvas' || state.forcedTool === 'video';
-      if (match && (hasExplicitExport || isForcedStudio)) {
+      if (match) {
         const lang = match[1] || 'html';
         const fmt = explicitFormat || detectExportFormat(reply, lang);
         if ((fmt === '3d' || fmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(reply)) && ['javascript', 'js', 'threejs', ''].includes(lang.toLowerCase())) {
