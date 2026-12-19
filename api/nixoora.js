@@ -89,6 +89,8 @@ async function handleChat(req, res) {
     messages = [],
     memories = [],
     forcedTool = 'auto',
+    webSearch = false,
+    lang = 'en',
     attachments = []
   } = req.body || {};
 
@@ -96,27 +98,40 @@ async function handleChat(req, res) {
     ? `\n\nUser Long-Term Memory (from previous chats):\n${memories.map((m) => `- ${m}`).join('\n')}`
     : '';
 
-  const toolRules = forcedTool === 'canvas'
-    ? '\n\nTool Mode: CANVAS. Produce a complete, polished, self-contained deliverable inside a single clean fenced code block (e.g. ```html ... ```) so Nixoora Canvas renders it directly. For multi-file projects, include [EXPORT_FORMAT:zip] and output each file with [FILE:path/to/file].'
-    : forcedTool === 'video'
-    ? '\n\nTool Mode: MOTION VIDEO. Direct a smooth, deterministic 60fps HTML5 Canvas animation using `function renderFrame(ctx, w, h, t, duration, elapsed) { ... }` inside a single ```javascript fenced block. Include [EXPORT_FORMAT:mp4] and [VIDEO_DURATION:<seconds>] (e.g. 6 to 30). Optionally include [AUDIO_CUES:...] and [VOICEOVER:...] when narration or sound cues enhance the scene.'
+  const nix5Directive = [
+    '1) VIDEO / MOTION GRAPHIC REQUESTS (when asked for a video/animation or forcedTool=video) -> Output a ```javascript code block containing ONLY the body of `renderFrame(ctx, w, h, t, assets)` and end with `[EXPORT_FORMAT:mp4]`.',
+    '   - `ctx`: CanvasRenderingContext2D, `w`, `h`: HD pixel dimensions, `t`: normalized loop progress in [0.0, 1.0), `assets`: uploaded HTMLImageElements.',
+    '   - Built-in helpers already in scope: `TAU`, `PI`, `clamp`, `clamp01`, `lerp`, `seg`, `easeOutCubic`, `easeInCubic`, `easeInOutCubic`, `easeOutBack`, `easeOutElastic`, `pulseWave`.',
+    '   - Scale everything proportionally with `const rs = Math.min(w, h) / 720; const cx = w * 0.5; const cy = h * 0.5;`.',
+    '   - ALWAYS draw a rich multi-stop gradient background first (never leave transparent or solid black).',
+    '   - Use photorealistic depth: soft drop shadows (`ctx.shadowColor`, `ctx.shadowBlur`, `ctx.shadowOffsetY`), specular 1px glass highlights, layered parallax planes, glowing blooms (`globalCompositeOperation = "lighter"` inside `save()`/`restore()`), and crisp `Inter, sans-serif` typography.',
+    '   - MUST loop seamlessly from t=1.0 back to t=0.0 using `Math.sin(t * TAU)`, `Math.cos(t * TAU)`, or symmetric enter/hold/exit envelopes. NEVER use `Math.random()`.',
+    '',
+    '2) IMAGE / POSTER / GRAPHIC DESIGN REQUESTS -> For HD posters, banners, infographics, or designed Canvas graphics, output a ```javascript code block containing ONLY the body of `renderFrame(ctx, w, h, t, assets)` and end with `[EXPORT_FORMAT:png]`.',
+    '   - Design ultra-crisp, studio-grade 2D Canvas artwork at HD resolution with rich multi-stop gradients, realistic lighting, shadows, glassmorphism, custom vector geometry, and polished typography (avoid `Math.random()`).',
+    '   - For photographic/AI-generated art or pictures (e.g. "draw a photo of..."), reply ONLY with: `[TOOL:IMAGE] <detailed image prompt>`.',
+    '',
+    '3) WEBSITE / FULL WEB PROJECT REQUESTS (only when explicitly asked to build/code a website, webpage, web app, or HTML project) -> Output a complete, self-contained ```html code block and end with `[EXPORT_FORMAT:html]` (for single-page tools/sites) or `[EXPORT_FORMAT:zip]` (for full multi-section/multi-file projects using `[FILE:path]`).',
+    '',
+    '4) 3D SCENES & MAPS -> For interactive 3D scenes output self-contained Three.js HTML ending with `[EXPORT_FORMAT:3d]`. For geographic maps emit `[MAP_VIEW:{"lat":0,"lng":0,"zoom":12,"label":"..."}]`.',
+    '',
+    '5) FORMAT EDITS: If the user asks to change the export format (e.g. "export as mp4", "make it png", "switch to zip"), update the code if needed and output their requested `[EXPORT_FORMAT:...]` tag.',
+    '',
+    '6) GENERAL CHAT & GROUNDING: On the first turn you may emit `[CHAT_TITLE:Short Title]`. Think cleanly inside `<think>...</think>` when needed. When live data context is provided, ground your answer strictly in it. Otherwise reply normally in clear Markdown.',
+    `Preferred language: ${lang}.`,
+    webSearch ? 'Web search enabled: prioritize accurate, up-to-date facts.' : '',
+    forcedTool && forcedTool !== 'auto' ? `Requested tool focus: ${forcedTool}.` : ''
+  ].filter(Boolean).join('\n');
+
+  const toolRules = forcedTool === 'video'
+    ? `\n\nTool Mode: VIDEO (MP4). Strictly follow rule 1: output ONLY the body of \`renderFrame(ctx, w, h, t, assets)\` inside a \`\`\`javascript block and end with \`[EXPORT_FORMAT:mp4]\`.\n\n${nix5Directive}`
+    : forcedTool === 'canvas'
+    ? `\n\nTool Mode: CANVAS. Produce a polished, self-contained deliverable following the rules below.\n\n${nix5Directive}`
     : forcedTool === 'image'
     ? '\n\nTool Mode: IMAGE. Reply ONLY with: [TOOL:IMAGE] <detailed, vivid image generation prompt with lighting, composition, and style>.'
-    : `\n\nAutonomous Studio Rules (Nix 5):
-- Think through complex requests inside <think>...</think> (you may emit short [STEP: ...] progress lines inside). Keep final replies crisp and well-formatted in Markdown.
-- On the first turn of a conversation, you may emit [CHAT_TITLE:Short Descriptive Title] on its own line.
-- IMAGE GENERATION: If the user asks to generate, draw, or create a photo/picture/artwork/logo/wallpaper, reply ONLY with: [TOOL:IMAGE] <detailed image prompt>.
-- MOTION VIDEO / ANIMATION: If the user asks for a video, motion graphic, or animated loop, output [EXPORT_FORMAT:mp4], [VIDEO_DURATION:<seconds>], optional [AUDIO_CUES:...] / [VOICEOVER:...], and a single \`\`\`javascript block defining \`function renderFrame(ctx, w, h, t, duration, elapsed) { ... }\` using deterministic math and smooth easing.
-- HD CANVAS IMAGE / POSTER: For layered graphic design posters or SVG/Canvas renders to export as PNG, include [EXPORT_FORMAT:png] with self-contained HTML/Canvas code.
-- INTERACTIVE 3D SCENE: For 3D models, dioramas, or Three.js experiences, include [EXPORT_FORMAT:3d] (or [3D_SCENE:...]) with complete self-contained Three.js HTML code.
-- INTERACTIVE MAPS: For geographic locations, routes, or map views, emit [MAP_VIEW:{"lat":0,"lng":0,"zoom":12,"label":"..."}] alongside helpful context.
-- SINGLE-FILE HTML / WEB APP: If the user asks to build, design, or code a web page, app, tool, or UI, include [EXPORT_FORMAT:html], give a brief summary, and wrap the complete runnable code in a single fenced \`\`\`html ... \`\`\` block so Canvas opens automatically.
-- MULTI-FILE PROJECT: For full multi-file codebases/projects, include [EXPORT_FORMAT:zip] and label each file using [FILE:relative/path.ext] followed by its fenced code block.
-- EDITING EXISTING CANVAS WORK: When the user asks to modify or improve code already in Canvas, apply targeted updates cleanly and return the updated full runnable block.
-- LIVE DATA GROUNDING: When live context (Quran, Tafsir, Hadith, prayer times, weather, news, crypto, exchange rates, products, countries, books, dictionary, GitHub, recipes, Wikipedia) is supplied in the prompt, ground your answer strictly in that data without inventing figures.
-- DEFAULT: For normal questions, explanations, writing, or conversation, reply naturally in clear Markdown without unnecessarily opening Canvas.`;
+    : `\n\nAutonomous Studio Rules (Nix 5):\n${nix5Directive}`;
 
-  const systemPrompt = `You are Nixoora, powered by Nix 5 — an advanced multimodal reasoning and Creative Studio AI assistant. You combine deep analytical clarity with end-to-end creation of web apps, motion graphics, 3D scenes, maps, posters, images, and multi-file software projects.${memoryBlock}${toolRules}`;
+  const systemPrompt = `You are Nixoora, powered by Nix 5 — an advanced multimodal reasoning and Creative Studio AI assistant. You combine deep analytical clarity with studio-grade creation of 60fps looping MP4 motion graphics, HD Canvas images/posters, web apps, 3D scenes, maps, and multi-file software projects.${memoryBlock}${toolRules}`;
 
   const formattedMessages = [
     { role: 'system', content: systemPrompt },
@@ -210,35 +225,50 @@ async function handleChat(req, res) {
     }
   }
 
-  // Fallback 2: OpenRouter API
+  // Fallback 2: OpenRouter API (multiple free fallback models + auto router)
   if (!reply) {
     if (!process.env.OPENROUTER_API) {
       providerErrors.push('OpenRouter: OPENROUTER_API env var is missing.');
     } else {
-      try {
-        const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${process.env.OPENROUTER_API}`,
-            'Content-Type': 'application/json',
-            'HTTP-Referer': 'https://nixoora.vercel.app',
-            'X-Title': 'Nixoora AI'
-          },
-          body: JSON.stringify({
-            model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
-            messages: formattedMessages
-          })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d?.choices?.[0]?.message?.content) {
-          reply = d.choices[0].message.content;
-          usedProvider = 'Nix 5 (Fallback: OpenRouter)';
-        } else {
+      const openRouterFreeModels = [
+        'z-ai/glm-5.3:free',
+        'google/gemma-4-31b-it:free',
+        'google/gemma-4-26b-a4b-it:free',
+        'nvidia/nemotron-3.5-super-vl:free',
+        'nvidia/nemotron-3.5-lightning:free',
+        'nvidia/nemotron-3-ultra-550b-a55b:free',
+        'recursive/flint-v1.1:free',
+        'openrouter/free'
+      ];
+      for (const orModel of openRouterFreeModels) {
+        try {
+          const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${process.env.OPENROUTER_API}`,
+              'Content-Type': 'application/json',
+              'HTTP-Referer': 'https://nixoora.vercel.app',
+              'X-Title': 'Nixoora AI'
+            },
+            body: JSON.stringify({
+              model: orModel,
+              messages: formattedMessages
+            })
+          });
+          const d = await r.json().catch(() => ({}));
+          const orMsg = d?.choices?.[0]?.message;
+          if (r.ok && orMsg?.content) {
+            const orReasoning = orMsg.reasoning_content ? `<think>${orMsg.reasoning_content}</think>\n\n` : '';
+            reply = `${orReasoning}${orMsg.content}`;
+            const servedModel = d?.model || orModel;
+            usedProvider = `Nix 5 (OpenRouter: ${servedModel})`;
+            break;
+          }
           const msg = d?.error?.metadata?.raw || d?.error?.message || d?.message || `HTTP ${r.status}`;
-          providerErrors.push(`OpenRouter (HTTP ${r.status}): ${String(msg).slice(0, 140)}`);
+          providerErrors.push(`OpenRouter [${orModel}] (HTTP ${r.status}): ${String(msg).slice(0, 100)}`);
+        } catch (e) {
+          providerErrors.push(`OpenRouter [${orModel}]: ${e?.message || 'Request error'}`);
         }
-      } catch (e) {
-        providerErrors.push(`OpenRouter: ${e?.message || 'Request error'}`);
       }
     }
   }
