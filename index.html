@@ -407,6 +407,78 @@
       border-color: rgba(45, 212, 191, 0.16);
     }
 
+    /* Enhanced Code Block Cards & Syntax Highlighting */
+    .nix5-artifact-card {
+      background: #0d0f16;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .code-file-header {
+      background: linear-gradient(180deg, #171925 0%, #13151f 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .code-file-header:hover {
+      background: linear-gradient(180deg, #1d2030 0%, #171a26 100%);
+    }
+    .code-file-body {
+      background: #0b0d13;
+      max-height: 460px;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    }
+    .code-file-body::-webkit-scrollbar { width: 8px; height: 8px; }
+    .code-file-body::-webkit-scrollbar-track { background: transparent; }
+    .code-file-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+    .code-file-body::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+    .prose-nix .code-file-body pre.nx-code-pre {
+      background: transparent;
+      padding: 0.65rem 0;
+      margin: 0;
+      overflow: visible;
+      font-size: 0.79rem;
+      line-height: 1.62;
+      tab-size: 2;
+    }
+    .nx-code-line {
+      display: flex;
+      padding: 0 14px 0 0;
+      min-height: 1.62em;
+    }
+    .nx-code-line:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .nx-code-num {
+      flex-shrink: 0;
+      min-width: 44px;
+      padding: 0 12px 0 10px;
+      text-align: right;
+      color: #52586c;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      margin-right: 12px;
+    }
+    .nx-code-tx {
+      white-space: pre;
+      color: #e6e9f2;
+      flex: 1;
+      min-width: 0;
+    }
+    .code-file-body.nx-wrap .nx-code-tx {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-str { color: #86efac; }
+    .tok-num { color: #fdba74; }
+    .tok-cmt { color: #64748b; font-style: italic; }
+    .tok-fn { color: #60a5fa; }
+    .tok-tag { color: #f472b6; }
+    .tok-attr { color: #fbbf24; }
+    .tok-type { color: #2dd4bf; }
+    .tok-hdr { color: #38bdf8; font-weight: 600; }
+
     /* Arabic Typography */
     .arabic-rtl {
       direction: rtl;
@@ -1735,7 +1807,19 @@
             </div>
           </div>
 
-          <textarea id="canvasCodeEditor" class="hidden w-full h-full p-4 bg-[#0d0e13] text-slate-100 font-mono text-xs sm:text-sm resize-none focus:outline-none" spellcheck="false"></textarea>
+          <textarea id="canvasCodeEditor" class="hidden w-full flex-1 min-h-0 p-4 bg-[#0b0d13] text-slate-100 font-mono text-xs sm:text-[13px] leading-relaxed resize-none focus:outline-none" style="tab-size:2;" spellcheck="false"></textarea>
+          <div id="canvasCodeStatusBar" class="hidden shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 bg-[#13151f] border-t border-white/[0.08] text-[11px] font-mono text-slate-400">
+            <div class="flex items-center gap-3 min-w-0">
+              <span id="canvasCodeLineCount">0 lines</span>
+              <span id="canvasCodeSize" class="text-slate-500">0 B</span>
+              <span id="canvasCodeLargeHint" class="hidden px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 text-[10px]">Large file · virtualized</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label for="canvasGotoLineInput" class="text-slate-500 text-[10px]">Ln</label>
+              <input id="canvasGotoLineInput" type="number" min="1" placeholder="1" class="w-16 px-1.5 py-0.5 rounded bg-black/50 border border-white/[0.10] text-slate-200 text-[11px] focus:outline-none focus:border-teal-400/50" />
+              <button id="canvasGotoLineBtn" type="button" class="px-2 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-200 text-[10px] font-semibold transition">Go</button>
+            </div>
+          </div>
         </div>
       </aside>
     </div>
@@ -3996,14 +4080,436 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
       showToast('Exported HD PNG!');
     }
 
-    function detectExportFormat(text, lang = 'html') {
-      const m = String(text || '').match(/\[EXPORT_FORMAT:(3d|glb|png|mp4|webm|zip|html|svg|code|js|py|css|ts|json)\]/i);
+    function normalizeCodeLang(lang = '', code = '') {
+      const raw = String(lang || '').trim().toLowerCase().replace(/[\s_]+/g, ' ');
+      const aliasMap = {
+        'html': 'html', 'htm': 'html', 'xhtml': 'html',
+        'svg': 'svg',
+        'css': 'css', 'scss': 'scss', 'sass': 'sass', 'less': 'less',
+        'js': 'javascript', 'javascript': 'javascript', 'mjs': 'javascript', 'cjs': 'javascript', 'ecmascript': 'javascript',
+        'node': 'nodejs', 'node.js': 'nodejs', 'node js': 'nodejs', 'nodejs': 'nodejs',
+        'ts': 'typescript', 'typescript': 'typescript', 'mts': 'typescript', 'cts': 'typescript',
+        'jsx': 'jsx', 'tsx': 'tsx',
+        'motion': 'motion', 'threejs': 'threejs', 'three.js': 'threejs',
+        'py': 'python', 'python': 'python', 'python3': 'python', 'py3': 'python',
+        'cmd': 'cmd', 'bat': 'cmd', 'batch': 'cmd', 'command prompt': 'cmd', 'dos': 'cmd',
+        'ps1': 'powershell', 'powershell': 'powershell', 'pwsh': 'powershell',
+        'sh': 'bash', 'bash': 'bash', 'shell': 'bash', 'zsh': 'bash', 'terminal': 'bash', 'console': 'bash', 'shell-session': 'bash',
+        'sql': 'sql', 'mysql': 'sql', 'postgres': 'sql', 'postgresql': 'sql', 'sqlite': 'sql', 'plsql': 'sql', 'tsql': 'sql', 'pgsql': 'sql',
+        'http': 'http', 'http message': 'http', 'http messages': 'http', 'http-message': 'http', 'http-messages': 'http', 'rest': 'http',
+        'json': 'json', 'jsonc': 'json', 'jsonl': 'jsonl',
+        'xml': 'xml', 'yaml': 'yaml', 'yml': 'yaml', 'toml': 'toml', 'ini': 'ini', 'env': 'env', 'dotenv': 'env',
+        'c': 'c', 'h': 'c',
+        'c++': 'cpp', 'cpp': 'cpp', 'cc': 'cpp', 'cxx': 'cpp', 'hpp': 'cpp',
+        'c#': 'cs', 'cs': 'cs', 'csharp': 'cs',
+        'java': 'java', 'kt': 'kotlin', 'kotlin': 'kotlin', 'scala': 'scala',
+        'go': 'go', 'golang': 'go',
+        'rs': 'rust', 'rust': 'rust',
+        'php': 'php', 'rb': 'ruby', 'ruby': 'ruby', 'perl': 'perl', 'pl': 'perl',
+        'swift': 'swift', 'objc': 'objc', 'objective-c': 'objc', 'dart': 'dart', 'lua': 'lua', 'r': 'r',
+        'vue': 'vue', 'svelte': 'svelte', 'astro': 'astro',
+        'graphql': 'graphql', 'gql': 'graphql', 'prisma': 'prisma',
+        'dockerfile': 'dockerfile', 'docker': 'dockerfile', 'makefile': 'makefile', 'make': 'makefile',
+        'nginx': 'nginx', 'apache': 'apache',
+        'md': 'markdown', 'markdown': 'markdown', 'csv': 'csv', 'tsv': 'tsv',
+        'tex': 'latex', 'latex': 'latex',
+        'diff': 'diff', 'patch': 'diff', 'log': 'log', 'regex': 'regex',
+        'text': 'text', 'txt': 'text', 'plain': 'text', 'plaintext': 'text', 'plain text': 'text'
+      };
+      if (raw && aliasMap[raw]) return aliasMap[raw];
+      if (raw && raw !== 'text') return raw.replace(/[^a-z0-9+#.-]/g, '');
+
+      const src = String(code || '').trim();
+      if (!src) return 'text';
+      if (/^<!doctype\s+html|^<html[\s>]/i.test(src)) return 'html';
+      if (/^<svg[\s>]/i.test(src)) return 'svg';
+      if (/^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|CONNECT)\s+\S+\s+HTTP\/\d+(?:\.\d+)?|^HTTP\/\d+(?:\.\d+)?\s+\d{3}/im.test(src)) return 'http';
+      if (/^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|WITH)\b[\s\S]*?(?:FROM|INTO|TABLE|SET|WHERE|JOIN|VALUES)\b/i.test(src)) return 'sql';
+      if (/^(?:@echo\s+off|echo\s+|set\s+\w+=|dir\s+|cd\s+\/d|cls\b|copy\s+|xcopy\s+|robocopy\s+)/im.test(src)) return 'cmd';
+      if (/^(?:#!\/usr\/bin\/env\s+python|#!.*python|def\s+\w+\(|class\s+\w+[:(]|from\s+\w+\s+import\s+|import\s+(?:os|sys|json|re|math|datetime|asyncio|requests|flask|fastapi))/im.test(src)) return 'python';
+      if (/\b(?:require\s*\(|module\.exports|exports\.|process\.env|http\.createServer|express\s*\()/.test(src)) return 'nodejs';
+      if (/^\s*[\[{][\s\S]*[\]}]$/.test(src)) {
+        try { JSON.parse(src); return 'json'; } catch (e) {}
+      }
+      return 'text';
+    }
+
+    function isMotionCanvasCode(code, lang = '', explicitFmt = null) {
+      const l = normalizeCodeLang(lang, code);
+      const src = String(code || '');
+      const fmt = String(explicitFmt || '').toLowerCase();
+      if (l === 'motion') return true;
+      if (fmt === 'mp4' || fmt === 'webm') return true;
+      if (!['javascript', 'js'].includes(l)) return false;
+      // Never treat Node.js / backend scripts as 60fps Motion Canvas animations
+      if (/\b(?:require\s*\(|module\.exports|exports\.|process\.(?:env|argv|cwd|stdout|exit)|http\.createServer|express\s*\(|app\.listen\s*\(|fs\.(?:readFile|writeFile|createReadStream)|from\s+['"](?:node:|http|https|fs|path|express|fastify|koa|pg|mysql|mongoose))/i.test(src)) {
+        return false;
+      }
+      if (fmt === 'png') return true;
+      return /\b(?:function\s+renderFrame\s*\(|ctx\.(?:fillRect|createLinearGradient|createRadialGradient|beginPath|arc|ellipse|roundRect|drawImage|fillText|strokeText)|drawGlow\s*\(|drawGlassCard\s*\(|drawViralCaption\s*\(|drawHuman\s*\(|drawBokehField\s*\(|drawParticleStream\s*\()/i.test(src);
+    }
+
+    function getCodeLangMeta(lang = 'text') {
+      const l = String(lang || 'text').toLowerCase();
+      const map = {
+        html: { label: 'HTML', color: '#f97316' },
+        svg: { label: 'SVG', color: '#fb923c' },
+        css: { label: 'CSS', color: '#38bdf8' },
+        scss: { label: 'SCSS', color: '#f472b6' },
+        sass: { label: 'SASS', color: '#f472b6' },
+        less: { label: 'LESS', color: '#60a5fa' },
+        javascript: { label: 'JS', color: '#facc15' },
+        js: { label: 'JS', color: '#facc15' },
+        nodejs: { label: 'Node.js', color: '#4ade80' },
+        typescript: { label: 'TS', color: '#38bdf8' },
+        python: { label: 'Python', color: '#60a5fa' },
+        sql: { label: 'SQL', color: '#c084fc' },
+        http: { label: 'HTTP Message', color: '#2dd4bf' },
+        cmd: { label: 'CMD', color: '#fb923c' },
+        powershell: { label: 'PowerShell', color: '#60a5fa' },
+        bash: { label: 'Bash', color: '#a3e635' },
+        json: { label: 'JSON', color: '#a3e635' },
+        yaml: { label: 'YAML', color: '#fbbf24' },
+        xml: { label: 'XML', color: '#f97316' },
+        cpp: { label: 'C++', color: '#818cf8' },
+        c: { label: 'C', color: '#818cf8' },
+        csharp: { label: 'C#', color: '#a78bfa' },
+        java: { label: 'Java', color: '#fb7185' },
+        go: { label: 'Go', color: '#22d3ee' },
+        rust: { label: 'Rust', color: '#f97316' },
+        php: { label: 'PHP', color: '#a78bfa' },
+        ruby: { label: 'Ruby', color: '#f43f5e' },
+        swift: { label: 'Swift', color: '#fb923c' },
+        kotlin: { label: 'Kotlin', color: '#c084fc' },
+        dart: { label: 'Dart', color: '#38bdf8' },
+        graphql: { label: 'GraphQL', color: '#f472b6' },
+        dockerfile: { label: 'Docker', color: '#38bdf8' },
+        markdown: { label: 'Markdown', color: '#94a3b8' },
+        csv: { label: 'CSV', color: '#34d399' },
+        motion: { label: 'Motion', color: '#a855f7' },
+        threejs: { label: '3D', color: '#2dd4bf' },
+      };
+      return map[l] || { label: l.toUpperCase(), color: '#2dd4bf' };
+    }
+
+    function formatByteSize(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function highlightCodeLine(rawLine, lang = 'text') {
+      const s = String(rawLine ?? '');
+      if (!s) return ' ';
+      const esc = escapeHtml(s);
+      const l = String(lang || 'text').toLowerCase();
+      if (l === 'http') {
+        if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE)\s+\S+\s+HTTP\/[\d.]+/i.test(s) || /^HTTP\/[\d.]+\s+\d{3}/i.test(s)) {
+          return esc.replace(/^((?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE)|HTTP\/[\d.]+)/i, '<span class="tok-kw">$1</span>')
+                    .replace(/(\b\d{3}\b)/, '<span class="tok-num">$1</span>');
+        }
+        const hm = esc.match(/^([A-Za-z0-9-]+:)(.*)$/);
+        if (hm) return `<span class="tok-hdr">${hm[1]}</span>${hm[2]}`;
+        return esc;
+      }
+      if (/^\s*(?:\/\/|#|--|;|REM\b|::)/i.test(s)) {
+        return `<span class="tok-cmt">${esc}</span>`;
+      }
+      const tokens = [];
+      const put = (cls, txt) => {
+        const key = `\u0001${tokens.length}\u0002`;
+        tokens.push(`<span class="${cls}">${txt}</span>`);
+        return key;
+      };
+      let out = esc
+        .replace(/(&quot;(?:\\.|[^&]|&(?!quot;))*?&quot;|&#39;(?:\\.|[^&]|&(?!#39;))*?&#39;|`[^`]*`)/g, (m) => put('tok-str', m))
+        .replace(/(\/\/.*$|#(?![0-9a-fA-F]{3,8}\b).*$|--\s.*$)/g, (m) => put('tok-cmt', m));
+      if (['html', 'svg', 'xml', 'markdown'].includes(l)) {
+        out = out.replace(/(&lt;\/?)([A-Za-z][\w:-]*)/g, (_, b, t) => `${b}${put('tok-tag', t)}`);
+      }
+      out = out
+        .replace(/\b(\d+(?:\.\d+)?)\b/g, (m) => put('tok-num', m))
+        .replace(/\b(function|return|const|let|var|if|else|for|while|do|switch|case|break|continue|class|extends|new|try|catch|finally|throw|async|await|import|export|from|default|def|elif|lambda|pass|with|as|yield|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ALTER|DROP|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|LIMIT|OFFSET|AND|OR|NOT|NULL|TRUE|FALSE|public|private|protected|static|void|int|float|double|string|bool|boolean|struct|enum|interface|type|package|fn|mut|pub|echo|cd|dir|copy|move|del|mkdir|cls|curl|npm|node|python|git)\b/g, (m) => put('tok-kw', m))
+        .replace(/\b([A-Za-z_]\w*)(?=\s*\()/g, (m) => put('tok-fn', m));
+      return out.replace(/\u0001(\d+)\u0002/g, (_, idx) => tokens[Number(idx)]);
+    }
+
+    function buildCanvasCodePreviewHtml(code, lang = 'text') {
+      const normLang = normalizeCodeLang(lang, code);
+      const filename = extForLang(normLang);
+      const meta = getCodeLangMeta(normLang);
+      const rawText = String(code || '').replace(/\r\n/g, '\n');
+      const safeJson = JSON.stringify(rawText).replace(/<\/script/gi, '<\\/script');
+      const byteSize = formatByteSize(rawText.length);
+      const lineCount = rawText ? rawText.split('\n').length : 1;
+
+      return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b0d13;color:#e6e9f2;font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;display:flex;flex-direction:column}
+  .bar{flex-shrink:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:linear-gradient(180deg,#171925 0%,#13151f 100%);border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;color:#a1a1aa}
+  .left,.right{display:flex;align-items:center;gap:7px;min-width:0}
+  .dot{width:8px;height:8px;border-radius:50%;background:${meta.color};box-shadow:0 0 8px ${meta.color};flex-shrink:0}
+  .fname{color:#f4f4f6;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .badge{padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.09);color:${meta.color};font-weight:700;font-size:10px;letter-spacing:0.03em;white-space:nowrap}
+  .meta{font-size:10px;color:#7c859e;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ctrl{display:flex;align-items:center;gap:4px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.09);border-radius:7px;padding:2px 5px}
+  .ctrl input{background:transparent;border:0;outline:0;color:#e6e9f2;font:inherit;font-size:11px;width:96px}
+  .ctrl input.ln-in{width:54px}
+  .btn{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);color:#d4d8e4;border-radius:6px;padding:2px 7px;font:inherit;font-size:10px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,0.14);color:#fff}
+  .btn.active{background:rgba(45,212,191,0.18);border-color:rgba(45,212,191,0.45);color:#5eead4}
+  .mcount{font-size:10px;color:#64748b;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+  .viewport{position:relative;flex:1;min-height:0;overflow:auto;font-size:12.5px;line-height:21px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.18) transparent}
+  .viewport::-webkit-scrollbar{width:9px;height:9px}
+  .viewport::-webkit-scrollbar-track{background:transparent}
+  .viewport::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.16);border-radius:999px}
+  .spacer{position:relative;width:100%}
+  .slice{position:absolute;top:0;left:0;right:0}
+  .ln{display:flex;height:21px;line-height:21px;padding-right:18px}
+  .ln:hover{background:rgba(255,255,255,0.035)}
+  .ln.hl{background:rgba(45,212,191,0.13)}
+  .ln.match{background:rgba(250,204,21,0.12)}
+  .num{flex-shrink:0;text-align:right;padding:0 12px 0 10px;color:#52586c;user-select:none;border-right:1px solid rgba(255,255,255,0.05);margin-right:12px;font-variant-numeric:tabular-nums}
+  .tx{white-space:pre;color:#e6e9f2;tab-size:2}
+  .wrap .ln{height:auto;min-height:21px}
+  .wrap .tx{white-space:pre-wrap;word-break:break-word}
+  .tok-kw{color:#c084fc;font-weight:500}
+  .tok-str{color:#86efac}
+  .tok-num{color:#fdba74}
+  .tok-cmt{color:#64748b;font-style:italic}
+  .tok-fn{color:#60a5fa}
+  .tok-tag{color:#f472b6}
+  .tok-hdr{color:#38bdf8;font-weight:600}
+  .minibar{position:fixed;right:2px;top:46px;bottom:8px;width:4px;pointer-events:none;border-radius:99px;background:rgba(255,255,255,0.03)}
+  .minithumb{position:absolute;left:0;right:0;border-radius:99px;background:rgba(45,212,191,0.35);min-height:14px}
+  .status{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:4px 12px;background:#11131b;border-top:1px solid rgba(255,255,255,0.06);font-size:10px;color:#64748b}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="left">
+      <span class="dot"></span>
+      <span class="fname">${escapeHtml(filename)}</span>
+      <span class="badge">${escapeHtml(meta.label)}</span>
+      <span class="meta">${lineCount.toLocaleString()} line${lineCount === 1 ? '' : 's'} · ${byteSize}</span>
+    </div>
+    <div class="right">
+      <div class="ctrl" title="Find in code">
+        <input id="findIn" type="text" placeholder="Find..." />
+        <span id="findCount" class="mcount"></span>
+        <button id="prevBtn" class="btn" type="button" title="Previous match">↑</button>
+        <button id="nextBtn" class="btn" type="button" title="Next match">↓</button>
+      </div>
+      <div class="ctrl" title="Jump to line number">
+        <input id="gotoIn" class="ln-in" type="number" min="1" max="${lineCount}" placeholder="Ln" />
+        <button id="gotoBtn" class="btn" type="button">Go</button>
+      </div>
+      <button id="wrapBtn" class="btn" type="button">Wrap</button>
+    </div>
+  </div>
+  <div id="vp" class="viewport">
+    <div id="spacer" class="spacer">
+      <div id="slice" class="slice"></div>
+    </div>
+  </div>
+  <div class="minibar"><div id="minithumb" class="minithumb"></div></div>
+  <div class="status">
+    <span id="viewRange">Lines 1–1</span>
+    <span>Virtualized 60fps viewer · Supports 10,000+ lines</span>
+  </div>
+  <script type="application/json" id="nx-raw-code">${safeJson}<\/script>
+  <script>
+    (function () {
+      const LANG = ${JSON.stringify(normLang)};
+      const raw = JSON.parse(document.getElementById('nx-raw-code').textContent || '""');
+      const lines = raw.length ? raw.split('\\n') : [''];
+      const total = lines.length;
+      const ROW_H = 21;
+      const OVERSCAN = 18;
+      const digits = Math.max(2, String(total).length);
+      const gutterW = Math.max(46, digits * 8 + 24);
+
+      const vp = document.getElementById('vp');
+      const spacer = document.getElementById('spacer');
+      const slice = document.getElementById('slice');
+      const viewRange = document.getElementById('viewRange');
+      const minithumb = document.getElementById('minithumb');
+      const findIn = document.getElementById('findIn');
+      const findCount = document.getElementById('findCount');
+      const gotoIn = document.getElementById('gotoIn');
+      const wrapBtn = document.getElementById('wrapBtn');
+
+      let wrapped = false;
+      let hlLine = -1;
+      let matches = [];
+      let matchSet = new Set();
+      let matchIdx = -1;
+      let rafId = 0;
+
+      function esc(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function hi(s) {
+        if (!s) return ' ';
+        const e = esc(s);
+        if (LANG === 'http') {
+          if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE)\\s+\\S+\\s+HTTP\\/[\\d.]+/i.test(s) || /^HTTP\\/[\\d.]+\s+\\d{3}/i.test(s)) {
+            return e.replace(/^((?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|CONNECT|TRACE)|HTTP\\/[\\d.]+)/i, '<span class="tok-kw">$1</span>')
+                    .replace(/(\\b\\d{3}\\b)/, '<span class="tok-num">$1</span>');
+          }
+          const hm = e.match(/^([A-Za-z0-9-]+:)(.*)$/);
+          if (hm) return '<span class="tok-hdr">' + hm[1] + '</span>' + hm[2];
+          return e;
+        }
+        if (/^\\s*(?:\\/\\/|#|--|;|REM\\b|::)/i.test(s)) return '<span class="tok-cmt">' + e + '</span>';
+        const toks = [];
+        const put = (c, t) => { const k = '\\u0001' + toks.length + '\\u0002'; toks.push('<span class="' + c + '">' + t + '</span>'); return k; };
+        let o = e
+          .replace(/(&quot;(?:\\\\.|[^&]|&(?!quot;))*?&quot;|&#39;(?:\\\\.|[^&]|&(?!#39;))*?&#39;|\`[^\`]*\`)/g, m => put('tok-str', m))
+          .replace(/(\\/\\/.*$|#(?![0-9a-fA-F]{3,8}\\b).*$|--\\s.*$)/g, m => put('tok-cmt', m));
+        if (LANG === 'html' || LANG === 'svg' || LANG === 'xml' || LANG === 'markdown') {
+          o = o.replace(/(&lt;\\/?)([A-Za-z][\\w:-]*)/g, (_, b, t) => b + put('tok-tag', t));
+        }
+        o = o
+          .replace(/\\b(\\d+(?:\\.\\d+)?)\\b/g, m => put('tok-num', m))
+          .replace(/\\b(function|return|const|let|var|if|else|for|while|do|switch|case|break|continue|class|extends|new|try|catch|finally|throw|async|await|import|export|from|default|def|elif|lambda|pass|with|as|yield|SELECT|FROM|WHERE|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|ALTER|DROP|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|BY|ORDER|LIMIT|OFFSET|AND|OR|NOT|NULL|TRUE|FALSE|public|private|protected|static|void|int|float|double|string|bool|boolean|struct|enum|interface|type|package|fn|mut|pub|echo|cd|dir|copy|move|del|mkdir|cls|curl|npm|node|python|git)\\b/g, m => put('tok-kw', m))
+          .replace(/\\b([A-Za-z_]\\w*)(?=\\s*\\()/g, m => put('tok-fn', m));
+        return o.replace(/\\u0001(\\d+)\\u0002/g, (_, idx) => toks[Number(idx)]);
+      }
+
+      function renderWindow() {
+        rafId = 0;
+        if (wrapped) {
+          spacer.style.height = 'auto';
+          slice.style.position = 'static';
+          slice.style.transform = 'none';
+          const cap = Math.min(total, 5000);
+          let html = '';
+          for (let i = 0; i < cap; i++) {
+            const cls = 'ln' + (i === hlLine ? ' hl' : '') + (matchSet.has(i) ? ' match' : '');
+            html += '<div class="' + cls + '"><span class="num" style="width:' + gutterW + 'px">' + (i + 1) + '</span><span class="tx">' + hi(lines[i]) + '</span></div>';
+          }
+          if (total > cap) {
+            html += '<div class="ln"><span class="num" style="width:' + gutterW + 'px">…</span><span class="tx" style="color:#64748b">Turn off Wrap to browse all ' + total.toLocaleString() + ' lines at 60fps.</span></div>';
+          }
+          slice.innerHTML = html;
+          viewRange.textContent = 'Lines 1–' + cap.toLocaleString() + ' of ' + total.toLocaleString() + ' (wrap)';
+          return;
+        }
+        spacer.style.height = (total * ROW_H + 24) + 'px';
+        slice.style.position = 'absolute';
+        const scrollTop = vp.scrollTop;
+        const viewH = vp.clientHeight || 400;
+        const start = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
+        const end = Math.min(total, Math.ceil((scrollTop + viewH) / ROW_H) + OVERSCAN);
+        slice.style.transform = 'translateY(' + (start * ROW_H) + 'px)';
+        let html = '';
+        for (let i = start; i < end; i++) {
+          const cls = 'ln' + (i === hlLine ? ' hl' : '') + (matchSet.has(i) ? ' match' : '');
+          html += '<div class="' + cls + '"><span class="num" style="width:' + gutterW + 'px">' + (i + 1) + '</span><span class="tx">' + hi(lines[i]) + '</span></div>';
+        }
+        slice.innerHTML = html;
+        const visStart = Math.max(1, Math.floor(scrollTop / ROW_H) + 1);
+        const visEnd = Math.min(total, Math.ceil((scrollTop + viewH) / ROW_H));
+        viewRange.textContent = 'Lines ' + visStart.toLocaleString() + '–' + visEnd.toLocaleString() + ' of ' + total.toLocaleString();
+        const trackH = Math.max(40, (window.innerHeight - 54));
+        const ratio = Math.min(1, viewH / Math.max(1, total * ROW_H));
+        const thumbH = Math.max(14, Math.round(trackH * ratio));
+        const maxScroll = Math.max(1, total * ROW_H - viewH);
+        const topPx = Math.round((scrollTop / maxScroll) * (trackH - thumbH));
+        minithumb.style.height = thumbH + 'px';
+        minithumb.style.top = Math.max(0, topPx) + 'px';
+      }
+
+      function schedule() {
+        if (!rafId) rafId = requestAnimationFrame(renderWindow);
+      }
+
+      function jumpTo(lineIdx) {
+        const idx = Math.max(0, Math.min(total - 1, lineIdx));
+        hlLine = idx;
+        if (!wrapped) vp.scrollTop = Math.max(0, idx * ROW_H - (vp.clientHeight || 300) / 3);
+        schedule();
+      }
+
+      function runSearch() {
+        const q = findIn.value.trim().toLowerCase();
+        matches = [];
+        matchSet = new Set();
+        matchIdx = -1;
+        if (!q) { findCount.textContent = ''; schedule(); return; }
+        for (let i = 0; i < total; i++) {
+          if (lines[i].toLowerCase().includes(q)) {
+            matches.push(i);
+            matchSet.add(i);
+            if (matches.length >= 2000) break;
+          }
+        }
+        if (matches.length) {
+          matchIdx = 0;
+          findCount.textContent = '1/' + matches.length + (matches.length === 2000 ? '+' : '');
+          jumpTo(matches[0]);
+        } else {
+          findCount.textContent = '0';
+          schedule();
+        }
+      }
+
+      vp.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
+      findIn.addEventListener('input', runSearch);
+      findIn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && matches.length) {
+          matchIdx = (matchIdx + (e.shiftKey ? -1 : 1) + matches.length) % matches.length;
+          findCount.textContent = (matchIdx + 1) + '/' + matches.length;
+          jumpTo(matches[matchIdx]);
+        }
+      });
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        if (!matches.length) return;
+        matchIdx = (matchIdx - 1 + matches.length) % matches.length;
+        findCount.textContent = (matchIdx + 1) + '/' + matches.length;
+        jumpTo(matches[matchIdx]);
+      });
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        if (!matches.length) return;
+        matchIdx = (matchIdx + 1) % matches.length;
+        findCount.textContent = (matchIdx + 1) + '/' + matches.length;
+        jumpTo(matches[matchIdx]);
+      });
+      function goLine() {
+        const n = parseInt(gotoIn.value, 10);
+        if (!isNaN(n)) jumpTo(n - 1);
+      }
+      document.getElementById('gotoBtn').addEventListener('click', goLine);
+      gotoIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') goLine(); });
+      wrapBtn.addEventListener('click', () => {
+        wrapped = !wrapped;
+        vp.classList.toggle('wrap', wrapped);
+        wrapBtn.classList.toggle('active', wrapped);
+        schedule();
+      });
+      renderWindow();
+    })();
+  <\/script>
+</body>
+</html>`;
+    }
+
+    function detectExportFormat(text, lang = 'html', code = '') {
+      const m = String(text || '').match(/\[EXPORT_FORMAT:(3d|glb|png|mp4|webm|zip|html|svg|code|js|py|css|ts|json|sql|http|cmd|sh)\]/i);
       if (m) return m[1].toLowerCase();
-      const l = String(lang || '').toLowerCase();
-      if (['javascript', 'js', 'motion'].includes(l)) return 'mp4';
+      const l = normalizeCodeLang(lang, code);
+      if (l === 'html') return 'html';
       if (l === 'svg') return 'svg';
-      if (['python', 'py', 'css', 'ts', 'tsx', 'jsx', 'json', 'sql'].includes(l)) return 'code';
-      return 'html';
+      if (l === 'motion' || (code && isMotionCanvasCode(code, l))) return 'mp4';
+      return 'code';
     }
 
     function buildStandaloneMotionHtml(rawCode, title = 'Nix 5 Motion Graphic', duration = 4.0) {
@@ -4044,7 +4550,7 @@ requestAnimationFrame(loop);
 
     async function runSmartExport(format, iframeEl, rawCode, lang = 'html', compiledFn = null) {
       const fmt = (format || 'html').toLowerCase();
-      const isJsMotion = ['javascript', 'js', 'motion'].includes(lang.toLowerCase()) || Boolean(compiledFn);
+      const isJsMotion = Boolean(compiledFn) || isMotionCanvasCode(rawCode, lang, fmt);
 
       if (isJsMotion) {
         const fn = compiledFn || compileMotionScript(rawCode).fn;
@@ -4077,8 +4583,8 @@ requestAnimationFrame(loop);
         await exportIframeAsVideo(iframeEl, `nix5-motion-${Date.now()}`);
       } else if (fmt === 'zip') {
         await exportFullProjectZip(rawCode, lang);
-      } else if (fmt === 'code' || ['js', 'py', 'css', 'ts', 'json'].includes(fmt)) {
-        const fname = fmt === 'code' ? extForLang(lang) : `nix5-code-${Date.now()}.${fmt}`;
+      } else if (fmt === 'code' || ['js', 'py', 'css', 'ts', 'json', 'sql', 'http', 'cmd', 'sh', 'txt'].includes(fmt) || !['html', 'svg'].includes(normalizeCodeLang(lang, rawCode))) {
+        const fname = fmt === 'code' ? extForLang(normalizeCodeLang(lang, rawCode)) : (extForLang(normalizeCodeLang(lang, rawCode)) || `nix5-code-${Date.now()}.${fmt}`);
         const blob = new Blob([rawCode], { type: 'text/plain;charset=utf-8' });
         triggerDownload(URL.createObjectURL(blob), fname);
         showToast(`Exported ${fname}!`);
@@ -4113,7 +4619,7 @@ requestAnimationFrame(loop);
     function parseMultiFileBlocks(rawText) {
       const files = [];
       const text = String(rawText || '');
-      const fileRegex = /\[FILE:([^\]\n]+)\]\s*\r?\n```(\w*)[ \t]*\r?\n([\s\S]*?)```/gi;
+      const fileRegex = /\[FILE:([^\]\n]+)\]\s*\r?\n```([^\r\n`]*?)[ \t]*\r?\n([\s\S]*?)```/gi;
       let m;
       while ((m = fileRegex.exec(text)) !== null) {
         const filePath = m[1].trim().replace(/^\/+/, '');
@@ -4773,8 +5279,69 @@ requestAnimationFrame(loop);
     }
 
     function extForLang(lang) {
-      const map = { html: 'index.html', javascript: 'renderFrame.js', js: 'renderFrame.js', css: 'styles.css', python: 'main.py', py: 'main.py', json: 'data.json', sql: 'schema.sql', svg: 'graphic.svg' };
-      return map[lang.toLowerCase()] || `canvas.${lang || 'txt'}`;
+      const l = normalizeCodeLang(lang);
+      const map = {
+        html: 'index.html',
+        svg: 'graphic.svg',
+        css: 'styles.css',
+        scss: 'styles.scss',
+        sass: 'styles.sass',
+        less: 'styles.less',
+        javascript: 'script.js',
+        js: 'script.js',
+        nodejs: 'server.js',
+        motion: 'renderFrame.js',
+        typescript: 'index.ts',
+        ts: 'index.ts',
+        jsx: 'App.jsx',
+        tsx: 'App.tsx',
+        python: 'main.py',
+        py: 'main.py',
+        cmd: 'script.bat',
+        powershell: 'script.ps1',
+        bash: 'script.sh',
+        sql: 'query.sql',
+        http: 'request.http',
+        json: 'data.json',
+        jsonl: 'data.jsonl',
+        xml: 'data.xml',
+        yaml: 'config.yaml',
+        toml: 'config.toml',
+        ini: 'config.ini',
+        env: '.env',
+        c: 'main.c',
+        cpp: 'main.cpp',
+        cs: 'Program.cs',
+        java: 'Main.java',
+        kotlin: 'Main.kt',
+        scala: 'Main.scala',
+        go: 'main.go',
+        rust: 'main.rs',
+        php: 'index.php',
+        ruby: 'main.rb',
+        perl: 'script.pl',
+        swift: 'main.swift',
+        objc: 'main.m',
+        dart: 'main.dart',
+        lua: 'main.lua',
+        r: 'script.r',
+        vue: 'App.vue',
+        svelte: 'App.svelte',
+        astro: 'index.astro',
+        graphql: 'schema.graphql',
+        prisma: 'schema.prisma',
+        dockerfile: 'Dockerfile',
+        makefile: 'Makefile',
+        nginx: 'nginx.conf',
+        markdown: 'README.md',
+        csv: 'data.csv',
+        tsv: 'data.tsv',
+        latex: 'document.tex',
+        diff: 'changes.diff',
+        log: 'output.log',
+        text: 'code.txt'
+      };
+      return map[l] || `code.${(l || 'txt').replace(/[^a-z0-9]/gi, '') || 'txt'}`;
     }
 
     function wrapIsolatedPreviewHtml(rawHtml, allowThreeCdn = false, artId = '') {
@@ -4943,7 +5510,7 @@ requestAnimationFrame(loop);
       const multiFileBlocks = [];
       const parsedMulti = parseMultiFileBlocks(working);
       if (parsedMulti.length >= 2) {
-        working = working.replace(/(\[FILE:[^\]\n]+\]\s*\r?\n```\w*[ \t]*\r?\n[\s\S]*?```(?:\s*\r?\n)*){2,}/gi, () => {
+        working = working.replace(/(\[FILE:[^\]\n]+\]\s*\r?\n```[^\r\n`]*?[ \t]*\r?\n[\s\S]*?```(?:\s*\r?\n)*){2,}/gi, () => {
           const idx = multiFileBlocks.length;
           multiFileBlocks.push(parsedMulti);
           return `\n@@MULTIFILE_${idx}@@\n`;
@@ -4952,7 +5519,7 @@ requestAnimationFrame(loop);
 
       let html = escapeHtml(working.trim());
       const codeBlocks = [];
-      html = html.replace(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/g, (_, lang, code) => {
+      html = html.replace(/```([^\r\n`]*?)[ \t]*\r?\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
         const safeLang = lang || 'text';
         codeBlocks.push({ lang: safeLang, raw: code });
@@ -5254,12 +5821,15 @@ requestAnimationFrame(loop);
       codeBlocks.forEach((blk, idx) => {
         const decoded = blk.raw.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
         const resolved = resolveAssetPlaceholders(decoded);
-        const filename = extForLang(blk.lang);
+        const normLang = normalizeCodeLang(blk.lang, decoded);
+        const filename = extForLang(normLang);
         const artifactId = `${msgId}_art_${idx}`;
-        const lowerLang = blk.lang.toLowerCase();
-        const isCode3d = (detectedFmt === '3d' || detectedFmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(text)) && ['javascript', 'js', 'threejs', ''].includes(lowerLang);
-        const isJsMotion = !isCode3d && ['javascript', 'js', 'motion'].includes(lowerLang);
-        const exportFmt = detectedFmt || (isJsMotion ? 'mp4' : (lowerLang === 'svg' ? 'png' : 'html'));
+        const lowerLang = normLang;
+        const explicitTagMatch = String(text || '').match(/\[EXPORT_FORMAT:(3d|glb|png|mp4|webm|zip|html|svg|code|js|py|css|ts|json|sql|http|cmd|sh)\]/i);
+        const explicitTag = explicitTagMatch ? explicitTagMatch[1].toLowerCase() : null;
+        const isCode3d = (explicitTag === '3d' || explicitTag === 'glb') && ['javascript', 'threejs', 'text'].includes(lowerLang);
+        const isJsMotion = !isCode3d && isMotionCanvasCode(decoded, lowerLang, explicitTag);
+        const exportFmt = explicitTag || detectExportFormat(text, lowerLang, decoded);
 
         let compiled = null;
         if (isJsMotion) {
@@ -5267,21 +5837,37 @@ requestAnimationFrame(loop);
         }
 
         const studioHtml3d = isCode3d ? wrapThreeCodeToStudioHtml(decoded, 'Nixoora 3D Model') : '';
-        state.artifactStore[artifactId] = { code: isCode3d ? studioHtml3d : resolved, rawCode: decoded, lang: isCode3d ? 'html' : blk.lang, exportFormat: isCode3d ? 'html' : exportFmt, compiledFn: compiled };
+        state.artifactStore[artifactId] = { code: isCode3d ? studioHtml3d : resolved, rawCode: decoded, lang: isCode3d ? 'html' : normLang, exportFormat: isCode3d ? 'html' : exportFmt, compiledFn: compiled };
         const isHtmlArtifact = ['html', 'svg'].includes(lowerLang);
+        const langMeta = getCodeLangMeta(lowerLang);
+        const badgeLabel = langMeta.label;
+        const rawLines = String(decoded || '').replace(/\r\n/g, '\n').split('\n');
+        const lineCount = rawLines.length;
+        const CHAT_PREVIEW_CAP = 400;
+        const isTruncatedInChat = lineCount > 600;
+        const visibleLines = isTruncatedInChat ? rawLines.slice(0, CHAT_PREVIEW_CAP) : rawLines;
+        const gutterMinW = Math.max(40, String(isTruncatedInChat ? CHAT_PREVIEW_CAP : lineCount).length * 8 + 20);
+        const renderedLinesHtml = visibleLines.map((ln, li) =>
+          `<div class="nx-code-line"><span class="nx-code-num" style="min-width:${gutterMinW}px">${li + 1}</span><span class="nx-code-tx">${highlightCodeLine(ln, lowerLang)}</span></div>`
+        ).join('');
+        const exportBtnTxt = exportFmt === 'code'
+          ? `Export ${extForLang(lowerLang).split('.').pop().toUpperCase()}`
+          : `Export ${exportFmt.toUpperCase()}`;
 
         const blockHtml = `
-          <div class="nix5-artifact-card my-3 rounded-2xl overflow-hidden border border-zinc-200 dark:border-white/[0.10] dark:border-white/[0.10] bg-[#111218] shadow-xl">
-            <div class="code-file-header flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-[#181922] text-xs text-slate-200 border-b border-white/[0.08] cursor-pointer select-none hover:bg-[#20222e] transition" title="Tap to toggle code">
+          <div class="nix5-artifact-card my-3.5 rounded-2xl overflow-hidden border border-white/[0.10] bg-[#0d0f16] shadow-2xl">
+            <div class="code-file-header flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-slate-200 cursor-pointer select-none transition" title="Tap to toggle code">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                <span class="font-mono font-semibold truncate">${escapeHtml(filename)}</span>
-                <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/25 text-teal-600 dark:text-teal-300 font-mono">Artifact · ${escapeHtml(exportFmt.toUpperCase())}</span>
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${langMeta.color};box-shadow:0 0 8px ${langMeta.color}88"></span>
+                <span class="font-mono font-semibold text-slate-100 truncate">${escapeHtml(filename)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold border border-white/[0.09] bg-white/[0.06]" style="color:${langMeta.color}">Canvas · ${escapeHtml(badgeLabel)}</span>
+                <span class="hidden sm:inline text-[10px] font-mono text-slate-400 tabular-nums">${lineCount.toLocaleString()} line${lineCount === 1 ? '' : 's'}</span>
               </div>
               <div class="art-header-actions flex items-center gap-1.5 shrink-0">
-                <button type="button" class="art-smart-export-btn px-2.5 py-1 rounded-lg bg-teal-500/12 hover:bg-teal-500/25 text-teal-600 dark:text-teal-300 text-[11px] font-semibold transition" data-art-id="${artifactId}">Export ${escapeHtml(exportFmt.toUpperCase())}</button>
-                <button type="button" class="copy-code-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
-                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 hover:opacity-95 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
+                <button type="button" class="toggle-wrap-btn px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 text-[11px] font-medium transition" title="Toggle word wrap">Wrap</button>
+                <button type="button" class="art-smart-export-btn px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/20 text-[11px] font-semibold transition" data-art-id="${artifactId}">${escapeHtml(exportBtnTxt)}</button>
+                <button type="button" class="copy-code-btn px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-200 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
+                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-semibold shadow-sm transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
               </div>
             </div>
             ${isCode3d ? `
@@ -5314,7 +5900,13 @@ requestAnimationFrame(loop);
               </div>
             ` : ''}
             <div class="code-file-body ${(isHtmlArtifact || (isJsMotion && compiled)) ? 'hidden' : ''}">
-              <pre><code>${blk.raw}</code></pre>
+              <pre class="nx-code-pre"><code>${renderedLinesHtml}</code></pre>
+              ${isTruncatedInChat ? `
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#131622] border-t border-white/[0.08] text-[11px] text-slate-300 font-mono">
+                  <span>Showing first ${CHAT_PREVIEW_CAP.toLocaleString()} of ${lineCount.toLocaleString()} lines in chat for smooth scrolling.</span>
+                  <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-md bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-semibold transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">View all ${lineCount.toLocaleString()} lines in Canvas</button>
+                </div>
+              ` : ''}
             </div>
           </div>
         `;
@@ -6175,7 +6767,8 @@ requestAnimationFrame(loop);
               showToast(`${genLabel} generated · ${formatTokens(totalCost)} tokens used`);
             }
             await appendAssistantMessage(cleanReply, null, targetChatId);
-            if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, detectedFmt, rawText);
+            const explicitExportTag = (cleanReply.match(/\[EXPORT_FORMAT:(3d|glb|png|mp4|webm|zip|html|svg|code|js|py|css|ts|json|sql|http|cmd|sh)\]/i) || [])[1] || null;
+            if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, explicitExportTag ? explicitExportTag.toLowerCase() : null, rawText);
           }
         }
 
@@ -7485,50 +8078,95 @@ requestAnimationFrame(loop);
           return;
         } catch (e) {}
       }
-      const match = cleanReply.match(/```(\w*)[ \t]*\r?\n([\s\S]*?)```/);
-      if (match) {
-        const lang = match[1] || 'html';
-        const fmt = explicitFormat || detectExportFormat(reply, lang);
-        if ((fmt === '3d' || fmt === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(reply)) && ['javascript', 'js', 'threejs', ''].includes(lang.toLowerCase())) {
-          const studio3dHtml = wrapThreeCodeToStudioHtml(match[2], 'Nixoora 3D Model');
-          openCanvasWithCode(studio3dHtml, 'html', 'html', { prompt: userPrompt });
-          return;
+
+      // Multi-file [FILE:...] projects also open automatically in Canvas
+      const multiFiles = parseMultiFileBlocks(cleanReply);
+      if (multiFiles.length >= 2) {
+        const bundled = bundleMultiFileHtml(multiFiles);
+        if (bundled) {
+          openCanvasWithCode(bundled, 'html', 'zip', { prompt: userPrompt });
+        } else {
+          const first = multiFiles[0];
+          const normFirst = normalizeCodeLang(first.lang, first.content);
+          openCanvasWithCode(first.content, normFirst, 'code', { prompt: userPrompt });
         }
-        state.motionAudioCues = parseAudioCues(cleanReply);
-        let voiceCues = parseVoiceCues(cleanReply);
-        if (voiceCues.length === 0 && fmt === 'mp4' && userPrompt && !/\b(no voice|silent|mute|without voice)\b/i.test(userPrompt)) {
-          const summaryLine = cleanReply.replace(/```[\s\S]*?```/g, '').replace(/\[[^\]]+\]/g, '').replace(/[*#`_]/g, '').trim().split(/[.!?\n]/)[0];
-          if (summaryLine && summaryLine.length > 8) {
-            voiceCues = [{ t: 0.2, text: summaryLine.slice(0, 160) }];
-          }
+        return;
+      }
+
+      // Match EVERY fenced code block in ANY coding language (html, js, css, python, cmd, nodejs, sql, http, c++, etc.)
+      const fenceRegex = /```([^\r\n`]*?)[ \t]*\r?\n([\s\S]*?)```/g;
+      const blocks = [];
+      let m;
+      while ((m = fenceRegex.exec(cleanReply)) !== null) {
+        const rawCode = m[2];
+        const normLang = normalizeCodeLang(m[1], rawCode);
+        const fmt = explicitFormat || detectExportFormat(reply, normLang, rawCode);
+        blocks.push({ lang: normLang, code: rawCode, fmt });
+      }
+      if (blocks.length === 0) return;
+
+      // Record all additional code blocks in Canvas version history so user can flip through them with Undo / Next
+      blocks.forEach((b, idx) => {
+        if (idx > 0) {
+          pushCanvasVersion({
+            code: resolveAssetPlaceholders(b.code),
+            lang: b.lang,
+            exportFormat: b.fmt,
+            duration: state.motionDuration,
+            prompt: userPrompt
+          });
         }
-        openCanvasWithCode(match[2], lang, fmt, { prompt: userPrompt });
-        if (state.canvasMode === 'motion' && state.canvasExportFormat !== 'png') {
-          playLiveAudioLoop();
-          if (voiceCues.length > 0) synthesizeVoiceoversForVideo(voiceCues);
-          else {
-            state.motionVoiceBuffers = [];
-            const vb = document.getElementById('motionVoiceBadge');
-            if (vb) vb.classList.add('hidden');
-          }
+      });
+
+      const primary = blocks[0];
+      const is3dTag = (explicitFormat === '3d' || explicitFormat === 'glb' || /\[EXPORT_FORMAT:(?:3d|glb)\]/i.test(reply))
+        && ['javascript', 'threejs', 'text'].includes(primary.lang);
+      if (is3dTag) {
+        const studio3dHtml = wrapThreeCodeToStudioHtml(primary.code, 'Nixoora 3D Model');
+        openCanvasWithCode(studio3dHtml, 'html', 'html', { prompt: userPrompt });
+        return;
+      }
+
+      state.motionAudioCues = parseAudioCues(cleanReply);
+      let voiceCues = parseVoiceCues(cleanReply);
+      if (voiceCues.length === 0 && primary.fmt === 'mp4' && isMotionCanvasCode(primary.code, primary.lang, primary.fmt) && userPrompt && !/\b(no voice|silent|mute|without voice)\b/i.test(userPrompt)) {
+        const summaryLine = cleanReply.replace(/```[\s\S]*?```/g, '').replace(/\[[^\]]+\]/g, '').replace(/[*#`_]/g, '').trim().split(/[.!?\n]/)[0];
+        if (summaryLine && summaryLine.length > 8) {
+          voiceCues = [{ t: 0.2, text: summaryLine.slice(0, 160) }];
+        }
+      }
+
+      openCanvasWithCode(primary.code, primary.lang, primary.fmt, { prompt: userPrompt });
+      if (blocks.length > 1) {
+        state.canvasVersionIndex = state.canvasVersions.length - blocks.length;
+        updateCanvasVersionUI();
+      }
+      if (state.canvasMode === 'motion' && state.canvasExportFormat !== 'png') {
+        playLiveAudioLoop();
+        if (voiceCues.length > 0) synthesizeVoiceoversForVideo(voiceCues);
+        else {
+          state.motionVoiceBuffers = [];
+          const vb = document.getElementById('motionVoiceBadge');
+          if (vb) vb.classList.add('hidden');
         }
       }
     }
 
     function openCanvasWithCode(code, lang = 'html', exportFormat = null, opts = {}) {
-      const lowerLang = (lang || 'html').toLowerCase();
-      const isJsMotion = ['javascript', 'js', 'motion'].includes(lowerLang);
+      const lowerLang = normalizeCodeLang(lang, code);
+      const isJsMotion = isMotionCanvasCode(code, lowerLang, exportFormat);
+      const isHtmlOrSvg = ['html', 'svg'].includes(lowerLang);
       const resolved = resolveAssetPlaceholders(code);
 
       state.canvasCode = resolved;
-      state.canvasLang = lang;
-      state.canvasExportFormat = exportFormat || (isJsMotion ? 'mp4' : (lowerLang === 'svg' ? 'png' : 'html'));
-      state.canvasMode = isJsMotion ? 'motion' : 'html';
+      state.canvasLang = lowerLang;
+      state.canvasExportFormat = exportFormat || (isJsMotion ? 'mp4' : (isHtmlOrSvg ? (lowerLang === 'svg' ? 'svg' : 'html') : 'code'));
+      state.canvasMode = isJsMotion ? 'motion' : (isHtmlOrSvg ? 'html' : 'code');
 
       if (!opts.skipHistory) {
         pushCanvasVersion({
           code: resolved,
-          lang,
+          lang: lowerLang,
           exportFormat: state.canvasExportFormat,
           duration: state.motionDuration,
           prompt: opts.prompt || ''
@@ -7537,9 +8175,16 @@ requestAnimationFrame(loop);
         updateCanvasVersionUI();
       }
 
-      document.getElementById('canvasLangBadge').textContent = lang;
-      document.getElementById('canvasSmartExportBtn').textContent = `Export ${state.canvasExportFormat.toUpperCase()}`;
+      const langBadgeText = lowerLang === 'http' ? 'HTTP Message' : (lowerLang === 'nodejs' ? 'Node.js' : lowerLang);
+      document.getElementById('canvasLangBadge').textContent = langBadgeText;
+      const exportBtnLabel = state.canvasExportFormat === 'code'
+        ? `Export ${extForLang(lowerLang).split('.').pop().toUpperCase()}`
+        : `Export ${state.canvasExportFormat.toUpperCase()}`;
+      document.getElementById('canvasSmartExportBtn').textContent = exportBtnLabel;
       document.getElementById('canvasCodeEditor').value = resolved;
+
+      const consoleWrap = document.getElementById('canvasConsoleWrap');
+      if (consoleWrap) consoleWrap.classList.toggle('hidden', state.canvasMode !== 'html');
 
       if (state.canvasMode === 'motion') {
         const { fn, error } = compileMotionScript(code);
@@ -7560,11 +8205,14 @@ requestAnimationFrame(loop);
         updateCanvasPreview();
       }
 
+      const _csb = document.getElementById('canvasCodeStatusBar');
+      if (_csb) _csb.classList.add('hidden');
+      if (typeof updateCanvasCodeStatusBar === 'function') updateCanvasCodeStatusBar();
       document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium shadow-sm';
       document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md text-zinc-600 dark:text-zinc-300 font-medium';
       document.getElementById('canvasPanel').classList.remove('hidden');
       const insertAssetBtn = document.getElementById('canvasInsertAssetBtn');
-      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode === 'motion');
+      if (insertAssetBtn) insertAssetBtn.classList.toggle('hidden', state.uploadedAssets.length === 0 || state.canvasMode !== 'html');
     }
 
     function updateCanvasPreview() {
@@ -7579,7 +8227,7 @@ requestAnimationFrame(loop);
         if (typeof resetCanvasConsole === 'function') resetCanvasConsole('__canvas__');
         frame.srcdoc = wrapIsolatedPreviewHtml(code, true, '__canvas__');
       } else {
-        frame.srcdoc = `<html><body style="font-family:monospace;background:#0a0612;color:#2dd4bf;padding:16px"><pre>${escapeHtml(code)}</pre></body></html>`;
+        frame.srcdoc = buildCanvasCodePreviewHtml(code, state.canvasLang);
       }
     }
 
@@ -9462,7 +10110,33 @@ requestAnimationFrame(loop);
     document.getElementById('navCanvasBtn').addEventListener('click', () => { openCanvasWithCode(state.canvasCode, state.canvasLang, state.canvasExportFormat); closeMobileSidebar(); });
     document.getElementById('canvasCloseBtn').addEventListener('click', () => { toggleCanvasFullscreen(false); document.getElementById('canvasPanel').classList.add('hidden'); });
 
+    function updateCanvasCodeStatusBar() {
+      const ta = document.getElementById('canvasCodeEditor');
+      const val = ta ? ta.value : '';
+      const lnCount = val ? val.split('\n').length : 1;
+      const lcEl = document.getElementById('canvasCodeLineCount');
+      const szEl = document.getElementById('canvasCodeSize');
+      const hintEl = document.getElementById('canvasCodeLargeHint');
+      if (lcEl) lcEl.textContent = `${lnCount.toLocaleString()} line${lnCount === 1 ? '' : 's'}`;
+      if (szEl) szEl.textContent = formatByteSize(val.length);
+      if (hintEl) hintEl.classList.toggle('hidden', lnCount < 2500);
+    }
+
+    let _canvasPreviewTimer = 0;
+    function scheduleCanvasPreviewUpdate() {
+      updateCanvasCodeStatusBar();
+      const ta = document.getElementById('canvasCodeEditor');
+      const delay = ta && ta.value.length > 100000 ? 550 : 250;
+      clearTimeout(_canvasPreviewTimer);
+      _canvasPreviewTimer = setTimeout(() => {
+        if (state.canvasMode !== 'code' || !document.getElementById('canvasPreviewFrame').classList.contains('hidden')) {
+          updateCanvasPreview();
+        }
+      }, delay);
+    }
+
     document.getElementById('canvasTabPreview').addEventListener('click', () => {
+      clearTimeout(_canvasPreviewTimer);
       if (state.canvasMode === 'motion') {
         document.getElementById('canvasMotionStage').classList.remove('hidden');
         document.getElementById('canvasPreviewFrame').classList.add('hidden');
@@ -9471,6 +10145,8 @@ requestAnimationFrame(loop);
         document.getElementById('canvasMotionStage').classList.add('hidden');
       }
       document.getElementById('canvasCodeEditor').classList.add('hidden');
+      const sb = document.getElementById('canvasCodeStatusBar');
+      if (sb) sb.classList.add('hidden');
       document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium shadow-sm';
       document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md text-zinc-600 dark:text-zinc-300 font-medium';
       updateCanvasPreview();
@@ -9479,10 +10155,49 @@ requestAnimationFrame(loop);
       document.getElementById('canvasPreviewFrame').classList.add('hidden');
       document.getElementById('canvasMotionStage').classList.add('hidden');
       document.getElementById('canvasCodeEditor').classList.remove('hidden');
+      const sb = document.getElementById('canvasCodeStatusBar');
+      if (sb) sb.classList.remove('hidden');
+      updateCanvasCodeStatusBar();
       document.getElementById('canvasTabCode').className = 'px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium shadow-sm';
       document.getElementById('canvasTabPreview').className = 'px-2.5 py-1 rounded-md text-zinc-600 dark:text-zinc-300 font-medium';
     });
-    document.getElementById('canvasCodeEditor').addEventListener('input', updateCanvasPreview);
+    document.getElementById('canvasCodeEditor').addEventListener('input', scheduleCanvasPreviewUpdate);
+
+    function jumpCanvasEditorToLine() {
+      const input = document.getElementById('canvasGotoLineInput');
+      const ta = document.getElementById('canvasCodeEditor');
+      if (!input || !ta) return;
+      const target = Math.max(1, parseInt(input.value, 10) || 1);
+      const text = ta.value;
+      let pos = 0, ln = 1;
+      while (ln < target && pos < text.length) {
+        const nextNl = text.indexOf('\n', pos);
+        if (nextNl === -1) break;
+        pos = nextNl + 1;
+        ln++;
+      }
+      ta.focus();
+      ta.setSelectionRange(pos, pos);
+      const approxLineH = parseFloat(getComputedStyle(ta).lineHeight) || 20;
+      ta.scrollTop = Math.max(0, (ln - 3) * approxLineH);
+    }
+    const gotoLineBtn = document.getElementById('canvasGotoLineBtn');
+    const gotoLineIn = document.getElementById('canvasGotoLineInput');
+    if (gotoLineBtn) gotoLineBtn.addEventListener('click', jumpCanvasEditorToLine);
+    if (gotoLineIn) gotoLineIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') jumpCanvasEditorToLine(); });
+
+    // Delegate word-wrap toggle on chat code block cards
+    document.addEventListener('click', (e) => {
+      const wrapBtn = e.target.closest('.toggle-wrap-btn');
+      if (!wrapBtn) return;
+      e.stopPropagation();
+      const card = wrapBtn.closest('.nix5-artifact-card');
+      const body = card ? card.querySelector('.code-file-body') : null;
+      if (!body) return;
+      const active = body.classList.toggle('nx-wrap');
+      wrapBtn.classList.toggle('bg-teal-500/20', active);
+      wrapBtn.classList.toggle('text-teal-300', active);
+    });
 
     document.getElementById('canvasCopyBtn').addEventListener('click', async () => {
       const code = document.getElementById('canvasCodeEditor').value;
@@ -10335,6 +11050,7 @@ requestAnimationFrame(loop);
             const stepsDone = (state.generatingChats[job.chatId]?.steps || []).map((s) => `• ${s}`).join('\n');
             const finalReply = `<think>Thought for ${formatDurationHuman(thoughtSec)}\n${stepsDone}</think>\n\n${res.reply}`;
             await appendAssistantMessage(finalReply, null, job.chatId);
+            if (state.activeChatId === job.chatId) autoDetectCanvasCode(finalReply);
             savePendingJob(job.chatId, null);
             delete state.generatingChats[job.chatId];
             renderAll();
