@@ -3542,19 +3542,40 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
     });
 
     function compileMotionScript(codeStr) {
-      const code = String(codeStr || '').trim();
+      let code = String(codeStr || '').trim();
       if (!code) return { fn: null, error: 'Empty motion script.' };
-      // Direct high-speed compilation with ENGINE_PRELUDE eliminates blank-frame sandbox deadlocks
-      try {
-        let body = code;
-        const mFn = body.match(/^(?:export\s+)?function\s+renderFrame\s*\([^)]*\)\s*\{([\s\S]*)\}\s*$/);
+      // Strip accidental outer markdown fences if passed directly
+      code = code.replace(/^```[^\r\n]*\r?\n/, '').replace(/\r?\n```\s*$/, '').trim();
+      const tryCompile = (srcText) => {
+        let body = String(srcText || '').trim();
+        // Strip leading single-line/block comments when unwrapping renderFrame
+        const mFn = body.match(/^(?:export\s+(?:default\s+)?)?function\s+renderFrame\s*\([^)]*\)\s*\{([\s\S]*)\}\s*;?\s*$/);
         const mArrow = body.match(/^(?:export\s+)?(?:const|let|var)\s+renderFrame\s*=\s*\([^)]*\)\s*=>\s*\{([\s\S]*)\}\s*;?\s*$/);
         if (mFn) body = mFn[1];
         else if (mArrow) body = mArrow[1];
+        // Neutralize ES module export keywords that throw "Unexpected token 'export'" inside new Function(...)
+        body = body
+          .replace(/^\s*export\s+default\s+/gm, '')
+          .replace(/^\s*export\s+(?=(?:async\s+)?function\b|const\b|let\b|var\b|class\b)/gm, '');
         const fullBody = (typeof ENGINE_PRELUDE === 'string' ? ENGINE_PRELUDE : '') + '\n{\n' + body + '\n}';
-        const compiledFn = new Function('ctx', 'w', 'h', 't', 'assets', 'elapsed', 'duration', 'pointer', fullBody);
-        return { fn: compiledFn, error: null, isolated: false };
+        return new Function('ctx', 'w', 'h', 't', 'assets', 'elapsed', 'duration', 'pointer', fullBody);
+      };
+      // Direct high-speed compilation with ENGINE_PRELUDE eliminates blank-frame sandbox deadlocks
+      try {
+        return { fn: tryCompile(code), error: null, isolated: false };
       } catch (err) {
+        // Fallback: if HTML entities leaked in from attribute/DOM text, decode and retry once
+        if (/&(?:lt|gt|amp|quot|#39);/.test(code)) {
+          try {
+            const decodedFallback = code
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'")
+              .replace(/&amp;/g, '&');
+            return { fn: tryCompile(decodedFallback), error: null, isolated: false };
+          } catch (_) {}
+        }
         const errMsg = err?.message || 'Motion script compile error';
         return {
           fn: (ctx, w, h) => {
@@ -6157,7 +6178,10 @@ requestAnimationFrame(loop);
       container.querySelectorAll('.open-canvas-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const art = state.artifactStore[btn.dataset.artId];
-          if (art) openCanvasWithCode(art.code, art.lang, art.exportFormat);
+          if (!art) return;
+          const isMotionArt = !!(art.compiledFn || isMotionCanvasCode(art.rawCode || art.code, art.lang, art.exportFormat));
+          const codeToOpen = isMotionArt ? (art.rawCode || art.code) : art.code;
+          openCanvasWithCode(codeToOpen, art.lang, art.exportFormat, { compiledFn: art.compiledFn || null });
         });
       });
       container.querySelectorAll('.multi-file-tab').forEach((tab) => {
@@ -8187,9 +8211,15 @@ requestAnimationFrame(loop);
       if (consoleWrap) consoleWrap.classList.toggle('hidden', state.canvasMode !== 'html');
 
       if (state.canvasMode === 'motion') {
-        const { fn, error } = compileMotionScript(code);
-        if (!fn) showToast('Motion script error: ' + error);
+        let { fn, error } = compileMotionScript(code);
+        if (error && opts.compiledFn) {
+          fn = opts.compiledFn;
+          error = null;
+        }
+        if (!fn || error) showToast('Motion script error: ' + (error || 'Compile failed'));
         state.motionCompiledFn = fn;
+        // Keep clean JS source in editor for motion scripts so raw data URLs never break syntax
+        document.getElementById('canvasCodeEditor').value = String(code || '');
         state.motionCurrentTime = 0;
         state.motionPlaying = state.canvasExportFormat !== 'png';
         document.getElementById('motionTransportBar').classList.toggle('hidden', state.canvasExportFormat === 'png');
@@ -8217,8 +8247,8 @@ requestAnimationFrame(loop);
 
     function updateCanvasPreview() {
       if (state.canvasMode === 'motion') {
-        const { fn } = compileMotionScript(document.getElementById('canvasCodeEditor').value);
-        if (fn) state.motionCompiledFn = fn;
+        const { fn, error } = compileMotionScript(document.getElementById('canvasCodeEditor').value);
+        if (fn && !error) state.motionCompiledFn = fn;
         return;
       }
       const frame = document.getElementById('canvasPreviewFrame');
