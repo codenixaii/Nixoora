@@ -115,10 +115,12 @@ function normalizeMessages(messages, systemPrompt) {
   return out;
 }
 
-function extractSystemPrompt(voiceMode, sources) {
+function extractSystemPrompt(voiceMode, sources, lang) {
+  const langMap = { ar: 'Arabic (العربية)', es: 'Spanish (Español)', fr: 'French (Français)', en: 'English' };
+  const langNote = lang && langMap[lang] ? ` Respond in ${langMap[lang]} unless the user explicitly writes in another language.` : ' Match the user language.';
   const base = voiceMode
-    ? 'You are Nix 5.5 Olé, a natural, concise voice assistant. Reply in clean spoken sentences without markdown symbols or tables, matching the user language.'
-    : 'You are Nix 5.5 Olé, the flagship reasoning & architect AI assistant. Be sharp, clear, well-structured (use Markdown headings, lists, and fenced code blocks with language tags when helpful), and match the user language.';
+    ? 'You are Nix 5.5 Olé, a natural, concise voice assistant. Reply in clean spoken sentences without markdown symbols or tables, matching the user language.' + langNote
+    : 'You are Nix 5.5 Olé, the flagship reasoning & architect AI assistant. Be sharp, clear, well-structured (use Markdown headings, lists, and fenced code blocks with language tags when helpful), and match the user language.' + langNote;
   if (sources && sources.length > 0) {
     const ctx = sources
       .map((s, i) => `[${i + 1}] ${s.title}\nURL: ${s.url}\nSnippet: ${s.content}`)
@@ -408,7 +410,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    const systemPrompt = extractSystemPrompt(voiceMode, sources);
+    const systemPrompt = extractSystemPrompt(voiceMode, sources, body.lang || '');
     const messages = normalizeMessages(rawMessages, systemPrompt);
     const chain = buildFallbackChain(voiceMode ? 'voice' : mode, keys);
     const attempts = [];
