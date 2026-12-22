@@ -1,74 +1,71 @@
 /**
  * Vercel Serverless API Route for Nix 5.5 Olé
- * Place this file at: /api/nix55-ole.js in your Vercel project.
+ * Place at: /api/nix55-ole.js in your Vercel project.
  *
- * Required Vercel Environment Variables (Secrets):
- * - NVIDIA_Nix5_API       (nvidia/nemotron-3-nano-omni-30b-a3b-reasoning)
- * - GEMINI_NIX5_API       (Google Gemini API)
- * - GROQ_NIX5_API         (Groq LLM + Whisper STT)
- * - ELEVENLABS_NIX5_API   (ElevenLabs TTS / Live Voice Mode)
- * - TAVILY_NIX5_API       (Tavily Web Search)
- * - OPENROUTER_NIX5_API   (OpenRouter API)
- *
- * Optional:
- * - SUPABASE_URL          (defaults to Nixoora project URL)
- * - SUPABASE_ANON_KEY     (defaults to Nixoora publishable key)
- * - ELEVENLABS_VOICE_ID   (default ElevenLabs voice ID)
+ * Vercel Environment Variables (Secrets):
+ *   NVIDIA_Nix5_API       -> nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+ *   GEMINI_NIX5_API       -> Google Gemini API
+ *   GROQ_NIX5_API         -> Groq LLM + Whisper STT
+ *   ELEVENLABS_NIX5_API   -> ElevenLabs TTS / Live Voice Mode
+ *   TAVILY_NIX5_API       -> Tavily Web Search
+ *   OPENROUTER_NIX5_API   -> OpenRouter API
  */
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://rnlwrngfgvznndlekmrz.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt';
+const DEFAULT_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM';
 
-const DEFAULT_VOICE_ID = process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM'; // Rachel
-
-// Secret getters (read-only from Vercel env)
 function getEnvKeys() {
+  const env = (typeof process !== 'undefined' && process.env) ? process.env : {};
   return {
-    nvidia: process.env.NVIDIA_Nix5_API || process.env.NVIDIA_NIX5_API || '',
-    gemini: process.env.GEMINI_NIX5_API || '',
-    groq: process.env.GROQ_NIX5_API || '',
-    elevenlabs: process.env.ELEVENLABS_NIX5_API || '',
-    tavily: process.env.TAVILY_NIX5_API || '',
-    openrouter: process.env.OPENROUTER_NIX5_API || ''
+    nvidia: env.NVIDIA_Nix5_API || env.NVIDIA_NIX5_API || '',
+    gemini: env.GEMINI_NIX5_API || '',
+    groq: env.GROQ_NIX5_API || '',
+    elevenlabs: env.ELEVENLABS_NIX5_API || '',
+    tavily: env.TAVILY_NIX5_API || '',
+    openrouter: env.OPENROUTER_NIX5_API || ''
   };
 }
 
-// ============================================================================
-// CORS & AUTH HELPERS
-// ============================================================================
 function setCors(res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Ole-Session, Authorization');
-}
-
-async function verifyInviteSession(sessionToken) {
-  if (!sessionToken || typeof sessionToken !== 'string' || sessionToken.length < 16) {
-    return { valid: false, reason: 'Missing or invalid X-Ole-Session header.' };
-  }
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/verify_nix55_ole_session`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`
-      },
-      body: JSON.stringify({ p_session_token: sessionToken })
-    });
-    if (!r.ok) {
-      return { valid: false, reason: `Supabase RPC failed (${r.status}).` };
-    }
-    const data = await r.json();
-    const row = Array.isArray(data) ? data[0] : data;
-    if (row && row.valid) return { valid: true, session: row };
-    return { valid: false, reason: (row && row.reason) || 'Session expired or revoked.' };
-  } catch (err) {
-    return { valid: false, reason: err.message || 'Session verification error.' };
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Ole-Session, Authorization');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  } catch (_) {}
+}
+
+function safeJson(res, status, obj) {
+  try {
+    return res.status(status).json(obj);
+  } catch (_) {
+    try {
+      res.statusCode = status;
+      res.end(JSON.stringify(obj));
+    } catch (__) {}
   }
 }
 
-async function fetchWithTimeout(url, options, timeoutMs = 28000) {
+async function readBody(req) {
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body;
+  if (typeof req.body === 'string') {
+    try { return JSON.parse(req.body || '{}'); } catch (_) { return {}; }
+  }
+  if (Buffer.isBuffer(req.body)) {
+    try { return JSON.parse(req.body.toString('utf8') || '{}'); } catch (_) { return {}; }
+  }
+  return new Promise((resolve) => {
+    let raw = '';
+    req.on('data', (chunk) => { raw += chunk; });
+    req.on('end', () => {
+      try { resolve(JSON.parse(raw || '{}')); } catch (_) { resolve({}); }
+    });
+    req.on('error', () => resolve({}));
+  });
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = 25000) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -78,9 +75,33 @@ async function fetchWithTimeout(url, options, timeoutMs = 28000) {
   }
 }
 
-// ============================================================================
-// MESSAGE NORMALIZATION
-// ============================================================================
+async function verifyInviteSession(sessionToken) {
+  if (!sessionToken || typeof sessionToken !== 'string' || sessionToken.length < 16) {
+    return { valid: false, reason: 'Missing or invalid X-Ole-Session header.' };
+  }
+  try {
+    const r = await fetchWithTimeout(`${SUPABASE_URL}/rest/v1/rpc/verify_nix55_ole_session`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`
+      },
+      body: JSON.stringify({ p_session_token: sessionToken })
+    }, 10000);
+    if (!r.ok) {
+      const txt = await r.text().catch(() => '');
+      return { valid: false, reason: `Supabase RPC HTTP ${r.status}: ${txt.slice(0, 120)}` };
+    }
+    const data = await r.json();
+    const row = Array.isArray(data) ? data[0] : data;
+    if (row && row.valid) return { valid: true, session: row };
+    return { valid: false, reason: (row && row.reason) || 'Invite session expired or revoked.' };
+  } catch (err) {
+    return { valid: false, reason: err?.message || 'Session verification error.' };
+  }
+}
+
 function normalizeMessages(messages, systemPrompt) {
   const out = [];
   if (systemPrompt) out.push({ role: 'system', content: systemPrompt });
@@ -96,20 +117,17 @@ function normalizeMessages(messages, systemPrompt) {
 
 function extractSystemPrompt(voiceMode, sources) {
   const base = voiceMode
-    ? 'You are Nix 5.5 Olé, a fast, natural, intelligent voice assistant. Reply conversationally in concise spoken-friendly sentences (no markdown symbols, no tables, no bullet spam) matching the user language.'
-    : 'You are Nix 5.5 Olé, the flagship reasoning & architect AI assistant. Be sharp, clear, structured, and helpful, matching the user language.';
+    ? 'You are Nix 5.5 Olé, a natural, concise voice assistant. Reply in clean spoken sentences without markdown symbols or tables, matching the user language.'
+    : 'You are Nix 5.5 Olé, the flagship reasoning & architect AI assistant. Be sharp, clear, well-structured (use Markdown headings, lists, and fenced code blocks with language tags when helpful), and match the user language.';
   if (sources && sources.length > 0) {
     const ctx = sources
       .map((s, i) => `[${i + 1}] ${s.title}\nURL: ${s.url}\nSnippet: ${s.content}`)
       .join('\n\n');
-    return `${base}\n\nUse the following live Tavily web search results when relevant and cite source numbers like [1]:\n\n${ctx}`;
+    return `${base}\n\nUse these live Tavily web search results when relevant and cite source numbers like [1]:\n\n${ctx}`;
   }
   return base;
 }
 
-// ============================================================================
-// PROVIDER ADAPTERS
-// ============================================================================
 async function callOpenAICompat({ url, apiKey, model, messages, temperature = 0.6, maxTokens = 2048, extraHeaders = {} }) {
   if (!apiKey) throw new Error('API key not configured in Vercel.');
   const r = await fetchWithTimeout(url, {
@@ -119,13 +137,7 @@ async function callOpenAICompat({ url, apiKey, model, messages, temperature = 0.
       Authorization: `Bearer ${apiKey}`,
       ...extraHeaders
     },
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature,
-      max_tokens: maxTokens,
-      stream: false
-    })
+    body: JSON.stringify({ model, messages, temperature, max_tokens: maxTokens, stream: false })
   });
   if (!r.ok) {
     const txt = await r.text().catch(() => '');
@@ -142,9 +154,7 @@ async function callNvidia(apiKey, model, messages) {
     url: 'https://integrate.api.nvidia.com/v1/chat/completions',
     apiKey,
     model: model || 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
-    messages,
-    temperature: 0.6,
-    maxTokens: 2048
+    messages
   });
 }
 
@@ -153,9 +163,7 @@ async function callGroq(apiKey, model, messages) {
     url: 'https://api.groq.com/openai/v1/chat/completions',
     apiKey,
     model: model || 'llama-3.3-70b-versatile',
-    messages,
-    temperature: 0.6,
-    maxTokens: 2048
+    messages
   });
 }
 
@@ -165,8 +173,6 @@ async function callOpenRouter(apiKey, model, messages) {
     apiKey,
     model: model || 'google/gemini-2.0-flash-001',
     messages,
-    temperature: 0.6,
-    maxTokens: 2048,
     extraHeaders: {
       'HTTP-Referer': 'https://nixoora.vercel.app',
       'X-Title': 'Nix 5.5 Ole'
@@ -175,7 +181,7 @@ async function callOpenRouter(apiKey, model, messages) {
 }
 
 async function callGemini(apiKey, model, messages) {
-  if (!apiKey) throw new Error('GEMINI_NIX5_API not configured in Vercel.');
+  if (!apiKey) throw new Error('GEMINI_NIX5_API not configured.');
   const targetModel = model || 'gemini-2.5-flash';
   const systemMsgs = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n\n');
   const contents = messages
@@ -185,13 +191,8 @@ async function callGemini(apiKey, model, messages) {
       parts: [{ text: m.content }]
     }));
 
-  const payload = {
-    contents,
-    generationConfig: { temperature: 0.6, maxOutputTokens: 2048 }
-  };
-  if (systemMsgs) {
-    payload.systemInstruction = { parts: [{ text: systemMsgs }] };
-  }
+  const payload = { contents, generationConfig: { temperature: 0.6, maxOutputTokens: 2048 } };
+  if (systemMsgs) payload.systemInstruction = { parts: [{ text: systemMsgs }] };
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(targetModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const r = await fetchWithTimeout(url, {
@@ -209,76 +210,29 @@ async function callGemini(apiKey, model, messages) {
   return { reply: text, usage: data.usageMetadata || null, model: targetModel };
 }
 
-// ============================================================================
-// FALLBACK CHAINS PER MODE
-// ============================================================================
 function buildFallbackChain(mode, keys) {
-  const nvidiaNemotron = {
-    provider: 'nvidia',
-    model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
-    run: (msgs) => callNvidia(keys.nvidia, 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', msgs)
-  };
-  const geminiPro = {
-    provider: 'gemini',
-    model: 'gemini-2.5-pro',
-    run: (msgs) => callGemini(keys.gemini, 'gemini-2.5-pro', msgs)
-  };
-  const geminiFlash = {
-    provider: 'gemini',
-    model: 'gemini-2.5-flash',
-    run: (msgs) => callGemini(keys.gemini, 'gemini-2.5-flash', msgs)
-  };
-  const gemini20 = {
-    provider: 'gemini',
-    model: 'gemini-2.0-flash',
-    run: (msgs) => callGemini(keys.gemini, 'gemini-2.0-flash', msgs)
-  };
-  const groq70b = {
-    provider: 'groq',
-    model: 'llama-3.3-70b-versatile',
-    run: (msgs) => callGroq(keys.groq, 'llama-3.3-70b-versatile', msgs)
-  };
-  const groq8b = {
-    provider: 'groq',
-    model: 'llama-3.1-8b-instant',
-    run: (msgs) => callGroq(keys.groq, 'llama-3.1-8b-instant', msgs)
-  };
-  const openrouterAuto = {
-    provider: 'openrouter',
-    model: 'google/gemini-2.0-flash-001',
-    run: (msgs) => callOpenRouter(keys.openrouter, 'google/gemini-2.0-flash-001', msgs)
-  };
-  const openrouterR1 = {
-    provider: 'openrouter',
-    model: 'deepseek/deepseek-r1:free',
-    run: (msgs) => callOpenRouter(keys.openrouter, 'deepseek/deepseek-r1:free', msgs)
-  };
-  const openrouterLlama = {
-    provider: 'openrouter',
-    model: 'meta-llama/llama-3.3-70b-instruct:free',
-    run: (msgs) => callOpenRouter(keys.openrouter, 'meta-llama/llama-3.3-70b-instruct:free', msgs)
-  };
+  const nvidiaNemotron = { provider: 'nvidia', model: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', run: (msgs) => callNvidia(keys.nvidia, 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning', msgs) };
+  const geminiPro = { provider: 'gemini', model: 'gemini-2.5-pro', run: (msgs) => callGemini(keys.gemini, 'gemini-2.5-pro', msgs) };
+  const geminiFlash = { provider: 'gemini', model: 'gemini-2.5-flash', run: (msgs) => callGemini(keys.gemini, 'gemini-2.5-flash', msgs) };
+  const gemini20 = { provider: 'gemini', model: 'gemini-2.0-flash', run: (msgs) => callGemini(keys.gemini, 'gemini-2.0-flash', msgs) };
+  const groq70b = { provider: 'groq', model: 'llama-3.3-70b-versatile', run: (msgs) => callGroq(keys.groq, 'llama-3.3-70b-versatile', msgs) };
+  const groq8b = { provider: 'groq', model: 'llama-3.1-8b-instant', run: (msgs) => callGroq(keys.groq, 'llama-3.1-8b-instant', msgs) };
+  const orFlash = { provider: 'openrouter', model: 'google/gemini-2.0-flash-001', run: (msgs) => callOpenRouter(keys.openrouter, 'google/gemini-2.0-flash-001', msgs) };
+  const orR1 = { provider: 'openrouter', model: 'deepseek/deepseek-r1:free', run: (msgs) => callOpenRouter(keys.openrouter, 'deepseek/deepseek-r1:free', msgs) };
+  const orLlama = { provider: 'openrouter', model: 'meta-llama/llama-3.3-70b-instruct:free', run: (msgs) => callOpenRouter(keys.openrouter, 'meta-llama/llama-3.3-70b-instruct:free', msgs) };
 
   switch (mode) {
-    case 'architect':
-      return [geminiPro, geminiFlash, nvidiaNemotron, openrouterAuto, groq70b, gemini20];
-    case 'fast':
-      return [groq70b, groq8b, geminiFlash, openrouterAuto, nvidiaNemotron, gemini20];
-    case 'openrouter':
-      return [openrouterAuto, openrouterLlama, openrouterR1, nvidiaNemotron, geminiFlash, groq70b];
-    case 'voice':
-      return [groq70b, geminiFlash, groq8b, nvidiaNemotron, openrouterAuto];
+    case 'architect': return [geminiPro, geminiFlash, nvidiaNemotron, orFlash, groq70b, gemini20];
+    case 'fast': return [groq70b, groq8b, geminiFlash, orFlash, nvidiaNemotron, gemini20];
+    case 'openrouter': return [orFlash, orLlama, orR1, nvidiaNemotron, geminiFlash, groq70b];
+    case 'voice': return [groq70b, geminiFlash, groq8b, nvidiaNemotron, orFlash];
     case 'reasoning':
-    default:
-      return [nvidiaNemotron, geminiFlash, openrouterR1, geminiPro, groq70b, openrouterLlama, gemini20];
+    default: return [nvidiaNemotron, geminiFlash, orR1, geminiPro, groq70b, orLlama, gemini20];
   }
 }
 
-// ============================================================================
-// TAVILY WEB SEARCH
-// ============================================================================
 async function runTavilySearch(apiKey, query, maxResults = 5) {
-  if (!apiKey) throw new Error('TAVILY_NIX5_API not configured in Vercel.');
+  if (!apiKey) throw new Error('TAVILY_NIX5_API not configured.');
   const r = await fetchWithTimeout('https://api.tavily.com/search', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -295,20 +249,19 @@ async function runTavilySearch(apiKey, query, maxResults = 5) {
     throw new Error(`Tavily HTTP ${r.status}: ${txt.slice(0, 160)}`);
   }
   const data = await r.json();
-  const sources = (data.results || []).map((item) => ({
-    title: item.title || item.url || 'Source',
-    url: item.url || '',
-    content: (item.content || '').slice(0, 420),
-    score: item.score || 0
-  }));
-  return { answer: data.answer || '', sources };
+  return {
+    answer: data.answer || '',
+    sources: (data.results || []).map((item) => ({
+      title: item.title || item.url || 'Source',
+      url: item.url || '',
+      content: (item.content || '').slice(0, 420),
+      score: item.score || 0
+    }))
+  };
 }
 
-// ============================================================================
-// ELEVENLABS TTS (With Model Fallback)
-// ============================================================================
 async function runElevenLabsTTS(apiKey, text, voiceId) {
-  if (!apiKey) throw new Error('ELEVENLABS_NIX5_API not configured in Vercel.');
+  if (!apiKey) throw new Error('ELEVENLABS_NIX5_API not configured.');
   const cleanText = String(text || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>~]/g, '').trim().slice(0, 2200);
   if (!cleanText) throw new Error('No text provided for TTS.');
   const targetVoice = voiceId && /^[a-zA-Z0-9]{10,40}$/.test(voiceId) ? voiceId : DEFAULT_VOICE_ID;
@@ -320,11 +273,7 @@ async function runElevenLabsTTS(apiKey, text, voiceId) {
       const url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(targetVoice)}?output_format=mp3_44100_128`;
       const r = await fetchWithTimeout(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'xi-api-key': apiKey,
-          Accept: 'audio/mpeg'
-        },
+        headers: { 'Content-Type': 'application/json', 'xi-api-key': apiKey, Accept: 'audio/mpeg' },
         body: JSON.stringify({
           text: cleanText,
           model_id,
@@ -336,13 +285,7 @@ async function runElevenLabsTTS(apiKey, text, voiceId) {
         throw new Error(`${model_id} HTTP ${r.status}: ${errTxt.slice(0, 120)}`);
       }
       const buffer = Buffer.from(await r.arrayBuffer());
-      return {
-        audioBase64: buffer.toString('base64'),
-        mimeType: 'audio/mpeg',
-        voiceId: targetVoice,
-        model: model_id,
-        fallbackUsed: model_id !== models[0]
-      };
+      return { audioBase64: buffer.toString('base64'), mimeType: 'audio/mpeg', voiceId: targetVoice, model: model_id, fallbackUsed: model_id !== models[0] };
     } catch (err) {
       errors.push(err.message);
     }
@@ -350,11 +293,8 @@ async function runElevenLabsTTS(apiKey, text, voiceId) {
   throw new Error(`All ElevenLabs models failed: ${errors.join(' | ')}`);
 }
 
-// ============================================================================
-// GROQ WHISPER STT (With Model Fallback)
-// ============================================================================
 async function runGroqSTT(apiKey, audioBase64, mimeType = 'audio/webm', lang = '') {
-  if (!apiKey) throw new Error('GROQ_NIX5_API not configured in Vercel.');
+  if (!apiKey) throw new Error('GROQ_NIX5_API not configured.');
   if (!audioBase64) throw new Error('Missing audioBase64 payload.');
   const raw = audioBase64.includes(',') ? audioBase64.split(',')[1] : audioBase64;
   const buffer = Buffer.from(raw, 'base64');
@@ -364,17 +304,26 @@ async function runGroqSTT(apiKey, audioBase64, mimeType = 'audio/webm', lang = '
 
   for (const model of models) {
     try {
-      const form = new FormData();
-      const blob = new Blob([buffer], { type: mimeType || 'audio/webm' });
-      form.append('file', blob, `voice-note.${ext}`);
-      form.append('model', model);
-      form.append('response_format', 'json');
-      if (lang && lang.length === 2) form.append('language', lang);
+      // Node-safe multipart/form-data builder (no browser Blob/FormData incompatibility on older Vercel Node runtimes)
+      const boundary = '----Nix55OleBoundary' + Date.now().toString(16);
+      const parts = [];
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\n${model}\r\n`));
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\njson\r\n`));
+      if (lang && lang.length === 2) {
+        parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="language"\r\n\r\n${lang}\r\n`));
+      }
+      parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="voice-note.${ext}"\r\nContent-Type: ${mimeType || 'audio/webm'}\r\n\r\n`));
+      parts.push(buffer);
+      parts.push(Buffer.from(`\r\n--${boundary}--\r\n`));
+      const bodyBuf = Buffer.concat(parts);
 
       const r = await fetchWithTimeout('https://api.groq.com/openai/v1/audio/transcriptions', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}` },
-        body: form
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': `multipart/form-data; boundary=${boundary}`
+        },
+        body: bodyBuf
       }, 22000);
       if (!r.ok) {
         const txt = await r.text().catch(() => '');
@@ -389,80 +338,57 @@ async function runGroqSTT(apiKey, audioBase64, mimeType = 'audio/webm', lang = '
   throw new Error(`All Groq Whisper models failed: ${errors.join(' | ')}`);
 }
 
-// ============================================================================
-// MAIN HANDLER
-// ============================================================================
 module.exports = async function handler(req, res) {
   setCors(res);
-  if (req.method === 'OPTIONS') return res.status(204).end();
-
-  const keys = getEnvKeys();
-
-  // Lightweight GET health check (exposes booleans only, never secrets)
-  if (req.method === 'GET') {
-    return res.status(200).json({
-      ok: true,
-      service: 'nix-5.5-ole-api',
-      providers: {
-        nvidia: Boolean(keys.nvidia),
-        gemini: Boolean(keys.gemini),
-        groq: Boolean(keys.groq),
-        elevenlabs: Boolean(keys.elevenlabs),
-        tavily: Boolean(keys.tavily),
-        openrouter: Boolean(keys.openrouter)
-      }
-    });
-  }
-
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed.' });
-  }
-
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  const action = body.action || 'chat';
-
-  // Status check requires no secret exposure
-  if (action === 'status') {
-    return res.status(200).json({
-      ok: true,
-      providers: {
-        nvidia: Boolean(keys.nvidia),
-        gemini: Boolean(keys.gemini),
-        groq: Boolean(keys.groq),
-        elevenlabs: Boolean(keys.elevenlabs),
-        tavily: Boolean(keys.tavily),
-        openrouter: Boolean(keys.openrouter)
-      }
-    });
-  }
-
-  // Server-side Supabase invite gate check on every action
-  const sessionToken = req.headers['x-ole-session'] || req.headers['X-Ole-Session'] || '';
-  const auth = await verifyInviteSession(sessionToken);
-  if (!auth.valid) {
-    return res.status(401).json({ error: auth.reason || 'Unauthorized Nix 5.5 Olé session.' });
-  }
-
   try {
-    // 1. WEB SEARCH (Tavily)
+    if (req.method === 'OPTIONS') return res.status(204).end();
+
+    const keys = getEnvKeys();
+    const providerFlags = {
+      nvidia: Boolean(keys.nvidia),
+      gemini: Boolean(keys.gemini),
+      groq: Boolean(keys.groq),
+      elevenlabs: Boolean(keys.elevenlabs),
+      tavily: Boolean(keys.tavily),
+      openrouter: Boolean(keys.openrouter)
+    };
+
+    if (req.method === 'GET') {
+      return safeJson(res, 200, { ok: true, service: 'nix-5.5-ole-api', providers: providerFlags });
+    }
+
+    if (req.method !== 'POST') {
+      return safeJson(res, 405, { ok: false, error: 'Method not allowed.' });
+    }
+
+    const body = await readBody(req);
+    const action = body.action || 'chat';
+
+    if (action === 'status') {
+      return safeJson(res, 200, { ok: true, providers: providerFlags });
+    }
+
+    const sessionToken = (req.headers && (req.headers['x-ole-session'] || req.headers['X-Ole-Session'])) || '';
+    const auth = await verifyInviteSession(sessionToken);
+    if (!auth.valid) {
+      return safeJson(res, 401, { ok: false, error: auth.reason || 'Unauthorized Nix 5.5 Olé session.' });
+    }
+
     if (action === 'search') {
       const result = await runTavilySearch(keys.tavily, body.query || '', body.maxResults || 5);
-      return res.status(200).json({ ok: true, ...result });
+      return safeJson(res, 200, { ok: true, ...result });
     }
 
-    // 2. TEXT-TO-SPEECH (ElevenLabs with model fallbacks)
     if (action === 'tts') {
       const result = await runElevenLabsTTS(keys.elevenlabs, body.text || '', body.voiceId || '');
-      return res.status(200).json({ ok: true, ...result });
+      return safeJson(res, 200, { ok: true, ...result });
     }
 
-    // 3. SPEECH-TO-TEXT (Groq Whisper with model fallbacks)
     if (action === 'stt') {
       const result = await runGroqSTT(keys.groq, body.audioBase64 || '', body.mimeType || 'audio/webm', body.lang || '');
-      return res.status(200).json({ ok: true, ...result });
+      return safeJson(res, 200, { ok: true, ...result });
     }
 
-    // 4. CHAT COMPLETION (Multi-provider fallback chains + optional Tavily search)
     const mode = body.mode || 'reasoning';
     const voiceMode = Boolean(body.voiceMode);
     const webSearch = Boolean(body.webSearch);
@@ -496,7 +422,7 @@ module.exports = async function handler(req, res) {
       try {
         const result = await step.run(messages);
         attempts.push({ provider: step.provider, model: result.model, status: 'ok' });
-        return res.status(200).json({
+        return safeJson(res, 200, {
           ok: true,
           reply: result.reply,
           provider: step.provider,
@@ -508,16 +434,11 @@ module.exports = async function handler(req, res) {
           usage: result.usage
         });
       } catch (err) {
-        attempts.push({
-          provider: step.provider,
-          model: step.model,
-          status: 'failed',
-          error: err.message
-        });
+        attempts.push({ provider: step.provider, model: step.model, status: 'failed', error: err.message });
       }
     }
 
-    return res.status(502).json({
+    return safeJson(res, 502, {
       ok: false,
       error: 'All configured AI providers failed or are missing Vercel secret keys.',
       attempts,
@@ -525,6 +446,9 @@ module.exports = async function handler(req, res) {
       searchError
     });
   } catch (err) {
-    return res.status(500).json({ ok: false, error: err.message || 'Internal server error.' });
+    return safeJson(res, 500, {
+      ok: false,
+      error: 'Nix 5.5 Olé serverless error: ' + (err && err.message ? err.message : String(err))
+    });
   }
 };
