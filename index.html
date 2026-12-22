@@ -1514,11 +1514,48 @@
           <i data-lucide="panel-left-open" class="w-4 h-4"></i>
         </button>
 
-        <!-- Static Active Model Badge (Nix 5 Only) -->
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100/80 dark:bg-white/[0.05] border border-zinc-200/80 dark:border-white/[0.08] text-sm font-semibold text-zinc-900 dark:text-zinc-100 select-none">
-          <span id="modelDot" class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
-          <span>Nix 5</span>
-          <span class="hidden sm:inline text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">Studio</span>
+        <!-- Interactive Model Picker -->
+        <div class="relative">
+          <button id="modelPickerBtn" type="button" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100/80 dark:bg-white/[0.05] hover:bg-zinc-200/70 dark:hover:bg-white/[0.09] border border-zinc-200/80 dark:border-white/[0.08] text-sm font-semibold text-zinc-900 dark:text-zinc-100 select-none transition">
+            <span id="modelDot" class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+            <span id="modelPickerLabel">Nix 5</span>
+            <span id="modelPickerSub" class="hidden sm:inline text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">Studio</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-500 dark:text-zinc-400 shrink-0"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <div id="modelPickerMenu" role="menu" class="hidden absolute top-full left-0 mt-2 w-64 rounded-2xl p-1.5 nix-popover z-40">
+            <div class="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Models</div>
+
+            <button type="button" role="menuitem" data-model-choice="Nix 5" class="model-choice-btn w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-zinc-100 dark:bg-white/[0.06] hover:bg-zinc-200/70 dark:hover:bg-white/[0.09] text-left transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-teal-500 shrink-0"></span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">Nix 5</span>
+                    <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-300">Studio</span>
+                  </div>
+                  <div class="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">Active AI studio model</div>
+                </div>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="model-check-icon text-teal-600 dark:text-teal-300 shrink-0"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+
+            <a id="nix55OleModelLink" href="/nix5-5-ole" role="menuitem" data-model-locked="true" class="mt-1 w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl opacity-85 hover:opacity-100 hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-left transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-zinc-200/80 dark:bg-white/[0.08] border border-zinc-300/60 dark:border-white/[0.10] flex items-center justify-center text-zinc-500 dark:text-zinc-400 shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-200">Nix 5.5 Olé</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-400 border border-zinc-300/50 dark:border-white/[0.08]">Closed</span>
+                  </div>
+                  <div class="text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate">Click to learn more</div>
+                </div>
+              </div>
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-400 shrink-0"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </div>
         </div>
         <select id="modelSelect" aria-label="AI Model" class="sr-only">
           <option value="Nix 5" selected>Nix 5</option>
@@ -10071,6 +10108,16 @@ requestAnimationFrame(loop);
           btn.setAttribute('aria-expanded', 'false');
         });
       });
+
+      const oleLink = document.getElementById('nix55OleModelLink');
+      if (oleLink) {
+        oleLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          menu.classList.add('hidden');
+          btn.setAttribute('aria-expanded', 'false');
+          window.location.href = '/nix5-5-ole';
+        });
+      }
 
       sel.addEventListener('change', () => syncPickerUI(sel.value));
       document.addEventListener('click', (e) => {
