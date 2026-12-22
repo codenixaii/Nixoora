@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nix 5.5 Olé — Private Flagship Studio | Nixoora</title>
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Cairo', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            nix: {
+              violet: '#7c3aed',
+              'violet-dark': '#8b5cf6',
+              teal: '#0d9488',
+              'teal-dark': '#2dd4bf',
+              gold: '#d97706',
+              'gold-light': '#fbbf24'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --nx-bg: #fafafa;
+      --nx-bg-elevated: #ffffff;
+      --nx-sidebar: #f3f4f6;
+      --nx-surface: #ffffff;
+      --nx-surface-2: #f4f4f7;
+      --nx-surface-3: #eaeaef;
+      --nx-surface-hover: #eceef2;
+      --nx-border: rgba(15, 23, 42, 0.08);
+      --nx-border-strong: rgba(15, 23, 42, 0.14);
+      --nx-text: #18181b;
+      --nx-text-secondary: #52525b;
+      --nx-text-muted: #71717a;
+      --nx-accent: #7c3aed;
+      --nx-accent-hover: #6d28d9;
+      --nx-accent-soft: rgba(124, 58, 237, 0.09);
+      --nx-accent-border: rgba(124, 58, 237, 0.24);
+      --ole-gold: #d97706;
+      --ole-gold-soft: rgba(217, 119, 6, 0.10);
+      --ole-gold-border: rgba(217, 119, 6, 0.28);
+      --nx-teal: #0d9488;
+      --nx-danger: #dc2626;
+      --nx-danger-soft: rgba(220, 38, 38, 0.08);
+    }
+
+    .dark {
+      --nx-bg: #0b0c0f;
+      --nx-bg-elevated: #14151b;
+      --nx-sidebar: #101116;
+      --nx-surface: #16171d;
+      --nx-surface-2: #1c1d25;
+      --nx-surface-3: #24252f;
+      --nx-surface-hover: #242630;
+      --nx-border: rgba(255, 255, 255, 0.08);
+      --nx-border-strong: rgba(255, 255, 255, 0.14);
+      --nx-text: #f4f4f6;
+      --nx-text-secondary: #a1a1aa;
+      --nx-text-muted: #71717a;
+      --nx-accent: #8b5cf6;
+      --nx-accent-hover: #7c3aed;
+      --nx-accent-soft: rgba(139, 92, 246, 0.13);
+      --nx-accent-border: rgba(139, 92, 246, 0.28);
+      --ole-gold: #fbbf24;
+      --ole-gold-soft: rgba(251, 191, 36, 0.11);
+      --ole-gold-border: rgba(251, 191, 36, 0.30);
+      --nx-teal: #2dd4bf;
+      --nx-danger: #f87171;
+      --nx-danger-soft: rgba(248, 113, 113, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--nx-bg);
+      color: var(--nx-text);
+      font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle flagship ambient aura for Nix 5.5 Olé */
+    .ole-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(640px 420px at 18% 12%, rgba(251, 191, 36, 0.08), transparent 70%),
+        radial-gradient(680px 480px at 84% 86%, rgba(139, 92, 246, 0.10), transparent 72%);
+    }
+    html:not(.dark) .ole-aura {
+      background:
+        radial-gradient(640px 420px at 18% 12%, rgba(217, 119, 6, 0.06), transparent 70%),
+        radial-gradient(680px 480px at 84% 86%, rgba(124, 58, 237, 0.06), transparent 72%);
+    }
+
+    .ole-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.25;
+      background-image:
+        linear-gradient(to right, var(--nx-border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--nx-border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 35%, transparent 100%);
+    }
+
+    .ole-card {
+      background: var(--nx-surface);
+      border: 1px solid var(--nx-border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+    }
+    html:not(.dark) .ole-card {
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .ole-gold-text {
+      background: linear-gradient(120deg, #fbbf24 0%, #f59e0b 45%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    html:not(.dark) .ole-gold-text {
+      background: linear-gradient(120deg, #b45309 0%, #d97706 45%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .ole-btn-primary {
+      background: linear-gradient(135deg, #d97706 0%, #f59e0b 52%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.24);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+    .ole-btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(217, 119, 6, 0.32);
+    }
+    .ole-btn-primary:active:not(:disabled) { transform: translateY(0); }
+    .ole-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .ole-input {
+      background: var(--nx-surface-2);
+      border: 1px solid var(--nx-border-strong);
+      color: var(--nx-text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ole-input:focus {
+      outline: none;
+      border-color: var(--ole-gold);
+      box-shadow: 0 0 0 3px var(--ole-gold-soft);
+    }
+
+    .ole-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .ole-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .ole-scrollbar::-webkit-scrollbar-thumb {
+      background: var(--nx-border-strong);
+      border-radius: 999px;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      44% { transform: translateX(6px); }
+      66% { transform: translateX(-4px); }
+      88% { transform: translateX(4px); }
+    }
+    .animate-shake { animation: shake 0.32s ease; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .status-pulse { animation: pulseDot 2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="overflow-hidden">
+  <div class="ole-aura" aria-hidden="true"></div>
+  <div class="ole-grid-bg" aria-hidden="true"></div>
+
+  <!--
+    SECURITY NOTE:
+    The Nix 5.5 Olé Studio DOM is intentionally NOT included in this HTML file.
+    Removing overlays or editing CSS in DevTools reveals nothing.
+    The workspace is mounted exclusively inside a closed scope after Supabase
+    SECURITY DEFINER RPC verification returns a valid session token.
+  -->
+  <div id="ole-root" class="relative z-10 h-full w-full">
+    <div class="h-full w-full flex items-center justify-center p-6">
+      <div class="flex items-center gap-3 text-sm" style="color: var(--nx-text-secondary);">
+        <span class="w-4 h-4 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></span>
+        <span>Verifying private studio access…</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =======================================================================
+      // 1. SUPABASE CONFIG (Same project details as Nixoora index.html)
+      // =======================================================================
+      const SUPABASE_CONFIG = Object.freeze({
+        url: 'https://rnlwrngfgvznndlekmrz.supabase.co',
+        key: 'sb_publishable_mtI0_ZBvU_n5oRuqV58QHg_qJt3Gfyt'
+      });
+
+      // =======================================================================
+      // 2. DEDICATED NIX 5.5 OLÉ API CONFIG (Separate from /api/nix5 & /api/nixoora)
+      //    Replace these placeholders when your Cloudflare worker.js & APIs are ready.
+      // =======================================================================
+      const OLE_API_CONFIG = Object.freeze({
+        configured: false, // Set to true once workerBaseUrl is live
+        workerBaseUrl: '', // e.g. 'https://nix55-ole-worker.your-subdomain.workers.dev'
+        endpoints: Object.freeze({
+          chat: '/v1/ole/chat',
+          stream: '/v1/ole/stream',
+          tools: '/v1/ole/tools',
+          upload: '/v1/ole/upload'
+        }),
+        sessionHeader: 'X-Ole-Session' // Worker should validate this via verify_nix55_ole_session RPC
+      });
+
+      // Private closure state (never attached to window)
+      const STORAGE_KEY = 'nix55_ole_session_v1';
+      const THEME_KEY = 'nixoora_theme';
+      const sbClient = window.supabase
+        ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.key)
+        : null;
+
+      let activeSession = null;   // { token, label, code_hint, used_count, max_uses, remaining_uses, expires_at }
+      let studioMode = 'reasoning'; // 'reasoning' | 'architect' | 'fast'
+      let conversations = [];
+      let activeChatId = null;
+      let sidebarOpen = true;
+      let isSending = false;
+
+      const root = document.getElementById('ole-root');
+
+      // Apply saved theme immediately
+      function applyInitialTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (_) {
+          document.documentElement.classList.add('dark');
+        }
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function getStoredToken() {
+        try {
+          return sessionStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY) || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function saveToken(token, remember) {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, token);
+          if (remember) {
+            localStorage.setItem(STORAGE_KEY, token);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function clearToken() {
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function getDeviceHint() {
+        const parts = [];
+        if (navigator.platform) parts.push(navigator.platform);
+        if (window.screen && window.screen.width) parts.push(window.screen.width + 'x' + window.screen.height);
+        return parts.join(' | ').slice(0, 100);
+      }
+
+      // =======================================================================
+      // 3. SERVER-SIDE SUPABASE RPC CALLS (Cannot be bypassed in client JS)
+      // =======================================================================
+      async function verifyExistingSession(token) {
+        if (!sbClient || !token) return { valid: false };
+        try {
+          const { data, error } = await sbClient.rpc('verify_nix55_ole_session', {
+            p_session_token: token
+          });
+          if (error || !data || data.valid !== true) {
+            return { valid: false, reason: error ? 'rpc_error' : (data && data.reason) };
+          }
+          return data;
+        } catch (_) {
+          return { valid: false, reason: 'network_error' };
+        }
+      }
+
+      async function redeemInviteCode(code, remember) {
+        if (!sbClient) {
+          return {
+            valid: false,
+            message: 'Supabase client failed to initialize. Check your connection and reload.'
+          };
+        }
+        try {
+          const { data, error } = await sbClient.rpc('redeem_nix55_ole_invite', {
+            p_code: String(code || '').trim().toUpperCase(),
+            p_device_hint: getDeviceHint(),
+            p_user_agent: (navigator.userAgent || '').slice(0, 220)
+          });
+          if (error) {
+            return {
+              valid: false,
+              message: error.message && error.message.includes('function')
+                ? 'Invite gate SQL setup is not installed yet. Run supabase-nix55-ole-setup.sql in Supabase.'
+                : 'Verification failed. Please try again.'
+            };
+          }
+          if (!data || data.valid !== true) {
+            return {
+              valid: false,
+              message: (data && data.message) || 'Invalid or exhausted invite code.'
+            };
+          }
+          saveToken(data.session_token, remember);
+          return data;
+        } catch (_) {
+          return { valid: false, message: 'Network error while verifying code.' };
+        }
+      }
+
+      async function revokeCurrentSession() {
+        const token = (activeSession && activeSession.token) || getStoredToken();
+        if (sbClient && token) {
+          try {
+            await sbClient.rpc('revoke_nix55_ole_session', { p_session_token: token });
+          } catch (_) {}
+        }
+        activeSession = null;
+        clearToken();
+        renderGate('Your session has been locked. Enter an invite code to reopen Nix 5.5 Olé.', false);
+      }
+
+      // =======================================================================
+      // 4. INVITE GATE VIEW (Rendered when locked — zero studio DOM present)
+      // =======================================================================
+      function renderGate(statusMessage = '', isError = true) {
+        root.innerHTML = `
+          <div class="h-full w-full flex flex-col items-center justify-center p-4 sm:p-6 overflow-y-auto ole-scrollbar">
+            <div class="w-full max-w-[440px] animate-in">
+              <!-- Back link -->
+              <div class="flex items-center justify-between mb-5 px-1">
+                <a href="/" class="inline-flex items-center gap-2 text-xs font-medium transition-opacity hover:opacity-80" style="color: var(--nx-text-secondary);">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                  Back to Nix 5
+                </a>
+                <button type="button" id="gateThemeToggle" class="p-2 rounded-lg border transition-colors" style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);" aria-label="Toggle theme">
+                  <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Gate Card -->
+              <div class="ole-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute inset-x-0 top-0 h-[2px]" style="background: linear-gradient(90deg, transparent, #fbbf24 35%, #8b5cf6 68%, transparent);"></div>
+
+                <div class="flex items-center gap-3.5 mb-6">
+                  <div class="w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0" style="background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="10" rx="2.5"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                      <circle cx="12" cy="16" r="1" fill="currentColor"></circle>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h1 class="font-display text-xl font-bold tracking-tight" style="color: var(--nx-text);">Nix 5.5 <span class="ole-gold-text">Olé</span></h1>
+                      <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border" style="background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);">Closed</span>
+                    </div>
+                    <p class="text-xs mt-0.5" style="color: var(--nx-text-secondary);">Private Flagship Studio · Invite-Only Access</p>
+                  </div>
+                </div>
+
+                <p class="text-sm leading-relaxed mb-6" style="color: var(--nx-text-secondary);">
+                  This model is restricted to approved studio passes. Enter your invite code to unlock a verified session.
+                </p>
+
+                <form id="oleInviteForm" class="space-y-4" autocomplete="off" novalidate>
+                  <div>
+                    <label for="oleInviteInput" class="block text-xs font-medium mb-2" style="color: var(--nx-text-secondary);">
+                      Invite Code
+                    </label>
+                    <div class="relative">
+                      <input
+                        id="oleInviteInput"
+                        type="text"
+                        inputmode="text"
+                        spellcheck="false"
+                        placeholder="OLE-XXXXX-000"
+                        maxlength="40"
+                        required
+                        class="ole-input w-full rounded-xl px-4 py-3 text-sm font-mono uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal"
+                      />
+                    </div>
+                  </div>
+
+                  <label class="flex items-center gap-2.5 text-xs select-none cursor-pointer" style="color: var(--nx-text-secondary);">
+                    <input id="oleRememberCheck" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+                    <span>Keep this session unlocked on this browser</span>
+                  </label>
+
+                  <div id="oleGateMessage" class="${statusMessage ? '' : 'hidden'} text-xs rounded-xl px-3.5 py-2.5 border leading-relaxed"
+                    style="${isError
+                      ? 'background: var(--nx-danger-soft); border-color: rgba(248,113,113,0.28); color: var(--nx-danger);'
+                      : 'background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);'}">
+                    ${escapeHtml(statusMessage)}
+                  </div>
+
+                  <button id="oleUnlockBtn" type="submit" class="ole-btn-primary w-full rounded-xl py-3 px-4 text-sm font-semibold flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                      <rect x="3" y="11" width="18" height="10" rx="2.5"></rect>
+                    </svg>
+                    <span>Unlock Nix 5.5 Olé</span>
+                  </button>
+                </form>
+
+                <div class="mt-6 pt-5 border-t flex items-center justify-between text-[11px]" style="border-color: var(--nx-border); color: var(--nx-text-muted);">
+                  <span class="inline-flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    Server-verified via Supabase RPC
+                  </span>
+                  <span class="font-mono">v5.5-ole</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        renderIcons();
+
+        const themeBtn = document.getElementById('gateThemeToggle');
+        if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+        const form = document.getElementById('oleInviteForm');
+        const input = document.getElementById('oleInviteInput');
+        const rememberEl = document.getElementById('oleRememberCheck');
+        const msgEl = document.getElementById('oleGateMessage');
+        const btn = document.getElementById('oleUnlockBtn');
+
+        if (input) setTimeout(() => input.focus(), 60);
+
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = (input.value || '').trim();
+            if (!code) {
+              showGateError(msgEl, input, 'Please enter your invite code.');
+              return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<span class="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin"></span><span>Verifying…</span>';
+            msgEl.classList.add('hidden');
+
+            const res = await redeemInviteCode(code, !!(rememberEl && rememberEl.checked));
+
+            if (res && res.valid === true) {
+              activeSession = {
+                token: res.session_token,
+                label: res.label || 'Verified Pass',
+                code_hint: res.code_hint || 'OLE-••••',
+                used_count: res.used_count,
+                max_uses: res.max_uses,
+                remaining_uses: res.remaining_uses,
+                expires_at: res.expires_at
+              };
+              initNewConversation(false);
+              renderStudio();
+            } else {
+              btn.disabled = false;
+              btn.innerHTML = `
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                  <rect x="3" y="11" width="18" height="10" rx="2.5"></rect>
+                </svg>
+                <span>Unlock Nix 5.5 Olé</span>
+              `;
+              showGateError(msgEl, input, (res && res.message) || 'Invalid invite code.');
+            }
+          });
+        }
+      }
+
+      function showGateError(msgEl, inputEl, text) {
+        if (msgEl) {
+          msgEl.textContent = text;
+          msgEl.style.background = 'var(--nx-danger-soft)';
+          msgEl.style.borderColor = 'rgba(248,113,113,0.28)';
+          msgEl.style.color = 'var(--nx-danger)';
+          msgEl.classList.remove('hidden');
+        }
+        if (inputEl) {
+          inputEl.classList.remove('animate-shake');
+          void inputEl.offsetWidth;
+          inputEl.classList.add('animate-shake');
+          inputEl.focus();
+        }
+      }
+
+      // =======================================================================
+      // 5. STUDIO STATE HELPERS (Private — only mounted after verification)
+      // =======================================================================
+      function initNewConversation(shouldRender = true) {
+        const id = 'ole_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        conversations.unshift({
+          id,
+          title: 'New Olé Session',
+          mode: studioMode,
+          messages: [],
+          createdAt: new Date().toISOString()
+        });
+        activeChatId = id;
+        if (shouldRender) renderStudioMessages();
+        if (shouldRender) renderHistoryList();
+      }
+
+      function getActiveChat() {
+        return conversations.find((c) => c.id === activeChatId) || null;
+      }
+
+      // =======================================================================
+      // 6. NIX 5.5 OLÉ FLAGSHIP STUDIO UI (Same Nixoora DNA, elevated edition)
+      // =======================================================================
+      function renderStudio() {
+        if (!activeSession || !activeSession.token) {
+          renderGate();
+          return;
+        }
+
+        const apiBadge = OLE_API_CONFIG.configured
+          ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border" style="background: rgba(16,185,129,0.10); border-color: rgba(16,185,129,0.28); color: #34d399;"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 status-pulse"></span>Worker Live</span>'
+          : '<span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border" style="background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 status-pulse"></span>Awaiting Worker API</span>';
+
+        root.innerHTML = `
+          <div class="h-full w-full flex overflow-hidden animate-in">
+            <!-- Mobile Sidebar Backdrop -->
+            <div id="oleSidebarBackdrop" class="fixed inset-0 bg-black/50 z-30 lg:hidden hidden"></div>
+
+            <!-- Left Sidebar -->
+            <aside id="oleSidebar" class="fixed lg:relative z-40 h-full w-[272px] shrink-0 flex flex-col border-r transition-transform duration-200 -translate-x-full lg:translate-x-0" style="background: var(--nx-sidebar); border-color: var(--nx-border);">
+              <div class="p-3.5 border-b flex items-center justify-between gap-2" style="border-color: var(--nx-border);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-8 h-8 rounded-xl flex items-center justify-center border shrink-0" style="background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-display text-sm font-bold truncate" style="color: var(--nx-text);">Nix 5.5 <span class="ole-gold-text">Olé</span></div>
+                    <div class="text-[10px] truncate" style="color: var(--nx-text-muted);">Flagship Private Studio</div>
+                  </div>
+                </div>
+                <button id="oleNewChatTop" type="button" class="p-2 rounded-lg transition-colors" style="color: var(--nx-text-secondary);" title="New session">
+                  <i data-lucide="square-pen" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="p-3">
+                <button id="oleNewChatBtn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-colors" style="background: var(--nx-surface); border-color: var(--nx-border-strong); color: var(--nx-text);">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>New Session</span>
+                </button>
+              </div>
+
+              <div class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);">
+                Sessions
+              </div>
+              <div id="oleHistoryList" class="flex-1 overflow-y-auto px-2.5 space-y-1 ole-scrollbar"></div>
+
+              <!-- Pass Info & Footer Actions -->
+              <div class="p-3 border-t space-y-2.5" style="border-color: var(--nx-border);">
+                <div class="rounded-xl p-2.5 border text-xs" style="background: var(--nx-surface); border-color: var(--nx-border);">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="font-semibold truncate" style="color: var(--nx-text);">${escapeHtml(activeSession.label)}</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--ole-gold-soft); color: var(--ole-gold);">ACTIVE</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px]" style="color: var(--nx-text-muted);">
+                    <span class="font-mono">${escapeHtml(activeSession.code_hint)}</span>
+                    <span>${escapeHtml(String(activeSession.remaining_uses ?? '—'))} left</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <a href="/" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-medium border transition-colors" style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Nix 5</span>
+                  </a>
+                  <button id="oleLockBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-medium border transition-colors" style="background: var(--nx-danger-soft); border-color: rgba(248,113,113,0.22); color: var(--nx-danger);">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Lock</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Main Workspace -->
+            <main class="flex-1 flex flex-col min-w-0 h-full">
+              <!-- Top Header -->
+              <header class="h-14 shrink-0 px-3 sm:px-5 border-b flex items-center justify-between gap-3 backdrop-blur-md" style="background: color-mix(in srgb, var(--nx-bg) 82%, transparent); border-color: var(--nx-border);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <button id="oleMenuBtn" type="button" class="p-2 rounded-lg border transition-colors lg:hidden" style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);" aria-label="Toggle sidebar">
+                    <i data-lucide="panel-left" class="w-4 h-4"></i>
+                  </button>
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-display text-sm sm:text-base font-bold tracking-tight truncate" style="color: var(--nx-text);">Nix 5.5 <span class="ole-gold-text">Olé</span></span>
+                    <span class="hidden sm:inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border" style="background: var(--nx-accent-soft); border-color: var(--nx-accent-border); color: var(--nx-accent);">Flagship</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  ${apiBadge}
+                  <button id="oleThemeBtn" type="button" class="p-2 rounded-lg border transition-colors" style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);" aria-label="Toggle theme">
+                    <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </header>
+
+              <!-- Message Area -->
+              <section id="oleMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 ole-scrollbar"></section>
+
+              <!-- Composer -->
+              <footer class="shrink-0 px-3 sm:px-6 pb-4 pt-2">
+                <div class="max-w-3xl mx-auto">
+                  <form id="oleComposerForm" class="ole-card rounded-2xl p-2.5 transition-shadow">
+                    <textarea
+                      id="olePromptInput"
+                      rows="1"
+                      placeholder="Message Nix 5.5 Olé…"
+                      class="w-full resize-none bg-transparent border-0 outline-none px-2.5 py-2 text-sm leading-relaxed max-h-40 ole-scrollbar"
+                      style="color: var(--nx-text);"
+                    ></textarea>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 px-1 border-t" style="border-color: var(--nx-border);">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" data-mode="reasoning" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors">
+                          Deep Reasoning
+                        </button>
+                        <button type="button" data-mode="architect" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors">
+                          Architect
+                        </button>
+                        <button type="button" data-mode="fast" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors">
+                          Instant
+                        </button>
+                      </div>
+
+                      <button id="oleSendBtn" type="submit" class="ole-btn-primary h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
+                        <span>Send</span>
+                        <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </form>
+
+                  <div class="mt-2 flex items-center justify-between px-1 text-[10px]" style="color: var(--nx-text-muted);">
+                    <span>Dedicated API channel · Isolated from Nix 5 endpoints</span>
+                    <span>Enter to send · Shift+Enter for new line</span>
+                  </div>
+                </div>
+              </footer>
+            </main>
+          </div>
+        `;
+
+        bindStudioEvents();
+        updateModeButtons();
+        renderHistoryList();
+        renderStudioMessages();
+        renderIcons();
+      }
+
+      function updateModeButtons() {
+        document.querySelectorAll('.ole-mode-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-mode') === studioMode;
+          if (active) {
+            btn.style.background = 'var(--ole-gold-soft)';
+            btn.style.borderColor = 'var(--ole-gold-border)';
+            btn.style.color = 'var(--ole-gold)';
+          } else {
+            btn.style.background = 'transparent';
+            btn.style.borderColor = 'var(--nx-border)';
+            btn.style.color = 'var(--nx-text-secondary)';
+          }
+        });
+      }
+
+      function renderHistoryList() {
+        const list = document.getElementById('oleHistoryList');
+        if (!list) return;
+        list.innerHTML = conversations.map((c) => {
+          const isActive = c.id === activeChatId;
+          return `
+            <button type="button" data-chat-id="${escapeHtml(c.id)}"
+              class="ole-chat-item w-full text-left px-3 py-2 rounded-xl text-xs truncate border transition-colors"
+              style="${isActive
+                ? 'background: var(--nx-surface-2); border-color: var(--nx-border-strong); color: var(--nx-text); font-weight: 600;'
+                : 'background: transparent; border-color: transparent; color: var(--nx-text-secondary);'}">
+              ${escapeHtml(c.title)}
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.ole-chat-item').forEach((el) => {
+          el.addEventListener('click', () => {
+            activeChatId = el.getAttribute('data-chat-id');
+            renderHistoryList();
+            renderStudioMessages();
+            closeMobileSidebar();
+          });
+        });
+      }
+
+      function renderStudioMessages() {
+        const container = document.getElementById('oleMessages');
+        if (!container) return;
+        const chat = getActiveChat();
+
+        if (!chat || chat.messages.length === 0) {
+          container.innerHTML = `
+            <div class="max-w-3xl mx-auto h-full flex flex-col justify-center py-8">
+              <div class="text-center mb-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-medium mb-4" style="background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                  <span>Verified Pass · ${escapeHtml(activeSession.label)}</span>
+                </div>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight mb-3" style="color: var(--nx-text);">
+                  Welcome to Nix 5.5 <span class="ole-gold-text">Olé</span>
+                </h2>
+                <p class="text-sm max-w-lg mx-auto leading-relaxed" style="color: var(--nx-text-secondary);">
+                  Private flagship workspace unlocked with your invite code. Ready to connect to your dedicated Cloudflare Worker and custom API stack.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" data-prompt="Design a scalable system architecture for a real-time multi-tenant SaaS app." class="ole-starter text-left p-4 rounded-2xl border transition-colors hover:border-amber-500/40" style="background: var(--nx-surface); border-color: var(--nx-border);">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-3" style="background: var(--ole-gold-soft); color: var(--ole-gold);">
+                    <i data-lucide="cpu" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-xs font-semibold mb-1" style="color: var(--nx-text);">System Architecture</div>
+                  <div class="text-[11px] leading-relaxed" style="color: var(--nx-text-muted);">Multi-step engineering specs & trade-off analysis</div>
+                </button>
+
+                <button type="button" data-prompt="Review my API security model and suggest ways to harden token validation." class="ole-starter text-left p-4 rounded-2xl border transition-colors hover:border-violet-500/40" style="background: var(--nx-surface); border-color: var(--nx-border);">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-3" style="background: var(--nx-accent-soft); color: var(--nx-accent);">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-xs font-semibold mb-1" style="color: var(--nx-text);">Security & Audit</div>
+                  <div class="text-[11px] leading-relaxed" style="color: var(--nx-text-muted);">Deep reviews of auth, RLS, and worker gates</div>
+                </button>
+
+                <button type="button" data-prompt="Draft a sharp executive product launch plan with milestones and KPIs." class="ole-starter text-left p-4 rounded-2xl border transition-colors hover:border-teal-500/40" style="background: var(--nx-surface); border-color: var(--nx-border);">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center mb-3" style="background: rgba(45,212,191,0.12); color: var(--nx-teal);">
+                    <i data-lucide="rocket" class="w-4 h-4"></i>
+                  </div>
+                  <div class="text-xs font-semibold mb-1" style="color: var(--nx-text);">Executive Strategy</div>
+                  <div class="text-[11px] leading-relaxed" style="color: var(--nx-text-muted);">Structured briefs, roadmaps, and launch execution</div>
+                </button>
+              </div>
+            </div>
+          `;
+
+          container.querySelectorAll('.ole-starter').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const input = document.getElementById('olePromptInput');
+              if (input) {
+                input.value = btn.getAttribute('data-prompt') || '';
+                input.focus();
+                autoResizeTextarea(input);
+              }
+            });
+          });
+
+          renderIcons();
+          return;
+        }
+
+        container.innerHTML = `<div class="max-w-3xl mx-auto space-y-5">` + chat.messages.map((m) => {
+          if (m.role === 'user') {
+            return `
+              <div class="flex justify-end animate-in">
+                <div class="max-w-[82%] rounded-2xl rounded-br-md px-4 py-3 text-sm leading-relaxed border"
+                  style="background: var(--nx-surface-2); border-color: var(--nx-border-strong); color: var(--nx-text);">
+                  ${escapeHtml(m.content).replace(/\n/g, '<br>')}
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-start gap-3 animate-in">
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center border shrink-0 mt-0.5"
+                style="background: var(--ole-gold-soft); border-color: var(--ole-gold-border); color: var(--ole-gold);">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 flex-1 rounded-2xl px-4 py-3 text-sm leading-relaxed border"
+                style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="text-xs font-semibold" style="color: var(--nx-text);">Nix 5.5 Olé</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--nx-surface-2); color: var(--nx-text-muted);">${escapeHtml(m.badge || studioMode)}</span>
+                </div>
+                <div>${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+
+        container.scrollTop = container.scrollHeight;
+        renderIcons();
+      }
+
+      async function handleSendMessage(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text || isSending) return;
+
+        const chat = getActiveChat();
+        if (!chat) return;
+
+        if (chat.messages.length === 0) {
+          chat.title = text.length > 34 ? text.slice(0, 34) + '…' : text;
+          renderHistoryList();
+        }
+
+        chat.messages.push({ role: 'user', content: text });
+        renderStudioMessages();
+
+        // Re-verify session token against Supabase before dispatching
+        const sessionCheck = await verifyExistingSession(activeSession.token);
+        if (!sessionCheck.valid) {
+          activeSession = null;
+          clearToken();
+          renderGate('Your session expired or was revoked. Please enter an active invite code.');
+          return;
+        }
+
+        if (!OLE_API_CONFIG.configured || !OLE_API_CONFIG.workerBaseUrl) {
+          chat.messages.push({
+            role: 'assistant',
+            badge: 'setup-ready',
+            content:
+              'Your Nix 5.5 Olé session is verified and ready. ' +
+              'This page is isolated from /api/nix5 and /api/nixoora — share your Cloudflare worker.js and API details to connect the live endpoint in OLE_API_CONFIG.'
+          });
+          renderStudioMessages();
+          return;
+        }
+
+        isSending = true;
+        const sendBtn = document.getElementById('oleSendBtn');
+        if (sendBtn) sendBtn.disabled = true;
+
+        try {
+          const url = OLE_API_CONFIG.workerBaseUrl.replace(/\/$/, '') + OLE_API_CONFIG.endpoints.chat;
+          const headers = { 'Content-Type': 'application/json' };
+          headers[OLE_API_CONFIG.sessionHeader] = activeSession.token;
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model: 'nix-5.5-ole',
+              mode: studioMode,
+              messages: chat.messages.map((m) => ({ role: m.role, content: m.content }))
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error('Worker returned HTTP ' + res.status);
+          }
+
+          const payload = await res.json();
+          const reply = payload.reply || payload.content || payload.text || JSON.stringify(payload);
+          chat.messages.push({ role: 'assistant', badge: studioMode, content: reply });
+        } catch (err) {
+          chat.messages.push({
+            role: 'assistant',
+            badge: 'error',
+            content: 'Could not reach the Nix 5.5 Olé worker: ' + (err && err.message ? err.message : 'Unknown error')
+          });
+        } finally {
+          isSending = false;
+          if (sendBtn) sendBtn.disabled = false;
+          renderStudioMessages();
+        }
+      }
+
+      function autoResizeTextarea(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+      }
+
+      function closeMobileSidebar() {
+        const sb = document.getElementById('oleSidebar');
+        const bd = document.getElementById('oleSidebarBackdrop');
+        if (sb) sb.classList.add('-translate-x-full');
+        if (bd) bd.classList.add('hidden');
+      }
+
+      function bindStudioEvents() {
+        const menuBtn = document.getElementById('oleMenuBtn');
+        const sb = document.getElementById('oleSidebar');
+        const bd = document.getElementById('oleSidebarBackdrop');
+        if (menuBtn && sb && bd) {
+          menuBtn.addEventListener('click', () => {
+            sb.classList.remove('-translate-x-full');
+            bd.classList.remove('hidden');
+          });
+          bd.addEventListener('click', closeMobileSidebar);
+        }
+
+        const newChatTop = document.getElementById('oleNewChatTop');
+        const newChatBtn = document.getElementById('oleNewChatBtn');
+        if (newChatTop) newChatTop.addEventListener('click', () => { initNewConversation(true); closeMobileSidebar(); });
+        if (newChatBtn) newChatBtn.addEventListener('click', () => { initNewConversation(true); closeMobileSidebar(); });
+
+        const themeBtn = document.getElementById('oleThemeBtn');
+        if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+
+        const lockBtn = document.getElementById('oleLockBtn');
+        if (lockBtn) lockBtn.addEventListener('click', revokeCurrentSession);
+
+        document.querySelectorAll('.ole-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            studioMode = btn.getAttribute('data-mode') || 'reasoning';
+            updateModeButtons();
+          });
+        });
+
+        const form = document.getElementById('oleComposerForm');
+        const input = document.getElementById('olePromptInput');
+        if (input) {
+          input.addEventListener('input', () => autoResizeTextarea(input));
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              form.requestSubmit();
+            }
+          });
+        }
+        if (form) {
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const val = input.value;
+            if (!val.trim()) return;
+            input.value = '';
+            autoResizeTextarea(input);
+            await handleSendMessage(val);
+          });
+        }
+      }
+
+      // =======================================================================
+      // 7. BOOTSTRAP
+      // =======================================================================
+      async function boot() {
+        applyInitialTheme();
+        const existingToken = getStoredToken();
+
+        if (!existingToken) {
+          renderGate();
+          return;
+        }
+
+        const check = await verifyExistingSession(existingToken);
+        if (check && check.valid === true) {
+          activeSession = {
+            token: existingToken,
+            label: check.label || 'Verified Pass',
+            code_hint: check.code_hint || 'OLE-••••',
+            used_count: check.used_count,
+            max_uses: check.max_uses,
+            remaining_uses: check.remaining_uses,
+            expires_at: check.expires_at
+          };
+          initNewConversation(false);
+          renderStudio();
+        } else {
+          clearToken();
+          renderGate();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
