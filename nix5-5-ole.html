@@ -243,6 +243,207 @@
     main#oleMain.is-empty { justify-content: center; }
     main#oleMain.is-empty #oleChatScroll { flex: 0 1 auto; overflow-y: visible; }
     main#oleMain.is-empty #oleComposerWrap { background: transparent !important; padding-bottom: 2rem; }
+
+    /* === NIX 5.5 OLÉ SPATIAL LIVE VOICE MODE (CYAN & PURPLE) === */
+    #oleVoiceModal {
+      background:
+        radial-gradient(60% 45% at 50% 45%, rgba(124, 58, 237, 0.22), transparent 70%),
+        radial-gradient(45% 40% at 30% 70%, rgba(6, 182, 212, 0.16), transparent 65%),
+        radial-gradient(45% 40% at 72% 28%, rgba(168, 85, 247, 0.14), transparent 65%),
+        #05060c;
+      transition: background 0.6s ease;
+    }
+    #oleVoiceModal[data-voice-state="listening"] {
+      background:
+        radial-gradient(62% 48% at 50% 45%, rgba(6, 182, 212, 0.30), transparent 70%),
+        radial-gradient(48% 42% at 68% 68%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(40% 36% at 28% 30%, rgba(124, 58, 237, 0.14), transparent 65%),
+        #040810;
+    }
+    #oleVoiceModal[data-voice-state="thinking"] {
+      background:
+        radial-gradient(62% 48% at 50% 45%, rgba(168, 85, 247, 0.32), transparent 70%),
+        radial-gradient(46% 40% at 32% 62%, rgba(34, 211, 238, 0.16), transparent 65%),
+        #080612;
+    }
+    #oleVoiceModal[data-voice-state="speaking"] {
+      background:
+        radial-gradient(64% 50% at 50% 45%, rgba(124, 58, 237, 0.34), transparent 70%),
+        radial-gradient(48% 42% at 70% 62%, rgba(34, 211, 238, 0.24), transparent 65%),
+        #060610;
+    }
+    .ole-orb-stage {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .ole-orb-stage { width: 288px; height: 288px; }
+    }
+    .ole-progress-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .ole-progress-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 3;
+    }
+    .ole-progress-arc {
+      fill: none;
+      stroke: url(#oleVoiceRingGrad);
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 691.15;
+      stroke-dashoffset: 691.15;
+      transition: stroke-dashoffset 0.09s linear;
+    }
+    .ole-voice-aura {
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      filter: blur(44px);
+      opacity: 0.62;
+      background: conic-gradient(from 0deg, #06b6d4, #7c3aed, #22d3ee, #a855f7, #06b6d4);
+      animation: oleNvSpin 10s linear infinite;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #oleVoiceModal[data-voice-state="listening"] .ole-voice-aura {
+      background: conic-gradient(from 0deg, #0891b2, #22d3ee, #38bdf8, #8b5cf6, #0891b2);
+      opacity: 0.88;
+      animation-duration: 6s;
+    }
+    #oleVoiceModal[data-voice-state="thinking"] .ole-voice-aura {
+      background: conic-gradient(from 0deg, #7c3aed, #a855f7, #06b6d4, #7c3aed);
+      opacity: 0.85;
+      animation-duration: 3.2s;
+    }
+    #oleVoiceModal[data-voice-state="speaking"] .ole-voice-aura {
+      background: conic-gradient(from 0deg, #8b5cf6, #22d3ee, #c084fc, #06b6d4, #8b5cf6);
+      opacity: 0.92;
+      animation-duration: 4.5s;
+    }
+    @keyframes oleNvSpin { to { transform: rotate(360deg); } }
+    @keyframes oleNvMorph {
+      0%, 100% { border-radius: 52% 48% 54% 46% / 48% 52% 46% 54%; }
+      33% { border-radius: 44% 56% 47% 53% / 56% 44% 55% 45%; }
+      66% { border-radius: 58% 42% 52% 48% / 46% 54% 44% 56%; }
+    }
+    @keyframes oleEqBar {
+      0%, 100% { height: 10px; }
+      50% { height: 34px; }
+    }
+    .ole-voice-orb {
+      --voice-scale: 1;
+      position: relative;
+      width: 66%;
+      height: 66%;
+      border-radius: 52% 48% 54% 46% / 48% 52% 46% 54%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.36), transparent 36%),
+        radial-gradient(circle at 70% 72%, rgba(34, 211, 238, 0.60), transparent 52%),
+        linear-gradient(135deg, #164e63, #7c3aed 55%, #06b6d4);
+      box-shadow:
+        inset 0 0 38px rgba(255, 255, 255, 0.22),
+        0 20px 60px rgba(0, 0, 0, 0.55);
+      transform: scale(var(--voice-scale));
+      animation: oleNvMorph 9s ease-in-out infinite;
+      transition: transform 0.08s ease-out, background 0.4s ease;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .ole-voice-orb.listening {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.44), transparent 36%),
+        radial-gradient(circle at 70% 72%, rgba(56, 189, 248, 0.68), transparent 54%),
+        linear-gradient(135deg, #0e7490, #06b6d4 52%, #6d28d9);
+      animation: oleNvMorph 5s ease-in-out infinite;
+    }
+    .ole-voice-orb.thinking {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(233, 213, 255, 0.42), transparent 36%),
+        radial-gradient(circle at 72% 70%, rgba(34, 211, 238, 0.55), transparent 54%),
+        linear-gradient(135deg, #4c1d95, #7c3aed 55%, #0891b2);
+      animation: oleNvMorph 3.2s ease-in-out infinite;
+    }
+    .ole-voice-orb.speaking {
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.46), transparent 36%),
+        radial-gradient(circle at 68% 72%, rgba(34, 211, 238, 0.64), transparent 54%),
+        linear-gradient(135deg, #6d28d9, #a855f7 50%, #06b6d4);
+      animation: oleNvMorph 4s ease-in-out infinite;
+    }
+    .ole-wave-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.72);
+      height: 7px;
+      opacity: 0.5;
+      transition: height 0.08s ease-out, opacity 0.2s ease;
+    }
+    #oleVoiceModal[data-voice-state="listening"] .ole-wave-bar {
+      background: #67e8f9;
+      opacity: 0.96;
+    }
+    #oleVoiceModal[data-voice-state="thinking"] .ole-wave-bar {
+      background: #d8b4fe;
+      opacity: 0.94;
+      animation: oleEqBar 0.75s ease-in-out infinite;
+    }
+    #oleVoiceModal[data-voice-state="speaking"] .ole-wave-bar {
+      background: linear-gradient(to top, #22d3ee, #e9d5ff);
+      opacity: 1;
+      animation: oleEqBar 0.62s ease-in-out infinite;
+    }
+    .ole-nv-dock {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.55rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .ole-voice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.06);
+      color: #94a3b8;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .ole-voice-pill:hover { background: rgba(255, 255, 255, 0.12); color: #e2e8f0; }
+    .ole-voice-pill.is-on {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(6, 182, 212, 0.18);
+      color: #a5f3fc;
+    }
+    .ole-audio-pill audio {
+      height: 28px;
+      max-width: 220px;
+      filter: hue-rotate(155deg) saturate(1.1);
+    }
+
   </style>
 </head>
 <body>
@@ -284,14 +485,23 @@
       //    Share your worker.js and API details to plug them in here.
       // =======================================================================
       const OLE_API_CONFIG = Object.freeze({
-        configured: false,
+        configured: true,
         workerBaseUrl: '',
-        endpoints: Object.freeze({
-          chat: '/v1/ole/chat',
-          stream: '/v1/ole/stream',
-          image: '/v1/ole/image'
+        apiEndpoint: '/api/nix55-ole',
+        sessionHeader: 'X-Ole-Session',
+        models: Object.freeze({
+          reasoning: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
+          architect: 'gemini-2.5-pro',
+          fast: 'llama-3.3-70b-versatile',
+          openrouter: 'google/gemini-2.0-flash-001'
         }),
-        sessionHeader: 'X-Ole-Session'
+        voices: Object.freeze([
+          { id: '21m00Tcm4TlvDq8ikWAM', name: 'Rachel (Natural)' },
+          { id: 'pNInz6obpgDQGcFmaJgB', name: 'Adam (Deep)' },
+          { id: 'ErXwobaYiN019PkySvjV', name: 'Antoni (Warm)' },
+          { id: 'EXAVITQu4vr4xnSDxMaL', name: 'Bella (Expressive)' },
+          { id: 'yoZ06aMxZJJ28mfd3POQ', name: 'Sam (Crisp)' }
+        ])
       });
 
       const STORAGE_KEY = 'nix55_ole_session_v1';
@@ -313,6 +523,39 @@
       let sidebarOpenDesktop = true;
       let isSending = false;
       let currentCursor = 'arrow';
+      let webSearchEnabled = false;
+      let selectedVoiceId = '21m00Tcm4TlvDq8ikWAM';
+      let currentReplyAudio = null;
+      let playingReplyIdx = -1;
+
+      // Voice note state
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      let voiceNoteStream = null;
+      let voiceNoteRecorder = null;
+      let voiceNoteRec = null;
+      let voiceNoteChunks = [];
+      let voiceNoteTranscript = '';
+      let voiceNoteTimerId = null;
+      let voiceNoteStartedAt = 0;
+      let voiceNotePaused = false;
+      let voiceNoteElapsedBeforePause = 0;
+
+      // Live Voice Mode state
+      let vmOpen = false;
+      let vmState = 'idle'; // idle | listening | thinking | speaking
+      let vmAutoSend = true;
+      let vmNoiseFilter = true;
+      let vmMicMuted = false;
+      let vmStream = null;
+      let vmAudioCtx = null;
+      let vmAnalyser = null;
+      let vmRafId = null;
+      let vmRec = null;
+      let vmTranscript = '';
+      let vmSilenceTimer = null;
+      let vmRingInterval = null;
+      let vmCurrentAudio = null;
+      let vmSpeaking = false;
 
       const root = document.getElementById('ole-root');
 
@@ -900,7 +1143,7 @@
                     ? 'background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.30);color:#34d399;'
                     : 'background:var(--nx-cyan-soft);border-color:var(--nx-cyan-border);color:var(--nx-cyan);'}">
                     <span class="w-1.5 h-1.5 rounded-full ${OLE_API_CONFIG.configured ? 'bg-emerald-400' : 'bg-cyan-400'} animate-pulse"></span>
-                    <span class="hidden sm:inline">${OLE_API_CONFIG.configured ? 'API Live' : 'Waiting for APIs'}</span>
+                    <span class="hidden sm:inline">${OLE_API_CONFIG.configured ? 'Multi-API Live' : 'Waiting for APIs'}</span>
                   </span>
                   <button id="oleHeaderSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition" style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);" title="Cursor & Theme">
                     <i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5" style="color: var(--nx-cyan);"></i>
@@ -919,30 +1162,56 @@
                 <div id="oleComposerWrap" class="px-3 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2 shrink-0">
                   <div class="max-w-[48rem] mx-auto">
                     <div id="oleAttachmentBar" class="flex flex-wrap gap-2 mb-2"></div>
+
+                    <!-- Upgraded Voice Note Recording Bar -->
+                    <div id="oleVoiceNoteBar" class="hidden mb-2 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-3 text-xs text-white shadow-lg" style="background: linear-gradient(135deg, rgba(8, 145, 178, 0.22), rgba(124, 58, 237, 0.24)); border-color: var(--nx-cyan-border); backdrop-filter: blur(12px);">
+                      <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span id="oleVoiceNoteDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+                        <span id="oleVoiceNoteTimer" class="font-mono font-bold text-cyan-300 shrink-0">00:00</span>
+                        <span id="oleVoiceNoteLiveTranscript" class="truncate italic" style="color: var(--nx-text-secondary);">Listening… speak now</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button id="olePauseVoiceNoteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition">Pause</button>
+                        <button id="oleCancelVoiceNoteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-red-500/30 text-slate-200 font-medium transition">Cancel</button>
+                        <button id="oleAttachVoiceNoteBtn" type="button" class="ole-btn-primary px-3 py-1 rounded-lg font-semibold transition">Attach</button>
+                      </div>
+                    </div>
+
                     <form id="oleComposerForm" class="composer-shell rounded-[26px] px-2.5 py-2 sm:px-3 sm:py-2.5">
-                      <div class="flex items-end gap-2">
-                        <button id="oleAttachBtn" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-white/[0.08] transition shrink-0" style="color: var(--nx-text-secondary);" title="Attach file">
+                      <div class="flex items-end gap-1.5 sm:gap-2">
+                        <button id="oleAttachBtn" type="button" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-white/[0.08] transition shrink-0" style="color: var(--nx-text-secondary);" title="Attach file or audio">
                           <i data-lucide="plus" class="w-5 h-5"></i>
                         </button>
-                        <input id="oleFileInput" type="file" multiple class="hidden" />
+                        <input id="oleFileInput" type="file" multiple accept="image/*,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.txt,.md,.js,.ts,.py,.json,.csv,.pdf" class="hidden" />
                         <textarea
                           id="olePromptInput"
                           rows="1"
-                          placeholder="Ask Nix 5.5 Olé anything..."
+                          placeholder="Ask Nix 5.5 Olé anything…"
                           class="flex-1 min-w-0 bg-transparent resize-none border-0 outline-none text-sm sm:text-[15px] leading-relaxed py-1.5 px-1 max-h-40"
                           style="color: var(--nx-text);"
                         ></textarea>
+                        <button id="oleRecordVoiceBtn" type="button" aria-label="Record voice message" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-cyan-500/15 transition shrink-0" style="color: var(--nx-cyan);" title="Record voice message (Groq Whisper)">
+                          <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                        </button>
+                        <button id="oleVoiceModeBtn" type="button" aria-label="Live Voice Mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center border transition shrink-0 hover:scale-105" style="background: linear-gradient(135deg, rgba(6,182,212,0.20), rgba(124,58,237,0.26)); border-color: var(--nx-cyan-border); color: var(--nx-cyan);" title="Live Voice Mode (ElevenLabs)">
+                          <i data-lucide="audio-waveform" class="w-[18px] h-[18px]"></i>
+                        </button>
                         <button id="oleSendBtn" type="submit" disabled class="ole-btn-primary w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0" title="Send (Enter)">
                           <i data-lucide="arrow-up" class="w-[18px] h-[18px]"></i>
                         </button>
                       </div>
                       <div class="flex items-center justify-between gap-2 pt-1.5 px-1 mt-1 border-t" style="border-color: var(--nx-border);">
                         <div class="flex items-center gap-1 flex-wrap">
-                          <button type="button" data-mode="reasoning" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition">Reasoning</button>
-                          <button type="button" data-mode="architect" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition">Architect</button>
-                          <button type="button" data-mode="fast" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition">Fast</button>
+                          <button type="button" data-mode="reasoning" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (with fallbacks)">Reasoning</button>
+                          <button type="button" data-mode="architect" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="Gemini 2.5 Pro (with fallbacks)">Architect</button>
+                          <button type="button" data-mode="fast" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="Groq Llama 3.3 70B (with fallbacks)">Fast</button>
+                          <button type="button" data-mode="openrouter" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="OpenRouter Auto (with fallbacks)">OpenRouter</button>
+                          <button id="oleWebSearchToggle" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1" style="background: var(--nx-surface-2); border-color: var(--nx-border); color: var(--nx-text-secondary);" title="Toggle Tavily Web Search">
+                            <i data-lucide="globe" class="w-3 h-3"></i>
+                            <span>Web</span>
+                          </button>
                         </div>
-                        <span class="hidden sm:inline text-[10px]" style="color: var(--nx-text-muted);">Isolated API channel · Ready for worker.js</span>
+                        <span id="oleModelHint" class="hidden md:inline text-[10px] font-mono truncate max-w-[230px]" style="color: var(--nx-text-muted);">Nemotron 3 · auto-fallback</span>
                       </div>
                     </form>
                   </div>
@@ -1015,6 +1284,84 @@
                     : `<a href="auth.html" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-white" style="background: linear-gradient(135deg,#06b6d4,#7c3aed);">Sign In</a>`
                   }
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spatial Live Voice Mode Overlay (Cyan & Purple, ElevenLabs + Fallbacks) -->
+          <div id="oleVoiceModal" data-voice-state="idle" class="hidden fixed inset-0 z-[60] flex flex-col items-center justify-between px-5 py-6 sm:p-8 text-white select-none overflow-hidden">
+            <div class="w-full max-w-2xl flex items-center justify-between gap-3 z-10">
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-cyan-400/25 backdrop-blur-md">
+                <span id="oleVoiceLiveDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span class="text-xs font-semibold tracking-wide">Olé Live</span>
+                <span class="text-white/20">|</span>
+                <span id="oleVoiceStatePill" class="text-[11px] font-medium text-cyan-200 tracking-wide">Ready</span>
+                <span id="oleVoiceEngineBadge" class="hidden sm:inline text-[10px] font-mono text-purple-200/80 ml-1">ElevenLabs</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="oleVoiceSelect" class="h-9 px-3 rounded-full bg-white/[0.08] border border-white/[0.14] text-xs text-white outline-none" title="Choose ElevenLabs voice">
+                  ${OLE_API_CONFIG.voices.map((v) => `<option value="${v.id}" class="bg-slate-900 text-white" ${v.id === selectedVoiceId ? 'selected' : ''}>${escapeHtml(v.name)}</option>`).join('')}
+                </select>
+                <button id="oleCloseVoiceBtn" type="button" class="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.14] flex items-center justify-center transition" title="Close Voice Mode">
+                  <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center text-center max-w-xl w-full my-auto z-10">
+              <div id="oleOrbStage" class="ole-orb-stage mb-6" title="Tap to interrupt or talk">
+                <div class="ole-voice-aura"></div>
+                <svg class="ole-progress-svg" viewBox="0 0 240 240" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="oleVoiceRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#22d3ee" />
+                      <stop offset="52%" stop-color="#a855f7" />
+                      <stop offset="100%" stop-color="#38bdf8" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ole-progress-track" cx="120" cy="120" r="110" />
+                  <circle id="oleVoiceAutoSendRing" class="ole-progress-arc" cx="120" cy="120" r="110" />
+                </svg>
+                <div id="oleVoiceOrb" class="ole-voice-orb">
+                  <div id="oleVoiceWaveRow" class="relative z-10 flex items-center justify-center gap-1.5 h-10" aria-hidden="true">
+                    <span class="ole-wave-bar" style="animation-delay:0.00s"></span>
+                    <span class="ole-wave-bar" style="animation-delay:0.12s"></span>
+                    <span class="ole-wave-bar" style="animation-delay:0.24s"></span>
+                    <span class="ole-wave-bar" style="animation-delay:0.08s"></span>
+                    <span class="ole-wave-bar" style="animation-delay:0.20s"></span>
+                    <span class="ole-wave-bar" style="animation-delay:0.30s"></span>
+                    <span class="ole-wave-bar" style="animation-delay:0.15s"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="oleVoiceStatusText" class="text-xl sm:text-2xl font-semibold tracking-tight text-white mb-2">Tap orb or mic to talk</div>
+              <div class="flex flex-wrap items-center justify-center gap-2 min-h-[1.5rem] mb-3">
+                <span id="oleVoiceNoiseBadge" class="text-[10.5px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-200 font-medium">Noise filter active</span>
+                <span id="oleVoiceNoticeText" class="hidden text-[10.5px] px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200"></span>
+              </div>
+              <p id="oleVoiceTranscriptText" class="text-base sm:text-lg font-medium text-white/85 leading-relaxed min-h-[3.2rem] max-h-32 overflow-y-auto px-4 max-w-md"></p>
+            </div>
+
+            <div class="w-full max-w-2xl flex flex-col items-center gap-3.5 z-10">
+              <div class="ole-nv-dock">
+                <button id="oleVoiceAutoSendToggle" type="button" class="ole-voice-pill is-on" title="Auto-send after you pause">Auto-Send</button>
+                <button id="oleVoiceNoiseToggle" type="button" class="ole-voice-pill is-on" title="Ignore background noise">Noise Filter</button>
+                <span class="text-[10.5px] text-white/50 px-2 hidden sm:inline">Tap orb to interrupt</span>
+              </div>
+
+              <div class="flex items-center gap-3.5">
+                <button id="oleVoiceMicMuteBtn" type="button" class="h-14 px-5 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.14] text-white font-medium text-sm flex items-center gap-2 transition active:scale-95">
+                  <i id="oleVoiceMicMuteIcon" data-lucide="mic" class="w-5 h-5 text-cyan-300"></i>
+                  <span id="oleVoiceMicMuteLabel">Mic On</span>
+                </button>
+                <button id="oleVoiceSendNowBtn" type="button" class="ole-btn-primary h-14 px-7 rounded-full font-semibold text-sm flex items-center gap-2.5 shadow-2xl transition active:scale-95">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                  <span>Send Now</span>
+                </button>
+                <button id="oleVoiceStopBtn" type="button" class="w-14 h-14 rounded-full bg-white/[0.08] hover:bg-red-500/25 border border-white/[0.14] flex items-center justify-center transition active:scale-95" title="Stop speaking / listening">
+                  <i data-lucide="square" class="w-4 h-4"></i>
+                </button>
               </div>
             </div>
           </div>
@@ -1109,7 +1456,7 @@
                 Where should we <span class="ole-gradient-text">start</span>?
               </h1>
               <p class="text-sm leading-relaxed mb-7" style="color: var(--nx-text-secondary);">
-                Cyan & Purple studio edition unlocked via invite code. Waiting for your custom worker.js and API endpoints.
+                Nemotron 3 Reasoning · Gemini · Groq · OpenRouter · Tavily Web Search · ElevenLabs Live Voice — all with automatic model fallbacks.
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
                 <button type="button" data-prompt="Architect a secure multi-tenant SaaS backend with edge caching." class="ole-starter p-3.5 rounded-2xl border transition hover:border-cyan-400/50" style="background: var(--nx-surface); border-color: var(--nx-border);">
@@ -1144,30 +1491,68 @@
         }
 
         mainEl.classList.remove('is-empty');
-        container.innerHTML = chat.messages.map((m) => {
+        container.innerHTML = chat.messages.map((m, idx) => {
           if (m.role === 'user') {
+            const audioHtml = m.audioDataUrl
+              ? `<div class="ole-audio-pill mt-2"><audio controls src="${m.audioDataUrl}"></audio></div>`
+              : '';
             return `
               <div class="flex justify-end animate-in">
                 <div class="max-w-[82%] rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed border"
                   style="background: var(--nx-surface-2); border-color: var(--nx-border-strong); color: var(--nx-text);">
-                  ${escapeHtml(m.content).replace(/\n/g, '<br>')}
+                  ${m.isVoiceNote ? `<div class="inline-flex items-center gap-1 text-[10px] font-mono mb-1" style="color: var(--nx-cyan);"><i data-lucide="mic" class="w-3 h-3"></i> Voice message${m.durationSec ? ` · ${m.durationSec}s` : ''}</div>` : ''}
+                  <div>${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>
+                  ${audioHtml}
                 </div>
               </div>
             `;
           }
+          const sourcesHtml = Array.isArray(m.sources) && m.sources.length
+            ? `<div class="mt-3 pt-2.5 border-t space-y-1.5" style="border-color: var(--nx-border);">
+                <div class="text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1" style="color: var(--nx-cyan);"><i data-lucide="globe" class="w-3 h-3"></i> Tavily Sources</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${m.sources.map((s, si) => `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10.5px] border hover:border-cyan-400/50 transition max-w-[220px]" style="background: var(--nx-surface-2); border-color: var(--nx-border); color: var(--nx-text-secondary);"><span class="font-mono font-bold" style="color: var(--nx-cyan);">[${si + 1}]</span><span class="truncate">${escapeHtml(s.title)}</span></a>`).join('')}
+                </div>
+              </div>`
+            : '';
+          const fbBadge = m.fallbackUsed
+            ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Fallback</span>`
+            : '';
+          const isPlaying = playingReplyIdx === idx;
           return `
             <div class="flex items-start gap-3 animate-in">
               <div class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5" style="background: linear-gradient(135deg,#06b6d4,#7c3aed);">N</div>
               <div class="flex-1 min-w-0 rounded-2xl px-4 py-3 text-sm leading-relaxed border" style="background: var(--nx-surface); border-color: var(--nx-border); color: var(--nx-text-secondary);">
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="text-xs font-semibold" style="color: var(--nx-text);">Nix 5.5 Olé</span>
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--nx-accent-soft); color: var(--nx-accent);">${escapeHtml(m.badge || studioMode)}</span>
+                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-semibold" style="color: var(--nx-text);">Nix 5.5 Olé</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded" style="background: var(--nx-accent-soft); color: var(--nx-accent);">${escapeHtml(m.model || m.badge || studioMode)}</span>
+                    ${fbBadge}
+                  </div>
+                  <button type="button" data-tts-idx="${idx}" class="ole-tts-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10.5px] font-medium border transition hover:border-cyan-400/50" style="background: var(--nx-surface-2); border-color: var(--nx-border); color: ${isPlaying ? 'var(--nx-cyan)' : 'var(--nx-text-muted)'};" title="Listen with ElevenLabs">
+                    <i data-lucide="${isPlaying ? 'square' : 'volume-2'}" class="w-3 h-3"></i>
+                    <span>${isPlaying ? 'Stop' : 'Listen'}</span>
+                  </button>
                 </div>
-                <div>${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>
+                <div style="color: var(--nx-text);">${escapeHtml(m.content).replace(/\n/g, '<br>')}</div>
+                ${sourcesHtml}
               </div>
             </div>
           `;
         }).join('');
+
+        container.querySelectorAll('.ole-tts-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.ttsIdx);
+            const msg = chat.messages[idx];
+            if (!msg) return;
+            if (playingReplyIdx === idx) {
+              stopReplyTTS();
+              return;
+            }
+            playReplyTTS(msg.content, idx);
+          });
+        });
 
         if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
         renderIcons();
@@ -1176,13 +1561,25 @@
       function renderAttachmentBar() {
         const bar = document.getElementById('oleAttachmentBar');
         if (!bar) return;
-        bar.innerHTML = attachments.map((f, i) => `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border" style="background: var(--nx-surface); border-color: var(--nx-cyan-border); color: var(--nx-text);">
-            <i data-lucide="paperclip" class="w-3 h-3" style="color: var(--nx-cyan);"></i>
-            <span class="max-w-[160px] truncate">${escapeHtml(f.name)}</span>
-            <button type="button" data-rm-att="${i}" class="hover:text-red-400">×</button>
-          </span>
-        `).join('');
+        bar.innerHTML = attachments.map((f, i) => {
+          if (f.isVoiceNote) {
+            return `
+              <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-xs border" style="background: linear-gradient(135deg, rgba(6,182,212,0.14), rgba(124,58,237,0.14)); border-color: var(--nx-cyan-border); color: var(--nx-text);">
+                <i data-lucide="mic" class="w-3.5 h-3.5" style="color: var(--nx-cyan);"></i>
+                <span class="font-medium">Voice (${f.durationSec || 1}s)</span>
+                ${f.transcript ? `<span class="max-w-[160px] truncate italic text-[11px]" style="color: var(--nx-text-secondary);">"${escapeHtml(f.transcript)}"</span>` : ''}
+                <button type="button" data-rm-att="${i}" class="hover:text-red-400 font-bold ml-1">×</button>
+              </span>
+            `;
+          }
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs border" style="background: var(--nx-surface); border-color: var(--nx-cyan-border); color: var(--nx-text);">
+              <i data-lucide="paperclip" class="w-3 h-3" style="color: var(--nx-cyan);"></i>
+              <span class="max-w-[160px] truncate">${escapeHtml(f.name)}</span>
+              <button type="button" data-rm-att="${i}" class="hover:text-red-400">×</button>
+            </span>
+          `;
+        }).join('');
         bar.querySelectorAll('[data-rm-att]').forEach((b) => {
           b.addEventListener('click', () => {
             attachments.splice(Number(b.dataset.rmAtt), 1);
@@ -1193,75 +1590,452 @@
         renderIcons();
       }
 
-      async function handleSend(text) {
+      function readBlobAsDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function callOleApi(payload) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (activeSession?.token) headers[OLE_API_CONFIG.sessionHeader] = activeSession.token;
+        const url = (OLE_API_CONFIG.workerBaseUrl || '').replace(/\/$/, '') + OLE_API_CONFIG.apiEndpoint;
+        const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function stopReplyTTS() {
+        if (currentReplyAudio) {
+          try { currentReplyAudio.pause(); currentReplyAudio.currentTime = 0; } catch (_) {}
+          currentReplyAudio = null;
+        }
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+        playingReplyIdx = -1;
+        renderMessages();
+      }
+
+      async function playReplyTTS(text, idx) {
+        stopReplyTTS();
+        playingReplyIdx = idx;
+        renderMessages();
+        const clean = String(text || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>~]/g, '').trim();
+        try {
+          const data = await callOleApi({ action: 'tts', text: clean, voiceId: selectedVoiceId });
+          if (data.audioBase64) {
+            const audio = new Audio(`data:${data.mimeType || 'audio/mpeg'};base64,${data.audioBase64}`);
+            currentReplyAudio = audio;
+            audio.onended = () => { if (playingReplyIdx === idx) { playingReplyIdx = -1; currentReplyAudio = null; renderMessages(); } };
+            audio.onerror = () => { playingReplyIdx = -1; currentReplyAudio = null; renderMessages(); };
+            await audio.play();
+            return;
+          }
+        } catch (err) {
+          showToast('ElevenLabs unavailable — using browser voice fallback.');
+        }
+        if ('speechSynthesis' in window) {
+          const utter = new SpeechSynthesisUtterance(clean.slice(0, 600));
+          utter.onend = () => { if (playingReplyIdx === idx) { playingReplyIdx = -1; renderMessages(); } };
+          utter.onerror = () => { if (playingReplyIdx === idx) { playingReplyIdx = -1; renderMessages(); } };
+          window.speechSynthesis.speak(utter);
+        } else {
+          playingReplyIdx = -1;
+          renderMessages();
+        }
+      }
+
+      function updateModelHint() {
+        const el = document.getElementById('oleModelHint');
+        if (!el) return;
+        const map = {
+          reasoning: 'Nemotron 3 Omni · auto-fallback',
+          architect: 'Gemini 2.5 Pro · auto-fallback',
+          fast: 'Groq Llama 3.3 · auto-fallback',
+          openrouter: 'OpenRouter Auto · auto-fallback'
+        };
+        el.textContent = (webSearchEnabled ? 'Tavily + ' : '') + (map[studioMode] || map.reasoning);
+      }
+
+      async function handleSend(text, opts = {}) {
         const clean = String(text || '').trim();
+        const voiceAtt = attachments.find((a) => a.isVoiceNote);
         if (!clean && attachments.length === 0) return;
         if (isSending) return;
 
         const chat = getActiveChat();
         if (!chat) return;
+
+        const userText = clean || (voiceAtt ? (voiceAtt.transcript || '[Voice message]') : `[Attached: ${attachments.map((a) => a.name).join(', ')}]`);
         if (chat.messages.length === 0) {
-          chat.title = (clean || attachments[0].name).slice(0, 34);
+          chat.title = userText.slice(0, 36);
           renderChatList();
         }
-        chat.messages.push({ role: 'user', content: clean || `[Attached: ${attachments.map((a) => a.name).join(', ')}]` });
+
+        const userMsg = {
+          role: 'user',
+          content: userText,
+          isVoiceNote: Boolean(voiceAtt || opts.isVoiceMode),
+          audioDataUrl: voiceAtt?.audioDataUrl || null,
+          durationSec: voiceAtt?.durationSec || null
+        };
+        chat.messages.push(userMsg);
         attachments = [];
         renderAttachmentBar();
         renderMessages();
         saveLocalChats();
 
-        // Re-verify invite session token server-side
+        isSending = true;
+        syncComposerActionButton();
+
         const check = await verifyExistingSession(activeSession.token);
         if (!check.valid) {
+          isSending = false;
           activeSession = null;
           clearToken();
           renderGate('Your session expired or was revoked. Enter an active invite code to continue.');
           return;
         }
 
-        if (!OLE_API_CONFIG.configured || !OLE_API_CONFIG.workerBaseUrl) {
-          chat.messages.push({
-            role: 'assistant',
-            badge: 'awaiting-api',
-            content:
-              'Your Nix 5.5 Olé invite session is verified and active. ' +
-              'API calls are intentionally isolated from /api/nix5 and /api/nixoora — send your worker.js and API details to wire up the live endpoint in OLE_API_CONFIG.'
-          });
-          saveLocalChats();
-          renderMessages();
-          return;
-        }
-
-        isSending = true;
-        syncComposerActionButton();
         try {
-          const url = OLE_API_CONFIG.workerBaseUrl.replace(/\/$/, '') + OLE_API_CONFIG.endpoints.chat;
-          const headers = { 'Content-Type': 'application/json' };
-          headers[OLE_API_CONFIG.sessionHeader] = activeSession.token;
-          const res = await fetch(url, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({ model: 'nix-5.5-ole', mode: studioMode, messages: chat.messages })
+          const apiMessages = chat.messages.map((m) => ({ role: m.role, content: m.content }));
+          const data = await callOleApi({
+            action: 'chat',
+            mode: opts.isVoiceMode ? 'voice' : studioMode,
+            voiceMode: Boolean(opts.isVoiceMode),
+            webSearch: opts.isVoiceMode ? false : webSearchEnabled,
+            messages: apiMessages
           });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          chat.messages.push({
+          const assistantMsg = {
             role: 'assistant',
-            badge: studioMode,
-            content: data.reply || data.content || data.text || JSON.stringify(data)
-          });
+            badge: data.provider || studioMode,
+            model: data.model || '',
+            fallbackUsed: Boolean(data.fallbackUsed),
+            sources: Array.isArray(data.sources) ? data.sources : [],
+            content: data.reply || data.content || data.text || 'No reply returned.'
+          };
+          chat.messages.push(assistantMsg);
+          return assistantMsg;
         } catch (err) {
-          chat.messages.push({
+          const errMsg = {
             role: 'assistant',
             badge: 'error',
-            content: 'Failed to reach Nix 5.5 Olé worker: ' + (err && err.message ? err.message : 'Unknown error')
-          });
+            model: 'offline',
+            content: 'Nix 5.5 Olé API error: ' + (err && err.message ? err.message : 'Could not reach /api/nix55-ole.')
+          };
+          chat.messages.push(errMsg);
+          return errMsg;
         } finally {
           isSending = false;
           saveLocalChats();
           renderMessages();
           syncComposerActionButton();
         }
+      }
+
+      // =======================================================================
+      // VOICE MESSAGES (Upgraded: Pause/Resume + Groq Whisper STT + Playback)
+      // =======================================================================
+      function stopVoiceNoteResources() {
+        clearInterval(voiceNoteTimerId);
+        voiceNoteTimerId = null;
+        if (voiceNoteRec) { try { voiceNoteRec.stop(); } catch (_) {} voiceNoteRec = null; }
+        if (voiceNoteStream) { voiceNoteStream.getTracks().forEach((t) => t.stop()); voiceNoteStream = null; }
+        voiceNotePaused = false;
+        voiceNoteElapsedBeforePause = 0;
+        document.getElementById('oleVoiceNoteBar')?.classList.add('hidden');
+      }
+
+      async function startVoiceNoteRecording() {
+        if (voiceNoteRecorder && voiceNoteRecorder.state !== 'inactive') {
+          document.getElementById('oleAttachVoiceNoteBtn')?.click();
+          return;
+        }
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showToast('Microphone access is not supported in this browser.');
+          return;
+        }
+        try {
+          voiceNoteStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
+          voiceNoteChunks = [];
+          voiceNoteTranscript = '';
+          voiceNotePaused = false;
+          voiceNoteElapsedBeforePause = 0;
+          voiceNoteStartedAt = Date.now();
+          voiceNoteRecorder = new MediaRecorder(voiceNoteStream);
+          voiceNoteRecorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) voiceNoteChunks.push(ev.data); };
+          voiceNoteRecorder.start(200);
+
+          if (SpeechRec) {
+            voiceNoteRec = new SpeechRec();
+            voiceNoteRec.continuous = true;
+            voiceNoteRec.interimResults = true;
+            voiceNoteRec.lang = 'en-US';
+            voiceNoteRec.onresult = (e) => {
+              let full = '';
+              for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + ' ';
+              voiceNoteTranscript = full.trim();
+              const liveEl = document.getElementById('oleVoiceNoteLiveTranscript');
+              if (liveEl && voiceNoteTranscript) liveEl.textContent = voiceNoteTranscript;
+            };
+            try { voiceNoteRec.start(); } catch (_) {}
+          }
+
+          document.getElementById('oleVoiceNoteBar')?.classList.remove('hidden');
+          const timerEl = document.getElementById('oleVoiceNoteTimer');
+          const liveEl = document.getElementById('oleVoiceNoteLiveTranscript');
+          const pauseBtn = document.getElementById('olePauseVoiceNoteBtn');
+          if (liveEl) liveEl.textContent = 'Listening… speak now';
+          if (timerEl) timerEl.textContent = '00:00';
+          if (pauseBtn) pauseBtn.textContent = 'Pause';
+
+          voiceNoteTimerId = setInterval(() => {
+            if (voiceNotePaused) return;
+            const sec = Math.floor((voiceNoteElapsedBeforePause + (Date.now() - voiceNoteStartedAt)) / 1000);
+            if (timerEl) timerEl.textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+          }, 400);
+        } catch (_) {
+          showToast('Microphone permission denied.');
+        }
+      }
+
+      async function finalizeVoiceNote() {
+        if (!voiceNoteRecorder) return;
+        const totalMs = voiceNoteElapsedBeforePause + (voiceNotePaused ? 0 : (Date.now() - voiceNoteStartedAt));
+        const durSec = Math.max(1, Math.round(totalMs / 1000));
+        const recRef = voiceNoteRecorder;
+        voiceNoteRecorder = null;
+
+        await new Promise((resolve) => {
+          recRef.onstop = resolve;
+          try { recRef.stop(); } catch (_) { resolve(); }
+        });
+        const liveFallback = voiceNoteTranscript.trim();
+        stopVoiceNoteResources();
+
+        const blob = new Blob(voiceNoteChunks, { type: recRef.mimeType || 'audio/webm' });
+        const audioDataUrl = await readBlobAsDataUrl(blob);
+
+        let transcript = liveFallback;
+        showToast('Transcribing voice message with Groq Whisper…');
+        try {
+          const sttRes = await callOleApi({
+            action: 'stt',
+            audioBase64: audioDataUrl,
+            mimeType: blob.type || 'audio/webm'
+          });
+          if (sttRes && sttRes.text) transcript = sttRes.text;
+        } catch (_) {}
+
+        attachments.push({
+          isVoiceNote: true,
+          name: `voice-note-${durSec}s.webm`,
+          audioDataUrl,
+          durationSec: durSec,
+          transcript: transcript || 'Voice message attached'
+        });
+        renderAttachmentBar();
+        syncComposerActionButton();
+        showToast('Voice message attached.');
+      }
+
+      // =======================================================================
+      // SPATIAL LIVE VOICE MODE (Cyan & Purple, Audio-Reactive + Barge-In)
+      // =======================================================================
+      function setVmState(nextState, statusText, notice = '') {
+        vmState = nextState;
+        const modal = document.getElementById('oleVoiceModal');
+        const orb = document.getElementById('oleVoiceOrb');
+        const pill = document.getElementById('oleVoiceStatePill');
+        const statusEl = document.getElementById('oleVoiceStatusText');
+        const noticeEl = document.getElementById('oleVoiceNoticeText');
+        if (modal) modal.dataset.voiceState = nextState;
+        if (orb) { orb.classList.remove('listening', 'thinking', 'speaking'); if (nextState !== 'idle') orb.classList.add(nextState); }
+        const labels = { idle: 'Ready', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking' };
+        if (pill) pill.textContent = labels[nextState] || 'Ready';
+        if (statusEl && statusText) statusEl.textContent = statusText;
+        if (noticeEl) {
+          noticeEl.textContent = notice;
+          noticeEl.classList.toggle('hidden', !notice);
+        }
+      }
+
+      function setAutoSendRingProgress(fraction) {
+        const ring = document.getElementById('oleVoiceAutoSendRing');
+        if (!ring) return;
+        const circ = 691.15;
+        ring.style.strokeDashoffset = String(circ * (1 - Math.min(1, Math.max(0, fraction))));
+      }
+
+      function stopVmAudioLoop() {
+        cancelAnimationFrame(vmRafId);
+        vmRafId = null;
+        if (vmAnalyser) { try { vmAnalyser.disconnect(); } catch (_) {} vmAnalyser = null; }
+        if (vmAudioCtx) { try { vmAudioCtx.close(); } catch (_) {} vmAudioCtx = null; }
+        if (vmStream) { vmStream.getTracks().forEach((t) => t.stop()); vmStream = null; }
+        if (vmRec) { try { vmRec.stop(); } catch (_) {} vmRec = null; }
+        clearTimeout(vmSilenceTimer);
+        clearInterval(vmRingInterval);
+        setAutoSendRingProgress(0);
+      }
+
+      function stopVmSpeaking() {
+        vmSpeaking = false;
+        if (vmCurrentAudio) {
+          try { vmCurrentAudio.pause(); vmCurrentAudio.currentTime = 0; } catch (_) {}
+          vmCurrentAudio = null;
+        }
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+      }
+
+      async function startVmListening() {
+        if (!vmOpen || vmMicMuted) return;
+        stopVmAudioLoop();
+        vmTranscript = '';
+        const cap = document.getElementById('oleVoiceTranscriptText');
+        if (cap) cap.textContent = '';
+
+        setVmState('listening', 'Listening…');
+
+        try {
+          vmStream = await navigator.mediaDevices.getUserMedia({
+            audio: vmNoiseFilter
+              ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+              : true
+          });
+          const ACtx = window.AudioContext || window.webkitAudioContext;
+          if (ACtx) {
+            vmAudioCtx = new ACtx();
+            const src = vmAudioCtx.createMediaStreamSource(vmStream);
+            vmAnalyser = vmAudioCtx.createAnalyser();
+            vmAnalyser.fftSize = 64;
+            src.connect(vmAnalyser);
+            const dataArr = new Uint8Array(vmAnalyser.frequencyBinCount);
+            const orb = document.getElementById('oleVoiceOrb');
+            const bars = document.querySelectorAll('#oleVoiceWaveRow .ole-wave-bar');
+            const tick = () => {
+              if (!vmAnalyser || vmState !== 'listening') return;
+              vmAnalyser.getByteFrequencyData(dataArr);
+              const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+              const scale = 1 + Math.min(0.16, (avg / 255) * 0.28);
+              if (orb) orb.style.setProperty('--voice-scale', scale.toFixed(3));
+              bars.forEach((bar, i) => {
+                const v = dataArr[i % dataArr.length] || 0;
+                bar.style.height = `${Math.max(7, Math.round(7 + (v / 255) * 32))}px`;
+              });
+              vmRafId = requestAnimationFrame(tick);
+            };
+            tick();
+          }
+        } catch (_) {
+          setVmState('idle', 'Mic blocked', 'Allow microphone access to talk');
+          return;
+        }
+
+        if (!SpeechRec) {
+          setVmState('idle', 'Speech recognition unsupported', 'Use Chrome or Edge for Live Voice Mode');
+          return;
+        }
+
+        vmRec = new SpeechRec();
+        vmRec.continuous = true;
+        vmRec.interimResults = true;
+        vmRec.lang = 'en-US';
+        vmRec.onresult = (e) => {
+          let full = '';
+          for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + ' ';
+          vmTranscript = full.trim();
+          const tEl = document.getElementById('oleVoiceTranscriptText');
+          if (tEl && vmTranscript) tEl.textContent = vmTranscript;
+
+          if (vmAutoSend && vmTranscript) {
+            clearTimeout(vmSilenceTimer);
+            clearInterval(vmRingInterval);
+            const start = Date.now();
+            const waitMs = 1550;
+            vmRingInterval = setInterval(() => {
+              setAutoSendRingProgress((Date.now() - start) / waitMs);
+            }, 60);
+            vmSilenceTimer = setTimeout(() => {
+              clearInterval(vmRingInterval);
+              setAutoSendRingProgress(0);
+              if (vmOpen && vmState === 'listening' && vmTranscript.trim()) {
+                sendVmTurn(vmTranscript.trim());
+              }
+            }, waitMs);
+          }
+        };
+        try { vmRec.start(); } catch (_) {}
+      }
+
+      async function sendVmTurn(spokenText) {
+        if (!spokenText || !vmOpen) return;
+        stopVmAudioLoop();
+        setVmState('thinking', 'Thinking…');
+        const cap = document.getElementById('oleVoiceTranscriptText');
+        if (cap) cap.textContent = `"${spokenText}"`;
+
+        const replyObj = await handleSend(spokenText, { isVoiceMode: true });
+        if (!vmOpen) return;
+        const replyText = (replyObj && replyObj.content) ? replyObj.content : 'I did not receive a reply.';
+        if (cap) cap.textContent = replyText;
+
+        setVmState('speaking', 'Speaking…');
+        vmSpeaking = true;
+        const badge = document.getElementById('oleVoiceEngineBadge');
+
+        try {
+          const tts = await callOleApi({ action: 'tts', text: replyText, voiceId: selectedVoiceId });
+          if (!vmOpen || !vmSpeaking) return;
+          if (badge) badge.textContent = tts.fallbackUsed ? `ElevenLabs (${tts.model})` : 'ElevenLabs Live';
+          if (tts.audioBase64) {
+            const audio = new Audio(`data:${tts.mimeType || 'audio/mpeg'};base64,${tts.audioBase64}`);
+            vmCurrentAudio = audio;
+            await new Promise((resolve) => {
+              audio.onended = resolve;
+              audio.onerror = resolve;
+              audio.play().catch(resolve);
+            });
+            vmCurrentAudio = null;
+          }
+        } catch (_) {
+          if (!vmOpen || !vmSpeaking) return;
+          if (badge) badge.textContent = 'Browser Voice Fallback';
+          if ('speechSynthesis' in window) {
+            await new Promise((resolve) => {
+              const u = new SpeechSynthesisUtterance(replyText.slice(0, 500));
+              u.onend = resolve;
+              u.onerror = resolve;
+              window.speechSynthesis.speak(u);
+            });
+          }
+        }
+
+        vmSpeaking = false;
+        if (vmOpen && !vmMicMuted) startVmListening();
+        else if (vmOpen) setVmState('idle', 'Mic muted');
+      }
+
+      function openLiveVoiceMode() {
+        vmOpen = true;
+        const modal = document.getElementById('oleVoiceModal');
+        modal?.classList.remove('hidden');
+        renderIcons();
+        startVmListening();
+      }
+
+      function closeLiveVoiceMode() {
+        vmOpen = false;
+        stopVmSpeaking();
+        stopVmAudioLoop();
+        document.getElementById('oleVoiceModal')?.classList.add('hidden');
       }
 
       function bindStudioEvents() {
@@ -1306,12 +2080,93 @@
           if (sbClient) await sbClient.auth.signOut();
           supabaseUser = null;
           showToast('Signed out from Supabase.');
-          settingsModal?.classList.add('hidden');
+          settingsModal?.classList.add('hidden'); if (vmOpen) closeLiveVoiceMode();
           renderStudio();
         });
 
         document.querySelectorAll('.ole-mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => { studioMode = btn.dataset.mode || 'reasoning'; updateModeButtons(); });
+          btn.addEventListener('click', () => { studioMode = btn.dataset.mode || 'reasoning'; updateModeButtons(); updateModelHint(); });
+        });
+        updateModelHint();
+
+        document.getElementById('oleWebSearchToggle')?.addEventListener('click', (e) => {
+          webSearchEnabled = !webSearchEnabled;
+          const b = e.currentTarget;
+          b.style.borderColor = webSearchEnabled ? 'var(--nx-cyan-border)' : 'var(--nx-border)';
+          b.style.background = webSearchEnabled ? 'var(--nx-cyan-soft)' : 'var(--nx-surface-2)';
+          b.style.color = webSearchEnabled ? 'var(--nx-cyan)' : 'var(--nx-text-secondary)';
+          updateModelHint();
+          showToast(webSearchEnabled ? 'Tavily Web Search enabled.' : 'Web Search off.');
+        });
+
+        // Voice Message controls
+        document.getElementById('oleRecordVoiceBtn')?.addEventListener('click', startVoiceNoteRecording);
+        document.getElementById('olePauseVoiceNoteBtn')?.addEventListener('click', (e) => {
+          if (!voiceNoteRecorder) return;
+          if (!voiceNotePaused) {
+            voiceNotePaused = true;
+            voiceNoteElapsedBeforePause += Date.now() - voiceNoteStartedAt;
+            try { voiceNoteRecorder.pause(); } catch (_) {}
+            e.currentTarget.textContent = 'Resume';
+          } else {
+            voiceNotePaused = false;
+            voiceNoteStartedAt = Date.now();
+            try { voiceNoteRecorder.resume(); } catch (_) {}
+            e.currentTarget.textContent = 'Pause';
+          }
+        });
+        document.getElementById('oleCancelVoiceNoteBtn')?.addEventListener('click', () => {
+          if (voiceNoteRecorder && voiceNoteRecorder.state !== 'inactive') {
+            voiceNoteRecorder.onstop = null;
+            try { voiceNoteRecorder.stop(); } catch (_) {}
+          }
+          voiceNoteRecorder = null;
+          stopVoiceNoteResources();
+          showToast('Voice recording cancelled.');
+        });
+        document.getElementById('oleAttachVoiceNoteBtn')?.addEventListener('click', finalizeVoiceNote);
+
+        // Live Voice Mode controls
+        document.getElementById('oleVoiceModeBtn')?.addEventListener('click', openLiveVoiceMode);
+        document.getElementById('oleCloseVoiceBtn')?.addEventListener('click', closeLiveVoiceMode);
+        document.getElementById('oleVoiceSelect')?.addEventListener('change', (e) => {
+          selectedVoiceId = e.target.value;
+          showToast('Voice updated.');
+        });
+        document.getElementById('oleOrbStage')?.addEventListener('click', () => {
+          if (vmSpeaking) {
+            stopVmSpeaking();
+            startVmListening();
+          } else if (vmState === 'listening' && vmTranscript.trim()) {
+            sendVmTurn(vmTranscript.trim());
+          } else {
+            startVmListening();
+          }
+        });
+        document.getElementById('oleVoiceAutoSendToggle')?.addEventListener('click', (e) => {
+          vmAutoSend = !vmAutoSend;
+          e.currentTarget.classList.toggle('is-on', vmAutoSend);
+        });
+        document.getElementById('oleVoiceNoiseToggle')?.addEventListener('click', (e) => {
+          vmNoiseFilter = !vmNoiseFilter;
+          e.currentTarget.classList.toggle('is-on', vmNoiseFilter);
+          document.getElementById('oleVoiceNoiseBadge')?.classList.toggle('hidden', !vmNoiseFilter);
+        });
+        document.getElementById('oleVoiceMicMuteBtn')?.addEventListener('click', () => {
+          vmMicMuted = !vmMicMuted;
+          const lbl = document.getElementById('oleVoiceMicMuteLabel');
+          if (lbl) lbl.textContent = vmMicMuted ? 'Mic Off' : 'Mic On';
+          if (vmMicMuted) { stopVmAudioLoop(); if (!vmSpeaking) setVmState('idle', 'Mic muted'); }
+          else if (!vmSpeaking) startVmListening();
+        });
+        document.getElementById('oleVoiceSendNowBtn')?.addEventListener('click', () => {
+          if (vmTranscript.trim()) sendVmTurn(vmTranscript.trim());
+          else showToast('Say something first.');
+        });
+        document.getElementById('oleVoiceStopBtn')?.addEventListener('click', () => {
+          stopVmSpeaking();
+          stopVmAudioLoop();
+          setVmState('idle', 'Stopped — tap orb to talk');
         });
 
         const fileInput = document.getElementById('oleFileInput');
@@ -1351,7 +2206,7 @@
             if (window.innerWidth < 1024) openMobileSidebar();
             document.getElementById('oleSearchInput')?.focus();
           } else if (e.key === 'Escape') {
-            settingsModal?.classList.add('hidden');
+            settingsModal?.classList.add('hidden'); if (vmOpen) closeLiveVoiceMode();
           }
         });
       }
