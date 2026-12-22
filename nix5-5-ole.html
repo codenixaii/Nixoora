@@ -1456,15 +1456,27 @@
                 </a>
               </nav>
 
-              <!-- Search -->
-              <div class="px-3 pb-2 border-t pt-2.5" style="border-color: var(--nx-border);">
+              <!-- Search & Projects -->
+              <div class="px-3 pb-2 border-t pt-2.5 space-y-2.5" style="border-color: var(--nx-border);">
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style="color: var(--nx-text-muted);"></i>
-                  <input id="oleSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="ole-input w-full pl-8 pr-2.5 py-1.5 rounded-xl text-xs" />
+                  <input id="oleSearchInput" type="text" data-i18n-ph="searchPh" placeholder="Search chats…" autocomplete="off" class="ole-input w-full pl-8 pr-2.5 py-1.5 rounded-xl text-xs" />
                 </div>
-                <div class="px-1 pt-2.5 flex items-center justify-between text-[11px]">
-                  <span class="font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);">Recents</span>
-                  <span style="color: var(--nx-cyan);">Private</span>
+                <div>
+                  <div class="px-1 flex items-center justify-between text-[10.5px] mb-1.5">
+                    <span class="font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);" data-i18n="projects">Projects</span>
+                    <button id="oleNewProjectBtn" type="button" class="inline-flex items-center gap-0.5 text-[10.5px] font-semibold hover:opacity-80 transition" style="color: var(--nx-cyan);" title="New Project">
+                      <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <div id="oleProjectList" class="flex items-center gap-1 overflow-x-auto pb-1"></div>
+                </div>
+                <div class="px-1 flex items-center justify-between text-[11px]">
+                  <span id="oleRecentsHeading" class="font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);" data-i18n="recents">Recents</span>
+                  <button id="oleVaultIndicatorBtn" type="button" class="hidden inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full border transition" style="background: var(--nx-accent-soft); border-color: var(--nx-accent-border); color: var(--nx-accent);">
+                    <i data-lucide="lock-open" class="w-3 h-3"></i>
+                    <span data-i18n="vaultOpen">Vault</span>
+                  </button>
                 </div>
               </div>
 
@@ -1473,16 +1485,6 @@
 
               <!-- Pass Badge + Signed-In Supabase Account Footer (Matches index.html) -->
               <div class="p-2.5 border-t space-y-2" style="border-color: var(--nx-border); background: var(--nx-bg-elevated);">
-                <div class="rounded-xl p-2.5 border text-[11px] space-y-1" style="background: var(--nx-surface); border-color: var(--nx-border);">
-                  <div class="flex items-center justify-between">
-                    <span class="font-semibold truncate" style="color: var(--nx-text);">${escapeHtml(activeSession.label)}</span>
-                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-full" style="background: var(--nx-cyan-soft); color: var(--nx-cyan);">VERIFIED</span>
-                  </div>
-                  <div class="flex items-center justify-between text-[10.5px]" style="color: var(--nx-text-muted);">
-                    <span class="font-mono">${escapeHtml(activeSession.code_hint)}</span>
-                    <span>${escapeHtml(String(activeSession.remaining_uses ?? '—'))} left</span>
-                  </div>
-                </div>
 
                 <!-- Daily Token Usage Meter (public.nix55_ole_usage) -->
                 <div class="rounded-xl p-2.5 border text-[11px] space-y-1.5" style="background: var(--nx-surface); border-color: var(--nx-border);">
@@ -1514,9 +1516,6 @@
                     </button>
                     <button id="oleSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/[0.07] transition" style="color: var(--nx-cyan);" title="Settings & Cursor Shapes">
                       <i data-lucide="settings" class="w-4 h-4"></i>
-                    </button>
-                    <button id="oleLockBtn" type="button" class="p-1.5 rounded-lg hover:bg-red-500/15 transition" style="color: var(--nx-text-muted);" title="Lock Nix 5.5 Olé">
-                      <i data-lucide="lock" class="w-4 h-4"></i>
                     </button>
                   </div>
                 </div>
@@ -1603,19 +1602,6 @@
                           <i data-lucide="arrow-up" class="w-[18px] h-[18px]"></i>
                         </button>
                       </div>
-                      <div class="flex items-center justify-between gap-2 pt-1.5 px-1 mt-1 border-t" style="border-color: var(--nx-border);">
-                        <div class="flex items-center gap-1 flex-wrap">
-                          <button type="button" data-mode="reasoning" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning (with fallbacks)">Reasoning</button>
-                          <button type="button" data-mode="architect" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="Gemini 2.5 Pro (with fallbacks)">Architect</button>
-                          <button type="button" data-mode="fast" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="Groq Llama 3.3 70B (with fallbacks)">Fast</button>
-                          <button type="button" data-mode="openrouter" class="ole-mode-btn px-2.5 py-1 rounded-lg text-[11px] font-medium border transition" title="OpenRouter Auto (with fallbacks)">OpenRouter</button>
-                          <button id="oleWebSearchToggle" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1" style="background: var(--nx-surface-2); border-color: var(--nx-border); color: var(--nx-text-secondary);" title="Toggle Tavily Web Search">
-                            <i data-lucide="globe" class="w-3 h-3"></i>
-                            <span>Web</span>
-                          </button>
-                        </div>
-                        <span id="oleModelHint" class="hidden md:inline text-[10px] font-mono truncate max-w-[230px]" style="color: var(--nx-text-muted);">Nemotron 3 · auto-fallback</span>
-                      </div>
                     </form>
                   </div>
                 </div>
@@ -1634,6 +1620,20 @@
                 <button id="oleCloseSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-white/[0.08]" style="color: var(--nx-text-secondary);">
                   <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
+              </div>
+
+              <!-- Language -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);" data-i18n="language">Language</span>
+                  <select id="oleLangSelect" class="ole-input px-2.5 py-1.5 rounded-xl text-xs font-medium outline-none">
+                    <option value="auto">Auto-detect</option>
+                    <option value="en">English</option>
+                    <option value="ar">العربية (RTL)</option>
+                    <option value="es">Español</option>
+                    <option value="fr">Français</option>
+                  </select>
+                </div>
               </div>
 
               <!-- Appearance -->
@@ -1674,6 +1674,31 @@
                 </div>
               </div>
 
+              <!-- VIP Access (Read-only, cannot log out from invite code) -->
+              <div class="space-y-2 pt-2 border-t" style="border-color: var(--nx-border);">
+                <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);" data-i18n="vipAccess">VIP Access</span>
+                <div class="rounded-xl p-3 border text-xs space-y-1.5" style="background: var(--nx-surface-2); border-color: var(--nx-cyan-border);">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold truncate" style="color: var(--nx-text);">${escapeHtml(activeSession.label || 'Verified Pass')}</span>
+                    <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-full" style="background: var(--nx-cyan-soft); color: var(--nx-cyan);">VERIFIED</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px]" style="color: var(--nx-text-muted);">
+                    <span class="font-mono">${escapeHtml(activeSession.code_hint || 'OLE-••••')}</span>
+                    <span>${escapeHtml(String(activeSession.remaining_uses ?? '—'))} left</span>
+                  </div>
+                  <div class="text-[10.5px]" style="color: var(--nx-text-muted);" data-i18n="vipLockedNote">Pass is bound to this device and cannot be signed out.</div>
+                </div>
+              </div>
+
+              <!-- Hidden Vault Controls -->
+              <div class="space-y-2 pt-2 border-t" style="border-color: var(--nx-border);">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);" data-i18n="hiddenVault">Hidden Vault</span>
+                  <button id="oleSetupVaultBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition" style="background: var(--nx-accent-soft); border-color: var(--nx-accent-border); color: var(--nx-accent);" data-i18n="configureVault">Configure</button>
+                </div>
+                <p class="text-[10.5px] leading-relaxed" style="color: var(--nx-text-muted);" data-i18n="vaultHint">Lock private chats with 1–3 security layers. Type your vault code in the sidebar search bar and press Enter to reveal them.</p>
+              </div>
+
               <!-- Supabase Account -->
               <div class="space-y-2 pt-2 border-t" style="border-color: var(--nx-border);">
                 <span class="text-xs font-semibold uppercase tracking-wider" style="color: var(--nx-text-muted);">Supabase Account</span>
@@ -1689,6 +1714,83 @@
                 </div>
               </div>
             </div>
+          </div>
+
+
+          <!-- Create Project Modal -->
+          <div id="oleProjectModal" class="hidden fixed inset-0 z-[55] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+            <form id="oleProjectForm" class="w-full max-w-sm rounded-3xl p-5 border space-y-4 animate-in" style="background: var(--nx-surface); border-color: var(--nx-border-strong); box-shadow: var(--nx-shadow-lg);">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base" data-i18n="newProject">New Project</h3>
+                <button type="button" data-close-modal="oleProjectModal" class="p-1 rounded-lg hover:bg-white/[0.08]" style="color: var(--nx-text-secondary);"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <input id="oleProjectNameInput" type="text" required maxlength="48" placeholder="Project name…" class="ole-input w-full px-3 py-2.5 rounded-xl text-sm" />
+              <div class="flex items-center gap-2">
+                <span class="text-xs" style="color: var(--nx-text-muted);">Color:</span>
+                <button type="button" data-proj-color="#06b6d4" class="ole-pcolor w-6 h-6 rounded-full ring-2 ring-white/80" style="background:#06b6d4;"></button>
+                <button type="button" data-proj-color="#a855f7" class="ole-pcolor w-6 h-6 rounded-full" style="background:#a855f7;"></button>
+                <button type="button" data-proj-color="#22c55e" class="ole-pcolor w-6 h-6 rounded-full" style="background:#22c55e;"></button>
+                <button type="button" data-proj-color="#f59e0b" class="ole-pcolor w-6 h-6 rounded-full" style="background:#f59e0b;"></button>
+                <button type="button" data-proj-color="#f43f5e" class="ole-pcolor w-6 h-6 rounded-full" style="background:#f43f5e;"></button>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" data-close-modal="oleProjectModal" class="px-3.5 py-2 rounded-xl text-xs font-medium border" style="border-color: var(--nx-border); color: var(--nx-text-secondary);">Cancel</button>
+                <button type="submit" class="ole-btn-primary px-4 py-2 rounded-xl text-xs font-semibold">Create</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Share Conversation Modal (24h + 4-6 digit PIN) -->
+          <div id="oleShareModal" class="hidden fixed inset-0 z-[55] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="w-full max-w-sm rounded-3xl p-5 border space-y-4 animate-in" style="background: var(--nx-surface); border-color: var(--nx-border-strong); box-shadow: var(--nx-shadow-lg);">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-base" data-i18n="shareChat">Share Conversation</h3>
+                <button type="button" data-close-modal="oleShareModal" class="p-1 rounded-lg hover:bg-white/[0.08]" style="color: var(--nx-text-secondary);"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <p class="text-xs leading-relaxed" style="color: var(--nx-text-secondary);">Create a private link that expires in 24 hours and requires a 4–6 digit PIN.</p>
+              <input id="oleSharePinInput" type="password" inputmode="numeric" minlength="4" maxlength="6" placeholder="Enter 4–6 digit PIN" class="ole-input w-full px-3 py-2.5 rounded-xl text-sm font-mono tracking-widest text-center" />
+              <div id="oleShareResultBox" class="hidden space-y-2 p-3 rounded-xl border text-xs" style="background: var(--nx-surface-2); border-color: var(--nx-cyan-border);">
+                <div class="text-[11px] font-semibold" style="color: var(--nx-cyan);">Share link ready (24h expiry):</div>
+                <input id="oleShareLinkOutput" type="text" readonly class="ole-input w-full px-2.5 py-1.5 rounded-lg text-[11px] font-mono" />
+                <button id="oleCopyShareLinkBtn" type="button" class="ole-btn-primary w-full py-2 rounded-xl text-xs font-semibold">Copy Link</button>
+              </div>
+              <button id="oleCreateShareBtn" type="button" class="ole-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">Generate Protected Link</button>
+            </div>
+          </div>
+
+          <!-- Shared Conversation PIN Unlock Viewer -->
+          <div id="oleSharedViewModal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="w-full max-w-lg max-h-[86vh] flex flex-col rounded-3xl p-5 border space-y-4" style="background: var(--nx-surface); border-color: var(--nx-border-strong);">
+              <div class="flex items-center justify-between">
+                <h3 id="oleSharedViewTitle" class="font-bold text-base truncate">Protected Conversation</h3>
+                <button type="button" data-close-modal="oleSharedViewModal" class="p-1 rounded-lg hover:bg-white/[0.08]" style="color: var(--nx-text-secondary);"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div id="oleSharedUnlockForm" class="space-y-3">
+                <p class="text-xs" style="color: var(--nx-text-secondary);">Enter the 4–6 digit PIN to unlock this shared Nix 5.5 Olé conversation.</p>
+                <input id="oleSharedUnlockPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" class="ole-input w-full px-3 py-2.5 rounded-xl text-sm font-mono tracking-widest text-center" />
+                <div id="oleSharedUnlockErr" class="hidden text-xs" style="color: var(--nx-danger);"></div>
+                <button id="oleSharedUnlockBtn" type="button" class="ole-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">Unlock</button>
+              </div>
+              <div id="oleSharedMessagesBox" class="hidden flex-1 overflow-y-auto space-y-3 pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Hidden Vault Setup / Unlock Modal -->
+          <div id="oleVaultModal" class="hidden fixed inset-0 z-[65] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+            <form id="oleVaultForm" class="w-full max-w-sm rounded-3xl p-5 border space-y-4" style="background: var(--nx-surface); border-color: var(--nx-accent-border); box-shadow: var(--nx-shadow-lg);">
+              <div class="flex items-center justify-between">
+                <h3 id="oleVaultModalTitle" class="font-bold text-base">Hidden Vault</h3>
+                <button type="button" data-close-modal="oleVaultModal" class="p-1 rounded-lg hover:bg-white/[0.08]" style="color: var(--nx-text-secondary);"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <p id="oleVaultModalDesc" class="text-xs leading-relaxed" style="color: var(--nx-text-secondary);">Set up Layer 1 passphrase/PIN (and optional Layers 2 & 3) to lock private chats.</p>
+              <input id="oleVaultL1Input" type="password" required placeholder="Layer 1: PIN or passphrase" class="ole-input w-full px-3 py-2.5 rounded-xl text-sm" />
+              <div id="oleVaultExtraLayers" class="space-y-2.5">
+                <input id="oleVaultL2Input" type="password" placeholder="Layer 2 (optional): Extra PIN" class="ole-input w-full px-3 py-2 rounded-xl text-xs" />
+                <input id="oleVaultL3Input" type="password" placeholder="Layer 3 (optional): Passphrase" class="ole-input w-full px-3 py-2 rounded-xl text-xs" />
+              </div>
+              <div id="oleVaultErr" class="hidden text-xs" style="color: var(--nx-danger);"></div>
+              <button id="oleVaultSubmitBtn" type="submit" class="ole-btn-primary w-full py-2.5 rounded-xl text-xs font-semibold">Save Vault Lock</button>
+            </form>
           </div>
 
           <!-- Spatial Live Voice Mode Overlay (Cyan & Purple, ElevenLabs + Fallbacks) -->
@@ -1771,8 +1873,10 @@
         `;
 
         bindStudioEvents();
+        renderProjectList();
         renderChatList();
         renderMessages();
+        applyLanguageUI();
         updateModeButtons();
         syncSettingsUI();
         syncComposerActionButton();
@@ -1789,45 +1893,519 @@
         });
       }
 
+
+      // =======================================================================
+      // AUTO-DETECT LANGUAGE & I18N (en, ar RTL, es, fr)
+      // =======================================================================
+      const LANG_KEY = 'nix55_ole_lang';
+      const OLE_I18N = {
+        en: {
+          dir: 'ltr', speechLang: 'en-US',
+          searchPh: 'Search chats…', projects: 'Projects', recents: 'Recents',
+          vaultOpen: 'Vault', language: 'Language', vipAccess: 'VIP Access',
+          vipLockedNote: 'Pass is bound to this device and cannot be signed out.',
+          hiddenVault: 'Hidden Vault', configureVault: 'Configure',
+          vaultHint: 'Lock private chats with 1–3 security layers. Type your vault code in the sidebar search bar and press Enter to reveal them.',
+          heroTitle: 'Where should we', heroAccent: 'start',
+          newProject: 'New Project', shareChat: 'Share Conversation',
+          promptPh: 'Ask Nix 5.5 Olé anything…'
+        },
+        ar: {
+          dir: 'rtl', speechLang: 'ar-EG',
+          searchPh: 'ابحث في المحادثات…', projects: 'المشاريع', recents: 'الأخيرة',
+          vaultOpen: 'الخزنة', language: 'اللغة', vipAccess: 'دخول VIP',
+          vipLockedNote: 'الرمز مرتبط بهذا الجهاز ولا يمكن تسجيل الخروج منه.',
+          hiddenVault: 'الخزنة المخفية', configureVault: 'إعداد',
+          vaultHint: 'اقفل المحادثات الخاصة بـ 1 إلى 3 طبقات أمان. اكتب رمز الخزنة في شريط البحث واضغط Enter لإظهارها.',
+          heroTitle: 'من أين', heroAccent: 'نبدأ',
+          newProject: 'مشروع جديد', shareChat: 'مشاركة المحادثة',
+          promptPh: 'اسأل Nix 5.5 Olé أي شيء…'
+        },
+        es: {
+          dir: 'ltr', speechLang: 'es-ES',
+          searchPh: 'Buscar chats…', projects: 'Proyectos', recents: 'Recientes',
+          vaultOpen: 'Bóveda', language: 'Idioma', vipAccess: 'Acceso VIP',
+          vipLockedNote: 'El pase está vinculado a este dispositivo y no se puede cerrar sesión.',
+          hiddenVault: 'Bóveda Oculta', configureVault: 'Configurar',
+          vaultHint: 'Bloquea chats privados con 1–3 capas de seguridad. Escribe tu clave en la búsqueda y pulsa Enter.',
+          heroTitle: '¿Por dónde', heroAccent: 'empezamos',
+          newProject: 'Nuevo Proyecto', shareChat: 'Compartir Conversación',
+          promptPh: 'Pregúntale cualquier cosa a Nix 5.5 Olé…'
+        },
+        fr: {
+          dir: 'ltr', speechLang: 'fr-FR',
+          searchPh: 'Rechercher…', projects: 'Projets', recents: 'Récents',
+          vaultOpen: 'Coffre', language: 'Langue', vipAccess: 'Accès VIP',
+          vipLockedNote: 'Le pass est lié à cet appareil et ne peut pas être déconnecté.',
+          hiddenVault: 'Coffre Caché', configureVault: 'Configurer',
+          vaultHint: 'Verrouillez vos chats privés avec 1 à 3 couches. Tapez votre code dans la recherche et appuyez sur Entrée.',
+          heroTitle: 'Par où', heroAccent: 'commencer',
+          newProject: 'Nouveau Projet', shareChat: 'Partager la Conversation',
+          promptPh: 'Demandez n’importe quoi à Nix 5.5 Olé…'
+        }
+      };
+
+      let langPref = 'auto';
+      try { langPref = localStorage.getItem(LANG_KEY) || 'auto'; } catch (_) {}
+
+      function detectBrowserLang() {
+        const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+        const code = String(nav).toLowerCase().slice(0, 2);
+        return OLE_I18N[code] ? code : 'en';
+      }
+
+      function getActiveLang() {
+        return langPref === 'auto' ? detectBrowserLang() : (OLE_I18N[langPref] ? langPref : 'en');
+      }
+
+      function getSpeechLang() {
+        return (OLE_I18N[getActiveLang()] || OLE_I18N.en).speechLang;
+      }
+
+      function applyLanguageUI() {
+        const code = getActiveLang();
+        const dict = OLE_I18N[code] || OLE_I18N.en;
+        document.documentElement.lang = code;
+        document.documentElement.dir = dict.dir || 'ltr';
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-ph');
+          if (dict[k]) el.setAttribute('placeholder', dict[k]);
+        });
+        const pInp = document.getElementById('olePromptInput');
+        if (pInp) pInp.setAttribute('placeholder', dict.promptPh);
+        const sel = document.getElementById('oleLangSelect');
+        if (sel) sel.value = langPref;
+      }
+
+      // =======================================================================
+      // SUPABASE nix55_* PERSISTENCE (PROJECTS, CHATS, MESSAGES, SHARE, VAULT)
+      // =======================================================================
+      const OLE_PROJECTS_KEY = 'nix55_projects_local_v1';
+      const OLE_VAULT_KEY = 'nix55_vault_local_v1';
+      const OLE_SHARES_KEY = 'nix55_shares_local_v1';
+      let projects = [];
+      let selectedProjectId = 'all';
+      let vaultUnlocked = false;
+      let vaultConfig = null;
+      let pendingVaultChatId = null;
+      let selectedProjectColor = '#06b6d4';
+      let shareTargetChatId = null;
+      let openChatMenuId = null;
+
+      function isUuid(s) {
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(s || ''));
+      }
+
+      function saveLocalProjects() {
+        try { localStorage.setItem(OLE_PROJECTS_KEY, JSON.stringify(projects)); } catch (_) {}
+      }
+
+      function loadLocalProjects() {
+        try { projects = JSON.parse(localStorage.getItem(OLE_PROJECTS_KEY) || '[]'); } catch (_) { projects = []; }
+      }
+
+      async function pbkdf2Hash(secret, saltHex) {
+        const enc = new TextEncoder();
+        const salt = saltHex
+          ? new Uint8Array(saltHex.match(/.{2}/g).map((b) => parseInt(b, 16)))
+          : crypto.getRandomValues(new Uint8Array(16));
+        const keyMat = await crypto.subtle.importKey('raw', enc.encode(String(secret)), 'PBKDF2', false, ['deriveBits']);
+        const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMat, 256);
+        const sHex = Array.from(salt).map((b) => b.toString(16).padStart(2, '0')).join('');
+        const hHex = Array.from(new Uint8Array(bits)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        return `pbkdf2$${sHex}$${hHex}`;
+      }
+
+      async function pbkdf2Verify(secret, stored) {
+        if (!stored || !String(stored).startsWith('pbkdf2$')) return false;
+        const parts = String(stored).split('$');
+        if (parts.length !== 3) return false;
+        const check = await pbkdf2Hash(secret, parts[1]);
+        return check === stored;
+      }
+
+      async function loadWorkspaceFromSupabase() {
+        loadLocalProjects();
+        try { vaultConfig = JSON.parse(localStorage.getItem(OLE_VAULT_KEY) || 'null'); } catch (_) { vaultConfig = null; }
+        if (!sbClient || !supabaseUser) return;
+        try {
+          const [pRes, cRes, vRes] = await Promise.all([
+            sbClient.from('nix55_projects').select('*').eq('user_id', supabaseUser.id).order('created_at', { ascending: true }),
+            sbClient.from('nix55_chats').select('*').eq('user_id', supabaseUser.id).order('updated_at', { ascending: false }),
+            sbClient.from('nix55_vault_settings').select('*').eq('user_id', supabaseUser.id).maybeSingle()
+          ]);
+          if (!pRes.error && Array.isArray(pRes.data)) {
+            projects = pRes.data;
+            saveLocalProjects();
+          }
+          if (!vRes.error && vRes.data) {
+            vaultConfig = vRes.data;
+            try { localStorage.setItem(OLE_VAULT_KEY, JSON.stringify(vaultConfig)); } catch (_) {}
+          }
+          if (!cRes.error && Array.isArray(cRes.data) && cRes.data.length > 0) {
+            chats = cRes.data.map((row) => ({
+              id: row.id,
+              title: row.title || 'New Olé Chat',
+              project_id: row.project_id || null,
+              is_pinned: Boolean(row.is_pinned),
+              is_hidden: Boolean(row.is_hidden),
+              messages: [],
+              _loadedMessages: false
+            }));
+            activeChatId = chats[0].id;
+            await loadChatMessagesFromSupabase(activeChatId);
+            saveLocalChats();
+          }
+        } catch (_) {}
+      }
+
+      async function loadChatMessagesFromSupabase(chatId) {
+        const chat = chats.find((c) => c.id === chatId);
+        if (!chat || chat._loadedMessages || !sbClient || !supabaseUser || !isUuid(chatId)) return;
+        try {
+          const { data, error } = await sbClient
+            .from('nix55_messages')
+            .select('*')
+            .eq('chat_id', chatId)
+            .order('created_at', { ascending: true });
+          if (!error && Array.isArray(data)) {
+            chat.messages = data.map((m) => ({
+              id: m.id,
+              role: m.role,
+              content: m.content || '',
+              sources: Array.isArray(m.sources) ? m.sources : [],
+              provider: m.provider || '',
+              model: m.model || '',
+              audioDataUrl: m.audio_data_url || null
+            }));
+            chat._loadedMessages = true;
+          }
+        } catch (_) {}
+      }
+
+      async function ensureChatInSupabase(chat) {
+        if (!chat || !sbClient || !supabaseUser) return chat?.id;
+        if (isUuid(chat.id)) return chat.id;
+        try {
+          const { data, error } = await sbClient.from('nix55_chats').insert({
+            user_id: supabaseUser.id,
+            project_id: isUuid(chat.project_id) ? chat.project_id : null,
+            title: chat.title || 'New Olé Chat',
+            model: 'Nix 5.5 Olé',
+            is_pinned: Boolean(chat.is_pinned),
+            is_hidden: Boolean(chat.is_hidden),
+            message_count: (chat.messages || []).length
+          }).select().single();
+          if (!error && data?.id) {
+            const oldId = chat.id;
+            chat.id = data.id;
+            if (activeChatId === oldId) activeChatId = data.id;
+            saveLocalChats();
+            return data.id;
+          }
+        } catch (_) {}
+        return chat.id;
+      }
+
+      async function saveMessageToSupabase(chat, msg) {
+        if (!sbClient || !supabaseUser || !chat) return;
+        const cid = await ensureChatInSupabase(chat);
+        if (!isUuid(cid)) return;
+        try {
+          await sbClient.from('nix55_messages').insert({
+            chat_id: cid,
+            user_id: supabaseUser.id,
+            role: msg.role,
+            content: msg.content || '',
+            sources: Array.isArray(msg.sources) ? msg.sources : null,
+            provider: msg.badge || msg.provider || null,
+            model: msg.model || null,
+            audio_data_url: msg.audioDataUrl || null
+          });
+          await sbClient.from('nix55_chats').update({
+            title: chat.title || 'New Olé Chat',
+            message_count: (chat.messages || []).length,
+            updated_at: new Date().toISOString()
+          }).eq('id', cid);
+        } catch (_) {}
+      }
+
+      function renderProjectList() {
+        const el = document.getElementById('oleProjectList');
+        if (!el) return;
+        const chips = [
+          `<button type="button" data-proj-filter="all" class="px-2.5 py-1 rounded-full text-[11px] font-medium border whitespace-nowrap shrink-0 transition" style="${selectedProjectId === 'all' ? 'background: var(--nx-cyan-soft); border-color: var(--nx-cyan-border); color: var(--nx-cyan);' : 'background: transparent; border-color: var(--nx-border); color: var(--nx-text-secondary);'}">All</button>`
+        ];
+        projects.forEach((p) => {
+          const active = selectedProjectId === p.id;
+          chips.push(`
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] border whitespace-nowrap shrink-0 transition" style="${active ? 'background: var(--nx-cyan-soft); border-color: var(--nx-cyan-border); color: var(--nx-text); font-weight: 600;' : 'background: transparent; border-color: var(--nx-border); color: var(--nx-text-secondary);'}">
+              <button type="button" data-proj-filter="${escapeHtml(p.id)}" class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full" style="background:${escapeHtml(p.color || '#06b6d4')};"></span>
+                <span class="max-w-[90px] truncate">${escapeHtml(p.name)}</span>
+              </button>
+              <button type="button" data-del-proj="${escapeHtml(p.id)}" class="opacity-60 hover:opacity-100 hover:text-red-400" title="Delete project">×</button>
+            </div>
+          `);
+        });
+        el.innerHTML = chips.join('');
+        el.querySelectorAll('[data-proj-filter]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedProjectId = b.dataset.projFilter || 'all';
+            renderProjectList();
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+          });
+        });
+        el.querySelectorAll('[data-del-proj]').forEach((b) => {
+          b.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const pid = b.dataset.delProj;
+            projects = projects.filter((p) => p.id !== pid);
+            chats.forEach((c) => { if (c.project_id === pid) c.project_id = null; });
+            if (selectedProjectId === pid) selectedProjectId = 'all';
+            saveLocalProjects(); saveLocalChats();
+            if (sbClient && supabaseUser && isUuid(pid)) {
+              try { await sbClient.from('nix55_projects').delete().eq('id', pid).eq('user_id', supabaseUser.id); } catch (_) {}
+            }
+            renderProjectList();
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+          });
+        });
+      }
+
+      async function createProject(name, color) {
+        const clean = String(name || '').trim();
+        if (!clean) return;
+        let proj = { id: 'p_' + Date.now(), name: clean, color: color || '#06b6d4' };
+        if (sbClient && supabaseUser) {
+          try {
+            const { data, error } = await sbClient.from('nix55_projects').insert({
+              user_id: supabaseUser.id, name: clean, color: color || '#06b6d4'
+            }).select().single();
+            if (!error && data) proj = data;
+          } catch (_) {}
+        }
+        projects.push(proj);
+        selectedProjectId = proj.id;
+        saveLocalProjects();
+        renderProjectList();
+        renderChatList(document.getElementById('oleSearchInput')?.value || '');
+        showToast(`Project "${clean}" created.`);
+      }
+
+      function openVaultModal(mode, chatId = null) {
+        pendingVaultChatId = chatId;
+        const m = document.getElementById('oleVaultModal');
+        const title = document.getElementById('oleVaultModalTitle');
+        const desc = document.getElementById('oleVaultModalDesc');
+        const extra = document.getElementById('oleVaultExtraLayers');
+        const btn = document.getElementById('oleVaultSubmitBtn');
+        const err = document.getElementById('oleVaultErr');
+        if (!m) return;
+        m.dataset.mode = mode;
+        err?.classList.add('hidden');
+        document.getElementById('oleVaultL1Input').value = '';
+        document.getElementById('oleVaultL2Input').value = '';
+        document.getElementById('oleVaultL3Input').value = '';
+        if (mode === 'unlock') {
+          if (title) title.textContent = 'Unlock Hidden Vault';
+          if (desc) desc.textContent = 'Enter your vault passphrase / PIN layers to reveal locked conversations.';
+          if (extra) extra.classList.toggle('hidden', !(vaultConfig?.layer2_enabled || vaultConfig?.layer3_enabled));
+          if (btn) btn.textContent = 'Unlock Vault';
+        } else {
+          if (title) title.textContent = vaultConfig ? 'Update Vault Lock' : 'Set Up Hidden Vault';
+          if (desc) desc.textContent = 'Add 1–3 security layers. Type Layer 1 in the sidebar search bar and press Enter anytime to unlock.';
+          if (extra) extra.classList.remove('hidden');
+          if (btn) btn.textContent = 'Save Vault Lock';
+        }
+        m.classList.remove('hidden');
+        renderIcons();
+      }
+
+      async function toggleLockChat(chatId) {
+        const chat = chats.find((c) => c.id === chatId);
+        if (!chat) return;
+        if (!chat.is_hidden && !vaultConfig?.layer1_hash) {
+          openVaultModal('setup', chatId);
+          return;
+        }
+        chat.is_hidden = !chat.is_hidden;
+        saveLocalChats();
+        if (sbClient && supabaseUser && isUuid(chat.id)) {
+          try { await sbClient.from('nix55_chats').update({ is_hidden: chat.is_hidden }).eq('id', chat.id); } catch (_) {}
+        }
+        showToast(chat.is_hidden ? 'Conversation locked in Hidden Vault.' : 'Conversation unlocked.');
+        if (chat.is_hidden && !vaultUnlocked && activeChatId === chat.id) {
+          const vis = chats.find((c) => !c.is_hidden);
+          if (vis) activeChatId = vis.id; else initNewChat(false);
+        }
+        renderChatList(document.getElementById('oleSearchInput')?.value || '');
+        renderMessages();
+      }
+
+      function openShareModal(chatId) {
+        shareTargetChatId = chatId || activeChatId;
+        const m = document.getElementById('oleShareModal');
+        document.getElementById('oleSharePinInput').value = '';
+        document.getElementById('oleShareResultBox')?.classList.add('hidden');
+        m?.classList.remove('hidden');
+        renderIcons();
+      }
+
+      async function checkIncomingShareLink() {
+        const params = new URLSearchParams(window.location.search);
+        const shareId = params.get('share');
+        if (!shareId) return;
+        const m = document.getElementById('oleSharedViewModal');
+        m?.classList.remove('hidden');
+        m.dataset.shareId = shareId;
+        document.getElementById('oleSharedUnlockForm')?.classList.remove('hidden');
+        document.getElementById('oleSharedMessagesBox')?.classList.add('hidden');
+        renderIcons();
+      }
+
       function renderChatList(filter = '') {
         const list = document.getElementById('oleChatList');
+        const vBtn = document.getElementById('oleVaultIndicatorBtn');
+        if (vBtn) vBtn.classList.toggle('hidden', !vaultUnlocked);
         if (!list) return;
         const q = filter.trim().toLowerCase();
-        const filtered = chats.filter((c) => !q || (c.title || '').toLowerCase().includes(q));
+        const filtered = chats
+          .filter((c) => vaultUnlocked ? true : !c.is_hidden)
+          .filter((c) => selectedProjectId === 'all' ? true : c.project_id === selectedProjectId)
+          .filter((c) => !q || (c.title || '').toLowerCase().includes(q))
+          .sort((a, b) => (b.is_pinned ? 1 : 0) - (a.is_pinned ? 1 : 0));
+
         if (!filtered.length) {
           list.innerHTML = `<div class="px-3 py-4 text-xs text-center" style="color: var(--nx-text-muted);">${q ? 'No matching chats.' : 'No chats yet.'}</div>`;
           return;
         }
         list.innerHTML = filtered.map((c) => {
           const active = c.id === activeChatId;
+          const menuOpen = openChatMenuId === c.id;
+          const proj = projects.find((p) => p.id === c.project_id);
           return `
-            <div data-chat-id="${escapeHtml(c.id)}" class="ole-chat-row group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer text-xs border transition"
-              style="${active
-                ? 'background: var(--nx-cyan-soft); border-color: var(--nx-cyan-border); color: var(--nx-cyan); font-weight: 600;'
-                : 'background: transparent; border-color: transparent; color: var(--nx-text-secondary);'}">
-              <span class="truncate flex-1">${escapeHtml(c.title || 'New Olé Chat')}</span>
-              <button type="button" data-del-chat="${escapeHtml(c.id)}" class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500/15 hover:text-red-400 transition" title="Delete chat">
-                <i data-lucide="trash-2" class="w-3 h-3"></i>
-              </button>
+            <div class="relative">
+              <div data-chat-id="${escapeHtml(c.id)}" class="ole-chat-row group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl cursor-pointer text-xs border transition"
+                style="${active
+                  ? 'background: var(--nx-cyan-soft); border-color: var(--nx-cyan-border); color: var(--nx-cyan); font-weight: 600;'
+                  : 'background: transparent; border-color: transparent; color: var(--nx-text-secondary);'}">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                  ${c.is_pinned ? '<i data-lucide="pin" class="w-3 h-3 shrink-0" style="color: var(--nx-cyan);"></i>' : ''}
+                  ${c.is_hidden ? '<i data-lucide="lock" class="w-3 h-3 shrink-0" style="color: var(--nx-accent);"></i>' : ''}
+                  ${proj ? `<span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeHtml(proj.color || '#06b6d4')};" title="${escapeHtml(proj.name)}"></span>` : ''}
+                  <span class="truncate">${escapeHtml(c.title || 'New Olé Chat')}</span>
+                </div>
+                <button type="button" data-chat-menu="${escapeHtml(c.id)}" class="opacity-70 group-hover:opacity-100 p-1 rounded hover:bg-white/10 transition shrink-0" title="Manage chat">
+                  <i data-lucide="more-vertical" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              ${menuOpen ? `
+                <div class="absolute right-1 top-9 z-40 w-44 rounded-xl border p-1 shadow-xl text-xs space-y-0.5" style="background: var(--nx-surface-2); border-color: var(--nx-border-strong);">
+                  <button type="button" data-act-pin="${escapeHtml(c.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left">
+                    <i data-lucide="pin" class="w-3.5 h-3.5"></i><span>${c.is_pinned ? 'Unpin' : 'Pin chat'}</span>
+                  </button>
+                  <button type="button" data-act-lock="${escapeHtml(c.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left">
+                    <i data-lucide="${c.is_hidden ? 'lock-open' : 'lock'}" class="w-3.5 h-3.5"></i><span>${c.is_hidden ? 'Unlock from Vault' : 'Lock in Vault'}</span>
+                  </button>
+                  <button type="button" data-act-share="${escapeHtml(c.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-left">
+                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share (PIN)</span>
+                  </button>
+                  ${projects.length ? `
+                    <select data-act-move="${escapeHtml(c.id)}" class="ole-input w-full px-2 py-1 rounded-lg text-[11px] mt-0.5">
+                      <option value="">No project</option>
+                      ${projects.map((p) => `<option value="${escapeHtml(p.id)}" ${c.project_id === p.id ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('')}
+                    </select>
+                  ` : ''}
+                  <button type="button" data-del-chat="${escapeHtml(c.id)}" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-red-500/15 text-red-400 text-left">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Delete</span>
+                  </button>
+                </div>
+              ` : ''}
             </div>
           `;
         }).join('');
 
         list.querySelectorAll('.ole-chat-row').forEach((row) => {
-          row.addEventListener('click', (e) => {
-            if (e.target.closest('[data-del-chat]')) return;
+          row.addEventListener('click', async (e) => {
+            if (e.target.closest('[data-chat-menu]')) return;
+            openChatMenuId = null;
             activeChatId = row.dataset.chatId;
+            await loadChatMessagesFromSupabase(activeChatId);
             renderChatList(document.getElementById('oleSearchInput')?.value || '');
             renderMessages();
             closeMobileSidebar();
           });
         });
 
-        list.querySelectorAll('[data-del-chat]').forEach((btn) => {
+        list.querySelectorAll('[data-chat-menu]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
+            const id = btn.dataset.chatMenu;
+            openChatMenuId = openChatMenuId === id ? null : id;
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+          });
+        });
+
+        list.querySelectorAll('[data-act-pin]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const chat = chats.find((c) => c.id === btn.dataset.actPin);
+            if (!chat) return;
+            chat.is_pinned = !chat.is_pinned;
+            openChatMenuId = null;
+            saveLocalChats();
+            if (sbClient && supabaseUser && isUuid(chat.id)) {
+              try { await sbClient.from('nix55_chats').update({ is_pinned: chat.is_pinned }).eq('id', chat.id); } catch (_) {}
+            }
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+          });
+        });
+
+        list.querySelectorAll('[data-act-lock]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            openChatMenuId = null;
+            await toggleLockChat(btn.dataset.actLock);
+          });
+        });
+
+        list.querySelectorAll('[data-act-share]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openChatMenuId = null;
+            openShareModal(btn.dataset.actShare);
+          });
+        });
+
+        list.querySelectorAll('[data-act-move]').forEach((sel) => {
+          sel.addEventListener('change', async (e) => {
+            e.stopPropagation();
+            const chat = chats.find((c) => c.id === sel.dataset.actMove);
+            if (!chat) return;
+            chat.project_id = sel.value || null;
+            openChatMenuId = null;
+            saveLocalChats();
+            if (sbClient && supabaseUser && isUuid(chat.id)) {
+              try { await sbClient.from('nix55_chats').update({ project_id: isUuid(chat.project_id) ? chat.project_id : null }).eq('id', chat.id); } catch (_) {}
+            }
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+          });
+        });
+
+        list.querySelectorAll('[data-del-chat]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
             const id = btn.dataset.delChat;
+            openChatMenuId = null;
             chats = chats.filter((c) => c.id !== id);
+            if (sbClient && supabaseUser && isUuid(id)) {
+              try { await sbClient.from('nix55_chats').delete().eq('id', id).eq('user_id', supabaseUser.id); } catch (_) {}
+            }
             if (activeChatId === id) {
               if (chats.length) activeChatId = chats[0].id;
               else initNewChat(false);
@@ -1992,39 +2570,13 @@
                 <span>Nix 5.5 Olé · Private Flagship</span>
               </div>
               <h1 class="font-display text-2xl sm:text-[2.1rem] font-bold tracking-tight mb-2" style="color: var(--nx-text);">
-                Where should we <span class="ole-gradient-text">start</span>?
+                <span data-i18n="heroTitle">Where should we</span> <span class="ole-gradient-text" data-i18n="heroAccent">start</span>?
               </h1>
               <p class="text-sm leading-relaxed mb-7" style="color: var(--nx-text-secondary);">
                 Nemotron 3 Reasoning · Gemini · Groq · OpenRouter · Tavily Web Search · ElevenLabs Live Voice — all with automatic model fallbacks.
               </p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
-                <button type="button" data-prompt="Architect a secure multi-tenant SaaS backend with edge caching." class="ole-starter p-3.5 rounded-2xl border transition hover:border-cyan-400/50" style="background: var(--nx-surface); border-color: var(--nx-border);">
-                  <div class="text-xs font-semibold mb-1" style="color: var(--nx-cyan);">Architecture</div>
-                  <div class="text-[11px]" style="color: var(--nx-text-muted);">Design scalable systems & APIs</div>
-                </button>
-                <button type="button" data-prompt="Audit my auth flow and invite-gate RPC security." class="ole-starter p-3.5 rounded-2xl border transition hover:border-purple-400/50" style="background: var(--nx-surface); border-color: var(--nx-border);">
-                  <div class="text-xs font-semibold mb-1" style="color: var(--nx-accent);">Security Audit</div>
-                  <div class="text-[11px]" style="color: var(--nx-text-muted);">Review RLS, tokens & workers</div>
-                </button>
-                <button type="button" data-prompt="Help me plan the rollout of Nix 5.5 Olé to VIP testers." class="ole-starter p-3.5 rounded-2xl border transition hover:border-cyan-400/50" style="background: var(--nx-surface); border-color: var(--nx-border);">
-                  <div class="text-xs font-semibold mb-1" style="color: var(--nx-cyan);">Launch Plan</div>
-                  <div class="text-[11px]" style="color: var(--nx-text-muted);">Rollouts, quotas & invite waves</div>
-                </button>
-              </div>
             </div>
           `;
-          container.querySelectorAll('.ole-starter').forEach((b) => {
-            b.addEventListener('click', () => {
-              const inp = document.getElementById('olePromptInput');
-              if (inp) {
-                inp.value = b.dataset.prompt || '';
-                inp.style.height = 'auto';
-                inp.style.height = Math.min(inp.scrollHeight, 160) + 'px';
-                inp.focus();
-                syncComposerActionButton();
-              }
-            });
-          });
           renderIcons();
           return;
         }
@@ -2320,6 +2872,7 @@
             durationSec: voiceAtt?.durationSec || null
           };
           chat.messages.push(userMsg);
+          saveMessageToSupabase(chat, userMsg);
         }
         attachments = [];
         renderAttachmentBar();
@@ -2345,6 +2898,7 @@
             mode: opts.isVoiceMode ? 'voice' : studioMode,
             voiceMode: Boolean(opts.isVoiceMode),
             webSearch: opts.isVoiceMode ? false : webSearchEnabled,
+            lang: getActiveLang(),
             messages: apiMessages
           });
           const replyText = data.reply || data.content || data.text || 'No reply returned.';
@@ -2359,6 +2913,7 @@
             tokens: reqInputTokens + replyOutTokens
           };
           chat.messages.push(assistantMsg);
+          saveMessageToSupabase(chat, assistantMsg);
           consumeOleTokens(reqInputTokens, replyOutTokens);
           return assistantMsg;
         } catch (err) {
@@ -2417,7 +2972,7 @@
             voiceNoteRec = new SpeechRec();
             voiceNoteRec.continuous = true;
             voiceNoteRec.interimResults = true;
-            voiceNoteRec.lang = 'en-US';
+            voiceNoteRec.lang = getSpeechLang();
             voiceNoteRec.onresult = (e) => {
               let full = '';
               for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + ' ';
@@ -2469,7 +3024,8 @@
           const sttRes = await callOleApi({
             action: 'stt',
             audioBase64: audioDataUrl,
-            mimeType: blob.type || 'audio/webm'
+            mimeType: blob.type || 'audio/webm',
+            lang: getActiveLang()
           });
           if (sttRes && sttRes.text) transcript = sttRes.text;
         } catch (_) {}
@@ -2542,77 +3098,108 @@
         const cap = document.getElementById('oleVoiceTranscriptText');
         if (cap) cap.textContent = '';
 
-        setVmState('listening', 'Listening…');
+        setVmState('listening', getActiveLang() === 'ar' ? 'أستمع الآن…' : 'Listening…');
 
+        // 1. Start SpeechRecognition immediately with active language (fixes Arabic & non-English capture + avoids stream lock)
+        if (SpeechRec) {
+          const rec = new SpeechRec();
+          vmRec = rec;
+          rec.continuous = true;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          rec.lang = getSpeechLang();
+          rec.onresult = (e) => {
+            if (!vmOpen || vmState !== 'listening') return;
+            let full = '';
+            for (let i = 0; i < e.results.length; i++) {
+              full += (e.results[i][0]?.transcript || '') + ' ';
+            }
+            vmTranscript = full.trim();
+            const tEl = document.getElementById('oleVoiceTranscriptText');
+            if (tEl && vmTranscript) tEl.textContent = vmTranscript;
+
+            if (vmAutoSend && vmTranscript) {
+              clearTimeout(vmSilenceTimer);
+              clearInterval(vmRingInterval);
+              const start = Date.now();
+              const waitMs = 1500;
+              vmRingInterval = setInterval(() => {
+                setAutoSendRingProgress((Date.now() - start) / waitMs);
+              }, 60);
+              vmSilenceTimer = setTimeout(() => {
+                clearInterval(vmRingInterval);
+                setAutoSendRingProgress(0);
+                if (vmOpen && vmState === 'listening' && vmTranscript.trim()) {
+                  sendVmTurn(vmTranscript.trim());
+                }
+              }, waitMs);
+            }
+          };
+          rec.onerror = (ev) => {
+            const err = ev?.error || '';
+            if (err === 'not-allowed' || err === 'service-not-allowed') {
+              setVmState('idle', 'Mic blocked', 'Allow microphone access in your browser');
+            } else if (err === 'no-speech' && vmOpen && vmState === 'listening' && !vmMicMuted) {
+              // Silent pause — will restart in onend
+            } else if (err && err !== 'aborted') {
+              const notice = document.getElementById('oleVoiceNoticeText');
+              if (notice) { notice.textContent = `Voice note: ${err}`; notice.classList.remove('hidden'); }
+            }
+          };
+          rec.onend = () => {
+            if (vmOpen && vmState === 'listening' && !vmMicMuted && vmRec === rec) {
+              if (vmTranscript.trim() && vmAutoSend) {
+                sendVmTurn(vmTranscript.trim());
+              } else {
+                try { rec.start(); } catch (_) {}
+              }
+            }
+          };
+          try { rec.start(); } catch (_) {}
+        } else {
+          setVmState('listening', 'Tap orb when done speaking', 'Browser STT unavailable — using Groq Whisper');
+        }
+
+        // 2. Open audio-reactive mic visualizer (and resume AudioContext so orb animates properly)
         try {
-          vmStream = await navigator.mediaDevices.getUserMedia({
-            audio: vmNoiseFilter
-              ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-              : true
-          });
-          const ACtx = window.AudioContext || window.webkitAudioContext;
-          if (ACtx) {
-            vmAudioCtx = new ACtx();
-            const src = vmAudioCtx.createMediaStreamSource(vmStream);
-            vmAnalyser = vmAudioCtx.createAnalyser();
-            vmAnalyser.fftSize = 64;
-            src.connect(vmAnalyser);
-            const dataArr = new Uint8Array(vmAnalyser.frequencyBinCount);
-            const orb = document.getElementById('oleVoiceOrb');
-            const bars = document.querySelectorAll('#oleVoiceWaveRow .ole-wave-bar');
-            const tick = () => {
-              if (!vmAnalyser || vmState !== 'listening') return;
-              vmAnalyser.getByteFrequencyData(dataArr);
-              const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
-              const scale = 1 + Math.min(0.16, (avg / 255) * 0.28);
-              if (orb) orb.style.setProperty('--voice-scale', scale.toFixed(3));
-              bars.forEach((bar, i) => {
-                const v = dataArr[i % dataArr.length] || 0;
-                bar.style.height = `${Math.max(7, Math.round(7 + (v / 255) * 32))}px`;
-              });
-              vmRafId = requestAnimationFrame(tick);
-            };
-            tick();
+          if (navigator.mediaDevices?.getUserMedia) {
+            vmStream = await navigator.mediaDevices.getUserMedia({
+              audio: vmNoiseFilter
+                ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+                : true
+            });
+            const ACtx = window.AudioContext || window.webkitAudioContext;
+            if (ACtx) {
+              vmAudioCtx = new ACtx();
+              if (vmAudioCtx.state === 'suspended') {
+                await vmAudioCtx.resume().catch(() => {});
+              }
+              const src = vmAudioCtx.createMediaStreamSource(vmStream);
+              vmAnalyser = vmAudioCtx.createAnalyser();
+              vmAnalyser.fftSize = 64;
+              vmAnalyser.smoothingTimeConstant = 0.72;
+              src.connect(vmAnalyser);
+              const dataArr = new Uint8Array(vmAnalyser.frequencyBinCount);
+              const orb = document.getElementById('oleVoiceOrb');
+              const bars = document.querySelectorAll('#oleVoiceWaveRow .ole-wave-bar');
+              const tick = () => {
+                if (!vmAnalyser || vmState !== 'listening') return;
+                vmAnalyser.getByteFrequencyData(dataArr);
+                const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
+                const scale = 1 + Math.min(0.18, (avg / 255) * 0.34);
+                if (orb) orb.style.setProperty('--voice-scale', scale.toFixed(3));
+                bars.forEach((bar, i) => {
+                  const v = dataArr[i % dataArr.length] || 0;
+                  bar.style.height = `${Math.max(7, Math.round(7 + (v / 255) * 34))}px`;
+                });
+                vmRafId = requestAnimationFrame(tick);
+              };
+              tick();
+            }
           }
         } catch (_) {
-          setVmState('idle', 'Mic blocked', 'Allow microphone access to talk');
-          return;
+          if (!SpeechRec) setVmState('idle', 'Mic blocked', 'Allow microphone access to talk');
         }
-
-        if (!SpeechRec) {
-          setVmState('idle', 'Speech recognition unsupported', 'Use Chrome or Edge for Live Voice Mode');
-          return;
-        }
-
-        vmRec = new SpeechRec();
-        vmRec.continuous = true;
-        vmRec.interimResults = true;
-        vmRec.lang = 'en-US';
-        vmRec.onresult = (e) => {
-          let full = '';
-          for (let i = 0; i < e.results.length; i++) full += e.results[i][0].transcript + ' ';
-          vmTranscript = full.trim();
-          const tEl = document.getElementById('oleVoiceTranscriptText');
-          if (tEl && vmTranscript) tEl.textContent = vmTranscript;
-
-          if (vmAutoSend && vmTranscript) {
-            clearTimeout(vmSilenceTimer);
-            clearInterval(vmRingInterval);
-            const start = Date.now();
-            const waitMs = 1550;
-            vmRingInterval = setInterval(() => {
-              setAutoSendRingProgress((Date.now() - start) / waitMs);
-            }, 60);
-            vmSilenceTimer = setTimeout(() => {
-              clearInterval(vmRingInterval);
-              setAutoSendRingProgress(0);
-              if (vmOpen && vmState === 'listening' && vmTranscript.trim()) {
-                sendVmTurn(vmTranscript.trim());
-              }
-            }, waitMs);
-          }
-        };
-        try { vmRec.start(); } catch (_) {}
       }
 
       async function sendVmTurn(spokenText) {
@@ -2651,6 +3238,7 @@
           if ('speechSynthesis' in window) {
             await new Promise((resolve) => {
               const u = new SpeechSynthesisUtterance(replyText.slice(0, 500));
+              u.lang = getSpeechLang();
               u.onend = resolve;
               u.onerror = resolve;
               window.speechSynthesis.speak(u);
@@ -2697,7 +3285,7 @@
         document.getElementById('oleNewChatBtn')?.addEventListener('click', () => { initNewChat(true); closeMobileSidebar(); });
         document.getElementById('oleSearchInput')?.addEventListener('input', (e) => renderChatList(e.target.value));
         document.getElementById('oleThemeBtn')?.addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
-        document.getElementById('oleLockBtn')?.addEventListener('click', revokeCurrentSession);
+        
 
         const settingsModal = document.getElementById('oleSettingsModal');
         const openSettings = () => { syncSettingsUI(); settingsModal?.classList.remove('hidden'); renderIcons(); };
@@ -2705,6 +3293,212 @@
         document.getElementById('oleHeaderSettingsBtn')?.addEventListener('click', openSettings);
         document.getElementById('oleCloseSettingsBtn')?.addEventListener('click', () => settingsModal?.classList.add('hidden'));
         settingsModal?.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+
+
+        // Language selector
+        document.getElementById('oleLangSelect')?.addEventListener('change', (e) => {
+          langPref = e.target.value || 'auto';
+          try { localStorage.setItem(LANG_KEY, langPref); } catch (_) {}
+          applyLanguageUI();
+          showToast(`Language updated (${getActiveLang().toUpperCase()}).`);
+        });
+
+        // Close any [data-close-modal]
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.closeModal)?.classList.add('hidden');
+          });
+        });
+
+        // Close chat menus on outside click
+        document.addEventListener('click', () => {
+          if (openChatMenuId) {
+            openChatMenuId = null;
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+          }
+        });
+
+        // Project creation modal
+        document.getElementById('oleNewProjectBtn')?.addEventListener('click', () => {
+          document.getElementById('oleProjectNameInput').value = '';
+          document.getElementById('oleProjectModal')?.classList.remove('hidden');
+          renderIcons();
+        });
+        document.querySelectorAll('.ole-pcolor').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedProjectColor = btn.dataset.projColor || '#06b6d4';
+            document.querySelectorAll('.ole-pcolor').forEach((b) => b.classList.remove('ring-2', 'ring-white/80'));
+            btn.classList.add('ring-2', 'ring-white/80');
+          });
+        });
+        document.getElementById('oleProjectForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('oleProjectNameInput')?.value || '';
+          document.getElementById('oleProjectModal')?.classList.add('hidden');
+          await createProject(name, selectedProjectColor);
+        });
+
+        // Hidden Vault controls
+        document.getElementById('oleSetupVaultBtn')?.addEventListener('click', () => {
+          settingsModal?.classList.add('hidden');
+          openVaultModal('setup');
+        });
+        document.getElementById('oleVaultIndicatorBtn')?.addEventListener('click', () => {
+          vaultUnlocked = false;
+          showToast('Hidden Vault locked.');
+          renderChatList(document.getElementById('oleSearchInput')?.value || '');
+        });
+        document.getElementById('oleVaultForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const mode = document.getElementById('oleVaultModal')?.dataset.mode || 'setup';
+          const l1 = (document.getElementById('oleVaultL1Input')?.value || '').trim();
+          const l2 = (document.getElementById('oleVaultL2Input')?.value || '').trim();
+          const l3 = (document.getElementById('oleVaultL3Input')?.value || '').trim();
+          const errEl = document.getElementById('oleVaultErr');
+          if (!l1) return;
+
+          if (mode === 'unlock') {
+            let ok = await pbkdf2Verify(l1, vaultConfig?.layer1_hash);
+            if (ok && vaultConfig?.layer2_enabled && vaultConfig?.layer2_hash) {
+              ok = await pbkdf2Verify(l2, vaultConfig.layer2_hash);
+            }
+            if (ok && vaultConfig?.layer3_enabled && vaultConfig?.layer3_hash) {
+              ok = await pbkdf2Verify(l3, vaultConfig.layer3_hash);
+            }
+            if (sbClient && supabaseUser) {
+              try { await sbClient.rpc('nix55_record_vault_attempt', { p_success: ok }); } catch (_) {}
+            }
+            if (!ok) {
+              if (errEl) { errEl.textContent = 'Incorrect vault credentials.'; errEl.classList.remove('hidden'); }
+              return;
+            }
+            vaultUnlocked = true;
+            document.getElementById('oleVaultModal')?.classList.add('hidden');
+            showToast('Hidden Vault unlocked.');
+            renderChatList(document.getElementById('oleSearchInput')?.value || '');
+            return;
+          }
+
+          // Setup mode
+          const cfg = {
+            layer1_hash: await pbkdf2Hash(l1),
+            layer2_enabled: Boolean(l2),
+            layer2_type: 'pin',
+            layer2_hash: l2 ? await pbkdf2Hash(l2) : null,
+            layer3_enabled: Boolean(l3),
+            layer3_type: 'passphrase',
+            layer3_hash: l3 ? await pbkdf2Hash(l3) : null
+          };
+          vaultConfig = cfg;
+          try { localStorage.setItem(OLE_VAULT_KEY, JSON.stringify(cfg)); } catch (_) {}
+          if (sbClient && supabaseUser) {
+            try { await sbClient.from('nix55_vault_settings').upsert({ user_id: supabaseUser.id, ...cfg, updated_at: new Date().toISOString() }); } catch (_) {}
+          }
+          document.getElementById('oleVaultModal')?.classList.add('hidden');
+          showToast('Hidden Vault lock saved.');
+          if (pendingVaultChatId) {
+            const cid = pendingVaultChatId;
+            pendingVaultChatId = null;
+            await toggleLockChat(cid);
+          }
+        });
+
+        // Search bar Enter triggers Hidden Vault check if configured
+        document.getElementById('oleSearchInput')?.addEventListener('keydown', async (e) => {
+          if (e.key !== 'Enter') return;
+          const val = (e.currentTarget.value || '').trim();
+          if (!val || !vaultConfig?.layer1_hash) return;
+          const match = await pbkdf2Verify(val, vaultConfig.layer1_hash);
+          if (match) {
+            e.preventDefault();
+            e.currentTarget.value = '';
+            if (vaultConfig.layer2_enabled || vaultConfig.layer3_enabled) {
+              openVaultModal('unlock');
+            } else {
+              vaultUnlocked = true;
+              showToast('Hidden Vault unlocked.');
+              renderChatList('');
+            }
+          }
+        });
+
+        // Share Conversation modal
+        document.getElementById('oleCreateShareBtn')?.addEventListener('click', async () => {
+          const pin = (document.getElementById('oleSharePinInput')?.value || '').replace(/\D/g, '');
+          if (pin.length < 4 || pin.length > 6) {
+            showToast('Enter a 4–6 digit PIN.');
+            return;
+          }
+          const chat = chats.find((c) => c.id === shareTargetChatId) || getActiveChat();
+          if (!chat) return;
+          const payloadMsgs = (chat.messages || []).map((m) => ({ role: m.role, content: m.content }));
+          let shareId = null;
+          if (sbClient && supabaseUser) {
+            try {
+              const { data, error } = await sbClient.rpc('nix55_create_shared_chat', {
+                p_chat_id: isUuid(chat.id) ? chat.id : null,
+                p_title: chat.title || 'Shared Nix 5.5 Olé Chat',
+                p_messages: payloadMsgs,
+                p_pin: pin,
+                p_hours: 24
+              });
+              if (!error && data) {
+                const row = Array.isArray(data) ? data[0] : data;
+                shareId = row?.id || null;
+              }
+            } catch (_) {}
+          }
+          if (!shareId) {
+            shareId = 'local_' + Date.now();
+            const map = JSON.parse(localStorage.getItem(OLE_SHARES_KEY) || '{}');
+            map[shareId] = { title: chat.title || 'Shared Chat', messages: payloadMsgs, pinHash: await pbkdf2Hash(pin), expires_at: Date.now() + 86400000 };
+            localStorage.setItem(OLE_SHARES_KEY, JSON.stringify(map));
+          }
+          const url = `${window.location.origin}${window.location.pathname}?share=${encodeURIComponent(shareId)}`;
+          document.getElementById('oleShareLinkOutput').value = url;
+          document.getElementById('oleShareResultBox')?.classList.remove('hidden');
+          showToast('Protected share link created.');
+        });
+        document.getElementById('oleCopyShareLinkBtn')?.addEventListener('click', () => {
+          const v = document.getElementById('oleShareLinkOutput')?.value || '';
+          if (v) navigator.clipboard?.writeText(v).then(() => showToast('Share link copied!'));
+        });
+
+        // Shared chat unlock handler
+        document.getElementById('oleSharedUnlockBtn')?.addEventListener('click', async () => {
+          const m = document.getElementById('oleSharedViewModal');
+          const shareId = m?.dataset.shareId || '';
+          const pin = (document.getElementById('oleSharedUnlockPin')?.value || '').replace(/\D/g, '');
+          const err = document.getElementById('oleSharedUnlockErr');
+          let result = null;
+          if (sbClient && isUuid(shareId)) {
+            try {
+              const { data } = await sbClient.rpc('nix55_unlock_shared_chat', { p_share_id: shareId, p_pin: pin });
+              result = data;
+            } catch (_) {}
+          }
+          if (!result && shareId.startsWith('local_')) {
+            const map = JSON.parse(localStorage.getItem(OLE_SHARES_KEY) || '{}');
+            const row = map[shareId];
+            if (row && row.expires_at > Date.now() && await pbkdf2Verify(pin, row.pinHash)) {
+              result = { ok: true, title: row.title, messages: row.messages };
+            }
+          }
+          if (!result || !result.ok) {
+            if (err) { err.textContent = (result && result.error) || 'Incorrect PIN or expired link.'; err.classList.remove('hidden'); }
+            return;
+          }
+          document.getElementById('oleSharedViewTitle').textContent = result.title || 'Shared Conversation';
+          document.getElementById('oleSharedUnlockForm')?.classList.add('hidden');
+          const box = document.getElementById('oleSharedMessagesBox');
+          box.classList.remove('hidden');
+          box.innerHTML = (result.messages || []).map((msg) => `
+            <div class="p-3 rounded-2xl text-xs leading-relaxed border" style="background: var(--nx-surface-2); border-color: var(--nx-border);">
+              <div class="font-semibold mb-1" style="color: ${msg.role === 'user' ? 'var(--nx-cyan)' : 'var(--nx-accent)'};">${msg.role === 'user' ? 'User' : 'Nix 5.5 Olé'}</div>
+              <div>${escapeHtml(msg.content || '')}</div>
+            </div>
+          `).join('');
+        });
 
         document.getElementById('oleModeDarkBtn')?.addEventListener('click', () => applyTheme(true));
         document.getElementById('oleModeLightBtn')?.addEventListener('click', () => applyTheme(false));
@@ -2882,8 +3676,12 @@
           loadLocalChats();
           if (!chats.length) initNewChat(false);
           else activeChatId = chats[0].id;
+          await loadWorkspaceFromSupabase();
           renderStudio();
+          renderProjectList();
+          applyLanguageUI();
           loadOleUsage();
+          checkIncomingShareLink();
         } else {
           clearToken();
           renderGate();
