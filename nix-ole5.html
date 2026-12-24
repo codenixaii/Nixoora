@@ -1364,6 +1364,197 @@
     [dir="rtl"] #sidebar {
       box-shadow: -1px 0 0 var(--nx-border);
     }
+
+    /* =====================================================================
+       CHATGPT / CLAUDE / GEMINI-GRADE UI POLISH
+       Reasoning disclosure, IDE-grade code blocks, & refined Canvas Studio
+       ===================================================================== */
+    @keyframes nxShimmerText {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+    .nx-shimmer-text {
+      background: linear-gradient(90deg, #52525b 0%, #52525b 35%, #7c3aed 50%, #0d9488 58%, #52525b 75%, #52525b 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: nxShimmerText 2.8s linear infinite;
+    }
+    html.dark .nx-shimmer-text {
+      background: linear-gradient(90deg, #a1a1aa 0%, #a1a1aa 35%, #f4f4f5 50%, #5eead4 60%, #a1a1aa 75%, #a1a1aa 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Collapsible Reasoning / Thinking Card */
+    .nx-thought-card {
+      margin: 0.65rem 0 0.85rem;
+      border-radius: 14px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface-2);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .nx-thought-card[open] {
+      border-color: var(--nx-accent-border);
+      background: var(--nx-surface);
+    }
+    html.dark .nx-thought-card[open] {
+      border-color: rgba(45, 212, 191, 0.28);
+    }
+    .nx-thought-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.25px;
+      font-weight: 500;
+      color: var(--nx-text-secondary);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .nx-thought-summary::-webkit-details-marker { display: none; }
+    .nx-thought-summary:hover {
+      color: var(--nx-text);
+      background: rgba(15, 23, 42, 0.03);
+    }
+    html.dark .nx-thought-summary:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .nx-thought-chevron {
+      margin-left: auto;
+      transition: transform 0.22s ease;
+      opacity: 0.65;
+      flex-shrink: 0;
+    }
+    .nx-thought-card[open] .nx-thought-chevron {
+      transform: rotate(180deg);
+    }
+    .nx-thought-body {
+      margin: 0 0.85rem 0.8rem 1.35rem;
+      padding: 0.45rem 0 0.15rem 0.9rem;
+      border-left: 2px solid var(--nx-border-strong);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--nx-text-secondary);
+      white-space: pre-wrap;
+      max-height: 17rem;
+      overflow-y: auto;
+    }
+    [dir="rtl"] .nx-thought-body {
+      margin: 0 1.35rem 0.8rem 0.85rem;
+      padding: 0.45rem 0.9rem 0.15rem 0;
+      border-left: none;
+      border-right: 2px solid var(--nx-border-strong);
+    }
+    .nx-thought-step {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 500;
+      color: var(--nx-text);
+      padding: 0.18rem 0;
+    }
+    .nx-thought-live {
+      border-radius: 16px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+      box-shadow: var(--nx-shadow-sm);
+      padding: 0.85rem 1rem;
+      max-width: 34rem;
+      width: 100%;
+    }
+    html.dark .nx-thought-live {
+      background: #14151c;
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Professional IDE-Grade Code Block / Artifact Cards */
+    .nix5-artifact-card {
+      border-radius: 14px !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      background: #0d1117 !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24) !important;
+    }
+    .nix5-artifact-card .code-file-header {
+      background: #161b22;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 0.52rem 0.8rem;
+    }
+    .nix5-artifact-card .code-file-header:hover {
+      background: #1b222c;
+    }
+    .nx-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.26rem 0.56rem;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nx-code-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .nx-code-btn-export {
+      color: #5eead4;
+      background: rgba(20, 184, 166, 0.10);
+      border-color: rgba(45, 212, 191, 0.24);
+    }
+    .nx-code-btn-export:hover {
+      background: rgba(20, 184, 166, 0.20);
+      color: #99f6e4;
+      border-color: rgba(45, 212, 191, 0.4);
+    }
+    .nx-code-btn-canvas {
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #0d9488);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-weight: 600;
+    }
+    .nx-code-btn-canvas:hover {
+      filter: brightness(1.08);
+    }
+    .nx-code-line:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .nx-code-num {
+      color: rgba(148, 163, 184, 0.45);
+    }
+
+    /* Refined Canvas Studio Panel */
+    #canvasPanel {
+      box-shadow: -8px 0 32px rgba(15, 23, 42, 0.08);
+    }
+    html.dark #canvasPanel {
+      box-shadow: -10px 0 36px rgba(0, 0, 0, 0.42);
+    }
+    .nx-canvas-header {
+      background: var(--nx-surface);
+      border-bottom: 1px solid var(--nx-border-strong);
+    }
+    .nx-canvas-toolbar {
+      background: var(--nx-surface-2);
+      border-bottom: 1px solid var(--nx-border);
+    }
+    .nx-canvas-seg {
+      background: var(--nx-surface-2);
+      border: 1px solid var(--nx-border-strong);
+      border-radius: 10px;
+      padding: 2px;
+    }
   </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -1749,19 +1940,23 @@
 
       <!-- Gemini-Style Canvas & Motion Artifact Studio Panel -->
       <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[50%] xl:w-[48%] bg-[#fcfcfd] dark:bg-[#0e0e12] border-l border-zinc-200/80 dark:border-white/[0.08] flex flex-col transition-all duration-200">
-        <!-- Canvas Primary Header -->
-        <div class="h-14 px-3 sm:px-4 border-b border-zinc-200/80 dark:border-white/[0.07] flex items-center justify-between gap-2 shrink-0 bg-[#fafafa] dark:bg-[#101116]">
-          <div class="flex items-center gap-2 min-w-0">
-            <i data-lucide="file-code-2" class="w-4 h-4 text-violet-600 dark:text-teal-300 shrink-0"></i>
-            <span id="canvasTitle" class="font-semibold text-sm truncate">Artifact Studio</span>
-            <span id="canvasLangBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.08] text-zinc-700 dark:text-teal-300 font-mono shrink-0">html</span>
+        <!-- Canvas Primary Header (Claude / ChatGPT / Gemini Studio Style) -->
+        <div class="nx-canvas-header h-14 px-3.5 sm:px-4 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-lg nx-ole-badge inline-flex items-center justify-center shrink-0">
+              <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+            </span>
+            <div class="min-w-0 flex items-center gap-2">
+              <span id="canvasTitle" class="font-semibold text-sm tracking-tight truncate text-zinc-900 dark:text-zinc-100">Artifact Studio</span>
+              <span id="canvasLangBadge" class="text-[10.5px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/[0.07] text-zinc-600 dark:text-teal-300 border border-zinc-200/80 dark:border-white/[0.08] font-mono shrink-0">html</span>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <div class="flex bg-zinc-100 dark:bg-[#1c1d25] p-0.5 rounded-lg text-xs border border-zinc-200/70 dark:border-white/[0.06]">
-              <button id="canvasTabPreview" type="button" class="px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium shadow-sm">Preview</button>
-              <button id="canvasTabCode" type="button" class="px-2.5 py-1 rounded-md text-zinc-600 dark:text-zinc-300 font-medium">Code</button>
+            <div class="nx-canvas-seg flex text-xs">
+              <button id="canvasTabPreview" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-medium shadow-sm transition">Preview</button>
+              <button id="canvasTabCode" type="button" class="px-2.5 py-1 rounded-lg text-zinc-600 dark:text-zinc-300 font-medium transition">Code</button>
             </div>
-            <button id="canvasSmartExportBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-semibold transition" title="Export in recommended format">
+            <button id="canvasSmartExportBtn" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-[11px] font-semibold shadow-sm transition" title="Export in recommended format">
               Export HTML
             </button>
             <button id="canvasCloseBtn" type="button" aria-label="Close Canvas" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.07] transition" title="Close Canvas">
@@ -1770,7 +1965,7 @@
           </div>
         </div>
         <!-- Canvas Secondary Action Bar (Prevents Crowding) -->
-        <div class="px-3 sm:px-4 py-1.5 border-b border-zinc-200/70 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 bg-zinc-50/70 dark:bg-[#13141b] shrink-0">
+        <div class="nx-canvas-toolbar px-3.5 sm:px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-1 text-[11px]" title="Browse Result Versions">
             <button id="canvasUndoBtn" type="button" disabled class="px-2 py-1 rounded-md text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/[0.07] disabled:opacity-35 disabled:pointer-events-none inline-flex items-center gap-1 transition" title="Previous version">
               <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
@@ -5723,9 +5918,10 @@ requestAnimationFrame(loop);
           return;
         }
         const durMatch = tText.match(/^(Thought for [^\n]+)/i);
-        const durBadge = durMatch ? `<span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-teal-300 font-mono">${escapeHtml(durMatch[1])}</span>` : '';
-        const formattedThink = escapeHtml(tText).replace(/\[STEP:\s*([^\]]+)\]/gi, '<div class="flex items-center gap-1.5 text-violet-700 dark:text-teal-300 font-semibold py-0.5"><span><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg></span><span>$1</span></div>');
-        const thinkHtml = `<details class="my-2 rounded-2xl border border-zinc-200 dark:border-white/[0.10] bg-zinc-50 dark:bg-white/[0.04] px-3.5 py-2.5 text-xs"><summary class="cursor-pointer select-none font-semibold text-violet-700 dark:text-violet-300 flex items-center gap-1.5"><span>Progress</span>${durBadge}</summary><div class="mt-2 pt-2 border-t border-zinc-200/80 dark:border-zinc-200 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed font-mono text-[11px] max-h-64 overflow-y-auto">${formattedThink}</div></details>`;
+        const thinkTitle = durMatch ? durMatch[1].trim() : 'Show thinking';
+        const thinkBodyRaw = durMatch ? tText.slice(durMatch[0].length).trim() : tText;
+        const formattedThink = escapeHtml(thinkBodyRaw || tText).replace(/\[STEP:\s*([^\]]+)\]/gi, '<div class="nx-thought-step"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M20 6 9 17l-5-5"/></svg><span>$1</span></div>');
+        const thinkHtml = `<details class="nx-thought-card"><summary class="nx-thought-summary"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="text-violet-500 dark:text-teal-400 shrink-0"><path d="M12 3a6 6 0 0 0-3.8 10.6c.5.4.8 1 .8 1.6V17h6v-1.8c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M9 21h6"/><path d="M10 17h4"/></svg><span>${escapeHtml(thinkTitle)}</span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nx-thought-chevron"><path d="m6 9 6 6 6-6"/></svg></summary><div class="nx-thought-body">${formattedThink}</div></details>`;
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
 
@@ -5963,10 +6159,22 @@ requestAnimationFrame(loop);
                 <span class="hidden sm:inline text-[10px] font-mono text-slate-400 tabular-nums">${lineCount.toLocaleString()} line${lineCount === 1 ? '' : 's'}</span>
               </div>
               <div class="art-header-actions flex items-center gap-1.5 shrink-0">
-                <button type="button" class="toggle-wrap-btn px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 text-[11px] font-medium transition" title="Toggle word wrap">Wrap</button>
-                <button type="button" class="art-smart-export-btn px-2.5 py-1 rounded-lg bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/20 text-[11px] font-semibold transition" data-art-id="${artifactId}">${escapeHtml(exportBtnTxt)}</button>
-                <button type="button" class="copy-code-btn px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] text-slate-200 text-[11px] font-medium transition" data-code="${escapeHtml(decoded)}">Copy</button>
-                <button type="button" class="open-canvas-btn px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-semibold shadow-sm transition" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">Canvas</button>
+                <button type="button" class="toggle-wrap-btn nx-code-btn" title="Toggle word wrap">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h15a3 3 0 1 1 0 6h-4"/><path d="m16 16-2 2 2 2"/><path d="M3 18h7"/></svg>
+                  <span class="hidden sm:inline">Wrap</span>
+                </button>
+                <button type="button" class="art-smart-export-btn nx-code-btn nx-code-btn-export" data-art-id="${artifactId}">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>${escapeHtml(exportBtnTxt)}</span>
+                </button>
+                <button type="button" class="copy-code-btn nx-code-btn" data-code="${escapeHtml(decoded)}">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy</span>
+                </button>
+                <button type="button" class="open-canvas-btn nx-code-btn nx-code-btn-canvas" data-lang="${escapeHtml(blk.lang)}" data-art-id="${artifactId}">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+                  <span>Canvas</span>
+                </button>
               </div>
             </div>
             ${isCode3d ? `
@@ -6180,26 +6388,27 @@ requestAnimationFrame(loop);
         `).join('');
         html += `
           <div class="flex items-start gap-3 msg-animate-in">
-            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25 shrink-0 mt-0.5 animate-pulse"
+            <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover nx-hero-logo-ring shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-            <div style="display:none" class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-violet-600 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
-            <div class="bg-[#fafafa] dark:bg-[#16171d] border border-zinc-300 dark:border-white/[0.10] rounded-3xl rounded-tl-md px-4 py-3 space-y-2.5 max-w-lg w-full shadow-lg">
-              <div class="flex items-center justify-between gap-3 text-xs font-semibold text-violet-700 dark:text-teal-300">
+            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
+            <div class="nx-thought-live space-y-2.5">
+              <div class="flex items-center justify-between gap-3 text-xs">
                 <span class="flex items-center gap-2 min-w-0">
-                  <span class="truncate">${escapeHtml(activeGen.model || state.model)} · ${escapeHtml(curPhase)}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-500 dark:text-teal-400 shrink-0 animate-pulse"><path d="M12 3a6 6 0 0 0-3.8 10.6c.5.4.8 1 .8 1.6V17h6v-1.8c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M9 21h6"/><path d="M10 17h4"/></svg>
+                  <span class="nx-shimmer-text font-semibold truncate">${escapeHtml(curPhase === 'Generating' ? 'Thinking...' : curPhase + '...')}</span>
                   <span class="flex items-center gap-1 shrink-0">
-                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-500"></span>
+                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-violet-500"></span>
                     <span class="think-dot w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-violet-400"></span>
                   </span>
                 </span>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <span id="thinkingTimer-${escapeHtml(state.activeChatId)}" class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-violet-500/10 dark:bg-teal-500/12">${mm}:${ss}</span>
-                  <button type="button" data-cancel-chat="${escapeHtml(state.activeChatId)}" class="cancel-gen-inline-btn px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition">Cancel</button>
+                  <span id="thinkingTimer-${escapeHtml(state.activeChatId)}" class="font-mono text-[10.5px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 tabular-nums">${mm}:${ss}</span>
+                  <button type="button" data-cancel-chat="${escapeHtml(state.activeChatId)}" class="cancel-gen-inline-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition">Stop</button>
                 </div>
               </div>
               ${buildPhaseBar(curPhase)}
-              <div id="thinkingSteps-${escapeHtml(state.activeChatId)}" class="space-y-1 border-t border-zinc-200/70 dark:border-white/[0.08] pt-2">
+              <div id="thinkingSteps-${escapeHtml(state.activeChatId)}" class="space-y-1 border-t border-zinc-200/70 dark:border-white/[0.07] pt-2 text-[11.5px]">
                 ${stepsHtml}
               </div>
             </div>
@@ -7780,23 +7989,44 @@ requestAnimationFrame(loop);
       return `${head}\n\n[... Context truncated: showing ${headSize + tailSize} of ${text.length} total characters from "${a.name}". Ask about a specific page, sheet, or section if needed. ...]\n\n${tail}`;
     }
 
+    function isImageAttachment(a) {
+      if (!a) return false;
+      return a.type === 'image'
+        || /^image\//i.test(String(a.mimeType || ''))
+        || /^data:image\//i.test(String(a.dataUrl || ''));
+    }
+
+    function extractDataUrlBase64(dataUrl = '') {
+      const s = String(dataUrl || '');
+      const commaIdx = s.indexOf(',');
+      return (s.startsWith('data:') && commaIdx > -1) ? s.slice(commaIdx + 1) : '';
+    }
+
     function serializeAttachmentsForModel(attachments = []) {
       const list = attachments || [];
       const perFileBudget = list.length > 1 ? Math.max(18000, Math.floor(90000 / list.length)) : 52000;
-      return list.map((a) => ({
-        name: a.name || 'file',
-        type: a.type || 'file',
-        mimeType: a.mimeType || '',
-        size: Number(a.size || 0),
-        isVoiceRecording: Boolean(a.isVoiceRecording),
-        extractionStatus: a.extractionStatus || (a.textContent || a.type === 'image' ? 'ready' : 'unknown'),
-        extractionError: a.extractionError || '',
-        metaSummary: a.metaSummary || '',
-        truncated: Boolean(a.truncated || (a.textContent && a.textContent.length > perFileBudget)),
-        textContent: a.textContent ? buildChunkedFileContext(a, perFileBudget) : '',
-        transcript: a.transcript || '',
-        dataUrl: a.dataUrl || ''
-      }));
+      return list.filter(Boolean).map((a) => {
+        const isImg = isImageAttachment(a);
+        const mime = a.mimeType || (isImg ? ((String(a.dataUrl || '').match(/^data:([^;]+);/i) || [])[1] || 'image/png') : 'application/octet-stream');
+        const dataUrl = a.dataUrl || a.audioDataUrl || '';
+        const textVal = a.textContent || a.transcript || '';
+        return {
+          name: a.name || (isImg ? 'image.png' : 'file'),
+          type: isImg ? 'image' : (a.type || 'file'),
+          isImage: isImg,
+          mimeType: mime,
+          size: Number(a.size || 0),
+          isVoiceRecording: Boolean(a.isVoiceRecording),
+          extractionStatus: a.extractionStatus || (textVal || isImg ? 'ready' : 'unknown'),
+          extractionError: a.extractionError || '',
+          metaSummary: a.metaSummary || '',
+          truncated: Boolean(a.truncated || (textVal && textVal.length > perFileBudget)),
+          textContent: a.textContent ? buildChunkedFileContext(a, perFileBudget) : '',
+          transcript: a.transcript || '',
+          dataUrl,
+          base64: (isImg && dataUrl) ? extractDataUrlBase64(dataUrl) : ''
+        };
+      });
     }
 
     function buildMessagesWithFileContext(msgs = [], currentAttachments = []) {
@@ -7807,6 +8037,7 @@ requestAnimationFrame(loop);
         const perFileBudget = msgAtts.length > 1 ? Math.max(18000, Math.floor(90000 / msgAtts.length)) : 52000;
         const fileBlocks = (msgAtts || []).map((a) => {
           if (!a) return '';
+          const isImg = isImageAttachment(a);
           if (a.extractionStatus === 'failed') {
             return `[Attached File: ${a.name} (${a.mimeType || a.type || 'file'}) — EXTRACTION FAILED: ${a.extractionError || 'Content could not be read.'}. Do NOT pretend to have analyzed this file; clearly inform the user.]`;
           }
@@ -7817,17 +8048,27 @@ requestAnimationFrame(loop);
             const truncNote = (a.textContent.length > perFileBudget) ? '\n(Note: Large file was chunked to fit model context; mention this if asked for exhaustive details.)' : '';
             return `[Attached File: ${a.name} | Type: ${a.mimeType || a.type || 'file'}${sizeTag}${metaTag}]\n\`\`\`\n${body}\n\`\`\`${truncNote}`;
           }
-          if (a.type === 'image' && a.dataUrl) {
-            return `[Attached Image: ${a.name}${a.metaSummary ? ` (${a.metaSummary})` : ''} — analyze the visual content provided via vision input.]`;
+          if (a.transcript && !content.includes(a.transcript.slice(0, 60))) {
+            return `[Attached Audio Transcript: ${a.name || 'voice message'}]\n${a.transcript}`;
+          }
+          if (isImg && a.dataUrl) {
+            const mime = a.mimeType || ((String(a.dataUrl || '').match(/^data:([^;]+);/i) || [])[1] || 'image/png');
+            const metaTag = a.metaSummary ? ` | ${a.metaSummary}` : '';
+            return `[Attached Image: ${a.name || 'image'} | Type: ${mime}${metaTag} — analyze the visual content provided via vision input.]`;
           }
           return '';
         }).filter(Boolean);
         if (fileBlocks.length > 0) {
           content = (content ? content + '\n\n' : '') + fileBlocks.join('\n\n');
         }
+        const serializedAtts = serializeAttachmentsForModel(msgAtts);
         const entry = { role: m.role, content };
-        if (msgAtts && msgAtts.length > 0) {
-          entry.attachments = serializeAttachmentsForModel(msgAtts);
+        if (serializedAtts.length > 0) {
+          entry.attachments = serializedAtts;
+          const imgList = serializedAtts.filter((x) => x.isImage && x.dataUrl);
+          if (imgList.length > 0) {
+            entry.images = imgList.map((x) => ({ name: x.name, mimeType: x.mimeType, dataUrl: x.dataUrl, base64: x.base64 }));
+          }
         }
         return entry;
       });
@@ -8024,11 +8265,18 @@ requestAnimationFrame(loop);
         signal: abortSignal || undefined,
         body: JSON.stringify({
           action: 'chat',
+          model: state.model || 'Nix Olé 5.5',
           messages: formattedMessages,
           memories,
           forcedTool: state.forcedTool,
           webSearch: Boolean(state.webSearchEnabled),
-          attachments: safeAttachments
+          attachments: safeAttachments,
+          images: safeAttachments.filter((a) => a.isImage && a.dataUrl).map((a) => ({
+            name: a.name,
+            mimeType: a.mimeType,
+            dataUrl: a.dataUrl,
+            base64: a.base64
+          }))
         })
       });
       const rawText = await res.text();
