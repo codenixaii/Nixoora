@@ -9,6 +9,7 @@
   <link rel="apple-touch-icon" href="images/logo.png" />
   <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -1554,6 +1555,95 @@
       border: 1px solid var(--nx-border-strong);
       border-radius: 10px;
       padding: 2px;
+    }
+
+    /* =====================================================================
+       THINKING TASK HEADER, INTERACTIVE PLAN & CLARIFYING QUESTION CARDS
+       ===================================================================== */
+    .nx-task-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--nx-accent-soft);
+      color: var(--nx-accent);
+      border: 1px solid var(--nx-accent-border);
+      max-width: 100%;
+    }
+    html.dark .nx-task-chip {
+      background: rgba(45, 212, 191, 0.10);
+      color: #5eead4;
+      border-color: rgba(45, 212, 191, 0.25);
+    }
+    .nx-live-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+    .nx-live-progress-bar {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #7c3aed, #14b8a6);
+      transition: width 0.35s ease;
+    }
+    .nx-plan-card, .nx-ask-card {
+      margin: 0.85rem 0;
+      border-radius: 16px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+      box-shadow: var(--nx-shadow-sm);
+      overflow: hidden;
+    }
+    html.dark .nx-plan-card, html.dark .nx-ask-card {
+      background: #14151c;
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .nx-plan-header, .nx-ask-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.7rem 0.95rem;
+      background: var(--nx-surface-2);
+      border-bottom: 1px solid var(--nx-border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--nx-text);
+    }
+    .nx-ask-choice {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface-2);
+      color: var(--nx-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nx-ask-choice:hover {
+      border-color: var(--nx-accent-border);
+      background: var(--nx-accent-soft);
+      color: var(--nx-accent);
+    }
+    .nx-ask-choice.is-selected {
+      border-color: #7c3aed;
+      background: rgba(124, 58, 237, 0.14);
+      color: #6d28d9;
+      font-weight: 600;
+    }
+    html.dark .nx-ask-choice.is-selected {
+      border-color: #2dd4bf;
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
     }
   </style>
 </head>
@@ -5695,6 +5785,8 @@ requestAnimationFrame(loop);
       const smartBlocks = [];
       const tableBlocks = [];
       const quizBlocks = [];
+      const planBlocks = [];
+      const askBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
       const scene3dBlocks = [];
@@ -5777,6 +5869,16 @@ requestAnimationFrame(loop);
           const idx = quizBlocks.length;
           quizBlocks.push(inner.trim());
           return `@@QUIZ_${idx}@@`;
+        })
+        .replace(/\[PLAN\]([\s\S]*?)\[\/PLAN\]/gi, (_, inner) => {
+          const idx = planBlocks.length;
+          planBlocks.push(inner.trim());
+          return `@@PLAN_${idx}@@`;
+        })
+        .replace(/\[(?:ASK|QUESTIONS)\]([\s\S]*?)\[\/(?:ASK|QUESTIONS)\]/gi, (_, inner) => {
+          const idx = askBlocks.length;
+          askBlocks.push(inner.trim());
+          return `@@ASK_${idx}@@`;
         })
         .replace(/\[SUGGESTIONS\]([\s\S]*?)\[\/SUGGESTIONS\]/gi, (_, inner) => {
           const idx = suggBlocks.length;
@@ -6063,6 +6165,81 @@ requestAnimationFrame(loop);
           `;
         } catch (e) { qHtml = ''; }
         html = html.replace(`@@QUIZ_${idx}@@`, qHtml);
+      });
+
+      planBlocks.forEach((rawPlan, idx) => {
+        let title = 'Proposed Plan';
+        let steps = [];
+        let confirmLabel = 'Confirm & Proceed';
+        let adjustLabel = 'Adjust Plan';
+        try {
+          const p = JSON.parse(rawPlan);
+          if (p.title) title = String(p.title);
+          if (Array.isArray(p.steps)) steps = p.steps.map((s) => String(s));
+          if (p.confirmLabel) confirmLabel = String(p.confirmLabel);
+          if (p.adjustLabel) adjustLabel = String(p.adjustLabel);
+        } catch (e) {
+          steps = rawPlan.split('\n').map((l) => l.replace(/^[-*•\d.)]+\s*/, '').trim()).filter(Boolean);
+        }
+        const stepsListHtml = steps.map((st, si) => `<div class="flex items-start gap-2.5 text-xs text-zinc-700 dark:text-zinc-200"><span class="w-5 h-5 rounded-full bg-violet-500/12 dark:bg-teal-500/15 text-violet-700 dark:text-teal-300 font-semibold text-[10.5px] inline-flex items-center justify-center shrink-0 mt-0.5">${si + 1}</span><span class="leading-relaxed">${escapeHtml(st)}</span></div>`).join('');
+        const planHtml = `
+          <div class="nx-plan-card" data-plan-idx="${idx}">
+            <div class="nx-plan-header">
+              <span class="flex items-center gap-2 min-w-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span class="truncate">${escapeHtml(title)}</span>
+              </span>
+              <span class="nx-task-chip shrink-0">Awaiting Confirmation</span>
+            </div>
+            <div class="p-3.5 space-y-2">${stepsListHtml || `<div class="text-xs text-zinc-500">${escapeHtml(rawPlan)}</div>`}</div>
+            <div class="px-3.5 pb-3.5 flex flex-wrap items-center gap-2">
+              <button type="button" class="nx-plan-confirm-btn px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition" data-prompt="Looks good — please proceed with the plan above.">${escapeHtml(confirmLabel)}</button>
+              <button type="button" class="nx-plan-adjust-btn px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-white/[0.12] hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-xs font-medium transition" data-prefill="Please adjust the plan: ">${escapeHtml(adjustLabel)}</button>
+            </div>
+          </div>`;
+        html = html.replace(`@@PLAN_${idx}@@`, planHtml);
+      });
+
+      askBlocks.forEach((rawAsk, idx) => {
+        let title = 'Quick Details Needed';
+        let question = '';
+        let choices = [];
+        let placeholder = 'Or type your own details here...';
+        let multi = false;
+        try {
+          const a = JSON.parse(rawAsk);
+          if (a.title) title = String(a.title);
+          if (a.question) question = String(a.question);
+          if (Array.isArray(a.choices)) choices = a.choices.map((c) => String(c));
+          if (Array.isArray(a.options) && !choices.length) choices = a.options.map((c) => String(c));
+          if (a.placeholder) placeholder = String(a.placeholder);
+          multi = Boolean(a.multi);
+        } catch (e) {
+          const lines = rawAsk.split('\n').map((l) => l.trim()).filter(Boolean);
+          question = lines[0] || '';
+          choices = lines.slice(1).map((l) => l.replace(/^[-*•\d.)]+\s*/, '').trim()).filter(Boolean);
+        }
+        const askId = `ask-${Date.now()}-${idx}`;
+        const choicesHtml = choices.map((c) => `<button type="button" class="nx-ask-choice" data-ask-id="${askId}" data-choice="${escapeHtml(c)}" data-multi="${multi ? '1' : '0'}">${escapeHtml(c)}</button>`).join('');
+        const askHtml = `
+          <div class="nx-ask-card" id="${askId}">
+            <div class="nx-ask-header">
+              <span class="flex items-center gap-2 min-w-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-500 dark:text-teal-400 shrink-0"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                <span class="truncate">${escapeHtml(title)}</span>
+              </span>
+              <span class="text-[10.5px] font-medium text-zinc-500 dark:text-zinc-400">${multi ? 'Select one or more' : 'Choose or write'}</span>
+            </div>
+            <div class="p-3.5 space-y-3">
+              ${question ? `<div class="text-xs sm:text-[13px] font-medium text-zinc-800 dark:text-zinc-100 leading-relaxed">${escapeHtml(question)}</div>` : ''}
+              ${choicesHtml ? `<div class="flex flex-wrap gap-2">${choicesHtml}</div>` : ''}
+              <div class="flex items-center gap-2">
+                <input type="text" class="nx-ask-input flex-1 min-w-0 px-3 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1016] border border-zinc-200 dark:border-white/[0.10] focus:outline-none focus:border-violet-500 dark:focus:border-teal-400 transition" placeholder="${escapeHtml(placeholder)}" />
+                <button type="button" class="nx-ask-send-btn px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-semibold shrink-0 transition" data-ask-id="${askId}">Send</button>
+              </div>
+            </div>
+          </div>`;
+        html = html.replace(`@@ASK_${idx}@@`, askHtml);
       });
 
       suggBlocks.forEach((sRaw, idx) => {
@@ -6392,24 +6569,33 @@ requestAnimationFrame(loop);
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
             <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
             <div class="nx-thought-live space-y-2.5">
-              <div class="flex items-center justify-between gap-3 text-xs">
-                <span class="flex items-center gap-2 min-w-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-500 dark:text-teal-400 shrink-0 animate-pulse"><path d="M12 3a6 6 0 0 0-3.8 10.6c.5.4.8 1 .8 1.6V17h6v-1.8c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M9 21h6"/><path d="M10 17h4"/></svg>
-                  <span class="nx-shimmer-text font-semibold truncate">${escapeHtml(curPhase === 'Generating' ? 'Thinking...' : curPhase + '...')}</span>
-                  <span class="flex items-center gap-1 shrink-0">
-                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-violet-500"></span>
-                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                    <span class="think-dot w-1.5 h-1.5 rounded-full bg-violet-400"></span>
-                  </span>
-                </span>
+              <div class="flex items-start justify-between gap-3 text-xs">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-violet-500 dark:text-teal-400 shrink-0 animate-pulse"><path d="M12 3a6 6 0 0 0-3.8 10.6c.5.4.8 1 .8 1.6V17h6v-1.8c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/><path d="M9 21h6"/><path d="M10 17h4"/></svg>
+                    <span class="nx-shimmer-text font-semibold truncate">${escapeHtml(activeGen.taskName || (curPhase === 'Generating' ? 'Thinking...' : curPhase + '...'))}</span>
+                    <span class="flex items-center gap-1 shrink-0">
+                      <span class="think-dot w-1.5 h-1.5 rounded-full bg-violet-500"></span>
+                      <span class="think-dot w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                      <span class="think-dot w-1.5 h-1.5 rounded-full bg-violet-400"></span>
+                    </span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] text-zinc-500 dark:text-zinc-400">
+                    <span class="nx-task-chip truncate">${escapeHtml(curPhase)}</span>
+                    <span class="truncate max-w-[200px]">${escapeHtml((state.chats.find((c) => c.id === state.activeChatId)?.title) || 'New Chat')}</span>
+                  </div>
+                </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span id="thinkingTimer-${escapeHtml(state.activeChatId)}" class="font-mono text-[10.5px] px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 tabular-nums">${mm}:${ss}</span>
                   <button type="button" data-cancel-chat="${escapeHtml(state.activeChatId)}" class="cancel-gen-inline-btn px-2 py-0.5 rounded-lg text-[10.5px] font-medium text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition">Stop</button>
                 </div>
               </div>
+              <div class="nx-live-progress-track">
+                <div class="nx-live-progress-bar" style="width:${curPhase === 'Preparing' ? '22%' : curPhase === 'Processing' ? '48%' : curPhase === 'Rendering' ? '88%' : '68%'}"></div>
+              </div>
               ${buildPhaseBar(curPhase)}
               <div id="thinkingSteps-${escapeHtml(state.activeChatId)}" class="space-y-1 border-t border-zinc-200/70 dark:border-white/[0.07] pt-2 text-[11.5px]">
-                ${stepsHtml}
+                ${stepsHtml || ((activeGen.plannedSteps || []).map((st) => `<div class="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400"><span class="w-1.5 h-1.5 rounded-full bg-zinc-400/60 shrink-0"></span><span>${escapeHtml(st)}</span></div>`).join(''))}
               </div>
             </div>
           </div>
@@ -6461,6 +6647,62 @@ requestAnimationFrame(loop);
       });
       container.querySelectorAll('.copy-code-btn').forEach((btn) => {
         btn.addEventListener('click', async () => { try { await navigator.clipboard.writeText(btn.dataset.code); } catch (e) {} showToast('Code copied!'); });
+      });
+      container.querySelectorAll('.nx-plan-confirm-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.disabled = true;
+          btn.textContent = 'Confirmed';
+          handleSend(btn.dataset.prompt || 'Looks good — please proceed with the plan above.');
+        });
+      });
+      container.querySelectorAll('.nx-plan-adjust-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('promptInput');
+          if (inp) {
+            inp.value = btn.dataset.prefill || 'Please adjust the plan: ';
+            inp.focus();
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      });
+      container.querySelectorAll('.nx-ask-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const askEl = document.getElementById(btn.dataset.askId);
+          if (!askEl) return;
+          if (btn.dataset.multi === '1') {
+            btn.classList.toggle('is-selected');
+          } else {
+            askEl.querySelectorAll('.nx-ask-choice').forEach((b) => b.classList.remove('is-selected'));
+            btn.classList.add('is-selected');
+          }
+        });
+      });
+      container.querySelectorAll('.nx-ask-send-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const askEl = document.getElementById(btn.dataset.askId);
+          if (!askEl) return;
+          const selected = Array.from(askEl.querySelectorAll('.nx-ask-choice.is-selected')).map((b) => b.dataset.choice).filter(Boolean);
+          const custom = (askEl.querySelector('.nx-ask-input')?.value || '').trim();
+          const parts = [];
+          if (selected.length) parts.push(selected.join(', '));
+          if (custom) parts.push(custom);
+          if (!parts.length) {
+            askEl.querySelector('.nx-ask-input')?.focus();
+            showToast('Choose an option or write your details first.');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = 'Sent';
+          handleSend(parts.join(' — '));
+        });
+      });
+      container.querySelectorAll('.nx-ask-input').forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            inp.closest('.nx-ask-card')?.querySelector('.nx-ask-send-btn')?.click();
+          }
+        });
       });
       container.querySelectorAll('.open-canvas-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -6935,16 +7177,39 @@ requestAnimationFrame(loop);
         };
 
         if (!isTempChat(targetChatId) && !state.previewMode && sb && state.user) {
-          const dbAttachments = userMsg.attachments.map((a) => ({ name: a.name, type: a.type, mimeType: a.mimeType || '', textContent: a.textContent || '', dataUrl: (a.dataUrl && a.dataUrl.length < 1500000) ? a.dataUrl : '', audioDataUrl: (a.audioDataUrl && a.audioDataUrl.length < 1500000) ? a.audioDataUrl : '', durationSec: a.durationSec || 0 }));
-          const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
-            chat_id: targetChatId,
-            user_id: state.user.id,
-            role: 'user',
-            content: userMsg.content,
-            attachments: dbAttachments
-          }).select().single();
-          if (uErr) throw uErr;
-          userMsg.id = savedUser.id;
+          const dbAttachments = userMsg.attachments.map((a) => ({
+            name: a.name || 'file',
+            type: isImageAttachment(a) ? 'image' : (a.type || 'file'),
+            mimeType: a.mimeType || '',
+            textContent: (a.textContent || '').slice(0, 40000),
+            dataUrl: (a.dataUrl && a.dataUrl.length < 350000) ? a.dataUrl : '',
+            audioDataUrl: (a.audioDataUrl && a.audioDataUrl.length < 350000) ? a.audioDataUrl : '',
+            durationSec: a.durationSec || 0
+          }));
+          try {
+            const { data: savedUser, error: uErr } = await sb.from('nixoora_messages').insert({
+              chat_id: targetChatId,
+              user_id: state.user.id,
+              role: 'user',
+              content: userMsg.content,
+              attachments: dbAttachments
+            }).select().single();
+            if (uErr) throw uErr;
+            if (savedUser?.id) userMsg.id = savedUser.id;
+          } catch (dbErr) {
+            console.warn('Supabase message insert with attachments failed (retrying lightweight):', dbErr);
+            try {
+              const { data: savedUserLite, error: liteErr } = await sb.from('nixoora_messages').insert({
+                chat_id: targetChatId,
+                user_id: state.user.id,
+                role: 'user',
+                content: userMsg.content
+              }).select().single();
+              if (!liteErr && savedUserLite?.id) userMsg.id = savedUserLite.id;
+            } catch (e2) {
+              console.warn('Lightweight Supabase fallback insert skipped:', e2);
+            }
+          }
         }
         if (state.activeChatId === targetChatId) {
           state.messages.push(userMsg);
@@ -6955,7 +7220,10 @@ requestAnimationFrame(loop);
 
         const abortCtrl = new AbortController();
         state.chatAbortControllers[targetChatId] = abortCtrl;
+        const _inferredTask = inferTaskMetadata(rawText, pendingAttachments);
         state.generatingChats[targetChatId] = {
+          taskName: _inferredTask.task,
+          plannedSteps: _inferredTask.steps,
           startedAt,
           model: state.model,
           phase: 'Preparing',
@@ -7966,7 +8234,11 @@ requestAnimationFrame(loop);
         .trim();
       const low = raw.toLowerCase();
       let msg = raw;
-      if (!navigator.onLine || low.includes('failed to fetch') || low.includes('networkerror')) {
+      if (low.includes('413') || low.includes('too large') || low.includes('payload')) {
+        msg = 'File or image is too large for the server limit (413). Try a smaller image or compress it and tap Retry.';
+      } else if (low.includes('http2') || low.includes('protocol_error')) {
+        msg = 'Connection reset while sending a large request. Please try again with a smaller attachment or shorter message.';
+      } else if (!navigator.onLine || low.includes('failed to fetch') || low.includes('networkerror')) {
         msg = 'Network error: Unable to reach the Nixoora server. Check your internet connection and tap Retry.';
       } else if (low.includes('timed out') || low.includes('timeout')) {
         msg = 'The request timed out before finishing. Your message and attachments are preserved—try again or split large files.';
@@ -8002,16 +8274,69 @@ requestAnimationFrame(loop);
       return (s.startsWith('data:') && commaIdx > -1) ? s.slice(commaIdx + 1) : '';
     }
 
-    function serializeAttachmentsForModel(attachments = []) {
-      const list = attachments || [];
-      const perFileBudget = list.length > 1 ? Math.max(18000, Math.floor(90000 / list.length)) : 52000;
-      return list.filter(Boolean).map((a) => {
+    async function compressImageDataUrl(dataUrl, maxDim = 1280, quality = 0.78) {
+      try {
+        if (!dataUrl || !/^data:image\//i.test(dataUrl)) return dataUrl || '';
+        // Skip already-small images (< 180 KB base64)
+        if (dataUrl.length < 240000) return dataUrl;
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+        const w = img.naturalWidth || img.width || 1;
+        const h = img.naturalHeight || img.height || 1;
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        const tw = Math.max(1, Math.round(w * scale));
+        const th = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = tw;
+        canvas.height = th;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, tw, th);
+        const out = canvas.toDataURL('image/jpeg', quality);
+        return (out && out.length < dataUrl.length) ? out : dataUrl;
+      } catch (e) {
+        return dataUrl || '';
+      }
+    }
+
+    function inferTaskMetadata(promptText = '', attachments = []) {
+      const p = String(promptText || '').toLowerCase();
+      const hasImg = (attachments || []).some((a) => isImageAttachment(a));
+      const hasFile = (attachments || []).some((a) => a && !isImageAttachment(a));
+      if (hasImg && /website|landing|clone|ui|html|page|design|موقع|تصميم|صفحة/.test(p)) {
+        return { task: 'Designing website from reference image', steps: ['Reading image layout & visual hierarchy', 'Planning HTML structure & responsive sections', 'Writing styled UI & interactive scripts', 'Preparing preview in Canvas'] };
+      }
+      if (hasImg) {
+        return { task: 'Analyzing uploaded image', steps: ['Inspecting image content & details', 'Identifying text, objects & visual cues', 'Synthesizing answer'] };
+      }
+      if (/(build|create|make|generate|design).*(website|web app|landing|dashboard|portfolio|site|page|html|app)|موقع|صفحة|تطبيق|لوحة تحكم/.test(p)) {
+        return { task: 'Generating website & interactive UI', steps: ['Structuring layout & information architecture', 'Writing semantic HTML & modern CSS', 'Adding JavaScript interactivity', 'Validating layout & Canvas preview'] };
+      }
+      if (/motion|animation|60fps|canvas video|فيديو|أنيميشن/.test(p)) {
+        return { task: 'Creating 60fps motion graphic', steps: ['Choreographing scene & timing curves', 'Building vector layers & lighting', 'Compiling smooth loop animation'] };
+      }
+      if (/debug|fix|error|bug|refactor|optimize|خطأ|إصلاح|تحسين/.test(p)) {
+        return { task: 'Debugging & optimizing code', steps: ['Tracing issue & edge cases', 'Applying targeted fix', 'Verifying clean output'] };
+      }
+      if (hasFile) {
+        return { task: 'Analyzing uploaded file(s)', steps: ['Reading file structure & contents', 'Extracting key facts & patterns', 'Drafting grounded response'] };
+      }
+      return { task: 'Analyzing request', steps: ['Understanding context & goals', 'Composing clear response'] };
+    }
+
+    function serializeAttachmentsForModel(attachments = [], includeBinary = true) {
+      const list = (attachments || []).filter(Boolean);
+      const perFileBudget = list.length > 1 ? Math.max(14000, Math.floor(60000 / list.length)) : 40000;
+      return list.map((a) => {
         const isImg = isImageAttachment(a);
-        const mime = a.mimeType || (isImg ? ((String(a.dataUrl || '').match(/^data:([^;]+);/i) || [])[1] || 'image/png') : 'application/octet-stream');
-        const dataUrl = a.dataUrl || a.audioDataUrl || '';
+        const rawUrl = includeBinary ? (a.dataUrl || a.audioDataUrl || '') : '';
+        const mime = a.mimeType || (isImg ? ((String(a.dataUrl || '').match(/^data:([^;]+);/i) || [])[1] || 'image/jpeg') : 'application/octet-stream');
         const textVal = a.textContent || a.transcript || '';
-        return {
-          name: a.name || (isImg ? 'image.png' : 'file'),
+        const item = {
+          name: a.name || (isImg ? 'image.jpg' : 'file'),
           type: isImg ? 'image' : (a.type || 'file'),
           isImage: isImg,
           mimeType: mime,
@@ -8022,10 +8347,11 @@ requestAnimationFrame(loop);
           metaSummary: a.metaSummary || '',
           truncated: Boolean(a.truncated || (textVal && textVal.length > perFileBudget)),
           textContent: a.textContent ? buildChunkedFileContext(a, perFileBudget) : '',
-          transcript: a.transcript || '',
-          dataUrl,
-          base64: (isImg && dataUrl) ? extractDataUrlBase64(dataUrl) : ''
+          transcript: a.transcript || ''
         };
+        // Only attach dataUrl ONCE (no duplicate base64 copy -> avoids HTTP 413 / HTTP2 errors)
+        if (rawUrl) item.dataUrl = rawUrl;
+        return item;
       });
     }
 
@@ -8034,7 +8360,7 @@ requestAnimationFrame(loop);
         const isLastUser = m.role === 'user' && idx === msgs.length - 1;
         const msgAtts = (m.attachments && m.attachments.length) ? m.attachments : (isLastUser ? currentAttachments : []);
         let content = m.content || '';
-        const perFileBudget = msgAtts.length > 1 ? Math.max(18000, Math.floor(90000 / msgAtts.length)) : 52000;
+        const perFileBudget = msgAtts.length > 1 ? Math.max(14000, Math.floor(60000 / msgAtts.length)) : 40000;
         const fileBlocks = (msgAtts || []).map((a) => {
           if (!a) return '';
           const isImg = isImageAttachment(a);
@@ -8051,26 +8377,18 @@ requestAnimationFrame(loop);
           if (a.transcript && !content.includes(a.transcript.slice(0, 60))) {
             return `[Attached Audio Transcript: ${a.name || 'voice message'}]\n${a.transcript}`;
           }
-          if (isImg && a.dataUrl) {
-            const mime = a.mimeType || ((String(a.dataUrl || '').match(/^data:([^;]+);/i) || [])[1] || 'image/png');
+          if (isImg) {
+            const mime = a.mimeType || ((String(a.dataUrl || '').match(/^data:([^;]+);/i) || [])[1] || 'image/jpeg');
             const metaTag = a.metaSummary ? ` | ${a.metaSummary}` : '';
-            return `[Attached Image: ${a.name || 'image'} | Type: ${mime}${metaTag} — analyze the visual content provided via vision input.]`;
+            return `[Attached Image: ${a.name || 'image'} | Type: ${mime}${metaTag}${isLastUser ? ' — analyze the visual content provided via vision input.' : ' (from earlier turn)'}]`;
           }
           return '';
         }).filter(Boolean);
         if (fileBlocks.length > 0) {
           content = (content ? content + '\n\n' : '') + fileBlocks.join('\n\n');
         }
-        const serializedAtts = serializeAttachmentsForModel(msgAtts);
-        const entry = { role: m.role, content };
-        if (serializedAtts.length > 0) {
-          entry.attachments = serializedAtts;
-          const imgList = serializedAtts.filter((x) => x.isImage && x.dataUrl);
-          if (imgList.length > 0) {
-            entry.images = imgList.map((x) => ({ name: x.name, mimeType: x.mimeType, dataUrl: x.dataUrl, base64: x.base64 }));
-          }
-        }
-        return entry;
+        // Keep history messages lightweight so Vercel 4.5MB body limit is never exceeded
+        return { role: m.role, content };
       });
       return mapped;
     }
@@ -8200,7 +8518,12 @@ requestAnimationFrame(loop);
 
     async function callChatBackend(msgs, attachments = [], abortSignal = null) {
       const memories = (state.memories || []).slice(0, 5).map((m) => String(m?.summary || '').trim()).filter(Boolean);
-      const safeAttachments = serializeAttachmentsForModel(attachments);
+      const compressedAtts = await Promise.all((attachments || []).map(async (a) => {
+        if (!a || !isImageAttachment(a) || !a.dataUrl) return a;
+        const small = await compressImageDataUrl(a.dataUrl, 1280, 0.78);
+        return { ...a, dataUrl: small, mimeType: small.startsWith('data:image/jpeg') ? 'image/jpeg' : (a.mimeType || 'image/jpeg') };
+      }));
+      const safeAttachments = serializeAttachmentsForModel(compressedAtts, true);
       const recentMsgs = Array.isArray(msgs) ? msgs.slice(-20) : [];
       const lastUserText = [...recentMsgs].reverse().find((m) => m.role === 'user')?.content || '';
       const activeId = state.activeChatId || null;
@@ -8258,26 +8581,38 @@ requestAnimationFrame(loop);
         };
       }
 
+      // Lean single-copy payload (avoids 413 Content Too Large / HTTP2 protocol errors)
+      const requestPayload = {
+        action: 'chat',
+        model: state.model || 'Nix Olé 5.5',
+        messages: formattedMessages,
+        memories,
+        forcedTool: state.forcedTool,
+        webSearch: Boolean(state.webSearchEnabled),
+        attachments: safeAttachments
+      };
+      let serializedBody = JSON.stringify(requestPayload);
+      // If payload exceeds ~3.4 MB, compress images harder automatically before sending
+      if (serializedBody.length > 3400000 && requestPayload.attachments.some((a) => a.isImage && a.dataUrl)) {
+        for (const att of requestPayload.attachments) {
+          if (att.isImage && att.dataUrl) {
+            att.dataUrl = await compressImageDataUrl(att.dataUrl, 900, 0.62);
+            att.mimeType = 'image/jpeg';
+          }
+        }
+        serializedBody = JSON.stringify(requestPayload);
+      }
+      if (serializedBody.length > 4200000) {
+        // Last resort: drop oversized binary previews while preserving text extraction
+        requestPayload.attachments = requestPayload.attachments.map((att) => att.dataUrl && att.dataUrl.length > 900000 ? { ...att, dataUrl: '', truncated: true } : att);
+        serializedBody = JSON.stringify(requestPayload);
+      }
       const headers = await getAuthHeaders();
       const res = await fetch('/api/nixoora', {
         method: 'POST',
         headers,
         signal: abortSignal || undefined,
-        body: JSON.stringify({
-          action: 'chat',
-          model: state.model || 'Nix Olé 5.5',
-          messages: formattedMessages,
-          memories,
-          forcedTool: state.forcedTool,
-          webSearch: Boolean(state.webSearchEnabled),
-          attachments: safeAttachments,
-          images: safeAttachments.filter((a) => a.isImage && a.dataUrl).map((a) => ({
-            name: a.name,
-            mimeType: a.mimeType,
-            dataUrl: a.dataUrl,
-            base64: a.base64
-          }))
-        })
+        body: serializedBody
       });
       const rawText = await res.text();
       if (/^<!doctype\s+html|^<html/i.test(rawText.trim())) {
@@ -8312,7 +8647,22 @@ requestAnimationFrame(loop);
         if (uniqueSources.length > 0 && !/Sources?:\s*.*\[[^\]]+\]\(https?:\/\//i.test(enriched)) {
           enriched += '\n\nSources: ' + uniqueSources.map((s) => `[${s.name || 'Source'}](${s.url})`).join(' · ');
         }
+        // Extract optional chat title & task name returned by the model
+        const titleTagMatch = enriched.match(/\[CHAT_TITLE:\s*([^\]]{2,80})\]/i);
+        const taskTagMatch = enriched.match(/\[(?:TASK|STATUS):\s*([^\]]{2,100})\]/i);
+        const returnedTitle = String(data.chatTitle || data.title || (titleTagMatch ? titleTagMatch[1] : '')).trim();
+        const returnedTask = String(data.taskName || data.currentTask || (taskTagMatch ? taskTagMatch[1] : '')).trim();
+        if (titleTagMatch) enriched = enriched.replace(titleTagMatch[0], '').trim();
+        if (taskTagMatch) enriched = enriched.replace(taskTagMatch[0], '').trim();
+        if (returnedTitle && activeId && !isTempChat(activeId) && typeof updateChatTitle === 'function') {
+          try { updateChatTitle(activeId, returnedTitle); } catch (e) {}
+        }
+        if (returnedTask && activeId && state.generatingChats?.[activeId]) {
+          state.generatingChats[activeId].taskName = returnedTask;
+        }
         data.reply = enriched;
+        data.chatTitle = returnedTitle;
+        data.taskName = returnedTask;
       }
       return data;
     }
