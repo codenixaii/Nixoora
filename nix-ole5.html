@@ -6214,7 +6214,7 @@ requestAnimationFrame(loop);
       });
 
       const sourceBlocks = [];
-      html = html.replace(/(?:^|\n)(?:\*\*)?(?:Sources?|Resources?|المصادر|المراجع):?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
+      html = html.replace(/(?:^|\n)(?:\*\*)?Sources?:?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
         const links = [];
         lineContent.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (__, name, url) => {
           links.push({ name: name.trim(), url: url.trim() });
@@ -8436,181 +8436,110 @@ requestAnimationFrame(loop);
 
 
     async function fetchLiveMarketsAndGoldForPrompt(promptText, chatId = null) {
-      const raw = String(promptText || '').toLowerCase();
-      const pNorm = raw
-        .replace(/[\u064B-\u065F\u0670]/g, '')
-        .replace(/[إأآ]/g, 'ا')
-        .replace(/ة/g, 'ه')
-        .replace(/ى/g, 'ي');
-      const wantsMarket = /\b(gold|silver|xau|xag|dollar|usd|euro|eur|egp|pound|sar|riyal|aed|dirham|kwd|dinar|qar|jod|try|gbp|currency|currencies|exchange\s*rate|forex|fx|btc|bitcoin|eth|ethereum|sol|solana|crypto|price|prices|rate|rates|market)\b|ذهب|دهب|فضه|دولار|يورو|جنيه|مصري|ريال|درهم|دينار|استرليني|ليره|سعر|اسعار|صرف|عمله|عملات|تحويل|بكام|بكم|بيتكوين|ايثيريوم|كريبتو|سوق/i.test(pNorm);
-      if (!wantsMarket) return { hasData: false, summaryText: '', fallbackMarkdown: '', sources: [] };
-      if (chatId) pushThinkingStep(chatId, 'Fetching live FX, gold & crypto prices from APIs...');
+      const p = String(promptText || '').toLowerCase();
+      const wantsMarket = /\b(gold|silver|xau|xag|dollar|usd|euro|eur|egp|pound|sar|riyal|aed|dirham|kwd|dinar|gbp|currency|currencies|exchange\s*rate|forex|fx|usd\/egp|egp\/usd|btc|bitcoin|eth|ethereum|crypto|price|prices|rate|rates|market)\b|ذهب|دهب|فضة|فضه|دولار|الدولار|يورو|اليورو|جنيه|الجنيه|ج\.م|استرليني|إسترليني|ريال|الريال|درهم|الدرهم|دينار|الدينار|سعر الصرف|أسعار الصرف|اسعار الصرف|العملات|عملة|عملات|اسعار|أسعار|سعر|بكام|كام|بيتكوين|كريبتو/i.test(p);
+      if (!wantsMarket) return { hasData: false, summaryText: '', sources: [] };
+      if (chatId) pushThinkingStep(chatId, 'Fetching live FX & gold prices from APIs...');
 
-      const isAr = /[\u0600-\u06FF]/.test(String(promptText || ''));
       const sources = [];
       const lines = [];
       let usdToEgp = null;
-      let fxUpdated = '';
-      let fxRates = null;
 
-      // 1) Live FX Rates with 3 redundant public APIs
-      const fxProviders = [
-        async () => {
-          const r = await withTimeout(fetch('https://open.er-api.com/v6/latest/USD'), 5000, 'er-api timeout');
-          if (!r.ok) return null;
-          const j = await r.json();
-          return j?.rates ? { rates: j.rates, updated: j.time_last_update_utc || '', src: { name: 'ExchangeRate-API (Live FX)', url: 'https://www.exchangerate-api.com/' } } : null;
-        },
-        async () => {
-          const r = await withTimeout(fetch('https://api.exchangerate-api.com/v4/latest/USD'), 5000, 'exchangerate v4 timeout');
-          if (!r.ok) return null;
-          const j = await r.json();
-          return j?.rates ? { rates: j.rates, updated: j.date || '', src: { name: 'ExchangeRate-API v4 (Live FX)', url: 'https://www.exchangerate-api.com/' } } : null;
-        },
-        async () => {
-          const r = await withTimeout(fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'), 5000, 'fawaz fx timeout');
-          if (!r.ok) return null;
-          const j = await r.json();
-          if (!j?.usd) return null;
-          const up = {};
-          Object.keys(j.usd).forEach((k) => { up[k.toUpperCase()] = j.usd[k]; });
-          return { rates: up, updated: j.date || '', src: { name: 'Fawaz Currency API (Live FX)', url: 'https://github.com/fawazahmed0/exchange-api' } };
+      const pushFxRates = (ratesObj, updatedLabel, sourceName, sourceUrl) => {
+        const getR = (k) => Number(ratesObj?.[k] ?? ratesObj?.[k.toLowerCase()]);
+        const egp = getR('EGP');
+        const eur = getR('EUR');
+        const sar = getR('SAR');
+        const aed = getR('AED');
+        const gbp = getR('GBP');
+        const kwd = getR('KWD');
+        if (Number.isFinite(egp) && egp > 0) usdToEgp = egp;
+        const pairList = [
+          ['USD → EGP', egp],
+          ['USD → EUR', eur],
+          ['USD → SAR', sar],
+          ['USD → AED', aed],
+          ['USD → GBP', gbp],
+          ['USD → KWD', kwd]
+        ].filter(([, v]) => Number.isFinite(v) && v > 0);
+        if (!pairList.length) return false;
+        if (egp > 0 && eur > 0) pairList.push(['EUR → EGP', egp / eur]);
+        if (egp > 0 && sar > 0) pairList.push(['SAR (Riyal) → EGP', egp / sar]);
+        if (egp > 0 && aed > 0) pairList.push(['AED → EGP', egp / aed]);
+        if (egp > 0 && gbp > 0) pairList.push(['GBP → EGP', egp / gbp]);
+        lines.push('Live Currency Exchange Rates (updated ' + (updatedLabel || 'today') + '):');
+        pairList.forEach(([lbl, val]) => lines.push(`- ${lbl}: ${Number(val).toFixed(4)}`));
+        sources.push({ name: sourceName, url: sourceUrl });
+        return true;
+      };
+
+      // Primary FX API: ExchangeRate-API
+      let fxLoaded = false;
+      try {
+        const fxRes = await withTimeout(fetch('https://open.er-api.com/v6/latest/USD'), 5000, 'ExchangeRate-API timeout');
+        if (fxRes.ok) {
+          const fx = await fxRes.json();
+          fxLoaded = pushFxRates(fx?.rates, fx?.time_last_update_utc, 'ExchangeRate-API (Live FX)', 'https://www.exchangerate-api.com/');
         }
-      ];
+      } catch (e) {}
 
-      for (const loadFx of fxProviders) {
+      // Fallback FX API #1: jsDelivr @fawazahmed0/currency-api
+      if (!fxLoaded) {
         try {
-          const out = await loadFx();
-          if (out && out.rates && (out.rates.EGP || out.rates.EUR || out.rates.SAR)) {
-            fxRates = out.rates;
-            fxUpdated = out.updated;
-            sources.push(out.src);
-            break;
+          const fbRes = await withTimeout(fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'), 5000, 'Currency API fallback timeout');
+          if (fbRes.ok) {
+            const fb = await fbRes.json();
+            fxLoaded = pushFxRates(fb?.usd, fb?.date, 'Currency API (fawazahmed0)', 'https://github.com/fawazahmed0/exchange-api');
           }
         } catch (e) {}
       }
 
-      if (fxRates) {
-        if (fxRates.EGP) usdToEgp = Number(fxRates.EGP);
-        const pairList = [
-          ['USD → EGP', fxRates.EGP],
-          ['USD → EUR', fxRates.EUR],
-          ['USD → SAR', fxRates.SAR],
-          ['USD → AED', fxRates.AED],
-          ['USD → GBP', fxRates.GBP],
-          ['USD → KWD', fxRates.KWD],
-          ['USD → QAR', fxRates.QAR]
-        ].filter(([, v]) => Number.isFinite(Number(v)) && Number(v) > 0);
-        if (fxRates.EGP && fxRates.EUR) pairList.push(['EUR → EGP', Number(fxRates.EGP) / Number(fxRates.EUR)]);
-        if (fxRates.EGP && fxRates.SAR) pairList.push(['SAR (Riyal) → EGP', Number(fxRates.EGP) / Number(fxRates.SAR)]);
-        if (fxRates.EGP && fxRates.AED) pairList.push(['AED → EGP', Number(fxRates.EGP) / Number(fxRates.AED)]);
-        if (fxRates.EGP && fxRates.GBP) pairList.push(['GBP → EGP', Number(fxRates.EGP) / Number(fxRates.GBP)]);
-        if (fxRates.EGP && fxRates.KWD) pairList.push(['KWD → EGP', Number(fxRates.EGP) / Number(fxRates.KWD)]);
-        lines.push('Live Currency Exchange Rates' + (fxUpdated ? ` (updated ${fxUpdated})` : '') + ':');
-        pairList.forEach(([lbl, val]) => lines.push(`- ${lbl}: ${Number(val).toFixed(4)}`));
+      // Fallback FX API #2: Frankfurter FX API
+      if (!fxLoaded) {
+        try {
+          const frRes = await withTimeout(fetch('https://api.frankfurter.app/latest?from=USD'), 5000, 'Frankfurter API timeout');
+          if (frRes.ok) {
+            const fr = await frRes.json();
+            fxLoaded = pushFxRates(fr?.rates, fr?.date, 'Frankfurter FX API', 'https://www.frankfurter.app/');
+          }
+        } catch (e) {}
       }
 
-      // 2) Live Gold (XAU) & Silver (XAG) with fallbacks
-      let ozGoldUsd = 0;
-      let ozSilverUsd = 0;
+      // Live Gold, Silver & Crypto via CoinGecko (PAX Gold tracks 1 troy oz of physical gold)
       try {
-        const gRes = await withTimeout(fetch('https://api.gold-api.com/price/XAU'), 4500, 'gold-api XAU timeout');
-        if (gRes.ok) {
-          const gj = await gRes.json();
-          if (Number(gj?.price) > 0) {
-            ozGoldUsd = Number(gj.price);
-            sources.push({ name: 'Gold-API (Spot XAU/XAG)', url: 'https://gold-api.com/' });
-          }
-        }
-      } catch (e) {}
-      try {
-        const sRes = await withTimeout(fetch('https://api.gold-api.com/price/XAG'), 4500, 'gold-api XAG timeout');
-        if (sRes.ok) {
-          const sj = await sRes.json();
-          if (Number(sj?.price) > 0) ozSilverUsd = Number(sj.price);
-        }
-      } catch (e) {}
-
-      // 3) Crypto + fallback gold via CoinGecko
-      let btcLine = '';
-      let ethLine = '';
-      let solLine = '';
-      try {
-        const cgRes = await withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true'), 5000, 'CoinGecko timeout');
+        const cgRes = await withTimeout(fetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true'), 5000, 'CoinGecko timeout');
         if (cgRes.ok) {
           const cg = await cgRes.json();
-          if (!ozGoldUsd && Number(cg?.['pax-gold']?.usd) > 0) {
-            ozGoldUsd = Number(cg['pax-gold'].usd);
+          let usedCoinGecko = false;
+          const ozUsd = Number(cg?.['pax-gold']?.usd || 0);
+          if (ozUsd > 0) {
+            const g24Usd = ozUsd / 31.1034768;
+            const g22Usd = g24Usd * (22 / 24);
+            const g21Usd = g24Usd * (21 / 24);
+            const g18Usd = g24Usd * (18 / 24);
+            lines.push('');
+            lines.push(`Live Gold Prices (Spot Ounce XAU ≈ $${ozUsd.toFixed(2)}):`);
+            lines.push(`- 24K Gold / gram: $${g24Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g24Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            lines.push(`- 22K Gold / gram: $${g22Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g22Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            lines.push(`- 21K Gold / gram: $${g21Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g21Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            lines.push(`- 18K Gold / gram: $${g18Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g18Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            usedCoinGecko = true;
           }
-          if (cg?.bitcoin?.usd) btcLine = `- Bitcoin (BTC): $${Number(cg.bitcoin.usd).toLocaleString()} (${Number(cg.bitcoin.usd_24h_change || 0).toFixed(2)}% 24h)`;
-          if (cg?.ethereum?.usd) ethLine = `- Ethereum (ETH): $${Number(cg.ethereum.usd).toLocaleString()} (${Number(cg.ethereum.usd_24h_change || 0).toFixed(2)}% 24h)`;
-          if (cg?.solana?.usd) solLine = `- Solana (SOL): $${Number(cg.solana.usd).toLocaleString()} (${Number(cg.solana.usd_24h_change || 0).toFixed(2)}% 24h)`;
-          if (ozGoldUsd || btcLine || ethLine) {
+          if (cg?.bitcoin?.usd) {
+            lines.push(`- Bitcoin (BTC): $${Number(cg.bitcoin.usd).toLocaleString()} (${Number(cg.bitcoin.usd_24h_change || 0).toFixed(2)}% 24h)`);
+            usedCoinGecko = true;
+          }
+          if (cg?.ethereum?.usd) {
+            lines.push(`- Ethereum (ETH): $${Number(cg.ethereum.usd).toLocaleString()} (${Number(cg.ethereum.usd_24h_change || 0).toFixed(2)}% 24h)`);
+            usedCoinGecko = true;
+          }
+          if (usedCoinGecko) {
             sources.push({ name: 'CoinGecko (Gold & Crypto)', url: 'https://www.coingecko.com/' });
           }
         }
       } catch (e) {}
 
-      // Fallback gold via fawazahmed0 currency-api if both failed
-      if (!ozGoldUsd) {
-        try {
-          const xauRes = await withTimeout(fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/xau.json'), 4500, 'fawaz xau timeout');
-          if (xauRes.ok) {
-            const xj = await xauRes.json();
-            if (Number(xj?.xau?.usd) > 0) {
-              ozGoldUsd = Number(xj.xau.usd);
-              sources.push({ name: 'Fawaz Currency API (Gold XAU)', url: 'https://github.com/fawazahmed0/exchange-api' });
-            }
-          }
-        } catch (e) {}
-      }
-
-      // Fallback BTC via Coinbase if CoinGecko rate-limited
-      if (!btcLine && /btc|bitcoin|crypto|بيتكوين|كريبتو/i.test(pNorm)) {
-        try {
-          const cbRes = await withTimeout(fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot'), 4000, 'Coinbase timeout');
-          if (cbRes.ok) {
-            const cb = await cbRes.json();
-            if (cb?.data?.amount) {
-              btcLine = `- Bitcoin (BTC): $${Number(cb.data.amount).toLocaleString()}`;
-              sources.push({ name: 'Coinbase Spot API', url: 'https://www.coinbase.com/' });
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (ozGoldUsd > 0) {
-        const g24Usd = ozGoldUsd / 31.1034768;
-        const g22Usd = g24Usd * (22 / 24);
-        const g21Usd = g24Usd * (21 / 24);
-        const g18Usd = g24Usd * (18 / 24);
-        lines.push('');
-        lines.push(`Live Gold Prices (Spot Ounce XAU ≈ $${ozGoldUsd.toFixed(2)}):`);
-        lines.push(`- 24K Gold / gram: $${g24Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g24Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
-        lines.push(`- 22K Gold / gram: $${g22Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g22Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
-        lines.push(`- 21K Gold / gram: $${g21Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g21Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
-        lines.push(`- 18K Gold / gram: $${g18Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g18Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
-      }
-      if (ozSilverUsd > 0) {
-        const sGramUsd = ozSilverUsd / 31.1034768;
-        lines.push(`- Silver (XAG) / oz: $${ozSilverUsd.toFixed(2)} | / gram: $${sGramUsd.toFixed(2)}${usdToEgp ? ` (≈ ${(sGramUsd * usdToEgp).toFixed(2)} EGP)` : ''}`);
-      }
-      if (btcLine || ethLine || solLine) {
-        lines.push('');
-        lines.push('Live Crypto Prices:');
-        if (btcLine) lines.push(btcLine);
-        if (ethLine) lines.push(ethLine);
-        if (solLine) lines.push(solLine);
-      }
-
-      const summaryText = lines.join('\n');
-      const fallbackMarkdown = summaryText
-        ? (isAr
-            ? `**الأسعار اللحظية المباشرة من الـ APIs:**\n\n${summaryText}`
-            : `**Live Market & FX Rates from APIs:**\n\n${summaryText}`)
-        : '';
-
-      return { hasData: lines.length > 0, summaryText, fallbackMarkdown, sources };
+      return { hasData: lines.length > 0, summaryText: lines.join('\n'), sources };
     }
 
     async function fetchPublicLiveApisForPrompt(promptText, chatId = null) {
@@ -10591,26 +10520,145 @@ requestAnimationFrame(loop);
       const lastUserText = [...recentMsgs].reverse().find((m) => m.role === 'user')?.content || '';
       const activeId = state.activeChatId || null;
 
-      // Gather live free API context in parallel (Weather, Quran/Tafsir, Hadith/Prayer, Public APIs, Wikipedia images)
+      // Registry of all live tools the model knows about and can choose to call dynamically
+      const NIX_AVAILABLE_TOOLS = [
+        {
+          name: 'markets_gold_fx',
+          description: 'Live currency exchange rates (USD, EGP, EUR, SAR, AED, GBP, KWD), spot gold prices (24K/22K/21K/18K per gram in USD & EGP), and BTC/ETH crypto prices.',
+          sources: ['ExchangeRate-API', 'Currency API (fawazahmed0)', 'Frankfurter FX API', 'CoinGecko']
+        },
+        {
+          name: 'weather',
+          description: 'Current weather, forecasts, temperature, wind, and air quality for any city or country.',
+          sources: ['Open-Meteo Weather & Air Quality APIs']
+        },
+        {
+          name: 'quran_tafsir',
+          description: 'Exact Quran verses (by surah/ayah or keyword) and Tafsir Ibn Kathir in Arabic or English.',
+          sources: ['AlQuran Cloud API', 'Tafsir Ibn Kathir']
+        },
+        {
+          name: 'islamic_prayer_hadith',
+          description: 'Daily prayer times by city and authentic Hadith lookup.',
+          sources: ['AlAdhan API', 'Hadith API']
+        },
+        {
+          name: 'public_apis',
+          description: 'Latest tech/world news (Hacker News), spaceflight news, crypto (BTC/ETH/SOL), country facts (capital, population, currency), books (Open Library), dictionary definitions, GitHub repositories, and recipes (TheMealDB).',
+          sources: ['Hacker News', 'Spaceflight News', 'CoinGecko', 'REST Countries', 'Open Library', 'Free Dictionary', 'GitHub API', 'TheMealDB']
+        },
+        {
+          name: 'wikipedia_images',
+          description: 'Verified images and visual references from Wikipedia for people, places, history, science, animals, and objects.',
+          sources: ['Wikipedia Media']
+        },
+        {
+          name: 'ecommerce_products',
+          description: 'Live sample e-commerce product catalog search (prices, ratings, stock, discounts).',
+          sources: ['DummyJSON Products API', 'FakeStore API']
+        }
+      ];
+
+      // Gather live free API context in parallel (fast path) and let the model decide if it needs any additional tool(s)
       const liveParts = [];
       const verifiedSources = [];
       const wikiImagesToAttach = [];
-      let _lastMarketFallback = '';
-      if (lastUserText && !state.forcedTool) {
+      const alreadyFetchedTools = new Set();
+
+      const executeNamedTool = async (toolName, queryText) => {
+        const name = String(toolName || '').trim().toLowerCase();
+        const q = String(queryText || lastUserText || '').trim();
+        if (!q) return false;
         try {
-          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes, marketRes] = await Promise.allSettled([
+          if (name === 'weather') {
+            const wq = /weather|forecast|temperature|rain|طقس|جو|حرارة/i.test(q) ? q : `${q} weather`;
+            const res = await fetchWeatherForPrompt(wq, recentMsgs, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE WEATHER API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              else if (res.providerUrl) verifiedSources.push({ name: res.providerName || 'Open-Meteo Weather API', url: res.providerUrl });
+              alreadyFetchedTools.add('weather');
+              return true;
+            }
+          } else if (name === 'markets_gold_fx' || name === 'currency' || name === 'fx' || name === 'gold' || name === 'prices') {
+            const mq = /dollar|usd|egp|gold|price|rate|currency|دولار|جنيه|ذهب|سعر|عملات/i.test(q) ? q : `${q} currency exchange rate price`;
+            const res = await fetchLiveMarketsAndGoldForPrompt(mq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE CURRENCY, GOLD & CRYPTO API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('markets_gold_fx');
+              return true;
+            }
+          } else if (name === 'quran_tafsir' || name === 'quran' || name === 'tafsir') {
+            const res = await fetchQuranAndTafseerForPrompt(q, activeId);
+            if (res?.hasMatches) {
+              liveParts.push('[LIVE QURAN & TAFSIR API DATA]\n' + res.summaryText);
+              verifiedSources.push({ name: res.providerName || 'AlQuran Cloud API', url: res.providerUrl || 'https://alquran.cloud/api' });
+              if (res.usedIbnKathir) {
+                verifiedSources.push({ name: res.tafsirProviderName || 'Tafsir Ibn Kathir', url: res.tafsirProviderUrl || 'https://github.com/spa5k/tafsir_api' });
+              }
+              alreadyFetchedTools.add('quran_tafsir');
+              return true;
+            }
+          } else if (name === 'islamic_prayer_hadith' || name === 'prayer' || name === 'hadith') {
+            const res = await fetchIslamicApisForPrompt(q, activeId);
+            if (res?.isIslamicQuery) {
+              liveParts.push('[LIVE ISLAMIC / HADITH / PRAYER API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('islamic_prayer_hadith');
+              return true;
+            }
+          } else if (name === 'public_apis' || name === 'news' || name === 'country' || name === 'github' || name === 'books' || name === 'dictionary' || name === 'recipe') {
+            const res = await fetchPublicLiveApisForPrompt(q, activeId);
+            if (res?.summaryText) {
+              liveParts.push('[LIVE PUBLIC API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('public_apis');
+              return true;
+            }
+          } else if (name === 'wikipedia_images' || name === 'wikipedia') {
+            const imgs = await fetchWikipediaImagesForPrompt(q, activeId);
+            if (Array.isArray(imgs) && imgs.length > 0) {
+              const imgList = imgs.filter((w) => w && w.url).slice(0, 2);
+              if (imgList.length) {
+                wikiImagesToAttach.push(...imgList);
+                verifiedSources.push({ name: 'Wikipedia Media', url: 'https://en.wikipedia.org/' });
+                alreadyFetchedTools.add('wikipedia_images');
+                return true;
+              }
+            }
+          } else if (name === 'ecommerce_products' || name === 'ecommerce' || name === 'products') {
+            const eq = /buy|shop|product|price|store|منتج|تسوق|شراء|سعر/i.test(q) ? q : `${q} product`;
+            const res = await fetchEcommerceForPrompt(eq, activeId);
+            if (res?.isEcomQuery && res?.summaryText) {
+              liveParts.push('[LIVE E-COMMERCE PRODUCT API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('ecommerce_products');
+              return true;
+            }
+          }
+        } catch (e) {}
+        return false;
+      };
+
+      const allowLiveApis = !state.forcedTool || state.forcedTool === 'auto';
+      if (lastUserText && allowLiveApis) {
+        try {
+          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes, marketRes, ecomRes] = await Promise.allSettled([
             fetchWeatherForPrompt(lastUserText, recentMsgs, activeId),
             fetchQuranAndTafseerForPrompt(lastUserText, activeId),
             fetchIslamicApisForPrompt(lastUserText, activeId),
             fetchPublicLiveApisForPrompt(lastUserText, activeId),
             fetchWikipediaImagesForPrompt(lastUserText, activeId),
-            fetchLiveMarketsAndGoldForPrompt(lastUserText, activeId)
+            fetchLiveMarketsAndGoldForPrompt(lastUserText, activeId),
+            fetchEcommerceForPrompt(lastUserText, activeId)
           ]);
 
           if (weatherRes.status === 'fulfilled' && weatherRes.value?.hasData) {
             liveParts.push('[LIVE WEATHER API DATA]\n' + weatherRes.value.summaryText);
             if (Array.isArray(weatherRes.value.sources)) verifiedSources.push(...weatherRes.value.sources);
             else if (weatherRes.value.providerUrl) verifiedSources.push({ name: weatherRes.value.providerName || 'Open-Meteo Weather API', url: weatherRes.value.providerUrl });
+            alreadyFetchedTools.add('weather');
           }
           if (quranRes.status === 'fulfilled' && quranRes.value?.hasMatches) {
             liveParts.push('[LIVE QURAN & TAFSIR API DATA]\n' + quranRes.value.summaryText);
@@ -10618,31 +10666,41 @@ requestAnimationFrame(loop);
             if (quranRes.value.usedIbnKathir) {
               verifiedSources.push({ name: quranRes.value.tafsirProviderName || 'Tafsir Ibn Kathir', url: quranRes.value.tafsirProviderUrl || 'https://github.com/spa5k/tafsir_api' });
             }
+            alreadyFetchedTools.add('quran_tafsir');
           }
           if (islamicRes.status === 'fulfilled' && islamicRes.value?.isIslamicQuery) {
             liveParts.push('[LIVE ISLAMIC / HADITH / PRAYER API DATA]\n' + islamicRes.value.summaryText);
             if (Array.isArray(islamicRes.value.sources)) verifiedSources.push(...islamicRes.value.sources);
+            alreadyFetchedTools.add('islamic_prayer_hadith');
           }
-          if (pubRes.status === 'fulfilled' && pubRes.value) {
-            if (pubRes.value.summaryText) liveParts.push('[LIVE PUBLIC API DATA]\n' + pubRes.value.summaryText);
+          if (pubRes.status === 'fulfilled' && pubRes.value?.summaryText) {
+            liveParts.push('[LIVE PUBLIC API DATA]\n' + pubRes.value.summaryText);
             if (Array.isArray(pubRes.value.sources)) verifiedSources.push(...pubRes.value.sources);
+            alreadyFetchedTools.add('public_apis');
           }
           if (marketRes.status === 'fulfilled' && marketRes.value?.hasData) {
             liveParts.push('[LIVE CURRENCY, GOLD & CRYPTO API DATA]\n' + marketRes.value.summaryText);
-            _lastMarketFallback = marketRes.value.fallbackMarkdown || '';
             if (Array.isArray(marketRes.value.sources)) verifiedSources.push(...marketRes.value.sources);
+            alreadyFetchedTools.add('markets_gold_fx');
+          }
+          if (ecomRes.status === 'fulfilled' && ecomRes.value?.isEcomQuery && ecomRes.value?.summaryText) {
+            liveParts.push('[LIVE E-COMMERCE PRODUCT API DATA]\n' + ecomRes.value.summaryText);
+            if (Array.isArray(ecomRes.value.sources)) verifiedSources.push(...ecomRes.value.sources);
+            alreadyFetchedTools.add('ecommerce_products');
           }
           if (wikiRes.status === 'fulfilled' && Array.isArray(wikiRes.value) && wikiRes.value.length > 0) {
             const imgList = wikiRes.value.filter((w) => w && w.url).slice(0, 2);
             if (imgList.length && /\b(who|what|where|history|planet|city|country|animal|science|photo|image|show|explain|about|من|ما|أين|تاريخ|صورة|شرح|مدينة|دولة)\b/i.test(lastUserText)) {
               wikiImagesToAttach.push(...imgList);
               verifiedSources.push({ name: 'Wikipedia Media', url: 'https://en.wikipedia.org/' });
+              alreadyFetchedTools.add('wikipedia_images');
             }
           }
         } catch (e) {}
       }
 
       const formattedMessages = buildMessagesWithFileContext(recentMsgs, attachments);
+      const baseUserContent = formattedMessages.length > 0 ? formattedMessages[formattedMessages.length - 1].content : '';
       const _reqFileType = detectRequestedFileType(lastUserText);
       if (_reqFileType && formattedMessages.length > 0) {
         const lastIdx = formattedMessages.length - 1;
@@ -10663,62 +10721,133 @@ requestAnimationFrame(loop);
           content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_VIDEO_EDIT_HINT: The user wants video editing / reels / subtitles / icons / active-speaker scene cuts. Include a [VIDEO_EDIT]{"aspect":"9:16","subStyle":"viral","filter":"contrast(1.18) saturate(1.15)","subtitles":[{"start":0,"end":2.5,"text":"..."}],"icons":[{"emoji":"🔥","label":"","start":0.5,"end":3,"pos":"tr"}],"cameraCuts":[{"time":0,"focusX":0.5,"zoom":1.1},{"time":3,"focusX":0.18,"zoom":1.25},{"time":6,"focusX":0.82,"zoom":1.25}]}[/VIDEO_EDIT] JSON block so the user sees, toggles layers, plays, and exports the MP4 directly inside the chat bubble.]`
         };
       }
-      if (liveParts.length > 0 && formattedMessages.length > 0) {
-        const lastIdx = formattedMessages.length - 1;
-        formattedMessages[lastIdx] = {
-          ...formattedMessages[lastIdx],
-          content: `${formattedMessages[lastIdx].content}\n\n---\n${liveParts.join('\n\n')}\n\n[IMPORTANT SYSTEM INSTRUCTION: The live real-time API data above was JUST fetched successfully for the user. You MUST answer directly using these exact live numbers (in the user's language, Arabic or English). NEVER say "I don't have access to real-time/live prices" or "ليس لدي إمكانية الوصول إلى أسعار العملات اللحظية". Present the exact figures clearly in a neat list or table.]`
-        };
-      }
 
-      // Lean single-copy payload (avoids 413 Content Too Large / HTTP2 protocol errors)
-      const requestPayload = {
-        action: 'chat',
-        model: state.model || 'Nix Olé 5.5',
-        messages: formattedMessages,
-        memories,
-        forcedTool: state.forcedTool,
-        webSearch: Boolean(state.webSearchEnabled),
-        attachments: safeAttachments
+      const buildToolsHint = (canCallTools) => {
+        if (!allowLiveApis) return '';
+        const listLines = NIX_AVAILABLE_TOOLS.map((t) => `- ${t.name}: ${t.description}`).join('\n');
+        const fetchedNote = alreadyFetchedTools.size
+          ? `Already fetched for this turn: ${[...alreadyFetchedTools].join(', ')}.`
+          : 'No tool data has been fetched yet for this turn.';
+        const callRule = canCallTools
+          ? 'If answering accurately requires live/external data from any tool NOT already fetched above, respond ONLY with: [CALL_TOOLS][{"tool":"<tool_name>","query":"<concise search or prompt>"}][/CALL_TOOLS] and nothing else. Otherwise answer the user directly.'
+          : 'All requested tool calls are complete. Answer the user directly now using the live data provided above and do NOT emit [CALL_TOOLS].';
+        return `[AVAILABLE_TOOLS]\n${listLines}\n${fetchedNote}\n${callRule}`;
       };
-      let serializedBody = JSON.stringify(requestPayload);
-      // If payload exceeds ~3.4 MB, compress images harder automatically before sending
-      if (serializedBody.length > 3400000 && requestPayload.attachments.some((a) => a.isImage && a.dataUrl)) {
-        for (const att of requestPayload.attachments) {
-          if (att.isImage && att.dataUrl) {
-            att.dataUrl = await compressImageDataUrl(att.dataUrl, 900, 0.62);
-            att.mimeType = 'image/jpeg';
+
+      const sendBackendRequest = async (messagesForCall) => {
+        const requestPayload = {
+          action: 'chat',
+          model: state.model || 'Nix Olé 5.5',
+          messages: messagesForCall,
+          memories,
+          forcedTool: state.forcedTool,
+          webSearch: Boolean(state.webSearchEnabled),
+          availableTools: allowLiveApis ? NIX_AVAILABLE_TOOLS : [],
+          attachments: safeAttachments
+        };
+        let serializedBody = JSON.stringify(requestPayload);
+        // If payload exceeds ~3.4 MB, compress images harder automatically before sending
+        if (serializedBody.length > 3400000 && requestPayload.attachments.some((a) => a.isImage && a.dataUrl)) {
+          for (const att of requestPayload.attachments) {
+            if (att.isImage && att.dataUrl) {
+              att.dataUrl = await compressImageDataUrl(att.dataUrl, 900, 0.62);
+              att.mimeType = 'image/jpeg';
+            }
+          }
+          serializedBody = JSON.stringify(requestPayload);
+        }
+        if (serializedBody.length > 4200000) {
+          // Last resort: drop oversized binary previews while preserving text extraction
+          requestPayload.attachments = requestPayload.attachments.map((att) => att.dataUrl && att.dataUrl.length > 900000 ? { ...att, dataUrl: '', truncated: true } : att);
+          serializedBody = JSON.stringify(requestPayload);
+        }
+        const headers = await getAuthHeaders();
+        const res = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers,
+          signal: abortSignal || undefined,
+          body: serializedBody
+        });
+        const rawText = await res.text();
+        if (/^<!doctype\s+html|^<html/i.test(rawText.trim())) {
+          throw new Error(diagnoseHtmlOrBadResponse(res.status, rawText, '/api/nixoora'));
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (e) {
+          throw new Error(`Nix Olé 5.5 returned invalid JSON (HTTP ${res.status}).`);
+        }
+        if (!res.ok) {
+          const detailLines = Array.isArray(parsed?.details) && parsed.details.length
+            ? '\n' + parsed.details.map((d) => String(d).trim()).filter(Boolean).join('\n')
+            : '';
+          throw new Error((parsed.error || `Nix Olé 5.5 API error (HTTP ${res.status})`) + detailLines);
+        }
+        return parsed;
+      };
+
+      const applyLiveAndToolContext = (msgsArr, canCallTools) => {
+        if (!msgsArr.length) return msgsArr;
+        const next = [...msgsArr];
+        const lastIdx = next.length - 1;
+        const extras = [];
+        if (liveParts.length > 0) {
+          extras.push(liveParts.join('\n\n') + '\n\n(IMPORTANT: Live API data is provided above—answer directly using these exact live numbers and timestamps. Do NOT say you lack access to real-time or live currency/gold/crypto prices, weather, or API data. Cite the API source(s) used. You can also include [QUIZ]{...}[/QUIZ] for interactive tests and [SUGGESTIONS][...][/SUGGESTIONS] for recommended follow-up questions when helpful.)');
+        }
+        const toolsHint = buildToolsHint(canCallTools);
+        if (toolsHint) extras.push(toolsHint);
+        if (extras.length > 0) {
+          next[lastIdx] = {
+            ...next[lastIdx],
+            content: `${next[lastIdx].content}\n\n---\n${extras.join('\n\n')}`
+          };
+        }
+        return next;
+      };
+
+      let data = await sendBackendRequest(applyLiveAndToolContext(formattedMessages, allowLiveApis));
+
+      // Agentic tool-selection step: if the model asked to call tool(s), execute them and run one follow-up call
+      if (allowLiveApis && data && typeof data.reply === 'string') {
+        const callToolsMatch = data.reply.match(/\[CALL_TOOLS\]([\s\S]*?)\[\/CALL_TOOLS\]/i);
+        if (callToolsMatch) {
+          let requestedTools = [];
+          try {
+            const parsedTools = JSON.parse(callToolsMatch[1].trim());
+            if (Array.isArray(parsedTools)) requestedTools = parsedTools;
+            else if (parsedTools && typeof parsedTools === 'object') requestedTools = [parsedTools];
+          } catch (e) {}
+
+          const toRun = requestedTools
+            .filter((t) => t && t.tool)
+            .slice(0, 4);
+
+          if (toRun.length > 0) {
+            if (activeId) {
+              pushThinkingStep(activeId, `Model selected tool(s): ${toRun.map((t) => t.tool).join(', ')}...`);
+            }
+            const beforeCount = liveParts.length;
+            await Promise.allSettled(toRun.map((t) => executeNamedTool(t.tool, t.query || lastUserText)));
+            const addedCount = liveParts.length - beforeCount;
+            if (addedCount === 0 && wikiImagesToAttach.length === 0) {
+              liveParts.push(`[TOOL_CALL_NOTE]\nAttempted tool(s): ${toRun.map((t) => t.tool).join(', ')}. No matching live records were returned; answer using your best verified knowledge and note if live data was unavailable.`);
+            }
+            const followUpMessages = [...formattedMessages];
+            if (followUpMessages.length > 0 && baseUserContent) {
+              // Keep base message clean before appending full live data + tool results
+              followUpMessages[followUpMessages.length - 1] = {
+                ...followUpMessages[followUpMessages.length - 1],
+                content: baseUserContent
+              };
+            }
+            data = await sendBackendRequest(applyLiveAndToolContext(followUpMessages, false));
+          }
+          // Ensure raw [CALL_TOOLS] tags are never shown to the user
+          if (data && typeof data.reply === 'string') {
+            data.reply = data.reply.replace(/\[CALL_TOOLS\][\s\S]*?\[\/CALL_TOOLS\]/gi, '').trim();
           }
         }
-        serializedBody = JSON.stringify(requestPayload);
-      }
-      if (serializedBody.length > 4200000) {
-        // Last resort: drop oversized binary previews while preserving text extraction
-        requestPayload.attachments = requestPayload.attachments.map((att) => att.dataUrl && att.dataUrl.length > 900000 ? { ...att, dataUrl: '', truncated: true } : att);
-        serializedBody = JSON.stringify(requestPayload);
-      }
-      const headers = await getAuthHeaders();
-      const res = await fetch('/api/nixoora', {
-        method: 'POST',
-        headers,
-        signal: abortSignal || undefined,
-        body: serializedBody
-      });
-      const rawText = await res.text();
-      if (/^<!doctype\s+html|^<html/i.test(rawText.trim())) {
-        throw new Error(diagnoseHtmlOrBadResponse(res.status, rawText, '/api/nixoora'));
-      }
-      let data;
-      try {
-        data = JSON.parse(rawText);
-      } catch (e) {
-        throw new Error(`Nix Olé 5.5 returned invalid JSON (HTTP ${res.status}).`);
-      }
-      if (!res.ok) {
-        const detailLines = Array.isArray(data?.details) && data.details.length
-          ? '\n' + data.details.map((d) => String(d).trim()).filter(Boolean).join('\n')
-          : '';
-        throw new Error((data.error || `Nix Olé 5.5 API error (HTTP ${res.status})`) + detailLines);
       }
 
       if (data && typeof data.reply === 'string') {
@@ -10726,39 +10855,33 @@ requestAnimationFrame(loop);
         if (wikiImagesToAttach.length > 0 && !/\[WIKI_IMG_URL:/i.test(enriched)) {
           enriched += '\n\n' + wikiImagesToAttach.map((w) => `[WIKI_IMG_URL:${w.url}|${w.title}]`).join('\n');
         }
-        // Safety net: if we fetched live market/FX/gold prices and the model STILL refused, show the live API data directly
-        const marketFallback = (typeof _lastMarketFallback === 'string' && _lastMarketFallback) ? _lastMarketFallback : '';
-        const modelRefusedLive = /ليس لدي إمكانية الوصول|لا أستطيع الوصول إلى أسعار|لا أملك الوصول|don't have access to (real-time|live)|cannot access (real-time|live)|unable to access (real-time|live)/i.test(enriched);
-        if (marketFallback && modelRefusedLive) {
-          enriched = marketFallback;
-        }
-        // Always collect ANY sources returned by the backend + ALL APIs used in this turn + any links in existing Sources:/المصادر: line
-        const allSources = [];
-        const seenSourceUrls = new Set();
-        const pushUniqueSrc = (name, url) => {
-          const cleanUrl = String(url || '').trim();
-          if (!/^https?:\/\//i.test(cleanUrl)) return;
-          const normKey = cleanUrl.toLowerCase().replace(/\/+$/, '');
-          if (seenSourceUrls.has(normKey)) return;
-          seenSourceUrls.add(normKey);
-          allSources.push({ name: String(name || 'Source').trim(), url: cleanUrl });
-        };
-        if (Array.isArray(data.sources)) {
-          data.sources.forEach((s) => { if (s && s.url) pushUniqueSrc(s.name || s.title, s.url); });
-        }
-        // Extract & remove any existing inline Sources:/المصادر: line so we merge into ONE unified Sources bar
-        enriched = enriched.replace(/(?:^|\n)(?:\*\*)?(?:Sources?|Resources?|المصادر|المراجع):?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
-          lineContent.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (__, nm, u) => {
-            pushUniqueSrc(nm, u);
-            return '';
-          });
-          return '';
-        }).trim();
-        verifiedSources.forEach((s) => {
-          if (s && s.url) pushUniqueSrc(s.name, s.url);
+        const allApiSources = [...verifiedSources];
+        if (Array.isArray(data.sources)) allApiSources.push(...data.sources);
+        if (Array.isArray(data.apiSources)) allApiSources.push(...data.apiSources);
+        if (Array.isArray(data.usedApis)) allApiSources.push(...data.usedApis);
+        const uniqueSources = [];
+        const seenUrls = new Set();
+        const normUrl = (u) => String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+        allApiSources.forEach((s) => {
+          const u = typeof s === 'string' ? s : s?.url;
+          const n = typeof s === 'string' ? s : (s?.name || 'API Source');
+          const key = normUrl(u);
+          if (u && /^https?:\/\//i.test(u.trim()) && !seenUrls.has(key)) {
+            seenUrls.add(key);
+            uniqueSources.push({ name: n, url: u.trim() });
+          }
         });
-        if (allSources.length > 0) {
-          enriched += '\n\nSources: ' + allSources.map((s) => `[${s.name}](${s.url})`).join(' · ');
+        if (uniqueSources.length > 0) {
+          const missingSources = uniqueSources.filter((s) => !enriched.toLowerCase().includes(normUrl(s.url)));
+          if (missingSources.length > 0) {
+            const missingLinks = missingSources.map((s) => `[${s.name || 'Source'}](${s.url})`).join(' · ');
+            const existingSrcRegex = /((?:^|\n)(?:\*\*)?Sources?:?(?:\*\*)?\s*[^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/i;
+            if (existingSrcRegex.test(enriched)) {
+              enriched = enriched.replace(existingSrcRegex, `$1 · ${missingLinks}`);
+            } else {
+              enriched += '\n\nSources: ' + uniqueSources.map((s) => `[${s.name || 'Source'}](${s.url})`).join(' · ');
+            }
+          }
         }
         // Extract optional chat title & task name returned by the model
         const titleTagMatch = enriched.match(/\[CHAT_TITLE:\s*([^\]]{2,80})\]/i);
