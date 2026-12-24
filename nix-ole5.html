@@ -1760,6 +1760,42 @@
       position: relative;
       overflow: hidden;
     }
+
+    /* =====================================================================
+       NIX OLÉ 5.5 VIDEO & REELS EDITING STUDIO
+       ===================================================================== */
+    .nx-vstudio-chip {
+      padding: 0.3rem 0.65rem;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nx-vstudio-chip:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+    .nx-vstudio-chip.is-active {
+      background: linear-gradient(135deg, #7c3aed, #0d9488);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .nx-vedit-card {
+      margin: 0.85rem 0;
+      border-radius: 16px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+      box-shadow: var(--nx-shadow-sm);
+      overflow: hidden;
+    }
+    html.dark .nx-vedit-card {
+      background: #14151c;
+      border-color: rgba(255, 255, 255, 0.10);
+    }
   </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -1824,6 +1860,10 @@
           <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
             <i data-lucide="panels-top-left" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
             <span data-i18n="canvasStudio">Canvas Studio</span>
+          </button>
+          <button id="navVideoStudioBtn" type="button" onclick="window.openVideoStudio && window.openVideoStudio()" class="nx-nav-item" title="Open Video &amp; Reels Editing Studio">
+            <i data-lucide="clapperboard" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
+            <span>Video &amp; Reels Studio</span>
           </button>
           <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
             <span class="flex items-center gap-2.5">
@@ -5903,6 +5943,7 @@ requestAnimationFrame(loop);
       const planBlocks = [];
       const askBlocks = [];
       const fileGenBlocks = [];
+      const videoEditBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
       const scene3dBlocks = [];
@@ -5988,6 +6029,11 @@ requestAnimationFrame(loop);
           const idx = quizBlocks.length;
           quizBlocks.push(inner.trim());
           return `@@QUIZ_${idx}@@`;
+        })
+        .replace(/\[VIDEO_EDIT\]([\s\S]*?)\[\/VIDEO_EDIT\]/gi, (_, inner) => {
+          const idx = videoEditBlocks.length;
+          videoEditBlocks.push(inner.trim());
+          return `@@VIDEOEDIT_${idx}@@`;
         })
         .replace(/\[PLAN\]([\s\S]*?)\[\/PLAN\]/gi, (_, inner) => {
           const idx = planBlocks.length;
@@ -6409,6 +6455,33 @@ requestAnimationFrame(loop);
             </div>
           </div>`;
         html = html.replace(`@@FILEGEN_${idx}@@`, cardHtml);
+      });
+
+      videoEditBlocks.forEach((rawVe, idx) => {
+        let cfg = {};
+        try { cfg = JSON.parse(rawVe); } catch (e) { cfg = { summary: rawVe }; }
+        const vidId = `vedit-${Date.now()}-${idx}`;
+        window._nxVideoEditStore = window._nxVideoEditStore || {};
+        window._nxVideoEditStore[vidId] = cfg;
+        const subCnt = Array.isArray(cfg.subtitles) ? cfg.subtitles.length : 0;
+        const icCnt = Array.isArray(cfg.icons) ? cfg.icons.length : 0;
+        const camCnt = Array.isArray(cfg.cameraCuts || cfg.camKeys) ? (cfg.cameraCuts || cfg.camKeys).length : 0;
+        const cardHtml = `
+          <div class="nx-vedit-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 text-white inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold truncate">AI Video &amp; Reel Edit Plan</div>
+                  <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${escapeHtml(cfg.aspect || '9:16')} · ${subCnt} subtitle cues · ${icCnt} icons · ${camCnt} speaker cuts</div>
+                </div>
+              </div>
+              <button type="button" class="nx-vedit-open-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shrink-0" data-vedit-id="${vidId}">Open in Studio</button>
+            </div>
+          </div>`;
+        html = html.replace(`@@VIDEOEDIT_${idx}@@`, cardHtml);
       });
 
       suggBlocks.forEach((sRaw, idx) => {
@@ -8983,6 +9056,453 @@ requestAnimationFrame(loop);
       }
     });
 
+
+    // =====================================================================
+    // NIX OLÉ 5.5 VIDEO & REELS EDITING STUDIO ENGINE
+    // Local canvas compositing, reels 9:16 reframe, active-speaker cuts,
+    // animated subtitles, overlay icons, color grading, and MediaRecorder export
+    // =====================================================================
+    window._nxVideoEditStore = window._nxVideoEditStore || {};
+    const _nxVs = {
+      aspect: '9:16',
+      focusX: 0.5,
+      zoom: 1.0,
+      speed: 1.0,
+      filter: 'none',
+      trimStart: 0,
+      trimEnd: 0,
+      subStyle: 'viral',
+      subSize: 40,
+      subPos: 78,
+      subtitles: [],
+      icons: [],
+      camKeys: [],
+      rafId: null,
+      isExporting: false,
+      loadedUrl: ''
+    };
+
+    function _nxVsCanvasDims() {
+      if (_nxVs.aspect === '9:16') return { w: 720, h: 1280 };
+      if (_nxVs.aspect === '1:1') return { w: 960, h: 960 };
+      return { w: 1280, h: 720 };
+    }
+
+    function _nxVsFmtTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function _nxVsActiveFocus(t) {
+      if (!_nxVs.camKeys.length) return { focusX: _nxVs.focusX, zoom: _nxVs.zoom };
+      const sorted = [..._nxVs.camKeys].sort((a, b) => a.time - b.time);
+      let active = sorted[0];
+      for (const k of sorted) { if (t >= k.time) active = k; }
+      return { focusX: Number(active.focusX ?? _nxVs.focusX), zoom: Number(active.zoom ?? _nxVs.zoom) };
+    }
+
+    function _nxVsRenderFrame() {
+      const cvs = document.getElementById('nxVsCanvas');
+      const vid = document.getElementById('nxVsVideo');
+      if (!cvs || !vid) return;
+      const { w, h } = _nxVsCanvasDims();
+      if (cvs.width !== w || cvs.height !== h) { cvs.width = w; cvs.height = h; }
+      const ctx = cvs.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#07080d';
+      ctx.fillRect(0, 0, w, h);
+
+      const curT = vid.currentTime || 0;
+      const cam = _nxVsActiveFocus(curT);
+
+      if (vid.readyState >= 2 && vid.videoWidth > 0) {
+        ctx.save();
+        ctx.filter = _nxVs.filter || 'none';
+        // Cover-crop video cleanly around active speaker focusX & zoom
+        const vw = vid.videoWidth;
+        const vh = vid.videoHeight;
+        const targetRatio = w / h;
+        const srcRatio = vw / vh;
+        let sw = vw, sh = vh;
+        if (srcRatio > targetRatio) {
+          sw = vh * targetRatio;
+        } else {
+          sh = vw / targetRatio;
+        }
+        sw = sw / Math.max(1, cam.zoom);
+        sh = sh / Math.max(1, cam.zoom);
+        let sx = (vw * cam.focusX) - sw / 2;
+        let sy = (vh - sh) / 2;
+        sx = Math.max(0, Math.min(vw - sw, sx));
+        sy = Math.max(0, Math.min(vh - sh, sy));
+        ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, w, h);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#181924';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 26px Inter, Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Upload a video to start editing', w / 2, h / 2 - 14);
+        ctx.font = '400 17px Inter, Cairo, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('9:16 Reels · Subtitles · Icons · Speaker Cuts', w / 2, h / 2 + 22);
+      }
+
+      // Draw active overlay icons / badges
+      _nxVs.icons.forEach((ic) => {
+        if (curT < Number(ic.start || 0) || (Number(ic.end) > 0 && curT > Number(ic.end))) return;
+        ctx.save();
+        const px = ic.pos === 'tl' ? 76 : ic.pos === 'tr' ? w - 76 : ic.pos === 'br' ? w - 76 : w / 2;
+        const py = ic.pos === 'br' ? h - 120 : 108;
+        ctx.font = '600 54px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = 16;
+        ctx.fillText(ic.emoji || '✨', px, py);
+        if (ic.label) {
+          ctx.font = '700 20px Inter, Cairo, sans-serif';
+          ctx.fillStyle = '#fff';
+          ctx.fillText(ic.label, px, py + 44);
+        }
+        ctx.restore();
+      });
+
+      // Draw active animated subtitle cue
+      const activeSub = _nxVs.subtitles.find((s) => curT >= Number(s.start) && curT <= Number(s.end) && String(s.text || '').trim());
+      if (activeSub) {
+        const text = String(activeSub.text).trim();
+        const isRtl = /[\u0600-\u06FF]/.test(text);
+        const fontSize = Math.round((_nxVs.subSize || 40) * (w / 720));
+        const yCenter = h * ((_nxVs.subPos || 78) / 100);
+        ctx.save();
+        ctx.direction = isRtl ? 'rtl' : 'ltr';
+        ctx.font = `800 ${fontSize}px ${isRtl ? 'Cairo, ' : ''}Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const maxW = w * 0.84;
+        const words = text.split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const word of words) {
+          const test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+        const lh = fontSize * 1.24;
+        const startY = yCenter - ((lines.length - 1) * lh) / 2;
+
+        lines.forEach((ln, i) => {
+          const ly = startY + i * lh;
+          const tw = ctx.measureText(ln).width;
+          if (_nxVs.subStyle === 'pill') {
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+            const padX = 18, padY = 10;
+            ctx.beginPath();
+            ctx.roundRect(w / 2 - tw / 2 - padX, ly - fontSize / 2 - padY / 2, tw + padX * 2, fontSize + padY, 14);
+            ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(ln, w / 2, ly);
+          } else if (_nxVs.subStyle === 'neon') {
+            ctx.shadowColor = '#2dd4bf';
+            ctx.shadowBlur = 18;
+            ctx.lineWidth = Math.max(4, fontSize * 0.12);
+            ctx.strokeStyle = '#0f766e';
+            ctx.strokeText(ln, w / 2, ly);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(ln, w / 2, ly);
+          } else if (_nxVs.subStyle === 'minimal') {
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(ln, w / 2, ly);
+          } else {
+            // Viral Bold default
+            ctx.shadowColor = 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = Math.max(5, fontSize * 0.16);
+            ctx.strokeStyle = '#000000';
+            ctx.lineJoin = 'round';
+            ctx.strokeText(ln, w / 2, ly);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(ln, w / 2, ly);
+          }
+        });
+        ctx.restore();
+      }
+
+      // Trim end auto-loop / stop
+      if (_nxVs.trimEnd > 0 && curT >= _nxVs.trimEnd && !vid.paused) {
+        if (_nxVs.isExporting) {
+          vid.pause();
+        } else {
+          vid.currentTime = _nxVs.trimStart || 0;
+        }
+      }
+      const lbl = document.getElementById('nxVsTimeLabel');
+      const scrub = document.getElementById('nxVsScrubber');
+      if (lbl) lbl.textContent = `${_nxVsFmtTime(curT)} / ${_nxVsFmtTime(vid.duration || 0)}`;
+      if (scrub && vid.duration) scrub.value = String(curT);
+    }
+
+    function _nxVsStartLoop() {
+      cancelAnimationFrame(_nxVs.rafId);
+      const tick = () => {
+        const m = document.getElementById('nxVideoStudioModal');
+        if (!m || m.classList.contains('hidden')) return;
+        _nxVsRenderFrame();
+        _nxVs.rafId = requestAnimationFrame(tick);
+      };
+      _nxVs.rafId = requestAnimationFrame(tick);
+    }
+
+    function _nxVsRenderLists() {
+      const subsEl = document.getElementById('nxVsSubsList');
+      if (subsEl) {
+        subsEl.innerHTML = _nxVs.subtitles.map((s, i) => `
+          <div class="p-2 rounded-lg bg-[#0b0c12] border border-white/[0.08] space-y-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <input type="number" step="0.1" min="0" value="${s.start}" data-sub-idx="${i}" data-sub-f="start" class="nx-vs-sub-in w-14 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.10]" />
+              <span class="text-zinc-500">→</span>
+              <input type="number" step="0.1" min="0" value="${s.end}" data-sub-idx="${i}" data-sub-f="end" class="nx-vs-sub-in w-14 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/[0.10]" />
+              <button type="button" data-sub-del="${i}" class="ml-auto text-zinc-400 hover:text-red-400 px-1">×</button>
+            </div>
+            <input type="text" value="${escapeHtml(s.text)}" data-sub-idx="${i}" data-sub-f="text" placeholder="Caption text..." class="nx-vs-sub-in w-full px-2 py-1 rounded bg-white/[0.06] border border-white/[0.10]" />
+          </div>`).join('') || '<div class="text-[11px] text-zinc-500">No subtitles yet. Click + Add Cue or ask Nix Olé 5.5 in chat.</div>';
+      }
+      const iconsEl = document.getElementById('nxVsIconsList');
+      if (iconsEl) {
+        iconsEl.innerHTML = _nxVs.icons.map((ic, i) => `
+          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-[#0b0c12] border border-white/[0.08]">
+            <span>${escapeHtml(ic.emoji)} ${escapeHtml(ic.label || '')} (${Number(ic.start || 0).toFixed(1)}s–${Number(ic.end || 0) || 'end'})</span>
+            <button type="button" data-ic-del="${i}" class="text-zinc-400 hover:text-red-400 px-1">×</button>
+          </div>`).join('');
+      }
+      const camEl = document.getElementById('nxVsCamKeysList');
+      if (camEl) {
+        camEl.innerHTML = _nxVs.camKeys.sort((a, b) => a.time - b.time).map((k, i) => `
+          <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-[#0b0c12] border border-white/[0.08]">
+            <span>${_nxVsFmtTime(k.time)} · ${k.focusX < 0.35 ? 'Left' : k.focusX > 0.65 ? 'Right' : 'Center'} (${Number(k.zoom || 1).toFixed(1)}×)</span>
+            <button type="button" data-cam-del="${i}" class="text-zinc-400 hover:text-red-400 px-1">×</button>
+          </div>`).join('');
+      }
+    }
+
+    window.openVideoStudio = function openVideoStudio(planConfig = null) {
+      const modal = document.getElementById('nxVideoStudioModal');
+      if (!modal) return;
+      if (planConfig && typeof planConfig === 'object') {
+        if (planConfig.aspect) _nxVs.aspect = planConfig.aspect;
+        if (planConfig.filter) _nxVs.filter = planConfig.filter;
+        if (planConfig.subStyle) _nxVs.subStyle = planConfig.subStyle;
+        if (planConfig.speed) _nxVs.speed = Number(planConfig.speed) || 1;
+        if (planConfig.zoom) _nxVs.zoom = Number(planConfig.zoom) || 1;
+        if (Array.isArray(planConfig.subtitles)) _nxVs.subtitles = planConfig.subtitles;
+        if (Array.isArray(planConfig.icons)) _nxVs.icons = planConfig.icons;
+        if (Array.isArray(planConfig.cameraCuts || planConfig.camKeys)) _nxVs.camKeys = planConfig.cameraCuts || planConfig.camKeys;
+        const st = document.getElementById('nxVsStatus');
+        if (st) st.textContent = 'AI edit plan loaded — upload your video to preview & export!';
+      }
+      modal.classList.remove('hidden');
+      _nxVsRenderLists();
+      _nxVsStartLoop();
+    };
+
+    window.closeVideoStudio = function closeVideoStudio() {
+      const modal = document.getElementById('nxVideoStudioModal');
+      const vid = document.getElementById('nxVsVideo');
+      if (vid) vid.pause();
+      if (modal) modal.classList.add('hidden');
+      cancelAnimationFrame(_nxVs.rafId);
+    };
+
+    async function _nxVsExportVideo() {
+      const vid = document.getElementById('nxVsVideo');
+      const cvs = document.getElementById('nxVsCanvas');
+      const btn = document.getElementById('nxVsExportBtn');
+      if (!vid || !cvs || !vid.src) return showToast('Upload a video first before exporting.');
+      if (typeof MediaRecorder === 'undefined') return showToast('Video export is not supported in this browser.');
+
+      _nxVs.isExporting = true;
+      btn.disabled = true;
+      btn.textContent = 'Rendering...';
+      try {
+        const canvasStream = cvs.captureStream(30);
+        // Merge original audio track when available
+        try {
+          const vidStream = vid.captureStream ? vid.captureStream() : (vid.mozCaptureStream ? vid.mozCaptureStream() : null);
+          if (vidStream) {
+            vidStream.getAudioTracks().forEach((tr) => canvasStream.addTrack(tr));
+          }
+        } catch (e) {}
+        const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4'
+          : MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+        const recorder = new MediaRecorder(canvasStream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+        const chunks = [];
+        recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        const done = new Promise((resolve) => { recorder.onstop = resolve; });
+
+        vid.currentTime = _nxVs.trimStart || 0;
+        vid.playbackRate = _nxVs.speed || 1;
+        recorder.start();
+        await vid.play();
+
+        const stopAt = (_nxVs.trimEnd > 0 ? Math.min(_nxVs.trimEnd, vid.duration) : vid.duration) || 10;
+        await new Promise((resolve) => {
+          const check = setInterval(() => {
+            if (vid.paused || vid.ended || vid.currentTime >= stopAt - 0.05) {
+              clearInterval(check);
+              vid.pause();
+              resolve();
+            }
+          }, 120);
+        });
+        recorder.stop();
+        await done;
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: mime });
+        triggerDownload(URL.createObjectURL(blob), `nix-ole-reel-${Date.now()}.${ext}`);
+        showToast(`Exported edited video (${ext.toUpperCase()})!`);
+      } catch (err) {
+        console.error('Video export error:', err);
+        showToast('Export failed: ' + (err?.message || 'Try a shorter clip.'));
+      } finally {
+        _nxVs.isExporting = false;
+        btn.disabled = false;
+        btn.textContent = 'Export Reel / Video';
+      }
+    }
+
+    function detectVideoEditIntent(promptText = '') {
+      return /\b(edit video|video edit|reel|reels|shorts|tiktok|subtitle|subtitles|captions|speaker cut|active speaker|reframe|cut scene|overlay icon)\b|مونتاج|تعديل فيديو|ريلز|ترجمة|كابشن|قص فيديو|تغيير المشهد/i.test(String(promptText || ''));
+    }
+
+    // Document-level event delegation for Video & Reels Studio
+    document.addEventListener('change', (ev) => {
+      const t = ev.target;
+      if (!t) return;
+      if (t.id === 'nxVsFileInput' && t.files && t.files[0]) {
+        const file = t.files[0];
+        const vid = document.getElementById('nxVsVideo');
+        if (_nxVs.loadedUrl) { try { URL.revokeObjectURL(_nxVs.loadedUrl); } catch (e) {} }
+        _nxVs.loadedUrl = URL.createObjectURL(file);
+        vid.src = _nxVs.loadedUrl;
+        vid.onloadedmetadata = () => {
+          const scrub = document.getElementById('nxVsScrubber');
+          if (scrub) scrub.max = String(vid.duration || 10);
+          const st = document.getElementById('nxVsStatus');
+          if (st) st.textContent = `${file.name} · ${vid.videoWidth}×${vid.videoHeight} · ${_nxVsFmtTime(vid.duration)}`;
+          _nxVsRenderFrame();
+        };
+      }
+      if (t.id === 'nxVsTrimStart') _nxVs.trimStart = Math.max(0, Number(t.value) || 0);
+      if (t.id === 'nxVsTrimEnd') _nxVs.trimEnd = Math.max(0, Number(t.value) || 0);
+    });
+
+    document.addEventListener('input', (ev) => {
+      const t = ev.target;
+      if (!t) return;
+      if (t.id === 'nxVsScrubber') {
+        const vid = document.getElementById('nxVsVideo');
+        if (vid) vid.currentTime = Number(t.value) || 0;
+      } else if (t.id === 'nxVsZoom') {
+        _nxVs.zoom = Number(t.value) || 1;
+        const v = document.getElementById('nxVsZoomVal'); if (v) v.textContent = `${_nxVs.zoom.toFixed(1)}×`;
+      } else if (t.id === 'nxVsSpeed') {
+        _nxVs.speed = Number(t.value) || 1;
+        const vid = document.getElementById('nxVsVideo'); if (vid) vid.playbackRate = _nxVs.speed;
+        const v = document.getElementById('nxVsSpeedVal'); if (v) v.textContent = `${_nxVs.speed.toFixed(1)}×`;
+      } else if (t.id === 'nxVsSubSize') {
+        _nxVs.subSize = Number(t.value) || 40;
+      } else if (t.id === 'nxVsSubPos') {
+        _nxVs.subPos = Number(t.value) || 78;
+      } else if (t.classList && t.classList.contains('nx-vs-sub-in')) {
+        const idx = Number(t.dataset.subIdx);
+        const f = t.dataset.subF;
+        if (_nxVs.subtitles[idx] && f) _nxVs.subtitles[idx][f] = f === 'text' ? t.value : (Number(t.value) || 0);
+      }
+    });
+
+    document.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!t || typeof t.closest !== 'function') return;
+      if (t.closest('#nxVsPlayBtn')) {
+        const vid = document.getElementById('nxVsVideo');
+        const btn = document.getElementById('nxVsPlayBtn');
+        if (!vid || !vid.src) return showToast('Upload a video first.');
+        if (vid.paused) { vid.play(); btn.textContent = 'Pause'; }
+        else { vid.pause(); btn.textContent = 'Play'; }
+      } else if (t.closest('#nxVsExportBtn')) {
+        _nxVsExportVideo();
+      } else if (t.closest('#nxVsAddSubBtn')) {
+        const vid = document.getElementById('nxVsVideo');
+        const cur = Number(vid?.currentTime || 0);
+        _nxVs.subtitles.push({ start: Number(cur.toFixed(1)), end: Number((cur + 2.5).toFixed(1)), text: 'Your caption here' });
+        _nxVsRenderLists();
+      } else if (t.closest('#nxVsAddCamKeyBtn')) {
+        const vid = document.getElementById('nxVsVideo');
+        _nxVs.camKeys.push({ time: Number((vid?.currentTime || 0).toFixed(1)), focusX: _nxVs.focusX, zoom: _nxVs.zoom });
+        _nxVsRenderLists();
+      } else if (t.closest('#nxVsAutoCamBtn')) {
+        const vid = document.getElementById('nxVsVideo');
+        const dur = Math.max(6, Number(vid?.duration || 12));
+        const presets = [{ f: 0.18, z: 1.25 }, { f: 0.82, z: 1.25 }, { f: 0.50, z: 1.05 }];
+        _nxVs.camKeys = [];
+        let p = 0;
+        for (let sec = 0; sec < dur; sec += 3) {
+          const pr = presets[p % presets.length];
+          _nxVs.camKeys.push({ time: Number(sec.toFixed(1)), focusX: pr.f, zoom: pr.z });
+          p++;
+        }
+        _nxVsRenderLists();
+        showToast('Added automatic active-speaker camera cuts every 3s!');
+      } else if (t.closest('[data-vs-aspect]')) {
+        const b = t.closest('[data-vs-aspect]');
+        _nxVs.aspect = b.dataset.vsAspect;
+        document.querySelectorAll('[data-vs-aspect]').forEach((x) => x.classList.toggle('is-active', x === b));
+      } else if (t.closest('[data-vs-focus]')) {
+        const b = t.closest('[data-vs-focus]');
+        _nxVs.focusX = Number(b.dataset.vsFocus);
+        document.querySelectorAll('[data-vs-focus]').forEach((x) => x.classList.toggle('is-active', x === b));
+      } else if (t.closest('[data-vs-filter]')) {
+        const b = t.closest('[data-vs-filter]');
+        _nxVs.filter = b.dataset.vsFilter;
+        document.querySelectorAll('[data-vs-filter]').forEach((x) => x.classList.toggle('is-active', x === b));
+      } else if (t.closest('[data-vs-substyle]')) {
+        const b = t.closest('[data-vs-substyle]');
+        _nxVs.subStyle = b.dataset.vsSubstyle;
+        document.querySelectorAll('[data-vs-substyle]').forEach((x) => x.classList.toggle('is-active', x === b));
+      } else if (t.closest('[data-vs-icon]')) {
+        const b = t.closest('[data-vs-icon]');
+        const vid = document.getElementById('nxVsVideo');
+        const cur = Number(vid?.currentTime || 0);
+        _nxVs.icons.push({ emoji: b.dataset.vsIcon, label: '', start: Number(cur.toFixed(1)), end: Number((cur + 3).toFixed(1)), pos: 'tr' });
+        _nxVsRenderLists();
+      } else if (t.closest('[data-sub-del]')) {
+        _nxVs.subtitles.splice(Number(t.closest('[data-sub-del]').dataset.subDel), 1);
+        _nxVsRenderLists();
+      } else if (t.closest('[data-ic-del]')) {
+        _nxVs.icons.splice(Number(t.closest('[data-ic-del]').dataset.icDel), 1);
+        _nxVsRenderLists();
+      } else if (t.closest('[data-cam-del]')) {
+        _nxVs.camKeys.splice(Number(t.closest('[data-cam-del]').dataset.camDel), 1);
+        _nxVsRenderLists();
+      } else if (t.closest('.nx-vedit-open-btn')) {
+        const id = t.closest('.nx-vedit-open-btn').dataset.veditId;
+        const cfg = window._nxVideoEditStore?.[id];
+        if (cfg) window.openVideoStudio(cfg);
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        const m = document.getElementById('nxVideoStudioModal');
+        if (m && !m.classList.contains('hidden')) window.closeVideoStudio();
+      }
+    });
+
     function setGenerationPhase(chatId, phase, detail = '') {
       const g = state.generatingChats?.[chatId];
       if (!g) return;
@@ -9359,6 +9879,13 @@ requestAnimationFrame(loop);
         formattedMessages[lastIdx] = {
           ...formattedMessages[lastIdx],
           content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_FILE_OUTPUT_HINT: The user asked for a downloadable ${_reqFileType.toUpperCase()} file. ${formatHint} Write the ENTIRE, COMPLETE, exhaustive, publication-ready file inside [FILE]...[/FILE] — include every section, full paragraphs, rich data rows, and real details. NEVER write summaries, outlines, "..." placeholders, or truncate early. Do NOT put raw HTML tags outside [FILE].]`
+        };
+      }
+      if (detectVideoEditIntent(lastUserText) && formattedMessages.length > 0) {
+        const lastIdx = formattedMessages.length - 1;
+        formattedMessages[lastIdx] = {
+          ...formattedMessages[lastIdx],
+          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_VIDEO_EDIT_HINT: The user wants video editing / reels / subtitles / icons / active-speaker scene cuts. Include a [VIDEO_EDIT]{"aspect":"9:16","subStyle":"viral","filter":"contrast(1.18) saturate(1.15)","subtitles":[{"start":0,"end":2.5,"text":"..."}],"icons":[{"emoji":"🔥","label":"","start":0.5,"end":3,"pos":"tr"}],"cameraCuts":[{"time":0,"focusX":0.5,"zoom":1.1},{"time":3,"focusX":0.18,"zoom":1.25},{"time":6,"focusX":0.82,"zoom":1.25}]}[/VIDEO_EDIT] JSON block so the user can open and export the edited video directly in the built-in Video & Reels Studio.]`
         };
       }
       if (liveParts.length > 0 && formattedMessages.length > 0) {
@@ -13558,6 +14085,155 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     </div>
     <div id="nxPrevToolbar" class="hidden px-4 sm:px-6 py-2 bg-[#161821] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 shrink-0 text-white"></div>
     <div id="nxPrevBody" class="flex-1 overflow-auto p-4 sm:p-8 bg-[#0b0c10]"></div>
+  </div>
+
+
+  <!-- Full-Screen Video & Reels Editing Studio Modal -->
+  <div id="nxVideoStudioModal" class="hidden fixed inset-0 z-[85] bg-[#090a0f] text-zinc-100 flex flex-col">
+    <!-- Top Bar -->
+    <div class="h-14 px-4 sm:px-5 bg-[#111218] border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 inline-flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+        </span>
+        <div class="min-w-0">
+          <div class="text-sm font-semibold truncate">Nix Olé 5.5 · Video &amp; Reels Studio</div>
+          <div id="nxVsStatus" class="text-[10.5px] text-zinc-400 truncate">Upload a video or apply an AI edit plan</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <label class="px-3 py-1.5 rounded-lg bg-white/[0.09] hover:bg-white/[0.16] text-xs font-medium cursor-pointer transition">
+          <span>Upload Video</span>
+          <input id="nxVsFileInput" type="file" accept="video/*" class="hidden" />
+        </label>
+        <button id="nxVsExportBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Export Reel / Video</button>
+        <button id="nxVsCloseBtn" type="button" onclick="window.closeVideoStudio && window.closeVideoStudio()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.10] hover:bg-red-500/80 text-xs font-semibold transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+      <!-- Preview Stage -->
+      <div class="flex-1 flex flex-col items-center justify-center p-4 gap-3 bg-[#090a0f] min-h-[280px] overflow-hidden">
+        <div class="relative flex items-center justify-center max-h-[62vh] w-full">
+          <canvas id="nxVsCanvas" width="720" height="1280" class="max-h-[60vh] max-w-full rounded-2xl border border-white/[0.12] bg-black shadow-2xl object-contain"></canvas>
+          <video id="nxVsVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+        </div>
+        <!-- Transport Controls -->
+        <div class="w-full max-w-xl flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#13151d] border border-white/[0.08]">
+          <button id="nxVsPlayBtn" type="button" class="px-3 py-1 rounded-lg bg-white text-zinc-900 text-xs font-bold shrink-0">Play</button>
+          <input id="nxVsScrubber" type="range" min="0" max="100" value="0" step="0.05" class="flex-1 accent-teal-400" />
+          <span id="nxVsTimeLabel" class="font-mono text-[11px] text-zinc-300 tabular-nums shrink-0">0:00 / 0:00</span>
+        </div>
+      </div>
+
+      <!-- Editing Inspector Sidebar -->
+      <div class="w-full lg:w-[370px] xl:w-[400px] bg-[#111219] border-t lg:border-t-0 lg:border-l border-white/[0.08] overflow-y-auto p-4 space-y-5 shrink-0">
+        <!-- Format & Reels Reframe -->
+        <section class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Aspect Ratio &amp; Reel Format</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" class="nx-vstudio-chip is-active" data-vs-aspect="9:16">9:16 Reel</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-aspect="1:1">1:1 Square</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-aspect="16:9">16:9 Wide</button>
+          </div>
+        </section>
+
+        <!-- Active Speaker Scene Cut / Smart Reframe -->
+        <section class="space-y-2.5 pt-2 border-t border-white/[0.07]">
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Speaker Camera &amp; Scene Cuts</div>
+            <button id="nxVsAutoCamBtn" type="button" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-teal-500/15 text-teal-300 border border-teal-500/30 hover:bg-teal-500/25">Auto Multi-Cam</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" class="nx-vstudio-chip" data-vs-focus="0.18">Left Speaker</button>
+            <button type="button" class="nx-vstudio-chip is-active" data-vs-focus="0.50">Center</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-focus="0.82">Right Speaker</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <label class="space-y-1">
+              <span class="text-zinc-400">Zoom: <strong id="nxVsZoomVal" class="text-white">1.0×</strong></span>
+              <input id="nxVsZoom" type="range" min="1" max="2.2" step="0.05" value="1" class="w-full accent-violet-500" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-zinc-400">Speed: <strong id="nxVsSpeedVal" class="text-white">1.0×</strong></span>
+              <input id="nxVsSpeed" type="range" min="0.5" max="2" step="0.1" value="1" class="w-full accent-teal-400" />
+            </label>
+          </div>
+          <button id="nxVsAddCamKeyBtn" type="button" class="w-full py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.10] text-xs font-medium">+ Mark Scene Cut at Current Time</button>
+          <div id="nxVsCamKeysList" class="space-y-1 text-[11px]"></div>
+        </section>
+
+        <!-- Color Grade & Trim -->
+        <section class="space-y-2.5 pt-2 border-t border-white/[0.07]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Color Grade &amp; Trim</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" class="nx-vstudio-chip is-active" data-vs-filter="none">Natural</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-filter="contrast(1.18) saturate(1.15) sepia(0.08)">Cinema</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-filter="saturate(1.42) contrast(1.08)">Vivid</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-filter="sepia(0.28) contrast(1.06) brightness(1.04)">Warm</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-filter="grayscale(1) contrast(1.22)">Noir</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-filter="hue-rotate(12deg) saturate(1.12) contrast(1.08)">Cool</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <label class="space-y-1">
+              <span class="text-zinc-400">Trim Start (s)</span>
+              <input id="nxVsTrimStart" type="number" min="0" step="0.5" value="0" class="w-full px-2 py-1 rounded-lg bg-[#0b0c12] border border-white/[0.12] text-xs" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-zinc-400">Trim End (s, 0=full)</span>
+              <input id="nxVsTrimEnd" type="number" min="0" step="0.5" value="0" class="w-full px-2 py-1 rounded-lg bg-[#0b0c12] border border-white/[0.12] text-xs" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Animated Subtitles -->
+        <section class="space-y-2.5 pt-2 border-t border-white/[0.07]">
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Subtitles / Captions</div>
+            <button id="nxVsAddSubBtn" type="button" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 border border-violet-500/30 hover:bg-violet-500/30">+ Add Cue</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" class="nx-vstudio-chip is-active" data-vs-substyle="viral">Viral Bold</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-substyle="pill">Highlight Pill</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-substyle="minimal">Minimal Clean</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-substyle="neon">Neon Outline</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <label class="space-y-1">
+              <span class="text-zinc-400">Size</span>
+              <input id="nxVsSubSize" type="range" min="22" max="64" value="40" class="w-full accent-violet-500" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-zinc-400">Vertical Pos</span>
+              <input id="nxVsSubPos" type="range" min="15" max="90" value="78" class="w-full accent-teal-400" />
+            </label>
+          </div>
+          <div id="nxVsSubsList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- Overlay Icons & Badges -->
+        <section class="space-y-2.5 pt-2 border-t border-white/[0.07]">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Add Icons &amp; Badges</div>
+          <div class="flex flex-wrap gap-1.5" id="nxVsIconPicker">
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="🔥">🔥</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="✨">✨</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="⚡">⚡</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="🎯">🎯</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="💡">💡</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="✅">✅</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="🚀">🚀</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="🎙️">🎙️</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="⭐">⭐</button>
+            <button type="button" class="nx-vstudio-chip" data-vs-icon="👀">👀</button>
+          </div>
+          <div id="nxVsIconsList" class="space-y-1 max-h-32 overflow-y-auto text-[11px]"></div>
+        </section>
+      </div>
+    </div>
   </div>
 
 </body>
