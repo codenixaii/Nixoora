@@ -9079,7 +9079,10 @@ requestAnimationFrame(loop);
       subPos: 78,
       subtitles: [],
       icons: [],
+      images: [],
       camKeys: [],
+      _curSmoothFocus: 0.5,
+      _curSmoothZoom: 1.0,
       rafId: null,
       isExporting: false,
       loadedUrl: ''
@@ -9097,11 +9100,19 @@ requestAnimationFrame(loop);
     }
 
     function _nxVsActiveFocus(t) {
-      if (!_nxVs.camKeys.length) return { focusX: _nxVs.focusX, zoom: _nxVs.zoom };
-      const sorted = [..._nxVs.camKeys].sort((a, b) => a.time - b.time);
-      let active = sorted[0];
-      for (const k of sorted) { if (t >= k.time) active = k; }
-      return { focusX: Number(active.focusX ?? _nxVs.focusX), zoom: Number(active.zoom ?? _nxVs.zoom) };
+      let targetF = _nxVs.focusX;
+      let targetZ = _nxVs.zoom;
+      if (_nxVs.camKeys.length) {
+        const sorted = [..._nxVs.camKeys].sort((a, b) => a.time - b.time);
+        let active = sorted[0];
+        for (const k of sorted) { if (t >= k.time) active = k; }
+        targetF = Number(active.focusX ?? _nxVs.focusX);
+        targetZ = Number(active.zoom ?? _nxVs.zoom);
+      }
+      // Smooth eased interpolation like a human editor's keyframed camera
+      _nxVs._curSmoothFocus += (targetF - _nxVs._curSmoothFocus) * 0.14;
+      _nxVs._curSmoothZoom += (targetZ - _nxVs._curSmoothZoom) * 0.14;
+      return { focusX: _nxVs._curSmoothFocus, zoom: _nxVs._curSmoothZoom };
     }
 
     function _nxVsRenderFrame() {
@@ -9152,7 +9163,36 @@ requestAnimationFrame(loop);
         ctx.fillText('9:16 Reels · Subtitles · Icons · Speaker Cuts', w / 2, h / 2 + 22);
       }
 
-      // Draw active overlay icons / badges
+      // Draw active B-roll / image overlays with smooth fade & rounded shadow frame
+      _nxVs.images.forEach((ov) => {
+        const st = Number(ov.start || 0);
+        const en = Number(ov.end || 0);
+        if (curT < st || (en > 0 && curT > en) || !ov._el || !ov._el.complete) return;
+        const fadeIn = Math.min(1, (curT - st) / 0.25);
+        const fadeOut = en > 0 ? Math.min(1, (en - curT) / 0.25) : 1;
+        const alpha = Math.max(0, Math.min(fadeIn, fadeOut));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const iw = ov._el.naturalWidth || 320;
+        const ih = ov._el.naturalHeight || 200;
+        let boxW = w * (ov.pos === 'full' ? 0.92 : ov.pos === 'top' ? 0.72 : 0.36);
+        let boxH = Math.min(h * 0.42, (ih / iw) * boxW);
+        if (ov.pos === 'full') boxH = Math.min(h * 0.65, (ih / iw) * boxW);
+        const bx = ov.pos === 'pip-tl' ? 32 : ov.pos === 'pip-tr' ? w - boxW - 32 : (w - boxW) / 2;
+        const by = ov.pos === 'full' ? (h - boxH) / 2 : ov.pos === 'top' ? h * 0.12 : 64;
+        const scalePop = 0.92 + 0.08 * fadeIn;
+        ctx.translate(bx + boxW / 2, by + boxH / 2);
+        ctx.scale(scalePop, scalePop);
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 18);
+        ctx.clip();
+        ctx.drawImage(ov._el, -boxW / 2, -boxH / 2, boxW, boxH);
+        ctx.restore();
+      });
+
+      // Draw active overlay icons / badges with spring pop-in animation
       _nxVs.icons.forEach((ic) => {
         if (curT < Number(ic.start || 0) || (Number(ic.end) > 0 && curT > Number(ic.end))) return;
         ctx.save();
@@ -9222,15 +9262,33 @@ requestAnimationFrame(loop);
             ctx.fillStyle = '#ffffff';
             ctx.fillText(ln, w / 2, ly);
           } else {
-            // Viral Bold default
-            ctx.shadowColor = 'rgba(0,0,0,0.85)';
-            ctx.shadowBlur = 12;
+            // Viral Bold (CapCut/Premiere-style active word highlight + pop-in)
+            const dur = Math.max(0.4, Number(activeSub.end) - Number(activeSub.start));
+            const prog = Math.max(0, Math.min(0.999, (curT - Number(activeSub.start)) / dur));
+            const popScale = Math.min(1, 0.86 + (curT - Number(activeSub.start)) * 1.4);
+            const allWords = text.split(/\s+/);
+            const activeWordIdx = Math.floor(prog * allWords.length);
+            const lineWords = ln.split(/\s+/);
+            ctx.save();
+            ctx.translate(w / 2, ly);
+            ctx.scale(popScale, popScale);
+            ctx.shadowColor = 'rgba(0,0,0,0.88)';
+            ctx.shadowBlur = 14;
             ctx.lineWidth = Math.max(5, fontSize * 0.16);
             ctx.strokeStyle = '#000000';
             ctx.lineJoin = 'round';
-            ctx.strokeText(ln, w / 2, ly);
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText(ln, w / 2, ly);
+            const totalW = ctx.measureText(ln).width;
+            let cursorX = isRtl ? totalW / 2 : -totalW / 2;
+            lineWords.forEach((wd) => {
+              const wdW = ctx.measureText(wd + ' ').width;
+              const isHighlighted = wd === allWords[activeWordIdx];
+              ctx.textAlign = isRtl ? 'right' : 'left';
+              ctx.strokeText(wd, cursorX, 0);
+              ctx.fillStyle = isHighlighted ? '#facc15' : '#ffffff';
+              ctx.fillText(wd, cursorX, 0);
+              cursorX += isRtl ? -wdW : wdW;
+            });
+            ctx.restore();
           }
         });
         ctx.restore();
@@ -9283,6 +9341,17 @@ requestAnimationFrame(loop);
             <button type="button" data-ic-del="${i}" class="text-zinc-400 hover:text-red-400 px-1">×</button>
           </div>`).join('');
       }
+      const imgsEl = document.getElementById('nxVsImgsList');
+      if (imgsEl) {
+        imgsEl.innerHTML = _nxVs.images.map((ov, i) => `
+          <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-[#0b0c12] border border-white/[0.08]">
+            <div class="flex items-center gap-2 min-w-0">
+              <img src="${ov.src}" class="w-7 h-7 rounded object-cover shrink-0 border border-white/10" />
+              <span class="truncate">${escapeHtml(ov.label || 'Overlay')} (${Number(ov.start || 0).toFixed(1)}s–${Number(ov.end || 0) || 'end'})</span>
+            </div>
+            <button type="button" data-img-del="${i}" class="text-zinc-400 hover:text-red-400 px-1 shrink-0">×</button>
+          </div>`).join('') || '<div class="text-[11px] text-zinc-500">Add logos, stickers, or B-roll images.</div>';
+      }
       const camEl = document.getElementById('nxVsCamKeysList');
       if (camEl) {
         camEl.innerHTML = _nxVs.camKeys.sort((a, b) => a.time - b.time).map((k, i) => `
@@ -9304,6 +9373,15 @@ requestAnimationFrame(loop);
         if (planConfig.zoom) _nxVs.zoom = Number(planConfig.zoom) || 1;
         if (Array.isArray(planConfig.subtitles)) _nxVs.subtitles = planConfig.subtitles;
         if (Array.isArray(planConfig.icons)) _nxVs.icons = planConfig.icons;
+        if (Array.isArray(planConfig.images)) {
+          _nxVs.images = planConfig.images.filter((x) => x && (x.src || x.dataUrl || x.url)).map((x) => {
+            const src = x.src || x.dataUrl || x.url;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = src;
+            return { src, label: x.label || 'B-roll', start: Number(x.start || 0), end: Number(x.end || 4), pos: x.pos || 'top', _el: img };
+          });
+        }
         if (Array.isArray(planConfig.cameraCuts || planConfig.camKeys)) _nxVs.camKeys = planConfig.cameraCuts || planConfig.camKeys;
         const st = document.getElementById('nxVsStatus');
         if (st) st.textContent = 'AI edit plan loaded — upload your video to preview & export!';
@@ -9320,6 +9398,65 @@ requestAnimationFrame(loop);
       if (modal) modal.classList.add('hidden');
       cancelAnimationFrame(_nxVs.rafId);
     };
+
+    async function _nxVsExtractKeyframes(vidEl, frameCount = 6) {
+      if (!vidEl || !vidEl.duration || !vidEl.videoWidth) return [];
+      const dur = vidEl.duration;
+      const frames = [];
+      const c = document.createElement('canvas');
+      const scale = Math.min(1, 420 / Math.max(vidEl.videoWidth, vidEl.videoHeight));
+      c.width = Math.max(1, Math.round(vidEl.videoWidth * scale));
+      c.height = Math.max(1, Math.round(vidEl.videoHeight * scale));
+      const ctx = c.getContext('2d');
+      const origTime = vidEl.currentTime || 0;
+      const wasPaused = vidEl.paused;
+      if (!wasPaused) vidEl.pause();
+      for (let i = 0; i < frameCount; i++) {
+        const t = Math.min(dur - 0.1, (dur * (i + 0.5)) / frameCount);
+        await new Promise((resolve) => {
+          vidEl.onseeked = () => resolve();
+          vidEl.currentTime = Math.max(0, t);
+        });
+        ctx.drawImage(vidEl, 0, 0, c.width, c.height);
+        const dataUrl = c.toDataURL('image/jpeg', 0.68);
+        frames.push({
+          name: `video_frame_${Math.round(t)}s.jpg`,
+          type: 'image',
+          mimeType: 'image/jpeg',
+          size: Math.round(dataUrl.length * 0.75),
+          metaSummary: `Keyframe at ${t.toFixed(1)}s / ${dur.toFixed(1)}s`,
+          extractionStatus: 'ready',
+          dataUrl
+        });
+      }
+      vidEl.currentTime = origTime;
+      if (!wasPaused) vidEl.play();
+      return frames;
+    }
+
+    async function _nxVsRunAiAutoEdit() {
+      const vid = document.getElementById('nxVsVideo');
+      const btn = document.getElementById('nxVsAiAutoEditBtn');
+      if (!vid || !vid.src || !vid.duration) {
+        return showToast('Upload a video first so Nix Olé 5.5 can analyze its frames.');
+      }
+      btn.disabled = true;
+      btn.textContent = 'Analyzing frames...';
+      try {
+        const frames = await _nxVsExtractKeyframes(vid, 6);
+        frames.forEach((f) => state.attachments.push(f));
+        renderComposerMeta();
+        window.closeVideoStudio();
+        const prompt = `I uploaded a video (${vid.videoWidth}×${vid.videoHeight}, ${vid.duration.toFixed(1)} seconds) with ${frames.length} keyframes extracted across the timeline. Please act as a senior human video editor: analyze who is on the left/center/right, the pacing, and scene changes, then return a polished [VIDEO_EDIT] JSON plan converting it into a viral 9:16 Reel with timed subtitles, tasteful spring-pop icons, smooth color grading, and active-speaker camera cuts aligned to the real frames.`;
+        if (typeof handleSend === 'function') handleSend(prompt);
+      } catch (err) {
+        console.error('AI Auto-Edit failed:', err);
+        showToast('Could not extract keyframes: ' + (err?.message || 'Try a different video format.'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AI Auto-Edit';
+      }
+    }
 
     async function _nxVsExportVideo() {
       const vid = document.getElementById('nxVsVideo');
@@ -9444,6 +9581,21 @@ requestAnimationFrame(loop);
           _nxVsRenderFrame();
         };
       }
+      if (t.id === 'nxVsImgInput' && t.files && t.files[0]) {
+        const imgFile = t.files[0];
+        const reader = new FileReader();
+        reader.onload = () => {
+          const src = String(reader.result || '');
+          const img = new Image();
+          img.src = src;
+          const vid = document.getElementById('nxVsVideo');
+          const cur = Number(vid?.currentTime || 0);
+          _nxVs.images.push({ src, label: imgFile.name.slice(0, 22), start: Number(cur.toFixed(1)), end: Number((cur + 4).toFixed(1)), pos: 'top', _el: img });
+          _nxVsRenderLists();
+          showToast(`Added "${imgFile.name}" overlay!`);
+        };
+        reader.readAsDataURL(imgFile);
+      }
       if (t.id === 'nxVsTrimStart') _nxVs.trimStart = Math.max(0, Number(t.value) || 0);
       if (t.id === 'nxVsTrimEnd') _nxVs.trimEnd = Math.max(0, Number(t.value) || 0);
     });
@@ -9481,6 +9633,11 @@ requestAnimationFrame(loop);
         if (!vid || !vid.src) return showToast('Upload a video first.');
         if (vid.paused) { vid.play(); btn.textContent = 'Pause'; }
         else { vid.pause(); btn.textContent = 'Play'; }
+      } else if (t.closest('#nxVsAiAutoEditBtn')) {
+        _nxVsRunAiAutoEdit();
+      } else if (t.closest('[data-img-del]')) {
+        _nxVs.images.splice(Number(t.closest('[data-img-del]').dataset.imgDel), 1);
+        _nxVsRenderLists();
       } else if (t.closest('#nxVsExportBtn')) {
         _nxVsExportVideo();
       } else if (t.closest('#nxVsResultCloseBtn')) {
@@ -14204,6 +14361,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           <span>Upload Video</span>
           <input id="nxVsFileInput" type="file" accept="video/*" class="hidden" />
         </label>
+        <button id="nxVsAiAutoEditBtn" type="button" class="px-3 py-1.5 rounded-lg bg-violet-600/90 hover:bg-violet-500 text-xs font-semibold shadow-sm transition" title="Extract keyframes so Nix Olé 5.5 sees the video and creates a human-style edit plan">✨ AI Auto-Edit</button>
         <button id="nxVsExportBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Export MP4</button>
         <button id="nxVsCloseBtn" type="button" onclick="window.closeVideoStudio && window.closeVideoStudio()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.10] hover:bg-red-500/80 text-xs font-semibold transition">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -14344,6 +14502,18 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
             <button type="button" class="nx-vstudio-chip" data-vs-icon="👀">👀</button>
           </div>
           <div id="nxVsIconsList" class="space-y-1 max-h-32 overflow-y-auto text-[11px]"></div>
+        </section>
+
+        <!-- Image / Logo / B-Roll Overlays -->
+        <section class="space-y-2.5 pt-2 border-t border-white/[0.07]">
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Images / B-Roll Overlays</div>
+            <label class="text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-500/30 hover:bg-teal-500/30 cursor-pointer">
+              <span>+ Add Image</span>
+              <input id="nxVsImgInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="nxVsImgsList" class="space-y-1.5 max-h-36 overflow-y-auto text-[11px]"></div>
         </section>
       </div>
     </div>
