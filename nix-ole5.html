@@ -5960,22 +5960,24 @@ requestAnimationFrame(loop);
         });
       }
 
-      const tempCodeSave = [];
-      working = working.replace(/```[\s\S]*?```/g, (m) => {
-        const i = tempCodeSave.length;
-        tempCodeSave.push(m);
-        return `@@SAVEDCODE_${i}@@`;
-      });
-      working = working.replace(/<(div|section|article|table|ul|ol|header|main|aside|nav)\b[^>]*>[\s\S]*?<\/\1>/gi, (rawHtml) => {
-        const idx = smartBlocks.length;
-        smartBlocks.push(sanitizeSmartHtml(rawHtml));
-        return `@@SMARTUI_${idx}@@`;
-      });
-      tempCodeSave.forEach((m, i) => {
-        working = working.replace(`@@SAVEDCODE_${i}@@`, m);
-      });
-
+      // 1) Extract [FILE], [PLAN], [ASK], [QUIZ], [TABLE] FIRST so inner HTML/code is never shredded
       working = working
+        .replace(/\[FILE([^\]]*)\]([\s\S]*?)\[\/FILE\]/gi, (_, attrStr, inner) => {
+          const idx = fileGenBlocks.length;
+          const getAttr = (k) => {
+            const m = String(attrStr || '').match(new RegExp(k + '=["\\x27]([^"\\x27]+)["\\x27]', 'i'));
+            return m ? m[1].trim() : '';
+          };
+          const rawName = getAttr('name') || getAttr('filename') || '';
+          const rawType = normalizeFileType(getAttr('type') || getAttr('format'), rawName);
+          const title = getAttr('title') || rawName.replace(/\.[^.]+$/, '') || `${rawType.toUpperCase()} Document`;
+          const name = sanitizeFilename(rawName || `${title}.${rawType}`, rawType);
+          let cleanInner = String(inner || '').trim();
+          const fenceMatch = cleanInner.match(/^```[a-z0-9_-]*\s*\n([\s\S]*?)\n?```$/i);
+          if (fenceMatch) cleanInner = fenceMatch[1].trim();
+          fileGenBlocks.push({ type: rawType, name, title, content: cleanInner });
+          return `@@FILEGEN_${idx}@@`;
+        })
         .replace(/\[TABLE\]([\s\S]*?)\[\/TABLE\]/gi, (_, inner) => {
           const idx = tableBlocks.length;
           tableBlocks.push(inner.trim());
@@ -5995,25 +5997,32 @@ requestAnimationFrame(loop);
           const idx = askBlocks.length;
           askBlocks.push(inner.trim());
           return `@@ASK_${idx}@@`;
-        })
-        .replace(/\[FILE([^\]]*)\]([\s\S]*?)\[\/FILE\]/gi, (_, attrStr, inner) => {
-          const idx = fileGenBlocks.length;
-          const getAttr = (k) => {
-            const m = String(attrStr || '').match(new RegExp(k + '=["\\x27]([^"\\x27]+)["\\x27]', 'i'));
-            return m ? m[1].trim() : '';
-          };
-          const rawName = getAttr('name') || getAttr('filename') || '';
-          const rawType = normalizeFileType(getAttr('type') || getAttr('format'), rawName);
-          const title = getAttr('title') || rawName.replace(/\.[^.]+$/, '') || `${rawType.toUpperCase()} Document`;
-          const name = sanitizeFilename(rawName || `${title}.${rawType}`, rawType);
-          fileGenBlocks.push({ type: rawType, name, title, content: inner.trim() });
-          return `@@FILEGEN_${idx}@@`;
-        })
-        .replace(/\[SUGGESTIONS\]([\s\S]*?)\[\/SUGGESTIONS\]/gi, (_, inner) => {
-          const idx = suggBlocks.length;
-          suggBlocks.push(inner.trim());
-          return `@@SUGG_${idx}@@`;
-        })
+        });
+
+      // 2) Protect fenced code blocks so they ALWAYS go to the Canvas/Artifact renderer (never raw HTML in prose)
+      const tempCodeSave = [];
+      working = working.replace(/```[\s\S]*?```/g, (m) => {
+        const i = tempCodeSave.length;
+        tempCodeSave.push(m);
+        return `@@SAVEDCODE_${i}@@`;
+      });
+      // 3) Auto-fence standalone full HTML documents so they open cleanly in Canvas instead of rendering raw HTML in chat
+      working = working.replace(/<!doctype\s+html[\s\S]*?<\/html>/gi, (rawDoc) => {
+        const i = tempCodeSave.length;
+        tempCodeSave.push('```html\n' + rawDoc.trim() + '\n```');
+        return `@@SAVEDCODE_${i}@@`;
+      });
+      working = working.replace(/<html\b[^>]*>[\s\S]*?<\/html>/gi, (rawDoc) => {
+        const i = tempCodeSave.length;
+        tempCodeSave.push('```html\n' + rawDoc.trim() + '\n```');
+        return `@@SAVEDCODE_${i}@@`;
+      });
+      // Restore fenced code blocks
+      tempCodeSave.forEach((m, i) => {
+        working = working.replace(`@@SAVEDCODE_${i}@@`, m);
+      });
+
+      working = working
         .replace(/\[WIKI_IMG_URL:([^|\]]+)\|([^\]]+)\]/gi, (_, url, title) => {
           const idx = wikiBlocks.length;
           wikiBlocks.push({ url: url.trim(), title: title.trim() });
@@ -6541,7 +6550,7 @@ requestAnimationFrame(loop);
                 <div id="console-body-${artifactId}" class="hidden max-h-32 overflow-y-auto px-2.5 py-1.5 space-y-1 bg-[#0b0c11]"></div>
               </div>
             ` : ''}
-            <div class="code-file-body ${(isHtmlArtifact || (isJsMotion && compiled)) ? 'hidden' : ''}">
+            <div class="code-file-body hidden">
               <pre class="nx-code-pre"><code>${renderedLinesHtml}</code></pre>
               ${isTruncatedInChat ? `
                 <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 bg-[#131622] border-t border-white/[0.08] text-[11px] text-slate-300 font-mono">
@@ -8386,6 +8395,53 @@ requestAnimationFrame(loop);
     // =====================================================================
     window._nxFileStore = window._nxFileStore || {};
 
+
+    function detectRequestedFileType(promptText = '') {
+      const p = String(promptText || '').toLowerCase();
+      // Only trigger when user clearly asks to create/generate/export/make/give a file
+      const wantsFile = /\b(create|generate|make|build|export|give me|write|save|download|convert|prepare|produce|send|turn into|pdf|xlsx|excel|docx|word|pptx|powerpoint|presentation|slides|csv|txt)\b|أنشئ|اصنع|اعمل|جهز|صدر|حمل|اعطني|أعطني|هات|ملف|تقرير|عرض تقديمي|شرائح|اكسل|إكسل|وورد/i.test(p);
+      if (!wantsFile) return null;
+      if (/\bpdf\b|بي دي اف|بي دي إف/i.test(p)) return 'pdf';
+      if (/\b(xlsx|xls|excel|spreadsheet|workbook)\b|اكسل|إكسل|جدول بيانات/i.test(p)) return 'xlsx';
+      if (/\b(docx|word doc|word document|\.doc)\b|وورد|مستند وورد/i.test(p)) return 'docx';
+      if (/\b(pptx|powerpoint|presentation|slide deck|slides)\b|بوربوينت|باوربوينت|عرض تقديمي|شرائح/i.test(p)) return 'pptx';
+      if (/\bcsv\b/i.test(p)) return 'csv';
+      if (/\b(txt|text file|plain text)\b|ملف نصي/i.test(p)) return 'txt';
+      if (/\b(markdown|\.md)\b/i.test(p)) return 'md';
+      return null;
+    }
+
+    function deriveFileBaseName(promptText = '', fallback = 'document') {
+      const clean = String(promptText || '')
+        .replace(/\b(please|can you|could you|create|generate|make|build|export|give me|a|an|the|pdf|excel|xlsx|word|docx|pptx|powerpoint|presentation|slides|file|document|about|for|of|in|on|to|with|download|long|detailed|complete)\b/gi, ' ')
+        .replace(/[^\w\u0600-\u06FF\s-]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 5)
+        .join('_');
+      return (clean && clean.length >= 2) ? clean.slice(0, 48) : fallback;
+    }
+
+    function ensureRequestedFileWrapped(replyText, userPrompt = '') {
+      const raw = String(replyText || '').trim();
+      if (!raw) return raw;
+      // Already contains a valid [FILE]...[/FILE] block
+      if (/\[FILE[^\]]*\][\s\S]*?\[\/FILE\]/i.test(raw)) return raw;
+      const reqType = detectRequestedFileType(userPrompt);
+      if (!reqType) return raw;
+      // Don't wrap very short error messages or pure questions
+      if (raw.length < 120) return raw;
+      const base = deriveFileBaseName(userPrompt, reqType + '_document');
+      const title = base.replace(/_/g, ' ');
+      const filename = `${base}.${reqType}`;
+      // Strip <think>...</think> so only the document body goes inside [FILE]
+      const thinkMatches = raw.match(/<think>[\s\S]*?<\/think>/gi) || [];
+      const bodyOnly = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      const intro = `I've generated your **${reqType.toUpperCase()}** file (\`${filename}\`). Click **Preview** to inspect it here or **Download ${reqType.toUpperCase()}** to save it.`;
+      const prefix = thinkMatches.length ? thinkMatches.join('\n') + '\n\n' : '';
+      return `${prefix}${intro}\n\n[FILE type="${reqType}" name="${filename}" title="${title}"]\n${bodyOnly}\n[/FILE]`;
+    }
+
     function sanitizeFilename(name, fallbackExt = 'txt') {
       const clean = String(name || `document.${fallbackExt}`)
         .replace(/[<>:"/\\|?*]+/g, '-')
@@ -9250,6 +9306,19 @@ requestAnimationFrame(loop);
       }
 
       const formattedMessages = buildMessagesWithFileContext(recentMsgs, attachments);
+      const _reqFileType = detectRequestedFileType(lastUserText);
+      if (_reqFileType && formattedMessages.length > 0) {
+        const lastIdx = formattedMessages.length - 1;
+        const formatHint = _reqFileType === 'xlsx'
+          ? 'Return structured JSON {"sheets":[{"name":"Sheet1","columns":[...],"rows":[...]}]} inside [FILE type="xlsx" name="file.xlsx" title="..."]...[/FILE].'
+          : _reqFileType === 'pptx'
+            ? 'Return structured JSON {"title":"...","theme":"dark","slides":[{"title":"...","subtitle":"...","bullets":[...],"notes":"..."}]} inside [FILE type="pptx" name="deck.pptx" title="..."]...[/FILE].'
+            : `Return complete, detailed, well-structured Markdown content (headings, lists, tables, and [PAGE_BREAK] between major sections if long) inside [FILE type="${_reqFileType}" name="file.${_reqFileType}" title="..."]...[/FILE].`;
+        formattedMessages[lastIdx] = {
+          ...formattedMessages[lastIdx],
+          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_FILE_OUTPUT_HINT: The user asked for a downloadable ${_reqFileType.toUpperCase()} file. ${formatHint} Do NOT put raw HTML tags outside [FILE].]`
+        };
+      }
       if (liveParts.length > 0 && formattedMessages.length > 0) {
         const lastIdx = formattedMessages.length - 1;
         formattedMessages[lastIdx] = {
@@ -9337,6 +9406,8 @@ requestAnimationFrame(loop);
         if (returnedTask && activeId && state.generatingChats?.[activeId]) {
           state.generatingChats[activeId].taskName = returnedTask;
         }
+        // Guaranteed client-side auto-wrap when the user requested a file (PDF/XLSX/DOCX/PPTX/TXT/CSV/MD)
+        enriched = ensureRequestedFileWrapped(enriched, lastUserText);
         data.reply = enriched;
         data.chatTitle = returnedTitle;
         data.taskName = returnedTask;
@@ -9360,6 +9431,27 @@ requestAnimationFrame(loop);
       }
       if (state.activeChatId === chatId) {
         state.messages.push(botMsg);
+        // Auto-open Canvas panel whenever the assistant returns code (HTML/CSS/JS/Python/etc.)
+        if (content && !/\[FILE[^\]]*\]/i.test(content)) {
+          const codeMatch = String(content).match(/```([a-z0-9_+-]*)\s*\n([\s\S]*?)```/i);
+          if (codeMatch && codeMatch[2] && codeMatch[2].trim().length > 20) {
+            const lang = (codeMatch[1] || 'html').toLowerCase();
+            setTimeout(() => {
+              if (typeof openCanvasWithCode === 'function') {
+                openCanvasWithCode(codeMatch[2].trim(), lang, lang === 'html' ? 'html' : 'code');
+              }
+            }, 80);
+          } else {
+            const rawHtmlMatch = String(content).match(/<!doctype\s+html[\s\S]*?<\/html>|<html\b[^>]*>[\s\S]*?<\/html>/i);
+            if (rawHtmlMatch) {
+              setTimeout(() => {
+                if (typeof openCanvasWithCode === 'function') {
+                  openCanvasWithCode(rawHtmlMatch[0].trim(), 'html', 'html');
+                }
+              }, 80);
+            }
+          }
+        }
       } else {
         const chatObj = state.chats.find((c) => c.id === chatId);
         showToast(`Answer ready in "${chatObj?.title || 'background chat'}"!`);
