@@ -1861,9 +1861,9 @@
             <i data-lucide="panels-top-left" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
             <span data-i18n="canvasStudio">Canvas Studio</span>
           </button>
-          <button id="navVideoStudioBtn" type="button" onclick="window.openVideoStudio && window.openVideoStudio()" class="nx-nav-item" title="Open Video &amp; Reels Editing Studio">
+          <button id="navVideoStudioBtn" type="button" onclick="if (typeof handleSend === 'function') handleSend('Edit my uploaded video right here in chat into a layered 9:16 Reel with animated subtitles, icons, image overlays, and active-speaker cuts.');" class="nx-nav-item" title="Edit videos inline in chat">
             <i data-lucide="clapperboard" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
-            <span>Video &amp; Reels Studio</span>
+            <span>Edit Video in Chat</span>
           </button>
           <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
             <span class="flex items-center gap-2.5">
@@ -6463,25 +6463,60 @@ requestAnimationFrame(loop);
       videoEditBlocks.forEach((rawVe, idx) => {
         let cfg = {};
         try { cfg = JSON.parse(rawVe); } catch (e) { cfg = { summary: rawVe }; }
-        const vidId = `vedit-${Date.now()}-${idx}`;
+        const vidId = `vedit-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`;
         window._nxVideoEditStore = window._nxVideoEditStore || {};
+        cfg._layers = { video: true, cuts: true, images: true, icons: true, subtitles: true };
         window._nxVideoEditStore[vidId] = cfg;
         const subCnt = Array.isArray(cfg.subtitles) ? cfg.subtitles.length : 0;
         const icCnt = Array.isArray(cfg.icons) ? cfg.icons.length : 0;
+        const imgCnt = Array.isArray(cfg.images) ? cfg.images.length : 0;
         const camCnt = Array.isArray(cfg.cameraCuts || cfg.camKeys) ? (cfg.cameraCuts || cfg.camKeys).length : 0;
+        const isVertical = (cfg.aspect || '9:16') === '9:16';
+        const isSquare = cfg.aspect === '1:1';
+        const cw = isVertical ? 540 : isSquare ? 640 : 800;
+        const ch = isVertical ? 960 : isSquare ? 640 : 450;
         const cardHtml = `
-          <div class="nx-vedit-card p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+          <div class="nx-vedit-card p-3.5 sm:p-4 space-y-3" data-inline-vedit="${vidId}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 text-white inline-flex items-center justify-center shrink-0">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+                <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 text-white inline-flex items-center justify-center shrink-0">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold truncate">AI Video &amp; Reel Edit Plan</div>
-                  <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${escapeHtml(cfg.aspect || '9:16')} · ${subCnt} subtitle cues · ${icCnt} icons · ${camCnt} speaker cuts</div>
+                  <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">Layered Video Edit · ${escapeHtml(cfg.aspect || '9:16')}</div>
+                  <div class="text-[11px] text-zinc-500 dark:text-zinc-400">${escapeHtml(window._nxLastUploadedVideoName || 'Attach a video to preview live')} · ${subCnt} captions · ${camCnt} cuts · ${icCnt} icons · ${imgCnt} images</div>
                 </div>
               </div>
-              <button type="button" class="nx-vedit-open-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shrink-0" data-vedit-id="${vidId}">Open in Studio</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" class="nx-iv-play-btn px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold transition" data-vedit-id="${vidId}">Play</button>
+                <button type="button" class="nx-iv-export-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition" data-vedit-id="${vidId}">Export MP4</button>
+              </div>
+            </div>
+
+            <!-- Inline Composited Video Canvas -->
+            <div class="flex justify-center bg-[#090a0f] rounded-2xl border border-white/[0.08] p-2.5 overflow-hidden">
+              <canvas id="iv-cvs-${vidId}" width="${cw}" height="${ch}" class="nx-iv-canvas rounded-xl bg-black max-h-[420px] max-w-full object-contain shadow-xl" data-vedit-id="${vidId}"></canvas>
+              <video id="iv-vid-${vidId}" playsinline crossorigin="anonymous" class="hidden"></video>
+            </div>
+
+            <!-- Inline Scrubber -->
+            <div class="flex items-center gap-2.5 px-2">
+              <input id="iv-scrub-${vidId}" type="range" min="0" max="10" step="0.05" value="0" class="nx-iv-scrub flex-1 accent-teal-500" data-vedit-id="${vidId}" />
+              <span id="iv-time-${vidId}" class="font-mono text-[10.5px] text-zinc-500 dark:text-zinc-400 tabular-nums shrink-0">0:00 / 0:00</span>
+            </div>
+
+            <!-- Visual Layer Stack (toggle layers directly inside chat) -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
+              <button type="button" class="nx-iv-layer-btn px-2.5 py-1.5 rounded-xl border border-teal-500/40 bg-teal-500/12 text-teal-700 dark:text-teal-300 font-semibold truncate transition" data-vedit-id="${vidId}" data-layer="video">🎬 Video</button>
+              <button type="button" class="nx-iv-layer-btn px-2.5 py-1.5 rounded-xl border border-violet-500/40 bg-violet-500/12 text-violet-700 dark:text-violet-300 font-semibold truncate transition" data-vedit-id="${vidId}" data-layer="cuts">🎥 Cuts (${camCnt})</button>
+              <button type="button" class="nx-iv-layer-btn px-2.5 py-1.5 rounded-xl border border-teal-500/40 bg-teal-500/12 text-teal-700 dark:text-teal-300 font-semibold truncate transition" data-vedit-id="${vidId}" data-layer="subtitles">💬 Subs (${subCnt})</button>
+              <button type="button" class="nx-iv-layer-btn px-2.5 py-1.5 rounded-xl border border-violet-500/40 bg-violet-500/12 text-violet-700 dark:text-violet-300 font-semibold truncate transition" data-vedit-id="${vidId}" data-layer="icons">✨ Icons (${icCnt})</button>
+              <button type="button" class="nx-iv-layer-btn px-2.5 py-1.5 rounded-xl border border-teal-500/40 bg-teal-500/12 text-teal-700 dark:text-teal-300 font-semibold truncate transition" data-vedit-id="${vidId}" data-layer="images">🖼️ Images (${imgCnt})</button>
+            </div>
+            <div id="iv-res-${vidId}" class="hidden rounded-xl border border-teal-500/35 bg-[#0e1017] p-2.5 space-y-2">
+              <div class="text-[11px] font-semibold text-teal-300">Rendered MP4 Ready</div>
+              <video id="iv-resvid-${vidId}" controls playsinline class="w-full max-h-[300px] rounded-lg bg-black"></video>
+              <a id="iv-dl-${vidId}" download="nix-ole-reel.mp4" class="inline-flex px-3 py-1 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 text-white text-xs font-semibold cursor-pointer">Download MP4</a>
             </div>
           </div>`;
         html = html.replace(`@@VIDEOEDIT_${idx}@@`, cardHtml);
@@ -6941,6 +6976,7 @@ requestAnimationFrame(loop);
           handleSend(parts.join(' — '));
         });
       });
+      container.querySelectorAll('[data-inline-vedit]').forEach((el) => _nxInitInlineVideoCard(el.dataset.inlineVedit));
       container.querySelectorAll('.nx-file-preview-btn').forEach((btn) => {
         btn.addEventListener('click', () => openFilePreviewModal(btn.dataset.fileId));
       });
@@ -9716,6 +9752,243 @@ requestAnimationFrame(loop);
       }
     });
 
+
+    // =====================================================================
+    // INLINE CHAT LAYERED VIDEO ENGINE (NO SEPARATE MODAL OR CANVAS)
+    // =====================================================================
+    window._nxInlinePlayers = window._nxInlinePlayers || {};
+
+    function _nxInitInlineVideoCard(vidId) {
+      const cfg = window._nxVideoEditStore?.[vidId];
+      const cvs = document.getElementById(`iv-cvs-${vidId}`);
+      const vid = document.getElementById(`iv-vid-${vidId}`);
+      if (!cfg || !cvs || !vid) return;
+      if (window._nxInlinePlayers[vidId]?.inited) return;
+
+      const stateP = { inited: true, smoothF: 0.5, smoothZ: 1.0, imgEls: [] };
+      window._nxInlinePlayers[vidId] = stateP;
+
+      if (Array.isArray(cfg.images)) {
+        stateP.imgEls = cfg.images.filter((x) => x && (x.src || x.dataUrl || x.url)).map((x) => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.src = x.src || x.dataUrl || x.url;
+          return { ...x, _el: im };
+        });
+      }
+
+      if (window._nxLastUploadedVideoUrl && !vid.src) {
+        vid.src = window._nxLastUploadedVideoUrl;
+        vid.onloadedmetadata = () => {
+          const sc = document.getElementById(`iv-scrub-${vidId}`);
+          if (sc) sc.max = String(vid.duration || 10);
+          renderFrame();
+        };
+      }
+
+      const renderFrame = () => {
+        if (!document.body.contains(cvs)) return;
+        const w = cvs.width, h = cvs.height;
+        const ctx = cvs.getContext('2d');
+        const layers = cfg._layers || { video: true, cuts: true, images: true, icons: true, subtitles: true };
+        const t = vid.currentTime || 0;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#08090e';
+        ctx.fillRect(0, 0, w, h);
+
+        // Layer 1: Video + Layer 2: Active-Speaker Camera Cuts
+        if (layers.video && vid.readyState >= 2 && vid.videoWidth > 0) {
+          let tf = 0.5, tz = 1.0;
+          const cuts = cfg.cameraCuts || cfg.camKeys || [];
+          if (layers.cuts && cuts.length) {
+            const sorted = [...cuts].sort((a, b) => a.time - b.time);
+            let act = sorted[0];
+            for (const k of sorted) { if (t >= k.time) act = k; }
+            tf = Number(act.focusX ?? 0.5);
+            tz = Number(act.zoom ?? 1.0);
+          }
+          stateP.smoothF += (tf - stateP.smoothF) * 0.14;
+          stateP.smoothZ += (tz - stateP.smoothZ) * 0.14;
+          ctx.save();
+          ctx.filter = cfg.filter || 'none';
+          const vw = vid.videoWidth, vh = vid.videoHeight;
+          const tr = w / h, sr = vw / vh;
+          let sw = sr > tr ? vh * tr : vw;
+          let sh = sr > tr ? vh : vw / tr;
+          sw /= Math.max(1, stateP.smoothZ);
+          sh /= Math.max(1, stateP.smoothZ);
+          const sx = Math.max(0, Math.min(vw - sw, vw * stateP.smoothF - sw / 2));
+          const sy = Math.max(0, Math.min(vh - sh, (vh - sh) / 2));
+          ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, w, h);
+          ctx.restore();
+        } else if (layers.video) {
+          ctx.fillStyle = '#181a24';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '600 20px Inter, Cairo, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Upload or drop a video in chat', w / 2, h / 2 - 10);
+          ctx.font = '400 14px Inter, Cairo, sans-serif';
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('It plays directly inside this layered card', w / 2, h / 2 + 18);
+        }
+
+        // Layer 3: Image / B-roll Overlays
+        if (layers.images) {
+          stateP.imgEls.forEach((ov) => {
+            const st = Number(ov.start || 0), en = Number(ov.end || 0);
+            if (t < st || (en > 0 && t > en) || !ov._el.complete) return;
+            const alpha = Math.min(1, (t - st) / 0.25) * (en > 0 ? Math.min(1, (en - t) / 0.25) : 1);
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            const bw = w * (ov.pos === 'full' ? 0.9 : 0.42);
+            const bh = Math.min(h * 0.45, ((ov._el.naturalHeight || 200) / (ov._el.naturalWidth || 320)) * bw);
+            ctx.beginPath();
+            ctx.roundRect((w - bw) / 2, ov.pos === 'full' ? (h - bh) / 2 : 52, bw, bh, 14);
+            ctx.clip();
+            ctx.drawImage(ov._el, (w - bw) / 2, ov.pos === 'full' ? (h - bh) / 2 : 52, bw, bh);
+            ctx.restore();
+          });
+        }
+
+        // Layer 4: Icons / Badges
+        if (layers.icons && Array.isArray(cfg.icons)) {
+          cfg.icons.forEach((ic) => {
+            if (t < Number(ic.start || 0) || (Number(ic.end) > 0 && t > Number(ic.end))) return;
+            ctx.save();
+            const px = ic.pos === 'tl' ? 60 : ic.pos === 'tr' ? w - 60 : w / 2;
+            ctx.font = '600 44px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.shadowColor = 'rgba(0,0,0,0.55)';
+            ctx.shadowBlur = 12;
+            ctx.fillText(ic.emoji || '✨', px, 84);
+            ctx.restore();
+          });
+        }
+
+        // Layer 5: Active-Word Highlighted Subtitles
+        if (layers.subtitles && Array.isArray(cfg.subtitles)) {
+          const active = cfg.subtitles.find((s) => t >= Number(s.start) && t <= Number(s.end) && String(s.text || '').trim());
+          if (active) {
+            const text = String(active.text).trim();
+            const isRtl = /[\u0600-\u06FF]/.test(text);
+            const fs = Math.round(30 * (w / 540));
+            ctx.save();
+            ctx.direction = isRtl ? 'rtl' : 'ltr';
+            ctx.font = `800 ${fs}px ${isRtl ? 'Cairo, ' : ''}Inter, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const dur = Math.max(0.4, Number(active.end) - Number(active.start));
+            const words = text.split(/\s+/);
+            const hiIdx = Math.floor(Math.max(0, Math.min(0.999, (t - Number(active.start)) / dur)) * words.length);
+            const ly = h * 0.80;
+            const totalW = ctx.measureText(text).width;
+            let cx = isRtl ? totalW / 2 : -totalW / 2;
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#000';
+            ctx.lineJoin = 'round';
+            words.forEach((wd, wi) => {
+              const ww = ctx.measureText(wd + ' ').width;
+              ctx.textAlign = isRtl ? 'right' : 'left';
+              ctx.strokeText(wd, cx, ly);
+              ctx.fillStyle = wi === hiIdx ? '#facc15' : '#ffffff';
+              ctx.fillText(wd, cx, ly);
+              cx += isRtl ? -ww : ww;
+            });
+            ctx.restore();
+          }
+        }
+
+        const sc = document.getElementById(`iv-scrub-${vidId}`);
+        const tm = document.getElementById(`iv-time-${vidId}`);
+        if (sc && vid.duration) sc.value = String(t);
+        if (tm) tm.textContent = `${_nxVsFmtTime(t)} / ${_nxVsFmtTime(vid.duration || 0)}`;
+        requestAnimationFrame(renderFrame);
+      };
+      requestAnimationFrame(renderFrame);
+    }
+
+    async function _nxExportInlineVideo(vidId, btn) {
+      const cfg = window._nxVideoEditStore?.[vidId];
+      const cvs = document.getElementById(`iv-cvs-${vidId}`);
+      const vid = document.getElementById(`iv-vid-${vidId}`);
+      if (!cfg || !cvs || !vid || !vid.src) return showToast('Upload a video in chat first to export MP4.');
+      btn.disabled = true;
+      btn.textContent = 'Exporting...';
+      try {
+        const stream = cvs.captureStream(30);
+        try {
+          const vs = vid.captureStream ? vid.captureStream() : null;
+          if (vs) vs.getAudioTracks().forEach((tr) => stream.addTrack(tr));
+        } catch (e) {}
+        const mp4Mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
+        const mime = mp4Mime || (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm');
+        const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+        const chunks = [];
+        rec.ondataavailable = (ev) => { if (ev.data?.size) chunks.push(ev.data); };
+        const stopped = new Promise((r) => { rec.onstop = r; });
+        vid.currentTime = 0;
+        rec.start(250);
+        await vid.play();
+        await new Promise((r) => {
+          const chk = setInterval(() => {
+            if (vid.ended || vid.paused || (vid.duration && vid.currentTime >= vid.duration - 0.05)) {
+              clearInterval(chk); vid.pause(); r();
+            }
+          }, 120);
+        });
+        rec.stop();
+        await stopped;
+        const blob = new Blob(chunks, { type: 'video/mp4' });
+        const url = URL.createObjectURL(blob);
+        const fname = `nix-ole-layered-${Date.now()}.mp4`;
+        const resBox = document.getElementById(`iv-res-${vidId}`);
+        const resVid = document.getElementById(`iv-resvid-${vidId}`);
+        const dl = document.getElementById(`iv-dl-${vidId}`);
+        if (resVid) resVid.src = url;
+        if (dl) { dl.href = url; dl.download = fname; }
+        if (resBox) resBox.classList.remove('hidden');
+        triggerDownload(url, fname);
+        showToast(`MP4 exported right in chat (${fname})!`);
+      } catch (e) {
+        showToast('Export failed: ' + (e?.message || 'Try again.'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Export MP4';
+      }
+    }
+
+    document.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!t || typeof t.closest !== 'function') return;
+      if (t.closest('.nx-iv-play-btn')) {
+        const b = t.closest('.nx-iv-play-btn');
+        const id = b.dataset.veditId;
+        const vid = document.getElementById(`iv-vid-${id}`);
+        if (!vid || !vid.src) return showToast('Upload a video in chat first to preview.');
+        if (vid.paused) { vid.play(); b.textContent = 'Pause'; }
+        else { vid.pause(); b.textContent = 'Play'; }
+      } else if (t.closest('.nx-iv-export-btn')) {
+        const b = t.closest('.nx-iv-export-btn');
+        _nxExportInlineVideo(b.dataset.veditId, b);
+      } else if (t.closest('.nx-iv-layer-btn')) {
+        const b = t.closest('.nx-iv-layer-btn');
+        const cfg = window._nxVideoEditStore?.[b.dataset.veditId];
+        if (!cfg) return;
+        const k = b.dataset.layer;
+        cfg._layers[k] = !cfg._layers[k];
+        b.classList.toggle('opacity-40', !cfg._layers[k]);
+        b.classList.toggle('line-through', !cfg._layers[k]);
+      }
+    });
+    document.addEventListener('input', (ev) => {
+      const t = ev.target;
+      if (t?.classList?.contains('nx-iv-scrub')) {
+        const vid = document.getElementById(`iv-vid-${t.dataset.veditId}`);
+        if (vid) vid.currentTime = Number(t.value) || 0;
+      }
+    });
+
     function setGenerationPhase(chatId, phase, detail = '') {
       const g = state.generatingChats?.[chatId];
       if (!g) return;
@@ -10098,7 +10371,7 @@ requestAnimationFrame(loop);
         const lastIdx = formattedMessages.length - 1;
         formattedMessages[lastIdx] = {
           ...formattedMessages[lastIdx],
-          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_VIDEO_EDIT_HINT: The user wants video editing / reels / subtitles / icons / active-speaker scene cuts. Include a [VIDEO_EDIT]{"aspect":"9:16","subStyle":"viral","filter":"contrast(1.18) saturate(1.15)","subtitles":[{"start":0,"end":2.5,"text":"..."}],"icons":[{"emoji":"🔥","label":"","start":0.5,"end":3,"pos":"tr"}],"cameraCuts":[{"time":0,"focusX":0.5,"zoom":1.1},{"time":3,"focusX":0.18,"zoom":1.25},{"time":6,"focusX":0.82,"zoom":1.25}]}[/VIDEO_EDIT] JSON block so the user can open and export the edited video directly in the built-in Video & Reels Studio.]`
+          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_VIDEO_EDIT_HINT: The user wants video editing / reels / subtitles / icons / active-speaker scene cuts. Include a [VIDEO_EDIT]{"aspect":"9:16","subStyle":"viral","filter":"contrast(1.18) saturate(1.15)","subtitles":[{"start":0,"end":2.5,"text":"..."}],"icons":[{"emoji":"🔥","label":"","start":0.5,"end":3,"pos":"tr"}],"cameraCuts":[{"time":0,"focusX":0.5,"zoom":1.1},{"time":3,"focusX":0.18,"zoom":1.25},{"time":6,"focusX":0.82,"zoom":1.25}]}[/VIDEO_EDIT] JSON block so the user sees, toggles layers, plays, and exports the MP4 directly inside the chat bubble.]`
         };
       }
       if (liveParts.length > 0 && formattedMessages.length > 0) {
@@ -10954,6 +11227,8 @@ requestAnimationFrame(loop);
             setProgress(55, 'Reading video metadata...');
             const blobUrl = URL.createObjectURL(file);
             item.videoBlobUrl = blobUrl;
+            window._nxLastUploadedVideoUrl = blobUrl;
+            window._nxLastUploadedVideoName = name;
             const meta = await new Promise((resolve) => {
               const v = document.createElement('video');
               v.preload = 'metadata';
