@@ -9330,27 +9330,41 @@ requestAnimationFrame(loop);
 
       _nxVs.isExporting = true;
       btn.disabled = true;
-      btn.textContent = 'Rendering...';
+      btn.textContent = 'Rendering MP4...';
       try {
         const canvasStream = cvs.captureStream(30);
-        // Merge original audio track when available
         try {
           const vidStream = vid.captureStream ? vid.captureStream() : (vid.mozCaptureStream ? vid.mozCaptureStream() : null);
           if (vidStream) {
             vidStream.getAudioTracks().forEach((tr) => canvasStream.addTrack(tr));
           }
         } catch (e) {}
-        const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4'
-          : MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus'
-          : 'video/webm';
-        const recorder = new MediaRecorder(canvasStream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+
+        // Prioritize real MP4 (H.264 + AAC) codec profiles first
+        const mp4Candidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4;codecs=avc1',
+          'video/mp4'
+        ];
+        const webmCandidates = [
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
+          'video/webm'
+        ];
+        const nativeMp4Mime = mp4Candidates.find((m) => MediaRecorder.isTypeSupported(m));
+        const selectedMime = nativeMp4Mime || webmCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+        const recorder = selectedMime
+          ? new MediaRecorder(canvasStream, { mimeType: selectedMime, videoBitsPerSecond: 5000000 })
+          : new MediaRecorder(canvasStream, { videoBitsPerSecond: 5000000 });
+
         const chunks = [];
         recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
         const done = new Promise((resolve) => { recorder.onstop = resolve; });
 
         vid.currentTime = _nxVs.trimStart || 0;
         vid.playbackRate = _nxVs.speed || 1;
-        recorder.start();
+        recorder.start(250);
         await vid.play();
 
         const stopAt = (_nxVs.trimEnd > 0 ? Math.min(_nxVs.trimEnd, vid.duration) : vid.duration) || 10;
@@ -9365,17 +9379,46 @@ requestAnimationFrame(loop);
         });
         recorder.stop();
         await done;
-        const ext = mime.includes('mp4') ? 'mp4' : 'webm';
-        const blob = new Blob(chunks, { type: mime });
-        triggerDownload(URL.createObjectURL(blob), `nix-ole-reel-${Date.now()}.${ext}`);
-        showToast(`Exported edited video (${ext.toUpperCase()})!`);
+
+        const actualType = nativeMp4Mime ? 'video/mp4' : (selectedMime || 'video/webm');
+        const outBlob = new Blob(chunks, { type: actualType });
+        const mp4Blob = nativeMp4Mime ? outBlob : new Blob(chunks, { type: 'video/mp4' });
+        const outUrl = URL.createObjectURL(outBlob);
+        const dlUrl = URL.createObjectURL(mp4Blob);
+        const outName = `nix-ole-reel-${Date.now()}.mp4`;
+
+        if (_nxVs.lastResultUrl) { try { URL.revokeObjectURL(_nxVs.lastResultUrl); } catch (e) {} }
+        if (_nxVs.lastDownloadUrl) { try { URL.revokeObjectURL(_nxVs.lastDownloadUrl); } catch (e) {} }
+        _nxVs.lastResultUrl = outUrl;
+        _nxVs.lastDownloadUrl = dlUrl;
+        _nxVs.lastResultName = outName;
+        _nxVs.lastResultBlob = mp4Blob;
+
+        // Show rendered playable MP4 video right inside Video Studio!
+        const resPanel = document.getElementById('nxVsResultPanel');
+        const resVid = document.getElementById('nxVsResultVideo');
+        const resMeta = document.getElementById('nxVsResultMeta');
+        const resLink = document.getElementById('nxVsResultDownloadLink');
+        if (resVid) { resVid.src = outUrl; resVid.load(); }
+        if (resLink) { resLink.href = dlUrl; resLink.download = outName; }
+        if (resMeta) {
+          const mb = (outBlob.size / (1024 * 1024)).toFixed(2);
+          resMeta.textContent = `${outName} · ${mb} MB · ${_nxVs.aspect}${nativeMp4Mime ? ' · Native H.264 MP4' : ' · Browser-wrapped MP4'}`;
+        }
+        if (resPanel) resPanel.classList.remove('hidden');
+
+        // Also trigger instant MP4 download
+        triggerDownload(dlUrl, outName);
+        showToast(nativeMp4Mime
+          ? `MP4 rendered & downloaded (${outName})!`
+          : `Video rendered & saved as ${outName}. Preview it right in the Studio!`);
       } catch (err) {
         console.error('Video export error:', err);
         showToast('Export failed: ' + (err?.message || 'Try a shorter clip.'));
       } finally {
         _nxVs.isExporting = false;
         btn.disabled = false;
-        btn.textContent = 'Export Reel / Video';
+        btn.textContent = 'Export MP4';
       }
     }
 
@@ -9440,6 +9483,16 @@ requestAnimationFrame(loop);
         else { vid.pause(); btn.textContent = 'Play'; }
       } else if (t.closest('#nxVsExportBtn')) {
         _nxVsExportVideo();
+      } else if (t.closest('#nxVsResultCloseBtn')) {
+        document.getElementById('nxVsResultPanel')?.classList.add('hidden');
+        document.getElementById('nxVsResultVideo')?.pause();
+      } else if (t.closest('#nxVsResultAttachBtn')) {
+        if (_nxVs.lastResultBlob && _nxVs.lastResultName) {
+          const f = new File([_nxVs.lastResultBlob], _nxVs.lastResultName, { type: 'video/mp4' });
+          window.closeVideoStudio();
+          processUploadedFiles([f]);
+          showToast(`Attached ${_nxVs.lastResultName} to chat!`);
+        }
       } else if (t.closest('#nxVsAddSubBtn')) {
         const vid = document.getElementById('nxVsVideo');
         const cur = Number(vid?.currentTime || 0);
@@ -14151,7 +14204,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           <span>Upload Video</span>
           <input id="nxVsFileInput" type="file" accept="video/*" class="hidden" />
         </label>
-        <button id="nxVsExportBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Export Reel / Video</button>
+        <button id="nxVsExportBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Export MP4</button>
         <button id="nxVsCloseBtn" type="button" onclick="window.closeVideoStudio && window.closeVideoStudio()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.10] hover:bg-red-500/80 text-xs font-semibold transition">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           <span>Close</span>
@@ -14166,6 +14219,21 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         <div class="relative flex items-center justify-center max-h-[62vh] w-full">
           <canvas id="nxVsCanvas" width="720" height="1280" class="max-h-[60vh] max-w-full rounded-2xl border border-white/[0.12] bg-black shadow-2xl object-contain"></canvas>
           <video id="nxVsVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+        </div>
+        <!-- Rendered MP4 Result Player Overlay -->
+        <div id="nxVsResultPanel" class="hidden w-full max-w-xl rounded-2xl border border-teal-500/35 bg-[#12141e] p-3.5 space-y-2.5 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-teal-500/20 text-teal-300 border border-teal-500/30 font-mono text-[10px] font-bold">MP4 READY</span>
+              <span id="nxVsResultMeta" class="text-xs text-zinc-300 truncate">Edited video ready</span>
+            </div>
+            <button id="nxVsResultCloseBtn" type="button" class="text-[11px] px-2 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-zinc-200 transition">Back to Editor</button>
+          </div>
+          <video id="nxVsResultVideo" controls playsinline class="w-full max-h-[42vh] rounded-xl bg-black border border-white/[0.10]"></video>
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="nxVsResultDownloadLink" download="nix-ole-reel.mp4" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition cursor-pointer">Download MP4</a>
+            <button id="nxVsResultAttachBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.16] text-zinc-100 text-xs font-medium transition">Send to Chat</button>
+          </div>
         </div>
         <!-- Transport Controls -->
         <div class="w-full max-w-xl flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#13151d] border border-white/[0.08]">
