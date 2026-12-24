@@ -18,6 +18,10 @@
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js" defer></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -1644,6 +1648,117 @@
       border-color: #2dd4bf;
       background: rgba(45, 212, 191, 0.16);
       color: #5eead4;
+    }
+
+    /* =====================================================================
+       MULTI-FORMAT DOCUMENT & FILE STUDIO (PDF, XLSX, DOCX, PPTX, TXT/MD)
+       ===================================================================== */
+    .nx-file-card {
+      margin: 0.85rem 0;
+      border-radius: 16px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+      box-shadow: var(--nx-shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nx-file-card:hover {
+      border-color: var(--nx-accent-border);
+      box-shadow: var(--nx-shadow-md);
+    }
+    html.dark .nx-file-card {
+      background: #14151c;
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .nx-file-card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+    }
+    .nx-file-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .nx-file-badge.is-pdf  { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .nx-file-badge.is-xlsx { background: linear-gradient(135deg, #059669, #047857); }
+    .nx-file-badge.is-docx { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .nx-file-badge.is-pptx { background: linear-gradient(135deg, #ea580c, #c2410c); }
+    .nx-file-badge.is-txt,
+    .nx-file-badge.is-md   { background: linear-gradient(135deg, #52525b, #3f3f46); }
+    .nx-file-badge.is-csv,
+    .nx-file-badge.is-json { background: linear-gradient(135deg, #0d9488, #0f766e); }
+    .nx-file-badge.is-html { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+
+    .nx-file-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0 1rem 0.85rem;
+    }
+    .nx-sheet-tab {
+      padding: 0.35rem 0.78rem;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface-2);
+      color: var(--nx-text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nx-sheet-tab.is-active {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+    .nx-doc-page {
+      background: #ffffff;
+      color: #18181b;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 44px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+      font-family: 'Inter', 'Cairo', sans-serif;
+      line-height: 1.65;
+    }
+    .nx-doc-page h1 { font-size: 1.65rem; font-weight: 700; margin: 0 0 0.4rem; color: #0f172a; }
+    .nx-doc-page h2 { font-size: 1.2rem; font-weight: 700; margin: 1.4rem 0 0.5rem; color: #1e293b; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 0.25rem; }
+    .nx-doc-page h3 { font-size: 1.02rem; font-weight: 600; margin: 1rem 0 0.35rem; color: #334155; }
+    .nx-doc-page p { margin: 0 0 0.7rem; font-size: 0.92rem; }
+    .nx-doc-page ul, .nx-doc-page ol { margin: 0 0 0.8rem 1.25rem; font-size: 0.92rem; }
+    .nx-doc-page li { margin-bottom: 0.25rem; }
+    .nx-doc-page table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.84rem; }
+    .nx-doc-page th { background: #0f172a; color: #fff; text-align: left; padding: 8px 10px; font-weight: 600; }
+    .nx-doc-page td { border: 1px solid #cbd5e1; padding: 7px 10px; vertical-align: top; }
+    .nx-doc-page tr:nth-child(even) td { background: #f8fafc; }
+    .nx-doc-callout { margin: 0.9rem 0; padding: 12px 14px; border-left: 4px solid #7c3aed; background: #f5f3ff; border-radius: 6px; font-size: 0.88rem; color: #3b0764; }
+    .nx-doc-pagebreak { page-break-before: always; break-before: page; height: 1px; margin: 1.5rem 0; border-top: 1px dashed #cbd5e1; }
+    .nx-slide-stage {
+      aspect-ratio: 16 / 9;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 14px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+      padding: 6% 7%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
     }
   </style>
 </head>
@@ -5787,6 +5902,7 @@ requestAnimationFrame(loop);
       const quizBlocks = [];
       const planBlocks = [];
       const askBlocks = [];
+      const fileGenBlocks = [];
       const suggBlocks = [];
       const wikiBlocks = [];
       const scene3dBlocks = [];
@@ -5879,6 +5995,19 @@ requestAnimationFrame(loop);
           const idx = askBlocks.length;
           askBlocks.push(inner.trim());
           return `@@ASK_${idx}@@`;
+        })
+        .replace(/\[FILE([^\]]*)\]([\s\S]*?)\[\/FILE\]/gi, (_, attrStr, inner) => {
+          const idx = fileGenBlocks.length;
+          const getAttr = (k) => {
+            const m = String(attrStr || '').match(new RegExp(k + '=["\\x27]([^"\\x27]+)["\\x27]', 'i'));
+            return m ? m[1].trim() : '';
+          };
+          const rawName = getAttr('name') || getAttr('filename') || '';
+          const rawType = normalizeFileType(getAttr('type') || getAttr('format'), rawName);
+          const title = getAttr('title') || rawName.replace(/\.[^.]+$/, '') || `${rawType.toUpperCase()} Document`;
+          const name = sanitizeFilename(rawName || `${title}.${rawType}`, rawType);
+          fileGenBlocks.push({ type: rawType, name, title, content: inner.trim() });
+          return `@@FILEGEN_${idx}@@`;
         })
         .replace(/\[SUGGESTIONS\]([\s\S]*?)\[\/SUGGESTIONS\]/gi, (_, inner) => {
           const idx = suggBlocks.length;
@@ -6240,6 +6369,35 @@ requestAnimationFrame(loop);
             </div>
           </div>`;
         html = html.replace(`@@ASK_${idx}@@`, askHtml);
+      });
+
+      fileGenBlocks.forEach((fg, idx) => {
+        const fid = `nxfile-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
+        window._nxFileStore = window._nxFileStore || {};
+        window._nxFileStore[fid] = fg;
+        const summary = getFileMetaSummary(fg);
+        const cardHtml = `
+          <div class="nx-file-card">
+            <div class="nx-file-card-top">
+              <div class="nx-file-badge is-${escapeHtml(fg.type)}">${escapeHtml(fg.type.toUpperCase())}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate" title="${escapeHtml(fg.name)}">${escapeHtml(fg.name)}</div>
+                <div class="text-[11.5px] text-zinc-500 dark:text-zinc-400 truncate">${escapeHtml(fg.title)} · ${escapeHtml(summary)}</div>
+              </div>
+            </div>
+            <div class="nx-file-actions">
+              <button type="button" class="nx-file-preview-btn px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.15] text-zinc-800 dark:text-zinc-100 text-xs font-semibold inline-flex items-center gap-1.5 transition" data-file-id="${fid}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Preview</span>
+              </button>
+              <button type="button" class="nx-file-download-btn px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition" data-file-id="${fid}">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>Download ${escapeHtml(fg.type.toUpperCase())}</span>
+              </button>
+              <button type="button" class="nx-file-copy-btn px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/[0.10] hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-xs font-medium transition" data-file-id="${fid}">Copy</button>
+            </div>
+          </div>`;
+        html = html.replace(`@@FILEGEN_${idx}@@`, cardHtml);
       });
 
       suggBlocks.forEach((sRaw, idx) => {
@@ -6694,6 +6852,19 @@ requestAnimationFrame(loop);
           btn.disabled = true;
           btn.textContent = 'Sent';
           handleSend(parts.join(' — '));
+        });
+      });
+      container.querySelectorAll('.nx-file-preview-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openFilePreviewModal(btn.dataset.fileId));
+      });
+      container.querySelectorAll('.nx-file-download-btn').forEach((btn) => {
+        btn.addEventListener('click', () => downloadGeneratedFile(btn.dataset.fileId));
+      });
+      container.querySelectorAll('.nx-file-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const f = window._nxFileStore?.[btn.dataset.fileId];
+          if (!f) return;
+          try { await navigator.clipboard.writeText(f.content || ''); showToast('File content copied!'); } catch (e) {}
         });
       });
       container.querySelectorAll('.nx-ask-input').forEach((inp) => {
@@ -8207,6 +8378,512 @@ requestAnimationFrame(loop);
       }
       return '';
     }
+
+
+    // =====================================================================
+    // MULTI-FORMAT FILE GENERATION & PREVIEW STUDIO
+    // Generates real downloadable PDF, XLSX, DOCX, PPTX, TXT, MD, CSV, JSON, HTML
+    // =====================================================================
+    window._nxFileStore = window._nxFileStore || {};
+
+    function sanitizeFilename(name, fallbackExt = 'txt') {
+      const clean = String(name || `document.${fallbackExt}`)
+        .replace(/[<>:"/\\|?*]+/g, '-')
+        .replace(/\s+/g, '_')
+        .slice(0, 80);
+      return clean || `document.${fallbackExt}`;
+    }
+
+    function normalizeFileType(rawType = '', filename = '') {
+      const t = String(rawType || '').toLowerCase().trim();
+      const ext = (String(filename || '').split('.').pop() || '').toLowerCase();
+      const key = t || ext;
+      if (key === 'excel' || key === 'xls' || key === 'xlsx' || key === 'sheet' || key === 'spreadsheet') return 'xlsx';
+      if (key === 'word' || key === 'doc' || key === 'docx') return 'docx';
+      if (key === 'ppt' || key === 'pptx' || key === 'presentation' || key === 'slides' || key === 'deck') return 'pptx';
+      if (key === 'pdf') return 'pdf';
+      if (key === 'csv') return 'csv';
+      if (key === 'json') return 'json';
+      if (key === 'md' || key === 'markdown') return 'md';
+      if (key === 'html' || key === 'htm') return 'html';
+      return 'txt';
+    }
+
+    function parseMarkdownTableToArray(mdText = '') {
+      const lines = String(mdText || '').split('\n').map((l) => l.trim()).filter((l) => l.startsWith('|') && l.endsWith('|'));
+      if (lines.length < 2) return null;
+      const parseRow = (line) => line.slice(1, -1).split('|').map((c) => c.trim());
+      const rows = lines.filter((l) => !/^\|[\s:|-]+\|$/.test(l)).map(parseRow);
+      return rows.length ? rows : null;
+    }
+
+    function parseCsvText(csv = '') {
+      const rows = [];
+      String(csv || '').split(/\r?\n/).forEach((line) => {
+        if (!line.trim()) return;
+        const row = [];
+        let cur = '';
+        let inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQ = !inQ; }
+          else if (ch === ',' && !inQ) { row.push(cur.trim()); cur = ''; }
+          else { cur += ch; }
+        }
+        row.push(cur.trim());
+        rows.push(row);
+      });
+      return rows;
+    }
+
+    function structuredDocToHtml(rawContent, title = 'Document') {
+      const trimmed = String(rawContent || '').trim();
+      if (/^<!doctype|^<html|^<div|^<section|^<h1|^<article/i.test(trimmed)) {
+        return typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(trimmed) : trimmed;
+      }
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && (Array.isArray(obj.sections) || obj.title)) {
+          const dir = /[\u0600-\u06FF]/.test(trimmed) ? 'rtl' : 'ltr';
+          let out = `<div class="nx-doc-page" dir="${dir}">`;
+          if (obj.title) out += `<h1>${escapeHtml(obj.title)}</h1>`;
+          if (obj.subtitle) out += `<p style="color:#475569;font-size:1.02rem;margin-bottom:0.4rem;">${escapeHtml(obj.subtitle)}</p>`;
+          if (obj.author || obj.date) {
+            out += `<p style="font-size:0.8rem;color:#64748b;margin-bottom:1.2rem;border-bottom:2px solid #0f172a;padding-bottom:0.75rem;">${escapeHtml([obj.author, obj.date].filter(Boolean).join(' · '))}</p>`;
+          }
+          (obj.sections || []).forEach((sec) => {
+            if (sec.pageBreak) out += `<div class="nx-doc-pagebreak"></div>`;
+            if (sec.heading) out += `<h2>${escapeHtml(sec.heading)}</h2>`;
+            if (sec.subheading) out += `<h3>${escapeHtml(sec.subheading)}</h3>`;
+            if (sec.body) {
+              String(sec.body).split(/\n{2,}/).forEach((p) => {
+                out += `<p>${escapeHtml(p).replace(/\n/g, '<br/>')}</p>`;
+              });
+            }
+            if (Array.isArray(sec.bullets) && sec.bullets.length) {
+              out += `<ul>${sec.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`;
+            }
+            if (sec.callout) {
+              out += `<div class="nx-doc-callout">${escapeHtml(sec.callout)}</div>`;
+            }
+            if (sec.table && Array.isArray(sec.table.headers || sec.table.rows)) {
+              const headers = sec.table.headers || [];
+              const rows = sec.table.rows || [];
+              out += `<table>`;
+              if (headers.length) out += `<thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>`;
+              out += `<tbody>${rows.map((r) => `<tr>${(Array.isArray(r) ? r : Object.values(r)).map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            }
+          });
+          out += `</div>`;
+          return out;
+        }
+      } catch (e) {}
+
+      // Markdown fallback -> rich styled document page
+      const dir = /[\u0600-\u06FF]/.test(trimmed) ? 'rtl' : 'ltr';
+      const lines = trimmed.split('\n');
+      let out = `<div class="nx-doc-page" dir="${dir}">`;
+      if (!lines[0]?.trim().startsWith('#')) out += `<h1>${escapeHtml(title)}</h1>`;
+      let inList = false;
+      let tableBuf = [];
+      const flushList = () => { if (inList) { out += '</ul>'; inList = false; } };
+      const flushTable = () => {
+        if (!tableBuf.length) return;
+        const rows = parseMarkdownTableToArray(tableBuf.join('\n'));
+        tableBuf = [];
+        if (rows && rows.length) {
+          out += `<table><thead><tr>${rows[0].map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>`;
+          rows.slice(1).forEach((r) => { out += `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`; });
+          out += `</tbody></table>`;
+        }
+      };
+      lines.forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (line.startsWith('|') && line.endsWith('|')) { flushList(); tableBuf.push(line); return; }
+        flushTable();
+        if (line === '---' || line === '[PAGE_BREAK]') { flushList(); out += '<div class="nx-doc-pagebreak"></div>'; return; }
+        if (line.startsWith('### ')) { flushList(); out += `<h3>${escapeHtml(line.slice(4))}</h3>`; return; }
+        if (line.startsWith('## ')) { flushList(); out += `<h2>${escapeHtml(line.slice(3))}</h2>`; return; }
+        if (line.startsWith('# ')) { flushList(); out += `<h1>${escapeHtml(line.slice(2))}</h1>`; return; }
+        if (/^[-*•]\s+/.test(line)) {
+          if (!inList) { out += '<ul>'; inList = true; }
+          out += `<li>${escapeHtml(line.replace(/^[-*•]\s+/, ''))}</li>`;
+          return;
+        }
+        if (!line) { flushList(); return; }
+        flushList();
+        out += `<p>${escapeHtml(line).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')}</p>`;
+      });
+      flushList();
+      flushTable();
+      out += `</div>`;
+      return out;
+    }
+
+    function parseSpreadsheetData(rawContent, fallbackTitle = 'Sheet1') {
+      const trimmed = String(rawContent || '').trim();
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && Array.isArray(obj.sheets)) {
+          return obj.sheets.map((sh, i) => {
+            const cols = Array.isArray(sh.columns) ? sh.columns : [];
+            const rows = Array.isArray(sh.rows) ? sh.rows : [];
+            const aoa = cols.length ? [cols, ...rows.map((r) => Array.isArray(r) ? r : cols.map((c) => r[c] ?? ''))] : rows.map((r) => Array.isArray(r) ? r : Object.values(r));
+            return { name: String(sh.name || `Sheet${i + 1}`).slice(0, 31), rows: aoa.length ? aoa : [['Empty']] };
+          });
+        }
+        if (Array.isArray(obj)) {
+          if (obj.length && typeof obj[0] === 'object' && !Array.isArray(obj[0])) {
+            const cols = Object.keys(obj[0]);
+            return [{ name: fallbackTitle.slice(0, 31), rows: [cols, ...obj.map((r) => cols.map((c) => r[c] ?? ''))] }];
+          }
+          return [{ name: fallbackTitle.slice(0, 31), rows: obj }];
+        }
+      } catch (e) {}
+      const mdRows = parseMarkdownTableToArray(trimmed);
+      if (mdRows) return [{ name: fallbackTitle.slice(0, 31), rows: mdRows }];
+      const csvRows = parseCsvText(trimmed);
+      return [{ name: fallbackTitle.slice(0, 31), rows: csvRows.length ? csvRows : [['Data'], [trimmed]] }];
+    }
+
+    function parseSlidesData(rawContent, fallbackTitle = 'Presentation') {
+      const trimmed = String(rawContent || '').trim();
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && Array.isArray(obj.slides)) {
+          return {
+            title: obj.title || fallbackTitle,
+            theme: obj.theme || 'dark',
+            accent: obj.accent || '#7c3aed',
+            slides: obj.slides.map((s, i) => ({
+              title: String(s.title || `Slide ${i + 1}`),
+              subtitle: s.subtitle ? String(s.subtitle) : '',
+              body: s.body ? String(s.body) : '',
+              bullets: Array.isArray(s.bullets) ? s.bullets.map(String) : [],
+              notes: s.notes ? String(s.notes) : '',
+              table: s.table || null,
+              layout: s.layout || (i === 0 ? 'cover' : 'content')
+            }))
+          };
+        }
+      } catch (e) {}
+      const parts = trimmed.split(/\n\s*---\s*\n/).map((p) => p.trim()).filter(Boolean);
+      const slides = (parts.length ? parts : [trimmed]).map((chunk, i) => {
+        const lines = chunk.split('\n').map((l) => l.trim()).filter(Boolean);
+        const titleLine = lines[0]?.replace(/^#+\s*/, '') || `Slide ${i + 1}`;
+        const bullets = lines.slice(1).filter((l) => /^[-*•]\s+/.test(l)).map((l) => l.replace(/^[-*•]\s+/, ''));
+        const body = lines.slice(1).filter((l) => !/^[-*•]\s+/.test(l)).join('\n');
+        return { title: titleLine, subtitle: '', body, bullets, notes: '', table: null, layout: i === 0 ? 'cover' : 'content' };
+      });
+      return { title: fallbackTitle, theme: 'dark', accent: '#7c3aed', slides };
+    }
+
+    function getFileMetaSummary(fileObj) {
+      const kb = Math.max(1, Math.round(new Blob([fileObj.content || '']).size / 1024));
+      if (fileObj.type === 'xlsx') {
+        const sheets = parseSpreadsheetData(fileObj.content, fileObj.title);
+        const totalRows = sheets.reduce((acc, s) => acc + Math.max(0, s.rows.length - 1), 0);
+        return `${sheets.length} sheet${sheets.length === 1 ? '' : 's'} · ${totalRows} rows`;
+      }
+      if (fileObj.type === 'pptx') {
+        const deck = parseSlidesData(fileObj.content, fileObj.title);
+        return `${deck.slides.length} slide${deck.slides.length === 1 ? '' : 's'} · 16:9`;
+      }
+      if (fileObj.type === 'pdf' || fileObj.type === 'docx') {
+        const words = String(fileObj.content || '').trim().split(/\s+/).filter(Boolean).length;
+        const estPages = Math.max(1, Math.ceil(words / 320));
+        return `~${estPages} page${estPages === 1 ? '' : 's'} · ${words.toLocaleString()} words`;
+      }
+      const lineCnt = String(fileObj.content || '').split('\n').length;
+      return `${lineCnt.toLocaleString()} lines · ${kb} KB`;
+    }
+
+    async function downloadGeneratedFile(fileId) {
+      const f = window._nxFileStore?.[fileId];
+      if (!f) return showToast('File data not found.');
+      const filename = sanitizeFilename(f.name, f.type);
+
+      try {
+        if (f.type === 'pdf') {
+          const docHtml = structuredDocToHtml(f.content, f.title);
+          if (typeof html2pdf !== 'undefined') {
+            showToast('Generating PDF...');
+            const holder = document.createElement('div');
+            holder.style.position = 'fixed';
+            holder.style.left = '-9999px';
+            holder.style.top = '0';
+            holder.style.width = '794px';
+            holder.innerHTML = docHtml;
+            document.body.appendChild(holder);
+            await html2pdf().set({
+              margin: [10, 10, 10, 10],
+              filename: filename.endsWith('.pdf') ? filename : filename + '.pdf',
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true, logging: false },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            }).from(holder.firstElementChild || holder).save();
+            holder.remove();
+            showToast(`Downloaded ${filename}`);
+            return;
+          }
+          const blob = new Blob([`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(f.title)}</title></head><body>${docHtml}<script>window.print()<\/script></body></html>`], { type: 'text/html' });
+          triggerDownload(URL.createObjectURL(blob), filename.replace(/\.pdf$/i, '') + '.html');
+          showToast('PDF library unavailable — downloaded printable HTML.');
+          return;
+        }
+
+        if (f.type === 'xlsx') {
+          const sheets = parseSpreadsheetData(f.content, f.title);
+          if (typeof XLSX !== 'undefined') {
+            const wb = XLSX.utils.book_new();
+            sheets.forEach((sh) => {
+              const ws = XLSX.utils.aoa_to_sheet(sh.rows);
+              const colCount = sh.rows.reduce((m, r) => Math.max(m, (r || []).length), 0);
+              ws['!cols'] = Array.from({ length: colCount }, (_, ci) => {
+                const maxLen = sh.rows.reduce((m, r) => Math.max(m, String(r?.[ci] ?? '').length), 10);
+                return { wch: Math.min(48, maxLen + 3) };
+              });
+              XLSX.utils.book_append_sheet(wb, ws, sh.name.slice(0, 31));
+            });
+            XLSX.writeFile(wb, filename.endsWith('.xlsx') ? filename : filename + '.xlsx');
+            showToast(`Downloaded ${filename}`);
+            return;
+          }
+          const csv = sheets[0].rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+          triggerDownload(URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })), filename.replace(/\.xlsx$/i, '') + '.csv');
+          showToast('Excel library unavailable — downloaded CSV.');
+          return;
+        }
+
+        if (f.type === 'docx') {
+          if (window.docx && window.docx.Document && window.docx.Packer) {
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, PageBreak } = window.docx;
+            const children = [];
+            let parsed = null;
+            try { parsed = JSON.parse(String(f.content || '').trim()); } catch (e) {}
+            if (parsed && Array.isArray(parsed.sections)) {
+              if (parsed.title) children.push(new Paragraph({ text: String(parsed.title), heading: HeadingLevel.TITLE }));
+              if (parsed.subtitle) children.push(new Paragraph({ children: [new TextRun({ text: String(parsed.subtitle), italics: true, color: '475569' })] }));
+              parsed.sections.forEach((sec) => {
+                if (sec.pageBreak) children.push(new Paragraph({ children: [new PageBreak()] }));
+                if (sec.heading) children.push(new Paragraph({ text: String(sec.heading), heading: HeadingLevel.HEADING_1 }));
+                if (sec.subheading) children.push(new Paragraph({ text: String(sec.subheading), heading: HeadingLevel.HEADING_2 }));
+                if (sec.body) String(sec.body).split(/\n+/).forEach((p) => children.push(new Paragraph({ text: p })));
+                if (Array.isArray(sec.bullets)) sec.bullets.forEach((b) => children.push(new Paragraph({ text: String(b), bullet: { level: 0 } })));
+                if (sec.table && Array.isArray(sec.table.rows)) {
+                  const allRows = [];
+                  if (Array.isArray(sec.table.headers) && sec.table.headers.length) {
+                    allRows.push(new TableRow({ children: sec.table.headers.map((h) => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: String(h), bold: true })] })] })) }));
+                  }
+                  sec.table.rows.forEach((r) => {
+                    const cells = Array.isArray(r) ? r : Object.values(r);
+                    allRows.push(new TableRow({ children: cells.map((c) => new TableCell({ children: [new Paragraph({ text: String(c ?? '') })] })) }));
+                  });
+                  children.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: allRows }));
+                }
+              });
+            } else {
+              String(f.content || '').split('\n').forEach((line) => {
+                const t = line.trim();
+                if (t === '[PAGE_BREAK]') children.push(new Paragraph({ children: [new PageBreak()] }));
+                else if (t.startsWith('# ')) children.push(new Paragraph({ text: t.slice(2), heading: HeadingLevel.HEADING_1 }));
+                else if (t.startsWith('## ')) children.push(new Paragraph({ text: t.slice(3), heading: HeadingLevel.HEADING_2 }));
+                else if (/^[-*•]\s+/.test(t)) children.push(new Paragraph({ text: t.replace(/^[-*•]\s+/, ''), bullet: { level: 0 } }));
+                else children.push(new Paragraph({ text: line }));
+              });
+            }
+            const doc = new Document({ sections: [{ properties: {}, children }] });
+            const blob = await Packer.toBlob(doc);
+            triggerDownload(URL.createObjectURL(blob), filename.endsWith('.docx') ? filename : filename + '.docx');
+            showToast(`Downloaded ${filename}`);
+            return;
+          }
+          const docHtml = `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(f.title)}</title></head><body>${structuredDocToHtml(f.content, f.title)}</body></html>`;
+          triggerDownload(URL.createObjectURL(new Blob([docHtml], { type: 'application/msword' })), filename.replace(/\.docx$/i, '') + '.doc');
+          showToast('Downloaded Word-compatible .doc file.');
+          return;
+        }
+
+        if (f.type === 'pptx') {
+          const deck = parseSlidesData(f.content, f.title);
+          if (typeof PptxGenJS !== 'undefined') {
+            const pptx = new PptxGenJS();
+            pptx.layout = 'LAYOUT_16x9';
+            pptx.title = deck.title;
+            const isDark = deck.theme !== 'light';
+            const bg = isDark ? '0F172A' : 'FFFFFF';
+            const fg = isDark ? 'F8FAFC' : '0F172A';
+            const subFg = isDark ? '94A3B8' : '475569';
+            const acc = String(deck.accent || '#7C3AED').replace('#', '');
+            deck.slides.forEach((s, idx) => {
+              const slide = pptx.addSlide();
+              slide.background = { color: bg };
+              slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.12, fill: { color: acc } });
+              if (s.layout === 'cover' || idx === 0) {
+                slide.addText(s.title, { x: 0.8, y: 1.85, w: 8.4, h: 1.2, fontSize: 34, bold: true, color: fg });
+                if (s.subtitle || s.body) slide.addText(s.subtitle || s.body, { x: 0.8, y: 3.1, w: 8.2, h: 1.0, fontSize: 16, color: subFg });
+              } else {
+                slide.addText(s.title, { x: 0.65, y: 0.45, w: 8.7, h: 0.7, fontSize: 24, bold: true, color: fg });
+                let curY = 1.25;
+                if (s.body) {
+                  slide.addText(s.body, { x: 0.65, y: curY, w: 8.7, h: 1.0, fontSize: 14, color: subFg });
+                  curY += 1.0;
+                }
+                if (s.bullets.length) {
+                  slide.addText(
+                    s.bullets.map((b) => ({ text: b, options: { bullet: true, breakLine: true, fontSize: 15, color: fg } })),
+                    { x: 0.7, y: curY, w: 8.6, h: 3.6, valign: 'top' }
+                  );
+                }
+                if (s.table && Array.isArray(s.table.rows)) {
+                  const tRows = [];
+                  if (Array.isArray(s.table.headers) && s.table.headers.length) tRows.push(s.table.headers.map(String));
+                  s.table.rows.forEach((r) => tRows.push((Array.isArray(r) ? r : Object.values(r)).map(String)));
+                  slide.addTable(tRows, { x: 0.65, y: curY, w: 8.7, fontSize: 11, color: '0F172A', fill: { color: 'F1F5F9' }, border: { pt: 1, color: 'CBD5E1' } });
+                }
+              }
+              if (s.notes) slide.addNotes(s.notes);
+            });
+            await pptx.writeFile({ fileName: filename.endsWith('.pptx') ? filename : filename + '.pptx' });
+            showToast(`Downloaded ${filename}`);
+            return;
+          }
+          showToast('Presentation library still loading — please retry in a moment.');
+          return;
+        }
+
+        const mimeMap = { txt: 'text/plain;charset=utf-8', md: 'text/markdown;charset=utf-8', csv: 'text/csv;charset=utf-8', json: 'application/json;charset=utf-8', html: 'text/html;charset=utf-8' };
+        const blob = new Blob([f.content || ''], { type: mimeMap[f.type] || 'text/plain;charset=utf-8' });
+        triggerDownload(URL.createObjectURL(blob), filename);
+        showToast(`Downloaded ${filename}`);
+      } catch (err) {
+        console.error('File export failed:', err);
+        showToast('Export failed: ' + (err?.message || 'Please try again.'));
+      }
+    }
+
+    function openFilePreviewModal(fileId) {
+      const f = window._nxFileStore?.[fileId];
+      if (!f) return showToast('File preview unavailable.');
+      const modal = document.getElementById('nxFilePreviewModal');
+      const badge = document.getElementById('nxPrevBadge');
+      const title = document.getElementById('nxPrevTitle');
+      const meta = document.getElementById('nxPrevMeta');
+      const toolbar = document.getElementById('nxPrevToolbar');
+      const body = document.getElementById('nxPrevBody');
+      const printBtn = document.getElementById('nxPrevPrintBtn');
+      if (!modal || !body) return;
+
+      badge.textContent = f.type.toUpperCase();
+      title.textContent = f.name || f.title || 'Document';
+      meta.textContent = getFileMetaSummary(f);
+      toolbar.innerHTML = '';
+      toolbar.classList.add('hidden');
+      printBtn.classList.toggle('hidden', f.type !== 'pdf' && f.type !== 'docx' && f.type !== 'html');
+
+      modal.dataset.activeFileId = fileId;
+
+      if (f.type === 'pdf' || f.type === 'docx' || f.type === 'md') {
+        body.innerHTML = structuredDocToHtml(f.content, f.title);
+      } else if (f.type === 'html') {
+        body.innerHTML = `<iframe class="w-full h-full min-h-[75vh] bg-white rounded-xl border border-white/10" sandbox="allow-scripts allow-modals allow-forms" srcdoc="${escapeHtml(f.content || '')}"></iframe>`;
+      } else if (f.type === 'xlsx' || f.type === 'csv') {
+        const sheets = parseSpreadsheetData(f.content, f.title);
+        const renderSheet = (sIdx) => {
+          const sh = sheets[sIdx] || sheets[0];
+          const head = sh.rows[0] || [];
+          const rest = sh.rows.slice(1);
+          body.innerHTML = `
+            <div class="max-w-full overflow-auto rounded-xl border border-white/10 bg-[#11131a]">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="sticky top-0 bg-[#1b1e2a] text-teal-300">
+                  <tr>
+                    <th class="px-3 py-2 border-b border-r border-white/10 text-zinc-500 font-mono w-10">#</th>
+                    ${head.map((c) => `<th class="px-3 py-2 border-b border-r border-white/10 font-semibold whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="text-zinc-200">
+                  ${rest.map((r, ri) => `<tr class="hover:bg-white/[0.04]"><td class="px-3 py-1.5 border-b border-r border-white/[0.06] text-zinc-500 font-mono">${ri + 1}</td>${head.map((_, ci) => `<td class="px-3 py-1.5 border-b border-r border-white/[0.06] whitespace-nowrap">${escapeHtml(r?.[ci] ?? '')}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>`;
+        };
+        if (sheets.length > 1) {
+          toolbar.classList.remove('hidden');
+          toolbar.innerHTML = `<div class="flex flex-wrap items-center gap-1.5">${sheets.map((s, i) => `<button type="button" class="nx-sheet-tab ${i === 0 ? 'is-active' : ''}" data-sidx="${i}">${escapeHtml(s.name)}</button>`).join('')}</div>`;
+          toolbar.querySelectorAll('.nx-sheet-tab').forEach((tb) => {
+            tb.addEventListener('click', () => {
+              toolbar.querySelectorAll('.nx-sheet-tab').forEach((x) => x.classList.remove('is-active'));
+              tb.classList.add('is-active');
+              renderSheet(Number(tb.dataset.sidx));
+            });
+          });
+        }
+        renderSheet(0);
+      } else if (f.type === 'pptx') {
+        const deck = parseSlidesData(f.content, f.title);
+        let curSlide = 0;
+        const renderSlide = (idx) => {
+          curSlide = Math.max(0, Math.min(deck.slides.length - 1, idx));
+          const s = deck.slides[curSlide];
+          const isDark = deck.theme !== 'light';
+          const bgStyle = isDark ? 'background:#0f172a;color:#f8fafc;' : 'background:#ffffff;color:#0f172a;';
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="nx-slide-stage" style="${bgStyle}">
+                <div style="position:absolute;top:0;left:0;right:0;height:6px;background:${escapeHtml(deck.accent || '#7c3aed')};"></div>
+                <div class="text-2xl sm:text-4xl font-bold mb-3">${escapeHtml(s.title)}</div>
+                ${s.subtitle ? `<div class="text-base sm:text-xl opacity-75 mb-3">${escapeHtml(s.subtitle)}</div>` : ''}
+                ${s.body ? `<div class="text-sm sm:text-base opacity-85 whitespace-pre-wrap mb-3">${escapeHtml(s.body)}</div>` : ''}
+                ${s.bullets.length ? `<ul class="space-y-2 text-sm sm:text-lg list-disc pl-6">${s.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>` : ''}
+                <div style="position:absolute;bottom:14px;right:20px;font-size:11px;opacity:0.45;">${curSlide + 1} / ${deck.slides.length}</div>
+              </div>
+              ${s.notes ? `<div class="max-w-[900px] mx-auto p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs text-zinc-300"><strong class="text-teal-300">Speaker Notes:</strong> ${escapeHtml(s.notes)}</div>` : ''}
+            </div>`;
+          const lbl = toolbar.querySelector('#nxSlidePos');
+          if (lbl) lbl.textContent = `Slide ${curSlide + 1} / ${deck.slides.length}`;
+        };
+        toolbar.classList.remove('hidden');
+        toolbar.innerHTML = `
+          <div class="flex items-center gap-2">
+            <button id="nxSlidePrev" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium">Prev</button>
+            <span id="nxSlidePos" class="text-xs font-mono text-zinc-300">Slide 1 / ${deck.slides.length}</span>
+            <button id="nxSlideNext" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium">Next</button>
+          </div>
+          <span class="text-xs text-zinc-400 truncate">${escapeHtml(deck.title)}</span>`;
+        toolbar.querySelector('#nxSlidePrev').addEventListener('click', () => renderSlide(curSlide - 1));
+        toolbar.querySelector('#nxSlideNext').addEventListener('click', () => renderSlide(curSlide + 1));
+        renderSlide(0);
+      } else {
+        const formatted = f.type === 'json' ? (() => { try { return JSON.stringify(JSON.parse(f.content), null, 2); } catch (e) { return f.content; } })() : f.content;
+        const lines = String(formatted || '').split('\n');
+        body.innerHTML = `<div class="max-w-4xl mx-auto rounded-xl border border-white/10 bg-[#0d1117] p-4 font-mono text-xs text-slate-200 overflow-auto">${lines.map((ln, i) => `<div class="flex gap-4"><span class="text-slate-600 select-none w-8 text-right shrink-0">${i + 1}</span><span class="whitespace-pre-wrap break-words">${escapeHtml(ln)}</span></div>`).join('')}</div>`;
+      }
+
+      modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('nxPrevCloseBtn')?.addEventListener('click', () => {
+      document.getElementById('nxFilePreviewModal')?.classList.add('hidden');
+    });
+    document.getElementById('nxPrevDownloadBtn')?.addEventListener('click', () => {
+      const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
+      if (id) downloadGeneratedFile(id);
+    });
+    document.getElementById('nxPrevCopyBtn')?.addEventListener('click', async () => {
+      const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
+      const f = window._nxFileStore?.[id];
+      if (!f) return;
+      try { await navigator.clipboard.writeText(f.content || ''); showToast('File content copied!'); } catch (e) {}
+    });
+    document.getElementById('nxPrevPrintBtn')?.addEventListener('click', () => {
+      const content = document.getElementById('nxPrevBody')?.innerHTML || '';
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Print</title></head><body>${content}<script>window.print()<\/script></body></html>`); w.document.close(); }
+    });
 
     function setGenerationPhase(chatId, phase, detail = '') {
       const g = state.generatingChats?.[chatId];
@@ -12724,6 +13401,28 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       setTimeout(() => resumePendingJobsOnLoad(), 500);
     });
   </script>
+
+
+  <!-- Full-Screen Multi-Format File Preview Studio Modal -->
+  <div id="nxFilePreviewModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-md flex flex-col">
+    <div class="h-14 px-4 sm:px-6 bg-[#111218] border-b border-white/[0.10] flex items-center justify-between gap-3 shrink-0 text-white">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="nxPrevBadge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-violet-600 uppercase shrink-0">FILE</span>
+        <span id="nxPrevTitle" class="font-semibold text-sm truncate">Document Preview</span>
+        <span id="nxPrevMeta" class="hidden sm:inline text-[11px] text-zinc-400 font-mono shrink-0"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="nxPrevCopyBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-xs font-medium transition">Copy Content</button>
+        <button id="nxPrevPrintBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-xs font-medium transition">Print</button>
+        <button id="nxPrevDownloadBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Download</button>
+        <button id="nxPrevCloseBtn" type="button" aria-label="Close Preview" class="p-1.5 rounded-lg hover:bg-white/[0.12] transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+    <div id="nxPrevToolbar" class="hidden px-4 sm:px-6 py-2 bg-[#161821] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 shrink-0 text-white"></div>
+    <div id="nxPrevBody" class="flex-1 overflow-auto p-4 sm:p-8 bg-[#0b0c10]"></div>
+  </div>
 
 </body>
 </html>
