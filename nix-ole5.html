@@ -2020,8 +2020,8 @@
           <div class="w-14 h-14 rounded-2xl bg-teal-500/12 border border-teal-500/25 flex items-center justify-center text-teal-600 dark:text-teal-300">
             <i data-lucide="upload-cloud" class="w-7 h-7"></i>
           </div>
-          <div class="text-sm font-bold text-white">Drop files or images here</div>
-          <div class="text-xs text-slate-300">Images, code, JSON, CSV, Markdown, PDF supported</div>
+          <div class="text-base font-bold text-white">Drop any file to upload</div>
+          <div class="text-xs text-slate-300">Videos, images, code, PDF, Excel, Word, PowerPoint, audio &amp; more</div>
         </div>
         <div id="tempChatBanner" class="hidden px-4 py-2 bg-violet-500/10 border-b border-violet-500/20 flex items-center justify-between text-xs">
           <div class="flex items-center gap-2 text-teal-700 dark:text-teal-300 font-medium">
@@ -2137,7 +2137,7 @@
               </button>
             </div>
 
-            <input id="fileInput" type="file" multiple accept="image/*,audio/*,.mp3,.wav,.ogg,.webm,.m4a,.txt,.md,.js,.mjs,.ts,.tsx,.jsx,.html,.css,.scss,.py,.json,.csv,.tsv,.xml,.yaml,.yml,.sql,.log,.env,.ini,.conf,.toml,.sh,.svg,.pdf" class="hidden" />
+            <input id="fileInput" type="file" multiple accept="*/*" class="hidden" />
             <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
             <!-- Voice Note Recording Bar -->
@@ -2178,6 +2178,9 @@
                   </button>
                 </div>
               </div>
+            </div>
+            <div class="mt-1.5 px-2 text-center text-[10.5px] text-zinc-400 dark:text-zinc-500 select-none">
+              Drag &amp; drop, paste, or click + to upload any file — videos, images, code, PDF, Excel, Word, PowerPoint &amp; audio
             </div>
           </div>
         </div>
@@ -10689,8 +10692,9 @@ requestAnimationFrame(loop);
       for (const file of files) {
         const mime = (file.type || '').toLowerCase();
         const name = file.name || ('upload-' + Date.now());
-        const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i.test(name);
-        const isAudio = mime.startsWith('audio/') || /\.(mp3|wav|ogg|webm|m4a|aac|flac)$/i.test(name);
+        const isImage = mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg|bmp|avif|ico|tiff?)$/i.test(name);
+        const isVideo = mime.startsWith('video/') || /\.(mp4|mov|mkv|avi|m4v|wmv|flv|3gp|ogv)$/i.test(name);
+        const isAudio = !isVideo && (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac|flac|opus)$/i.test(name));
         const isPdf = mime === 'application/pdf' || /\.pdf$/i.test(name);
         const isDocx = mime.includes('wordprocessingml') || /\.docx$/i.test(name);
         const isPptx = mime.includes('presentationml') || /\.pptx$/i.test(name);
@@ -10706,7 +10710,7 @@ requestAnimationFrame(loop);
 
         const item = {
           name,
-          type: isImage ? 'image' : (isAudio ? 'audio' : (file.type || 'file')),
+          type: isImage ? 'image' : (isVideo ? 'video' : (isAudio ? 'audio' : (file.type || 'file'))),
           mimeType: file.type || '',
           size: file.size || 0,
           isVoiceRecording: false,
@@ -10731,11 +10735,31 @@ requestAnimationFrame(loop);
         };
 
         try {
-          if (file.size > 25 * 1024 * 1024) {
-            throw new Error('File exceeds the 25 MB limit.');
+          const maxBytes = isVideo ? (250 * 1024 * 1024) : (25 * 1024 * 1024);
+          if (file.size > maxBytes) {
+            throw new Error(isVideo ? 'Video exceeds the 250 MB local browser limit.' : 'File exceeds the 25 MB limit.');
           }
 
-          if (isPdf) {
+          if (isVideo) {
+            setProgress(55, 'Reading video metadata...');
+            const blobUrl = URL.createObjectURL(file);
+            item.videoBlobUrl = blobUrl;
+            const meta = await new Promise((resolve) => {
+              const v = document.createElement('video');
+              v.preload = 'metadata';
+              v.onloadedmetadata = () => resolve({ w: v.videoWidth || 0, h: v.videoHeight || 0, d: v.duration || 0 });
+              v.onerror = () => resolve({ w: 0, h: 0, d: 0 });
+              v.src = blobUrl;
+            });
+            const durLabel = meta.d ? `${Math.floor(meta.d / 60)}:${String(Math.floor(meta.d % 60)).padStart(2, '0')}` : '';
+            item.metaSummary = [meta.w && meta.h ? `${meta.w}×${meta.h}` : '', durLabel, `${(file.size / (1024 * 1024)).toFixed(1)} MB`].filter(Boolean).join(' · ');
+            item.textContent = `[Uploaded Video: ${name}${item.metaSummary ? ` | ${item.metaSummary}` : ''} | MIME: ${file.type || 'video/mp4'}. The video is loaded locally in Nix Olé 5.5 Video & Reels Studio for trimming, 9:16 Reels reframe, subtitles, icons, color grading, and active-speaker cuts.]`;
+            item.extractionStatus = 'ready';
+            item.statusLabel = 'Video ready';
+            item.progressPct = 100;
+            readyCount++;
+            showToast(`Video "${name}" attached! Open Video & Reels Studio to edit or export.`);
+          } else if (isPdf) {
             const { text, metaSummary } = await extractPdfText(file, setProgress);
             item.textContent = text;
             item.metaSummary = metaSummary;
@@ -10878,7 +10902,28 @@ requestAnimationFrame(loop);
         dragDepth = 0;
         dropOverlay?.classList.add('hidden');
         if (e.dataTransfer?.files?.length) {
-          await processUploadedFiles(e.dataTransfer.files);
+          const dropped = Array.from(e.dataTransfer.files);
+          const vsModal = document.getElementById('nxVideoStudioModal');
+          const vsOpen = vsModal && !vsModal.classList.contains('hidden');
+          const firstVid = dropped.find((f) => (f.type || '').startsWith('video/') || /\.(mp4|mov|mkv|avi|webm|m4v)$/i.test(f.name || ''));
+          if (vsOpen && firstVid) {
+            const vidEl = document.getElementById('nxVsVideo');
+            if (vidEl) {
+              if (_nxVs.loadedUrl) { try { URL.revokeObjectURL(_nxVs.loadedUrl); } catch (err) {} }
+              _nxVs.loadedUrl = URL.createObjectURL(firstVid);
+              vidEl.src = _nxVs.loadedUrl;
+              vidEl.onloadedmetadata = () => {
+                const scrub = document.getElementById('nxVsScrubber');
+                if (scrub) scrub.max = String(vidEl.duration || 10);
+                const st = document.getElementById('nxVsStatus');
+                if (st) st.textContent = `${firstVid.name} · ${vidEl.videoWidth}×${vidEl.videoHeight} · ${_nxVsFmtTime(vidEl.duration)}`;
+                _nxVsRenderFrame();
+              };
+              showToast(`Loaded "${firstVid.name}" into Video & Reels Studio!`);
+              return;
+            }
+          }
+          await processUploadedFiles(dropped);
         }
       });
 
