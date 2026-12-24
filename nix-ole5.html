@@ -1798,16 +1798,18 @@
     }
 
     /* =====================================================================
-       CHATGPT-STYLE SOURCES / RESOURCES FOOTER
+       PROFESSIONAL SOURCES / CITATIONS FOOTER
        ===================================================================== */
     .nx-sources-wrap {
-      margin-top: 0.9rem;
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--nx-border-strong);
     }
     .nx-sources-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.36rem 0.78rem;
+      gap: 0.52rem;
+      padding: 0.38rem 0.78rem;
       border-radius: 9999px;
       border: 1px solid var(--nx-border-strong);
       background: var(--nx-surface-2);
@@ -1815,11 +1817,15 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+      user-select: none;
+      list-style: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
     }
+    .nx-sources-toggle::-webkit-details-marker { display: none; }
     .nx-sources-toggle:hover {
       background: var(--nx-surface-hover);
       border-color: var(--nx-accent-border);
+      box-shadow: var(--nx-shadow-xs);
       transform: translateY(-1px);
     }
     .nx-sources-fav-stack {
@@ -1833,64 +1839,250 @@
       border: 1.5px solid var(--nx-surface-2);
       background: #fff;
       object-fit: cover;
-      margin-left: -5px;
+      margin-inline-start: -5px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
-    .nx-sources-fav-stack img:first-child { margin-left: 0; }
+    .nx-sources-fav-stack img:first-child { margin-inline-start: 0; }
+    .nx-sources-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: rgba(124, 58, 237, 0.12);
+      color: #6d28d9;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1;
+    }
+    html.dark .nx-sources-count {
+      background: rgba(45, 212, 191, 0.14);
+      color: #5eead4;
+    }
+    .nx-sources-chevron {
+      width: 13px;
+      height: 13px;
+      color: var(--nx-text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    details.nx-sources-wrap[open] .nx-sources-chevron {
+      transform: rotate(180deg);
+    }
     .nx-sources-grid {
-      margin-top: 0.6rem;
-      display: flex;
-      gap: 0.55rem;
-      overflow-x: auto;
-      padding-bottom: 0.25rem;
+      margin-top: 0.65rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 0.58rem;
     }
     .nx-source-card {
-      min-width: 170px;
-      max-width: 220px;
-      flex: 0 0 auto;
-      padding: 0.62rem 0.75rem;
-      border-radius: 12px;
+      position: relative;
+      padding: 0.68rem 0.78rem;
+      border-radius: 13px;
       border: 1px solid var(--nx-border-strong);
       background: var(--nx-surface);
       text-decoration: none;
       color: var(--nx-text);
       display: flex;
       flex-direction: column;
-      gap: 0.32rem;
+      gap: 0.42rem;
+      min-width: 0;
       box-shadow: var(--nx-shadow-xs);
-      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
     }
     .nx-source-card:hover {
       border-color: var(--nx-accent-border);
+      background: var(--nx-surface-hover);
       transform: translateY(-2px);
       box-shadow: var(--nx-shadow-md);
     }
     html.dark .nx-source-card:hover {
-      border-color: rgba(45, 212, 191, 0.38);
+      border-color: rgba(45, 212, 191, 0.42);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
     }
     .nx-source-card-top {
       display: flex;
       align-items: center;
       gap: 0.42rem;
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--nx-text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-width: 0;
     }
-    .nx-source-card-top img {
-      width: 14px;
-      height: 14px;
-      border-radius: 4px;
-      background: #fff;
+    .nx-source-idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 6px;
+      background: var(--nx-surface-2);
+      border: 1px solid var(--nx-border-strong);
+      color: var(--nx-text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       flex-shrink: 0;
     }
+    .nx-source-fav-wrap {
+      position: relative;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nx-source-fav-wrap img {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: #fff;
+      object-fit: cover;
+      display: block;
+    }
+    .nx-source-fav-fallback {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: rgba(124, 58, 237, 0.14);
+      color: #6d28d9;
+      font-size: 9px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    html.dark .nx-source-fav-fallback {
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+    }
+    .nx-source-domain {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .nx-source-ext {
+      width: 12px;
+      height: 12px;
+      color: var(--nx-text-muted);
+      opacity: 0;
+      transform: translate(-2px, 2px);
+      transition: opacity 0.16s ease, transform 0.16s ease, color 0.16s ease;
+      flex-shrink: 0;
+    }
+    .nx-source-card:hover .nx-source-ext {
+      opacity: 0.9;
+      transform: translate(0, 0);
+      color: #7c3aed;
+    }
+    html.dark .nx-source-card:hover .nx-source-ext {
+      color: #5eead4;
+    }
     .nx-source-card-title {
-      font-size: 12px;
+      font-size: 12.2px;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.38;
       color: var(--nx-text);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      word-break: break-word;
+    }
+
+    /* =====================================================================
+       FAST CLICK-TO-SEND FOLLOW-UP SUGGESTIONS
+       ===================================================================== */
+    .nx-suggestions-wrap {
+      margin-top: 0.9rem;
+      padding-top: 0.7rem;
+      border-top: 1px dashed var(--nx-border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .nx-suggestions-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--nx-text-muted);
+    }
+    .nx-suggestions-label svg {
+      width: 12px;
+      height: 12px;
+      color: #7c3aed;
+      flex-shrink: 0;
+    }
+    html.dark .nx-suggestions-label svg {
+      color: #5eead4;
+    }
+    .nx-suggestions-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .smart-suggest-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.44rem 0.82rem;
+      border-radius: 9999px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface-2);
+      color: var(--nx-text);
+      font-size: 12.2px;
+      font-weight: 500;
+      line-height: 1.3;
+      cursor: pointer;
+      text-align: start;
+      max-width: 100%;
+      box-shadow: var(--nx-shadow-xs);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .smart-suggest-btn:hover {
+      background: rgba(124, 58, 237, 0.09);
+      border-color: var(--nx-accent-border);
+      color: #5b21b6;
+      transform: translateY(-1px);
+      box-shadow: var(--nx-shadow-md);
+    }
+    html.dark .smart-suggest-btn:hover {
+      background: rgba(45, 212, 191, 0.10);
+      border-color: rgba(45, 212, 191, 0.42);
+      color: #5eead4;
+    }
+    .smart-suggest-btn:active {
+      transform: translateY(0) scale(0.985);
+    }
+    .smart-suggest-arrow {
+      width: 13px;
+      height: 13px;
+      opacity: 0.55;
+      flex-shrink: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .smart-suggest-btn:hover .smart-suggest-arrow {
+      opacity: 1;
+      transform: translateX(2px);
+    }
+    .smart-suggest-btn[dir="rtl"] .smart-suggest-arrow {
+      transform: scaleX(-1);
+    }
+    .smart-suggest-btn[dir="rtl"]:hover .smart-suggest-arrow {
+      transform: scaleX(-1) translateX(2px);
     }
   </style>
 </head>
@@ -6143,6 +6335,16 @@ requestAnimationFrame(loop);
           const idx = askBlocks.length;
           askBlocks.push(inner.trim());
           return `@@ASK_${idx}@@`;
+        })
+        .replace(/\[SUGGESTIONS\]\s*(\[[\s\S]*?\])\s*\[\/SUGGESTIONS\]/gi, (_, arrRaw) => {
+          const idx = suggBlocks.length;
+          suggBlocks.push(arrRaw.trim());
+          return `\n@@SUGG_${idx}@@\n`;
+        })
+        .replace(/\[SUGGESTIONS\]\s*(\[(?:[^\[\]]|\[[^\[\]]*\])*\])/gi, (_, arrRaw) => {
+          const idx = suggBlocks.length;
+          suggBlocks.push(arrRaw.trim());
+          return `\n@@SUGG_${idx}@@\n`;
         });
 
       // 2) Protect fenced code blocks so they ALWAYS go to the Canvas/Artifact renderer (never raw HTML in prose)
@@ -6214,7 +6416,7 @@ requestAnimationFrame(loop);
       });
 
       const sourceBlocks = [];
-      html = html.replace(/(?:^|\n)(?:\*\*)?Sources?:?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
+      html = html.replace(/(?:^|\n)(?:\*\*)?(?:Sources?|المصادر):?(?:\*\*)?\s*([^\n]*\[[^\]]+\]\(https?:\/\/[^\s)]+\)[^\n]*)/gi, (_, lineContent) => {
         const links = [];
         lineContent.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (__, name, url) => {
           links.push({ name: name.trim(), url: url.trim() });
@@ -6278,26 +6480,35 @@ requestAnimationFrame(loop);
           let domain = '';
           try { domain = new URL(lnk.url).hostname.replace(/^www\./, ''); } catch (e) {}
           const favUrl = domain ? `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}` : '';
-          return { ...lnk, domain, favUrl };
+          const monogram = (domain || lnk.name || 'S').trim().charAt(0).toUpperCase();
+          return { ...lnk, domain, favUrl, monogram };
         });
+        const hasArTitle = enrichedLinks.some((l) => /[\u0600-\u06FF]/.test(l.name || ''));
+        const sourcesLabel = hasArTitle ? 'المصادر' : 'Sources';
         const stackHtml = enrichedLinks.slice(0, 4).filter((l) => l.favUrl).map((l) =>
-          `<img src="${escapeHtml(l.favUrl)}" alt="" onerror="this.style.display='none'" />`
+          `<img src="${escapeHtml(l.favUrl)}" alt="" loading="lazy" onerror="this.style.display='none'" />`
         ).join('');
-        const cardsHtml = enrichedLinks.map((lnk) => `
-          <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="nx-source-card">
+        const cardsHtml = enrichedLinks.map((lnk, li) => `
+          <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="nx-source-card" dir="ltr">
             <div class="nx-source-card-top">
-              ${lnk.favUrl ? `<img src="${escapeHtml(lnk.favUrl)}" alt="" onerror="this.style.display='none'" />` : ''}
-              <span class="truncate">${escapeHtml(lnk.domain || 'source')}</span>
+              <span class="nx-source-idx">${li + 1}</span>
+              <span class="nx-source-fav-wrap">
+                ${lnk.favUrl ? `<img src="${escapeHtml(lnk.favUrl)}" alt="" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';" />` : ''}
+                <span class="nx-source-fav-fallback"${lnk.favUrl ? '' : ' style="display:inline-flex"'}>${escapeHtml(lnk.monogram)}</span>
+              </span>
+              <span class="nx-source-domain">${escapeHtml(lnk.domain || 'source')}</span>
+              <svg class="nx-source-ext" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
             </div>
-            <div class="nx-source-card-title">${escapeHtml(lnk.name || lnk.domain || 'Source')}</div>
+            <div class="nx-source-card-title" dir="auto">${escapeHtml(lnk.name || lnk.domain || 'Source')}</div>
           </a>
         `).join('');
         const cardHtml = `
-          <details class="nx-sources-wrap" open dir="ltr">
-            <summary class="nx-sources-toggle" style="list-style:none;">
-              <span class="nx-sources-fav-stack">${stackHtml}</span>
-              <span>Sources</span>
-              <span class="text-[10.5px] opacity-60 font-mono">${enrichedLinks.length}</span>
+          <details class="nx-sources-wrap" open dir="${hasArTitle ? 'rtl' : 'ltr'}">
+            <summary class="nx-sources-toggle">
+              ${stackHtml ? `<span class="nx-sources-fav-stack">${stackHtml}</span>` : ''}
+              <span>${sourcesLabel}</span>
+              <span class="nx-sources-count">${enrichedLinks.length}</span>
+              <svg class="nx-sources-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="nx-sources-grid">${cardsHtml}</div>
           </details>
@@ -6626,13 +6837,40 @@ requestAnimationFrame(loop);
       });
 
       suggBlocks.forEach((sRaw, idx) => {
-        let sHtml = '';
+        let items = [];
         try {
-          const items = JSON.parse(sRaw);
-          sHtml = `<div class="mt-3 flex flex-wrap gap-1.5">${items.map((txt) => `
-            <button type="button" data-suggest="${escapeHtml(txt)}" class="smart-suggest-btn px-3 py-1.5 rounded-full text-xs bg-violet-500/10 hover:bg-violet-500/15 text-violet-700 dark:text-teal-300 border border-violet-500/20 transition">${escapeHtml(txt)}</button>
-          `).join('')}</div>`;
-        } catch (e) { sHtml = ''; }
+          const cleaned = String(sRaw || '').trim().replace(/,\s*\]$/, ']');
+          const parsed = JSON.parse(cleaned);
+          if (Array.isArray(parsed)) items = parsed;
+        } catch (e) {
+          const quoted = String(sRaw || '').match(/"([^"]+)"|'([^']+)'/g);
+          if (quoted) {
+            items = quoted.map((q) => q.slice(1, -1).trim()).filter(Boolean);
+          }
+        }
+        items = items.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 6);
+        let sHtml = '';
+        if (items.length > 0) {
+          const arCount = items.filter((t) => /[\u0600-\u06FF]/.test(t)).length;
+          const wrapRtl = arCount >= Math.ceil(items.length / 2);
+          const labelText = wrapRtl ? 'اقتراحات سريعة' : 'Follow-up suggestions';
+          const chipsHtml = items.map((txt) => {
+            const isAr = /[\u0600-\u06FF]/.test(txt);
+            return `
+            <button type="button" dir="${isAr ? 'rtl' : 'ltr'}" data-suggest="${escapeHtml(txt)}" class="smart-suggest-btn">
+              <span>${escapeHtml(txt)}</span>
+              <svg class="smart-suggest-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>`;
+          }).join('');
+          sHtml = `
+          <div class="nx-suggestions-wrap" dir="${wrapRtl ? 'rtl' : 'ltr'}">
+            <div class="nx-suggestions-label">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/></svg>
+              <span>${labelText}</span>
+            </div>
+            <div class="nx-suggestions-list">${chipsHtml}</div>
+          </div>`;
+        }
         html = html.replace(`@@SUGG_${idx}@@`, sHtml);
       });
 
@@ -10793,7 +11031,7 @@ requestAnimationFrame(loop);
         const lastIdx = next.length - 1;
         const extras = [];
         if (liveParts.length > 0) {
-          extras.push(liveParts.join('\n\n') + '\n\n(IMPORTANT: Live API data is provided above—answer directly using these exact live numbers and timestamps. Do NOT say you lack access to real-time or live currency/gold/crypto prices, weather, or API data. Cite the API source(s) used. You can also include [QUIZ]{...}[/QUIZ] for interactive tests and [SUGGESTIONS][...][/SUGGESTIONS] for recommended follow-up questions when helpful.)');
+          extras.push(liveParts.join('\n\n') + '\n\n(IMPORTANT: Live API data is provided above—answer directly using these exact live numbers and timestamps. Do NOT say you lack access to real-time or live currency/gold/crypto prices, weather, or API data. Cite the API source(s) used. You can also include [QUIZ]{...}[/QUIZ] for interactive tests and [SUGGESTIONS]["suggestion 1", "suggestion 2", "suggestion 3"] for recommended fast follow-up questions when helpful.)');
         }
         const toolsHint = buildToolsHint(canCallTools);
         if (toolsHint) extras.push(toolsHint);
@@ -11930,7 +12168,7 @@ requestAnimationFrame(loop);
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      const rawClean = String(text || '').replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/\[WIKI_IMG_URL:[^\]]+\]/gi, '').replace(/\[QUIZ\][\s\S]*?\[\/QUIZ\]/gi, 'Interactive quiz ready.').replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '').replace(/[*#`]/g, '').slice(0, 750);
+      const rawClean = String(text || '').replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/\[WIKI_IMG_URL:[^\]]+\]/gi, '').replace(/\[QUIZ\][\s\S]*?\[\/QUIZ\]/gi, 'Interactive quiz ready.').replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '').replace(/\[SUGGESTIONS\]\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]/gi, '').replace(/[*#`]/g, '').slice(0, 750);
       const voiceLang = detectVoiceLanguage(rawClean);
       const clean = cleanTtsText(rawClean, voiceLang) || rawClean;
       const orb = document.getElementById('voiceOrb');
