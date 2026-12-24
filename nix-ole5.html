@@ -1796,6 +1796,102 @@
       background: #14151c;
       border-color: rgba(255, 255, 255, 0.10);
     }
+
+    /* =====================================================================
+       CHATGPT-STYLE SOURCES / RESOURCES FOOTER
+       ===================================================================== */
+    .nx-sources-wrap {
+      margin-top: 0.9rem;
+    }
+    .nx-sources-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.36rem 0.78rem;
+      border-radius: 9999px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface-2);
+      color: var(--nx-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .nx-sources-toggle:hover {
+      background: var(--nx-surface-hover);
+      border-color: var(--nx-accent-border);
+      transform: translateY(-1px);
+    }
+    .nx-sources-fav-stack {
+      display: inline-flex;
+      align-items: center;
+    }
+    .nx-sources-fav-stack img {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--nx-surface-2);
+      background: #fff;
+      object-fit: cover;
+      margin-left: -5px;
+    }
+    .nx-sources-fav-stack img:first-child { margin-left: 0; }
+    .nx-sources-grid {
+      margin-top: 0.6rem;
+      display: flex;
+      gap: 0.55rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+    .nx-source-card {
+      min-width: 170px;
+      max-width: 220px;
+      flex: 0 0 auto;
+      padding: 0.62rem 0.75rem;
+      border-radius: 12px;
+      border: 1px solid var(--nx-border-strong);
+      background: var(--nx-surface);
+      text-decoration: none;
+      color: var(--nx-text);
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      box-shadow: var(--nx-shadow-xs);
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nx-source-card:hover {
+      border-color: var(--nx-accent-border);
+      transform: translateY(-2px);
+      box-shadow: var(--nx-shadow-md);
+    }
+    html.dark .nx-source-card:hover {
+      border-color: rgba(45, 212, 191, 0.38);
+    }
+    .nx-source-card-top {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      font-size: 10.5px;
+      color: var(--nx-text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .nx-source-card-top img {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .nx-source-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--nx-text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -6178,26 +6274,33 @@ requestAnimationFrame(loop);
       });
 
       sourceBlocks.forEach((links, idx) => {
-        const pills = links.map((lnk) => {
+        const enrichedLinks = links.map((lnk) => {
           let domain = '';
           try { domain = new URL(lnk.url).hostname.replace(/^www\./, ''); } catch (e) {}
-          return `
-            <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="source-pill">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-              <span>${escapeHtml(lnk.name)}</span>
-              ${domain ? `<span class="text-[10px] opacity-65 font-mono">(${escapeHtml(domain)})</span>` : ''}
-              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
-            </a>
-          `;
-        }).join('');
-        const cardHtml = `
-          <div class="sources-card" dir="ltr">
-            <div class="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-violet-700 dark:text-teal-300 mb-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span>Verified Sources · ${links.length}</span>
+          const favUrl = domain ? `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(domain)}` : '';
+          return { ...lnk, domain, favUrl };
+        });
+        const stackHtml = enrichedLinks.slice(0, 4).filter((l) => l.favUrl).map((l) =>
+          `<img src="${escapeHtml(l.favUrl)}" alt="" onerror="this.style.display='none'" />`
+        ).join('');
+        const cardsHtml = enrichedLinks.map((lnk) => `
+          <a href="${escapeHtml(lnk.url)}" target="_blank" rel="noopener noreferrer" class="nx-source-card">
+            <div class="nx-source-card-top">
+              ${lnk.favUrl ? `<img src="${escapeHtml(lnk.favUrl)}" alt="" onerror="this.style.display='none'" />` : ''}
+              <span class="truncate">${escapeHtml(lnk.domain || 'source')}</span>
             </div>
-            <div class="flex flex-wrap gap-2">${pills}</div>
-          </div>
+            <div class="nx-source-card-title">${escapeHtml(lnk.name || lnk.domain || 'Source')}</div>
+          </a>
+        `).join('');
+        const cardHtml = `
+          <details class="nx-sources-wrap" open dir="ltr">
+            <summary class="nx-sources-toggle" style="list-style:none;">
+              <span class="nx-sources-fav-stack">${stackHtml}</span>
+              <span>Sources</span>
+              <span class="text-[10.5px] opacity-60 font-mono">${enrichedLinks.length}</span>
+            </summary>
+            <div class="nx-sources-grid">${cardsHtml}</div>
+          </details>
         `;
         html = html.replace(`@@SOURCES_${idx}@@`, cardHtml);
       });
@@ -8331,6 +8434,72 @@ requestAnimationFrame(loop);
       return { isEcomQuery: parts.length > 0, summaryText: parts.join('\n\n'), sources };
     }
 
+
+    async function fetchLiveMarketsAndGoldForPrompt(promptText, chatId = null) {
+      const p = String(promptText || '').toLowerCase();
+      const wantsMarket = /\b(gold|silver|xau|xag|dollar|usd|euro|eur|egp|pound|sar|riyal|aed|dirham|kwd|dinar|gbp|currency|exchange rate|forex|btc|bitcoin|eth|ethereum|crypto|price|rate|market)\b|ذهب|دهب|فضة|دولار|يورو|جنيه|ريال|درهم|دينار|سعر الصرف|العملات|عملة|اسعار|أسعار|بيتكوين|كريبتو/i.test(p);
+      if (!wantsMarket) return { hasData: false, summaryText: '', sources: [] };
+      if (chatId) pushThinkingStep(chatId, 'Fetching live FX & gold prices from APIs...');
+
+      const sources = [];
+      const lines = [];
+      let usdToEgp = null;
+
+      try {
+        const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (fxRes.ok) {
+          const fx = await fxRes.json();
+          const r = fx?.rates || {};
+          if (r.EGP) usdToEgp = Number(r.EGP);
+          const pairList = [
+            ['USD → EGP', r.EGP],
+            ['USD → EUR', r.EUR],
+            ['USD → SAR', r.SAR],
+            ['USD → AED', r.AED],
+            ['USD → GBP', r.GBP],
+            ['USD → KWD', r.KWD]
+          ].filter(([, v]) => Number.isFinite(v));
+          if (r.EGP && r.EUR) pairList.push(['EUR → EGP', r.EGP / r.EUR]);
+          if (r.EGP && r.SAR) pairList.push(['SAR (Riyal) → EGP', r.EGP / r.SAR]);
+          if (r.EGP && r.AED) pairList.push(['AED → EGP', r.EGP / r.AED]);
+          if (r.EGP && r.GBP) pairList.push(['GBP → EGP', r.EGP / r.GBP]);
+          lines.push('Live Currency Exchange Rates (updated ' + (fx.time_last_update_utc || 'today') + '):');
+          pairList.forEach(([lbl, val]) => lines.push(`- ${lbl}: ${Number(val).toFixed(4)}`));
+          sources.push({ name: 'ExchangeRate-API (Live FX)', url: 'https://www.exchangerate-api.com/' });
+        }
+      } catch (e) {}
+
+      // Live Gold, Silver & Crypto via CoinGecko (PAX Gold tracks 1 troy oz of physical gold)
+      try {
+        const cgRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
+        if (cgRes.ok) {
+          const cg = await cgRes.json();
+          const ozUsd = Number(cg?.['pax-gold']?.usd || 0);
+          if (ozUsd > 0) {
+            const g24Usd = ozUsd / 31.1034768;
+            const g22Usd = g24Usd * (22 / 24);
+            const g21Usd = g24Usd * (21 / 24);
+            const g18Usd = g24Usd * (18 / 24);
+            lines.push('');
+            lines.push(`Live Gold Prices (Spot Ounce XAU ≈ $${ozUsd.toFixed(2)}):`);
+            lines.push(`- 24K Gold / gram: $${g24Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g24Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            lines.push(`- 22K Gold / gram: $${g22Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g22Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            lines.push(`- 21K Gold / gram: $${g21Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g21Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            lines.push(`- 18K Gold / gram: $${g18Usd.toFixed(2)}${usdToEgp ? ` (≈ ${(g18Usd * usdToEgp).toFixed(2)} EGP)` : ''}`);
+            sources.push({ name: 'CoinGecko (Gold & Crypto)', url: 'https://www.coingecko.com/' });
+          }
+          if (cg?.bitcoin?.usd) {
+            lines.push(`- Bitcoin (BTC): $${Number(cg.bitcoin.usd).toLocaleString()} (${Number(cg.bitcoin.usd_24h_change || 0).toFixed(2)}% 24h)`);
+          }
+          if (cg?.ethereum?.usd) {
+            lines.push(`- Ethereum (ETH): $${Number(cg.ethereum.usd).toLocaleString()} (${Number(cg.ethereum.usd_24h_change || 0).toFixed(2)}% 24h)`);
+          }
+        }
+      } catch (e) {}
+
+      return { hasData: lines.length > 0, summaryText: lines.join('\n'), sources };
+    }
+
     async function fetchPublicLiveApisForPrompt(promptText, chatId = null) {
       const parts = [];
       const sources = [];
@@ -10315,12 +10484,13 @@ requestAnimationFrame(loop);
       const wikiImagesToAttach = [];
       if (lastUserText && !state.forcedTool) {
         try {
-          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes] = await Promise.allSettled([
+          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes, marketRes] = await Promise.allSettled([
             fetchWeatherForPrompt(lastUserText, recentMsgs, activeId),
             fetchQuranAndTafseerForPrompt(lastUserText, activeId),
             fetchIslamicApisForPrompt(lastUserText, activeId),
             fetchPublicLiveApisForPrompt(lastUserText, activeId),
-            fetchWikipediaImagesForPrompt(lastUserText, activeId)
+            fetchWikipediaImagesForPrompt(lastUserText, activeId),
+            fetchLiveMarketsAndGoldForPrompt(lastUserText, activeId)
           ]);
 
           if (weatherRes.status === 'fulfilled' && weatherRes.value?.hasData) {
@@ -10342,6 +10512,10 @@ requestAnimationFrame(loop);
           if (pubRes.status === 'fulfilled' && pubRes.value?.summaryText) {
             liveParts.push('[LIVE PUBLIC API DATA]\n' + pubRes.value.summaryText);
             if (Array.isArray(pubRes.value.sources)) verifiedSources.push(...pubRes.value.sources);
+          }
+          if (marketRes.status === 'fulfilled' && marketRes.value?.hasData) {
+            liveParts.push('[LIVE CURRENCY, GOLD & CRYPTO API DATA]\n' + marketRes.value.summaryText);
+            if (Array.isArray(marketRes.value.sources)) verifiedSources.push(...marketRes.value.sources);
           }
           if (wikiRes.status === 'fulfilled' && Array.isArray(wikiRes.value) && wikiRes.value.length > 0) {
             const imgList = wikiRes.value.filter((w) => w && w.url).slice(0, 2);
