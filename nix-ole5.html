@@ -5962,7 +5962,8 @@ requestAnimationFrame(loop);
 
       // 1) Extract [FILE], [PLAN], [ASK], [QUIZ], [TABLE] FIRST so inner HTML/code is never shredded
       working = working
-        .replace(/\[FILE([^\]]*)\]([\s\S]*?)\[\/FILE\]/gi, (_, attrStr, inner) => {
+        .replace(/\[FILE([^\]]*)\]([\s\S]*?)(?:\[\/FILE\]|$)/gi, (fullMatch, attrStr, inner) => {
+          const isTruncated = !/\[\/FILE\]\s*$/i.test(fullMatch);
           const idx = fileGenBlocks.length;
           const getAttr = (k) => {
             const m = String(attrStr || '').match(new RegExp(k + '=["\\x27]([^"\\x27]+)["\\x27]', 'i'));
@@ -5975,7 +5976,7 @@ requestAnimationFrame(loop);
           let cleanInner = String(inner || '').trim();
           const fenceMatch = cleanInner.match(/^```[a-z0-9_-]*\s*\n([\s\S]*?)\n?```$/i);
           if (fenceMatch) cleanInner = fenceMatch[1].trim();
-          fileGenBlocks.push({ type: rawType, name, title, content: cleanInner });
+          fileGenBlocks.push({ type: rawType, name, title, content: cleanInner, incomplete: isTruncated });
           return `@@FILEGEN_${idx}@@`;
         })
         .replace(/\[TABLE\]([\s\S]*?)\[\/TABLE\]/gi, (_, inner) => {
@@ -6404,6 +6405,7 @@ requestAnimationFrame(loop);
                 <span>Download ${escapeHtml(fg.type.toUpperCase())}</span>
               </button>
               <button type="button" class="nx-file-copy-btn px-2.5 py-1.5 rounded-xl border border-zinc-200 dark:border-white/[0.10] hover:bg-zinc-100 dark:hover:bg-white/[0.06] text-xs font-medium transition" data-file-id="${fid}">Copy</button>
+              <button type="button" class="nx-file-complete-btn px-2.5 py-1.5 rounded-xl border ${fg.incomplete ? 'border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300 font-semibold' : 'border-zinc-200 dark:border-white/[0.10] text-zinc-600 dark:text-zinc-300'} hover:bg-amber-500/20 text-xs transition" data-file-id="${fid}">${fg.incomplete ? 'Continue & Finish' : 'Expand'}</button>
             </div>
           </div>`;
         html = html.replace(`@@FILEGEN_${idx}@@`, cardHtml);
@@ -6865,6 +6867,9 @@ requestAnimationFrame(loop);
       });
       container.querySelectorAll('.nx-file-preview-btn').forEach((btn) => {
         btn.addEventListener('click', () => openFilePreviewModal(btn.dataset.fileId));
+      });
+      container.querySelectorAll('.nx-file-complete-btn').forEach((btn) => {
+        btn.addEventListener('click', () => window.continueOrCompleteFile && window.continueOrCompleteFile(btn.dataset.fileId));
       });
       container.querySelectorAll('.nx-file-download-btn').forEach((btn) => {
         btn.addEventListener('click', () => downloadGeneratedFile(btn.dataset.fileId));
@@ -8922,23 +8927,60 @@ requestAnimationFrame(loop);
       if (window.lucide) lucide.createIcons();
     }
 
-    document.getElementById('nxPrevCloseBtn')?.addEventListener('click', () => {
-      document.getElementById('nxFilePreviewModal')?.classList.add('hidden');
-    });
-    document.getElementById('nxPrevDownloadBtn')?.addEventListener('click', () => {
-      const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
-      if (id) downloadGeneratedFile(id);
-    });
-    document.getElementById('nxPrevCopyBtn')?.addEventListener('click', async () => {
-      const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
-      const f = window._nxFileStore?.[id];
+    window.closeFilePreviewModal = function closeFilePreviewModal() {
+      const m = document.getElementById('nxFilePreviewModal');
+      if (m) m.classList.add('hidden');
+    };
+    window.continueOrCompleteFile = function continueOrCompleteFile(fileId) {
+      const f = window._nxFileStore?.[fileId];
       if (!f) return;
-      try { await navigator.clipboard.writeText(f.content || ''); showToast('File content copied!'); } catch (e) {}
+      window.closeFilePreviewModal();
+      const tail = String(f.content || '').slice(-350);
+      const prompt = `Continue and complete the ${f.type.toUpperCase()} file "${f.name}" (${f.title}). Return the FULL, complete, exhaustive version inside [FILE type="${f.type}" name="${f.name}" title="${f.title}"]...[/FILE] with every section finished, zero placeholders, and no truncation. Here is where the previous version ended:\n\n${tail}`;
+      if (typeof handleSend === 'function') handleSend(prompt);
+    };
+    // Event delegation on document guarantees Preview Modal buttons work regardless of script/DOM order
+    document.addEventListener('click', async (ev) => {
+      const target = ev.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('#nxPrevCloseBtn')) {
+        window.closeFilePreviewModal();
+        return;
+      }
+      if (target.closest('#nxPrevDownloadBtn')) {
+        const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
+        if (id) downloadGeneratedFile(id);
+        return;
+      }
+      if (target.closest('#nxPrevCompleteBtn')) {
+        const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
+        if (id) window.continueOrCompleteFile(id);
+        return;
+      }
+      if (target.closest('#nxPrevCopyBtn')) {
+        const id = document.getElementById('nxFilePreviewModal')?.dataset.activeFileId;
+        const f = window._nxFileStore?.[id];
+        if (f) { try { await navigator.clipboard.writeText(f.content || ''); showToast('File content copied!'); } catch (e) {} }
+        return;
+      }
+      if (target.closest('#nxPrevPrintBtn')) {
+        const content = document.getElementById('nxPrevBody')?.innerHTML || '';
+        const w = window.open('', '_blank');
+        if (w) { w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Print</title></head><body>${content}<script>window.print()<\/script></body></html>`); w.document.close(); }
+        return;
+      }
+      // Clicking directly on the dark backdrop outside the document closes the preview modal
+      if (target.id === 'nxFilePreviewModal' || target.id === 'nxPrevBody') {
+        window.closeFilePreviewModal();
+      }
     });
-    document.getElementById('nxPrevPrintBtn')?.addEventListener('click', () => {
-      const content = document.getElementById('nxPrevBody')?.innerHTML || '';
-      const w = window.open('', '_blank');
-      if (w) { w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Print</title></head><body>${content}<script>window.print()<\/script></body></html>`); w.document.close(); }
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        const m = document.getElementById('nxFilePreviewModal');
+        if (m && !m.classList.contains('hidden')) {
+          window.closeFilePreviewModal();
+        }
+      }
     });
 
     function setGenerationPhase(chatId, phase, detail = '') {
@@ -9316,7 +9358,7 @@ requestAnimationFrame(loop);
             : `Return complete, detailed, well-structured Markdown content (headings, lists, tables, and [PAGE_BREAK] between major sections if long) inside [FILE type="${_reqFileType}" name="file.${_reqFileType}" title="..."]...[/FILE].`;
         formattedMessages[lastIdx] = {
           ...formattedMessages[lastIdx],
-          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_FILE_OUTPUT_HINT: The user asked for a downloadable ${_reqFileType.toUpperCase()} file. ${formatHint} Do NOT put raw HTML tags outside [FILE].]`
+          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_FILE_OUTPUT_HINT: The user asked for a downloadable ${_reqFileType.toUpperCase()} file. ${formatHint} Write the ENTIRE, COMPLETE, exhaustive, publication-ready file inside [FILE]...[/FILE] — include every section, full paragraphs, rich data rows, and real details. NEVER write summaries, outlines, "..." placeholders, or truncate early. Do NOT put raw HTML tags outside [FILE].]`
         };
       }
       if (liveParts.length > 0 && formattedMessages.length > 0) {
@@ -13503,12 +13545,14 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         <span id="nxPrevTitle" class="font-semibold text-sm truncate">Document Preview</span>
         <span id="nxPrevMeta" class="hidden sm:inline text-[11px] text-zinc-400 font-mono shrink-0"></span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="nxPrevCopyBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-xs font-medium transition">Copy Content</button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="nxPrevCompleteBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 text-xs font-medium transition">Expand / Complete</button>
+        <button id="nxPrevCopyBtn" type="button" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-xs font-medium transition">Copy</button>
         <button id="nxPrevPrintBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-xs font-medium transition">Print</button>
-        <button id="nxPrevDownloadBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Download</button>
-        <button id="nxPrevCloseBtn" type="button" aria-label="Close Preview" class="p-1.5 rounded-lg hover:bg-white/[0.12] transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
+        <button id="nxPrevDownloadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-xs font-semibold shadow-sm transition">Download</button>
+        <button id="nxPrevCloseBtn" type="button" onclick="window.closeFilePreviewModal && window.closeFilePreviewModal()" aria-label="Close Preview" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/[0.10] hover:bg-red-500/80 text-white text-xs font-semibold transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Close</span>
         </button>
       </div>
     </div>
