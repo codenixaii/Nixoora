@@ -2200,6 +2200,144 @@
     .nx-img-result-wrap img {
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
+    /* Special design for Nix Olé 5.5 Enhanced Prompt card */
+    .nx-enhanced-prompt-card {
+      margin-top: 0.65rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(139, 92, 246, 0.24);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.06), rgba(20, 184, 166, 0.06));
+      box-shadow: 0 2px 12px -4px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    html.dark .nx-enhanced-prompt-card {
+      border-color: rgba(45, 212, 191, 0.22);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.10), rgba(20, 184, 166, 0.07));
+      box-shadow: 0 4px 18px -6px rgba(0, 0, 0, 0.45);
+    }
+    .nx-enhanced-prompt-card[open] {
+      border-color: rgba(139, 92, 246, 0.38);
+      box-shadow: 0 6px 20px -6px rgba(139, 92, 246, 0.18);
+    }
+    html.dark .nx-enhanced-prompt-card[open] {
+      border-color: rgba(45, 212, 191, 0.35);
+      box-shadow: 0 6px 22px -6px rgba(20, 184, 166, 0.16);
+    }
+    .nx-ep-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.18s ease;
+    }
+    .nx-ep-summary::-webkit-details-marker {
+      display: none;
+    }
+    .nx-ep-summary:hover {
+      background: rgba(139, 92, 246, 0.06);
+    }
+    html.dark .nx-ep-summary:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .nx-ep-icon {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      background: linear-gradient(135deg, #7c3aed, #14b8a6);
+      box-shadow: 0 2px 8px -2px rgba(124, 58, 237, 0.45);
+    }
+    .nx-ep-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 0.12rem 0.45rem;
+      border-radius: 9999px;
+      background: rgba(139, 92, 246, 0.12);
+      color: #6d28d9;
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      white-space: nowrap;
+    }
+    html.dark .nx-ep-pill {
+      background: rgba(45, 212, 191, 0.12);
+      color: #5eead4;
+      border-color: rgba(45, 212, 191, 0.24);
+    }
+    .nx-ep-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 0.26rem 0.55rem;
+      border-radius: 0.55rem;
+      border: 1px solid rgba(113, 113, 122, 0.22);
+      background: rgba(255, 255, 255, 0.72);
+      color: #3f3f46;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nx-ep-copy-btn:hover {
+      border-color: rgba(124, 58, 237, 0.45);
+      color: #6d28d9;
+      background: #fff;
+    }
+    html.dark .nx-ep-copy-btn {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #d4d4d8;
+    }
+    html.dark .nx-ep-copy-btn:hover {
+      border-color: rgba(45, 212, 191, 0.45);
+      color: #5eead4;
+      background: rgba(255, 255, 255, 0.10);
+    }
+    .nx-ep-chevron {
+      color: #71717a;
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+    }
+    html.dark .nx-ep-chevron {
+      color: #a1a1aa;
+    }
+    .nx-enhanced-prompt-card[open] .nx-ep-chevron {
+      transform: rotate(180deg);
+    }
+    .nx-ep-body {
+      padding: 0 0.75rem 0.75rem 0.75rem;
+      border-top: 1px solid rgba(139, 92, 246, 0.14);
+      padding-top: 0.6rem;
+    }
+    html.dark .nx-ep-body {
+      border-top-color: rgba(255, 255, 255, 0.07);
+    }
+    .nx-ep-text {
+      position: relative;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #27272a;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(113, 113, 122, 0.14);
+      border-inline-start: 3px solid #7c3aed;
+      border-radius: 0.65rem;
+      padding: 0.6rem 0.75rem;
+    }
+    html.dark .nx-ep-text {
+      color: #e4e4e7;
+      background: rgba(11, 12, 16, 0.55);
+      border-color: rgba(255, 255, 255, 0.08);
+      border-inline-start-color: #2dd4bf;
+    }
   </style>
   <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
   <script src="https://js.puter.com/v2/"></script>
@@ -2321,7 +2459,7 @@
 
     <!-- Compact Daily Quota & Profile Footer -->
     <div class="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-[#0e0e13] space-y-2 shrink-0">
-      <div class="rounded-xl bg-zinc-100/80 dark:bg-[#16161d] border border-zinc-200/80 dark:border-white/[0.07] p-2.5 space-y-1.5 text-[11px]">
+      <div id="sidebarUsageCard" class="rounded-xl bg-zinc-100/80 dark:bg-[#16161d] border border-zinc-200/80 dark:border-white/[0.07] p-2.5 space-y-1.5 text-[11px]">
         <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           <span class="inline-flex items-center gap-1"><i data-lucide="gauge" class="w-3 h-3 text-violet-600 dark:text-teal-300"></i>Usage</span>
           <span id="quotaResetLabel" class="font-mono text-[10px] text-slate-400">Resets in 24h</span>
@@ -2336,24 +2474,13 @@
               <div id="tokenQuotaBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-x-2.5">
-            <div>
-              <div class="flex justify-between items-center">
-                <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="plug-zap" class="w-2.5 h-2.5 text-teal-400"></i>Puter Img</span>
-                <button type="button" id="quotaPuterStatusBtn" class="font-semibold text-zinc-500 dark:text-zinc-400 hover:text-teal-400 transition text-[10px]">Connect</button>
-              </div>
-              <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-                <div id="puterStatusBar" class="h-full bg-zinc-400 dark:bg-zinc-600 transition-all duration-300" style="width: 0%"></div>
-              </div>
+          <div>
+            <div class="flex justify-between items-center">
+              <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-2.5 h-2.5 text-cyan-400"></i>Files</span>
+              <span id="fileQuotaText" class="font-semibold text-cyan-600 dark:text-teal-300">20 left</span>
             </div>
-            <div>
-              <div class="flex justify-between items-center">
-                <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-2.5 h-2.5 text-cyan-400"></i>Files</span>
-                <span id="fileQuotaText" class="font-semibold text-cyan-600 dark:text-teal-300">20 left</span>
-              </div>
-              <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-                <div id="fileQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
-              </div>
+            <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
+              <div id="fileQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
         </div>
@@ -6356,6 +6483,7 @@ requestAnimationFrame(loop);
       const thinkBlocks = [];
       const errorCardBlocks = [];
       const connectAppCardBlocks = [];
+      const enhancedPromptBlocks = [];
       const detectedFmt = detectExportFormat(text, 'html');
 
       let working = String(text)
@@ -6436,6 +6564,26 @@ requestAnimationFrame(loop);
             `</div>`
           );
           return `@@ERRCARD_${idx}@@`;
+        })
+        .replace(/\[ENHANCED_PROMPT\]([\s\S]*?)\[\/ENHANCED_PROMPT\]/gi, (_, rawPrompt) => {
+          const clean = String(rawPrompt || '').trim();
+          if (!clean) return '';
+          const idx = enhancedPromptBlocks.length;
+          enhancedPromptBlocks.push(clean);
+          return `@@ENHANCEDPROMPT_${idx}@@`;
+        })
+        .replace(/<details[^>]*>\s*<summary[^>]*>\s*Enhanced prompt written by Nix Olé 5\.5\s*<\/summary>\s*<p[^>]*>([\s\S]*?)<\/p>\s*<\/details>/gi, (_, rawPrompt) => {
+          const unescaped = String(rawPrompt || '')
+            .replace(/&lt;/g, '<')
+            .replace(/&gt;/g, '>')
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/&amp;/g, '&')
+            .trim();
+          if (!unescaped) return '';
+          const idx = enhancedPromptBlocks.length;
+          enhancedPromptBlocks.push(unescaped);
+          return `@@ENHANCEDPROMPT_${idx}@@`;
         })
         .replace(/<think>([\s\S]*?)<\/think>/gi, (_, inner) => {
           const idx = thinkBlocks.length;
@@ -6699,6 +6847,34 @@ requestAnimationFrame(loop);
       });
       errorCardBlocks.forEach((eHtml, idx) => {
         html = html.replace(`@@ERRCARD_${idx}@@`, eHtml);
+      });
+      enhancedPromptBlocks.forEach((pText, idx) => {
+        const safeText = escapeHtml(pText);
+        const cardHtml =
+          `<details class="nx-enhanced-prompt-card">` +
+            `<summary class="nx-ep-summary">` +
+              `<div class="flex items-center gap-2.5 min-w-0">` +
+                `<span class="nx-ep-icon" aria-hidden="true">` +
+                  `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/></svg>` +
+                `</span>` +
+                `<div class="flex items-center gap-1.5 min-w-0 flex-wrap">` +
+                  `<span class="font-semibold text-[12px] text-zinc-900 dark:text-zinc-100 truncate">Enhanced prompt</span>` +
+                  `<span class="nx-ep-pill">Nix Olé 5.5</span>` +
+                `</div>` +
+              `</div>` +
+              `<div class="flex items-center gap-1.5 shrink-0">` +
+                `<button type="button" class="nx-ep-copy-btn" title="Copy enhanced prompt" aria-label="Copy enhanced prompt">` +
+                  `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>` +
+                  `<span>Copy</span>` +
+                `</button>` +
+                `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nx-ep-chevron"><path d="m6 9 6 6 6-6"/></svg>` +
+              `</div>` +
+            `</summary>` +
+            `<div class="nx-ep-body">` +
+              `<div class="nx-ep-text">${safeText}</div>` +
+            `</div>` +
+          `</details>`;
+        html = html.replace(`@@ENHANCEDPROMPT_${idx}@@`, cardHtml);
       });
       smartBlocks.forEach((sHtml, idx) => {
         html = html.replace(`@@SMARTUI_${idx}@@`, `<div class="my-3 smart-ui-card">${sHtml}</div>`);
@@ -8150,7 +8326,7 @@ requestAnimationFrame(loop);
           const replyText =
             `Generated with **GPT Image 2** via your connected **Puter** account.` +
             (puterResult.usedReferenceImages ? ` (${puterResult.usedReferenceImages} reference image(s) understood)` : '') +
-            `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(puterResult.enhancedPrompt)}</p></details>`;
+            `\n\n[ENHANCED_PROMPT]${puterResult.enhancedPrompt}[/ENHANCED_PROMPT]`;
           await appendAssistantMessage(replyText, puterResult.imageUrl, targetChatId);
         } else {
           if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
@@ -8187,7 +8363,7 @@ requestAnimationFrame(loop);
               const puterResult = await generateImageWithPuterFlow(rawText, userMsg.attachments || [], abortCtrl.signal, targetChatId);
               const replyText =
                 `Generated with **GPT Image 2** via your connected **Puter** account.` +
-                `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(puterResult.enhancedPrompt)}</p></details>`;
+                `\n\n[ENHANCED_PROMPT]${puterResult.enhancedPrompt}[/ENHANCED_PROMPT]`;
               await appendAssistantMessage(replyText, puterResult.imageUrl, targetChatId);
             }
           } else {
@@ -11597,7 +11773,7 @@ ${rows.join('\n')}`;
             const replyText =
               `${linkedCardTag}\n\nGenerated with **GPT Image 2** via your connected **Puter** account (${escapeHtml(username)}).` +
               (res.usedReferenceImages ? ` (${res.usedReferenceImages} reference image(s) understood)` : '') +
-              `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(res.enhancedPrompt)}</p></details>`;
+              `\n\n[ENHANCED_PROMPT]${res.enhancedPrompt}[/ENHANCED_PROMPT]`;
             if (pending.messageId) {
               await updateAssistantMessage(pending.messageId, replyText, res.imageUrl, chatId);
             } else {
@@ -12505,7 +12681,7 @@ ${rows.join('\n')}`;
               reply:
                 `Generated with **GPT Image 2** via your connected **Puter** account.` +
                 (directImageResult.usedReferenceImages ? ` (${directImageResult.usedReferenceImages} reference image(s) understood)` : '') +
-                `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(directImageResult.enhancedPrompt)}</p></details>`,
+                `\n\n[ENHANCED_PROMPT]${directImageResult.enhancedPrompt}[/ENHANCED_PROMPT]`,
               imageUrl: directImageResult.imageUrl,
               tool: 'puter_image'
             };
@@ -14858,10 +15034,12 @@ ${rows.join('\n')}`;
     const navMenuToggleBtn = document.getElementById('navMenuToggleBtn');
     const navMenuDrawer = document.getElementById('navMenuDrawer');
     const navMenuChevron = document.getElementById('navMenuChevron');
+    const sidebarUsageCard = document.getElementById('sidebarUsageCard');
     navMenuToggleBtn.addEventListener('click', () => {
       const isHidden = navMenuDrawer.classList.toggle('hidden');
       navMenuToggleBtn.setAttribute('aria-expanded', String(!isHidden));
       if (navMenuChevron) navMenuChevron.classList.toggle('rotate-180', !isHidden);
+      if (sidebarUsageCard) sidebarUsageCard.classList.toggle('hidden', !isHidden);
     });
 
     document.getElementById('newChatBtn').addEventListener('click', () => {
@@ -17257,7 +17435,24 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         }
         return;
       }
-      if (e.target.closest('[data-open-connected-apps]') || e.target.closest('#quotaPuterStatusBtn')) {
+      const epCopyBtn = e.target.closest('.nx-ep-copy-btn');
+      if (epCopyBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const card = epCopyBtn.closest('.nx-enhanced-prompt-card');
+        const txtEl = card ? card.querySelector('.nx-ep-text') : null;
+        const promptText = txtEl ? txtEl.textContent.trim() : '';
+        if (promptText && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(promptText).then(() => {
+            const lbl = epCopyBtn.querySelector('span');
+            const prev = lbl ? lbl.textContent : 'Copy';
+            if (lbl) lbl.textContent = 'Copied';
+            setTimeout(() => { if (lbl) lbl.textContent = prev; }, 1400);
+          }).catch(() => {});
+        }
+        return;
+      }
+      if (e.target.closest('[data-open-connected-apps]')) {
         openConnectedAppsModal();
         return;
       }
