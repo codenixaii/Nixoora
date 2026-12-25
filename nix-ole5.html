@@ -6574,7 +6574,7 @@ requestAnimationFrame(loop);
       });
 
       connectAppCardBlocks.forEach((cHtml, idx) => {
-        out = out.replace(`@@CONNECTAPPCARD_${idx}@@`, cHtml);
+        html = html.replace(`@@CONNECTAPPCARD_${idx}@@`, cHtml);
       });
       errorCardBlocks.forEach((eHtml, idx) => {
         html = html.replace(`@@ERRCARD_${idx}@@`, eHtml);
@@ -7806,7 +7806,7 @@ requestAnimationFrame(loop);
       const autoImageIntent = (
         state.forcedTool === 'image' ||
         rawText.toLowerCase().startsWith('/image ') ||
-        /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText)
+        /^(draw|drwa|gen(?:e)?rat(?:e)?|create|crate|make)\b.*\b(image|img|picture|pic|photo|art|wallpaper|logo)\b/i.test(rawText)
       );
       const limitType = 'tokens';
 
@@ -8994,6 +8994,9 @@ requestAnimationFrame(loop);
       const parts = [];
       const sources = [];
       const txt = String(promptText || '');
+      if (/\b(draw|drwa|gen(?:e)?rat(?:e)?|create|crate|make)\b.*\b(image|img|picture|pic|photo|art|wallpaper|logo)\b/i.test(txt)) {
+        return { hasData: false, summaryText: '', sources };
+      }
       const isFootball = /\b(football|soccer|match|matches|score|scores|fixture|fixtures|standings|league|premier\s*league|epl|la\s*liga|serie\s*a|bundesliga|ligue\s*1|champions\s*league|ucl|europa\s*league|world\s*cup|egyptian\s*league|ahly|al\s*ahly|zamalek|liverpool|real\s*madrid|barcelona|arsenal|man\s*city|manchester|chelsea|psg|bayern|milan|juventus|salah|mbappe|haaland|messi|ronaldo|player|team|nba|basketball)\b|(?:كرة\s*قدم|كورة|مباراة|مباريات|ماتش|ماتشات|دوري|الدوري|نتائج|نتيجة|جدول|ترتيب|الأهلي|الاهلي|الزمالك|زمالك|صلاح|ليفربول|ريال\s*مدريد|برشلونة|أبطال\s*أوروبا|دوري\s*أبطال|كأس\s*العالم|لاعب|فريق|منتخب|بطولة|السلة)/i.test(txt);
       if (!isFootball) return { hasData: false, summaryText: '', sources };
 
@@ -11282,17 +11285,18 @@ ${rows.join('\n')}`;
         ]
       },
       {
-        id: 'openrouter',
-        name: 'OpenRouter (BYOK)',
-        category: 'User API Key · Model Gateway',
-        badge: 'BYOK',
-        accent: 'violet',
+        id: 'telegram',
+        name: 'Telegram',
+        category: 'Bot Token · Messaging (JS Only)',
+        badge: 'No Backend Key',
+        accent: 'sky',
         authType: 'token',
-        description: 'Bring your own OpenRouter API key to check credit balance, browse live model pricing, or verify key connectivity directly from your browser.',
-        scopes: ['models:read', 'key:info'],
-        docsUrl: 'https://openrouter.ai/keys',
+        description: 'Connect your own Telegram Bot Token from @BotFather directly in your browser using pure JavaScript — no developer API key required. Read recent updates and send messages to your chat.',
+        scopes: ['getMe', 'getUpdates', 'sendMessage'],
+        docsUrl: 'https://core.telegram.org/bots/api',
         fields: [
-          { key: 'apiKey', label: 'OpenRouter API Key', placeholder: 'sk-or-v1-...', type: 'password' }
+          { key: 'botToken', label: 'Bot Token (from @BotFather)', placeholder: '123456789:AAH...', type: 'password' },
+          { key: 'chatId', label: 'Chat ID (optional — auto-detected)', placeholder: 'e.g. 987654321 or @channel', type: 'text', optional: true }
         ]
       }
     ];
@@ -11303,7 +11307,7 @@ ${rows.join('\n')}`;
       huggingface: { connected: false, accessToken: '', username: '' },
       github: { connected: false, accessToken: '', username: '' },
       notion: { connected: false, accessToken: '' },
-      openrouter: { connected: false, apiKey: '', label: '' }
+      telegram: { connected: false, botToken: '', chatId: '', username: '', botName: '' }
     };
 
     function loadConnectedAppsState() {
@@ -11535,15 +11539,18 @@ ${rows.join('\n')}`;
         if (def.id === 'facebook_pages') {
           return `- facebook_pages (publish posts, analyze page details, read recent posts & insights): ${st.connected ? `CONNECTED (Page ID: ${st.pageId}${st.pageName ? ', Name: ' + st.pageName : ''})` : 'NOT CONNECTED'}`;
         }
+        if (def.id === 'telegram') {
+          return `- telegram (send messages & check recent updates via user Bot Token): ${st.connected ? `CONNECTED (${st.username ? '@' + st.username : (st.botName || 'bot')}${st.chatId ? ', Chat ID: ' + st.chatId : ''})` : 'NOT CONNECTED'}`;
+        }
         return `- ${def.id} (${def.name}): ${st.connected ? 'CONNECTED' : 'NOT CONNECTED'}`;
       });
       return (
         '[CONNECTED_APPS — USER-OWNED OAUTH / KEYS]\n' +
         lines.join('\n') +
         '\nRULE: Never say you cannot access a CONNECTED app above. Image generation MUST use Puter GPT Image 2 only. ' +
-        'If the user asks to perform an action on any Connected App (generate an image with Puter, publish/analyze Facebook Page, list GitHub repos, check Hugging Face/OpenRouter), respond ONLY with:\n' +
+        'If the user asks to perform an action on any Connected App (generate an image with Puter, publish/analyze Facebook Page, list GitHub repos, check Hugging Face, send/read Telegram messages), respond ONLY with:\n' +
         '[CALL_APPS][{"app":"<app_id>","action":"<action>","params":{...}}][/CALL_APPS]\n' +
-        'Supported actions: puter.generate_image ({prompt}), facebook_pages.analyze ({}), facebook_pages.recent_posts ({limit}), facebook_pages.insights ({metric}), facebook_pages.publish ({message, link?}), github.list_repos ({}), huggingface.whoami ({}), openrouter.key_info ({}). ' +
+        'Supported actions: puter.generate_image ({prompt}), facebook_pages.analyze ({}), facebook_pages.recent_posts ({limit}), facebook_pages.insights ({metric}), facebook_pages.publish ({message, link?}), github.list_repos ({}), huggingface.whoami ({}), telegram.get_me ({}), telegram.get_updates ({}), telegram.send_message ({text, chat_id?}). ' +
         'If the needed app is NOT CONNECTED, still emit [CALL_APPS] so the UI displays a fast Connect button card.'
       );
     }
@@ -11647,17 +11654,62 @@ ${rows.join('\n')}`;
         return { ok: true, app: 'huggingface', action: 'whoami', data: d };
       }
 
-      if (app === 'openrouter') {
-        const or = connectedAppsState.openrouter;
-        if (!or?.connected || !or.apiKey) {
-          return { needsConnect: true, app: 'openrouter', title: 'Connect OpenRouter (BYOK)', message: 'Add your OpenRouter API key in Connected Apps.', buttonLabel: 'Connect OpenRouter' };
+      if (app === 'telegram') {
+        const tg = connectedAppsState.telegram;
+        if (!tg?.connected || !tg.botToken) {
+          return {
+            needsConnect: true,
+            app: 'telegram',
+            title: 'Connect Your Telegram Account',
+            message: 'Add your own Telegram Bot Token (from @BotFather) in Connected Apps. Runs directly in your browser with zero developer API key.',
+            buttonLabel: 'Connect Telegram'
+          };
         }
-        const r = await fetch('https://openrouter.ai/api/v1/auth/key', {
-          headers: { Authorization: `Bearer ${or.apiKey}` }
-        });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d?.error?.message || `OpenRouter error (${r.status})`);
-        return { ok: true, app: 'openrouter', action: 'key_info', data: d };
+        const base = `https://api.telegram.org/bot${encodeURIComponent(tg.botToken)}`;
+        if (action === 'get_me' || action === 'info' || action === 'me') {
+          const r = await fetch(`${base}/getMe`);
+          const d = await r.json();
+          if (!r.ok || !d?.ok) throw new Error(d?.description || `Telegram API error (${r.status})`);
+          return { ok: true, app: 'telegram', action: 'get_me', data: d.result };
+        }
+        if (action === 'get_updates' || action === 'updates' || action === 'messages') {
+          const r = await fetch(`${base}/getUpdates?limit=15`);
+          const d = await r.json();
+          if (!r.ok || !d?.ok) throw new Error(d?.description || `Telegram API error (${r.status})`);
+          const updates = (d.result || []).slice(-10).map((u) => {
+            const m = u.message || u.channel_post || {};
+            return {
+              update_id: u.update_id,
+              chat_id: m.chat?.id,
+              from: m.from?.username || m.from?.first_name || m.chat?.title || '',
+              text: m.text || m.caption || '',
+              date: m.date ? new Date(m.date * 1000).toISOString() : ''
+            };
+          });
+          if (!tg.chatId && updates.length) {
+            const latestChat = [...updates].reverse().find((u) => u.chat_id);
+            if (latestChat) {
+              connectedAppsState.telegram.chatId = String(latestChat.chat_id);
+              saveConnectedAppsState();
+            }
+          }
+          return { ok: true, app: 'telegram', action: 'get_updates', data: updates };
+        }
+        if (action === 'send_message' || action === 'send' || action === 'message') {
+          const targetChatId = String(params.chat_id || params.chatId || tg.chatId || '').trim();
+          const text = String(params.text || params.message || '').trim();
+          if (!targetChatId) throw new Error('No Telegram Chat ID set. Send a message to your bot first or enter your Chat ID in Connected Apps.');
+          if (!text) throw new Error('Message text is required.');
+          const r = await fetch(`${base}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: targetChatId, text })
+          });
+          const d = await r.json();
+          if (!r.ok || !d?.ok) throw new Error(d?.description || `Telegram Send error (${r.status})`);
+          return { ok: true, app: 'telegram', action: 'send_message', data: d.result };
+        }
+        throw new Error(`Unsupported Telegram action: ${action}`);
       }
 
       throw new Error(`Unknown Connected App: ${app}`);
@@ -11827,6 +11879,9 @@ ${rows.join('\n')}`;
               return true;
             }
           } else if (name === 'football_sports' || name === 'football' || name === 'soccer' || name === 'sports' || name === 'scores' || name === 'matches' || name === 'nba') {
+            if (/\b(draw|drwa|gen(?:e)?rat(?:e)?|create|crate|make)\b.*\b(image|img|picture|pic|photo|art|wallpaper|logo)\b/i.test(q)) {
+              return false;
+            }
             const fq = /football|soccer|match|score|league|nba|basketball|كرة|مباراة|دوري/i.test(q) ? q : `${q} football match`;
             const res = await fetchFootballSportsForPrompt(fq, activeId);
             if (res?.hasData) {
@@ -16582,28 +16637,22 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
   </div>
 
 
-  <!-- Connected Apps Modal (Agent OAuth & User-Owned Keys — Zero Developer API Keys) -->
+  <!-- Connected Apps Modal (Simple Logo List & User-Owned Connections — Zero Developer API Keys) -->
   <div id="connectedAppsModal" class="hidden fixed inset-0 z-[75] bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
-    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#13141c] border border-zinc-200 dark:border-white/[0.10] shadow-2xl overflow-hidden text-zinc-900 dark:text-zinc-100">
+    <div class="w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-[#13141c] border border-zinc-200 dark:border-white/[0.10] shadow-2xl overflow-hidden text-zinc-900 dark:text-zinc-100">
       <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-zinc-50/80 dark:bg-[#171923]">
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-300 shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
-            </span>
-            <div>
-              <h2 class="text-base font-bold leading-tight">Connected Apps</h2>
-              <p class="text-[11px] text-zinc-500 dark:text-zinc-400">OAuth &amp; user-owned keys — zero API keys required from the app owner. Stored locally in your browser.</p>
-            </div>
-          </div>
+          <h2 class="text-base font-bold leading-tight">Connected Apps</h2>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">Connect or disconnect apps anytime. Keys stay locally in your browser.</p>
         </div>
         <button id="closeConnectedAppsBtn" type="button" aria-label="Close Connected Apps" class="p-2 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/[0.10] transition">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
-      <div id="connectedAppsGrid" class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-zinc-50/40 dark:bg-[#0e0f15]"></div>
+      <div id="connectedAppsLogoStrip" class="hidden px-5 py-3 border-b border-zinc-200 dark:border-white/[0.08] bg-teal-500/[0.04] flex items-center gap-2.5 flex-wrap shrink-0"></div>
+      <div id="connectedAppsGrid" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 bg-zinc-50/40 dark:bg-[#0e0f15]"></div>
       <div class="px-5 py-3 border-t border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-[#171923] flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
-        <span>Tokens stay in <code class="px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-white/[0.08]">localStorage</code> and are never sent to the Nixoora backend.</span>
+        <span>Stored locally in <code class="px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-white/[0.08]">localStorage</code></span>
         <span id="connectedAppsSummaryText" class="font-semibold text-teal-600 dark:text-teal-300">0 connected</span>
       </div>
     </div>
@@ -16648,24 +16697,55 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       document.getElementById('connectedAppsModal')?.classList.add('hidden');
     }
 
+    const CONNECTED_APP_LOGOS = {
+      puter: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-violet-600 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>`,
+      facebook_pages: `<span class="w-10 h-10 rounded-xl bg-[#1877F2] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z"/></svg></span>`,
+      telegram: `<span class="w-10 h-10 rounded-xl bg-[#229ED9] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M21.93 4.34 18.87 19.3c-.23 1.02-.84 1.27-1.7.79l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19L6.95 13.17l-4.63-1.45c-1.01-.31-1.03-1.01.21-1.49L20.6 3.16c.84-.3 1.57.2 1.33 1.18Z"/></svg></span>`,
+      huggingface: `<span class="w-10 h-10 rounded-xl bg-[#FFD21E] flex items-center justify-center text-[#1a1a1a] shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm-4.2-5.6a.9.9 0 0 1 1.24.28 3.6 3.6 0 0 0 5.92 0 .9.9 0 1 1 1.5.98 5.4 5.4 0 0 1-8.92 0 .9.9 0 0 1 .26-1.26Z"/></svg></span>`,
+      github: `<span class="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-800 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></span>`,
+      notion: `<span class="w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-900 shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4.5 4.2 14.9 3c.9-.1 1.4.2 2 .7l2.9 2.1c.5.4.7.5.7 1V19c0 1-.4 1.5-1.5 1.6L7.4 21.3c-.9.1-1.3-.1-1.8-.6l-2.4-3.1c-.4-.5-.6-.9-.6-1.5V5.9c0-.8.4-1.5 1.9-1.7Zm1.6 3.5v10.2l11.2-.7V7l-1.9.1v6.8L10.3 7.3l-4.2.4Zm2.2 1.2 4.6 6.3 1.4-.1V8.5l-1.3.1v4.4L9.2 8.8l-.9.1Z"/></svg></span>`
+    };
+    let _expandedAppConfigId = null;
+
+    function getAppStatusSubtitle(def, st) {
+      if (!st?.connected) return def.category;
+      if (def.id === 'puter') return `Connected · ${st.username || 'Signed in'}`;
+      if (def.id === 'facebook_pages') return st.pageName ? `Connected · ${st.pageName}` : 'Connected';
+      if (def.id === 'telegram') return st.username ? `Connected · @${st.username}` : (st.botName ? `Connected · ${st.botName}` : 'Connected');
+      if (def.id === 'github') return st.username ? `Connected · @${st.username}` : 'Connected';
+      if (def.id === 'huggingface') return st.username ? `Connected · ${st.username}` : 'Connected';
+      return 'Connected';
+    }
+
     function renderConnectedAppsModal() {
       const grid = document.getElementById('connectedAppsGrid');
+      const strip = document.getElementById('connectedAppsLogoStrip');
       if (!grid) return;
+
+      const connectedDefs = CONNECTED_APP_DEFS.filter((d) => Boolean(connectedAppsState[d.id]?.connected));
+      if (strip) {
+        if (connectedDefs.length > 0) {
+          strip.classList.remove('hidden');
+          strip.innerHTML = `<span class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mr-1">Active:</span>` +
+            connectedDefs.map((def) => `
+              <div class="relative inline-flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-white dark:bg-[#191c26] border border-teal-500/30 shadow-xs" title="${escapeHtml(def.name)}">
+                <span class="w-5 h-5 rounded-full overflow-hidden flex items-center justify-center [&>span]:w-5 [&>span]:h-5 [&>span]:rounded-full [&_svg]:w-3 [&_svg]:h-3">${CONNECTED_APP_LOGOS[def.id] || ''}</span>
+                <span class="text-[11px] font-medium">${escapeHtml(def.name)}</span>
+                <button type="button" data-disconnect-app="${def.id}" aria-label="Disconnect ${escapeHtml(def.name)}" class="ml-0.5 text-zinc-400 hover:text-red-500 transition text-xs leading-none">&times;</button>
+              </div>
+            `).join('');
+        } else {
+          strip.classList.add('hidden');
+          strip.innerHTML = '';
+        }
+      }
+
       grid.innerHTML = CONNECTED_APP_DEFS.map((def) => {
         const st = connectedAppsState[def.id] || {};
         const isConn = Boolean(st.connected);
-        const statusPill = isConn
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Connected</span>`
-          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-400">Not connected</span>`;
-
-        const scopePills = (def.scopes || []).map((s) => `<span class="px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] text-[10px] font-mono text-zinc-600 dark:text-zinc-300">${escapeHtml(s)}</span>`).join('');
-
-        let metaHtml = '';
-        if (def.id === 'puter' && isConn) {
-          metaHtml = `<div class="text-[11px] text-teal-700 dark:text-teal-300 font-medium">Signed in as <strong>${escapeHtml(st.username || 'Puter User')}</strong></div>`;
-        } else if (def.id === 'facebook_pages' && isConn && st.pageName) {
-          metaHtml = `<div class="text-[11px] text-teal-700 dark:text-teal-300 font-medium">Page: <strong>${escapeHtml(st.pageName)}</strong>${st.followers != null ? ` · ${Number(st.followers).toLocaleString()} followers` : ''}</div>`;
-        }
+        const isExpanded = _expandedAppConfigId === def.id && def.authType === 'token';
+        const logoHtml = CONNECTED_APP_LOGOS[def.id] || '';
+        const subtitle = getAppStatusSubtitle(def, st);
 
         const fieldsHtml = (def.fields || []).map((f) => {
           const val = st[f.key] || '';
@@ -16678,38 +16758,47 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           `;
         }).join('');
 
-        let actionsHtml = '';
+        let rowActions = '';
         if (def.id === 'puter') {
-          actionsHtml = isConn
-            ? `<button type="button" data-disconnect-app="puter" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition">Disconnect</button>`
-            : `<button type="button" data-connect-app="puter" class="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition">Connect Puter (OAuth)</button>`;
+          rowActions = isConn
+            ? `<button type="button" data-disconnect-app="puter" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition shrink-0">Disconnect</button>`
+            : `<button type="button" data-connect-app="puter" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition shrink-0">Connect</button>`;
         } else {
-          actionsHtml = `
-            <button type="button" data-save-app="${def.id}" class="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition">${isConn ? 'Update & Test' : 'Save & Connect'}</button>
-            ${isConn ? `<button type="button" data-disconnect-app="${def.id}" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition">Remove</button>` : ''}
-          `;
+          rowActions = isConn
+            ? `
+              <button type="button" data-toggle-app="${def.id}" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.07] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-[11px] font-medium transition shrink-0">${isExpanded ? 'Hide' : 'Edit'}</button>
+              <button type="button" data-disconnect-app="${def.id}" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition shrink-0">Disconnect</button>
+            `
+            : `<button type="button" data-toggle-app="${def.id}" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 text-xs font-semibold transition shrink-0">${isExpanded ? 'Close' : 'Connect'}</button>`;
         }
 
-        return `
-          <div class="p-4 rounded-2xl bg-white dark:bg-[#161822] border ${isConn ? 'border-teal-500/35' : 'border-zinc-200 dark:border-white/[0.08]'} flex flex-col gap-3 shadow-sm">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="font-bold text-sm">${escapeHtml(def.name)}</h3>
-                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 dark:text-violet-300">${escapeHtml(def.badge)}</span>
-                </div>
-                <div class="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-0.5">${escapeHtml(def.category)}</div>
-              </div>
-              ${statusPill}
-            </div>
-            <p class="text-[11.5px] leading-relaxed text-zinc-600 dark:text-zinc-300">${escapeHtml(def.description)}</p>
-            <div class="flex flex-wrap gap-1">${scopePills}</div>
-            ${metaHtml}
-            ${fieldsHtml ? `<div class="space-y-2 pt-1">${fieldsHtml}</div>` : ''}
-            <div class="flex items-center gap-2 mt-auto pt-1">
-              ${actionsHtml}
+        const configDrawer = isExpanded ? `
+          <div class="pt-3 mt-3 border-t border-zinc-200 dark:border-white/[0.08] space-y-2.5">
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">${escapeHtml(def.description)}</p>
+            <div class="space-y-2">${fieldsHtml}</div>
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" data-save-app="${def.id}" class="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition">${isConn ? 'Update & Verify' : 'Save & Connect'}</button>
               <a href="${def.docsUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.07] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-[11px] font-medium transition">Docs</a>
             </div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="p-3 rounded-2xl bg-white dark:bg-[#161822] border ${isConn ? 'border-teal-500/35' : 'border-zinc-200 dark:border-white/[0.08]'} shadow-xs transition">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0">
+                  ${logoHtml}
+                  ${isConn ? '<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-teal-500 border-2 border-white dark:border-[#161822]"></span>' : ''}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm truncate">${escapeHtml(def.name)}</div>
+                  <div class="text-[11px] ${isConn ? 'text-teal-600 dark:text-teal-300 font-medium' : 'text-zinc-500 dark:text-zinc-400'} truncate">${escapeHtml(subtitle)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">${rowActions}</div>
+            </div>
+            ${configDrawer}
           </div>
         `;
       }).join('');
@@ -16723,7 +16812,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       for (const f of def.fields) {
         const el = document.querySelector(`[data-app-field="${appId}:${f.key}"]`);
         values[f.key] = (el?.value || '').trim();
-        if (!values[f.key]) {
+        if (!f.optional && !values[f.key]) {
           showToast(`Please enter ${f.label}.`);
           return;
         }
@@ -16741,6 +16830,25 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           connectedAppsState.facebook_pages.followers = d.followers_count ?? d.fan_count ?? null;
           saveConnectedAppsState();
           showToast(`Facebook Page connected: ${d.name || values.pageId}`);
+        } else if (appId === 'telegram') {
+          const base = `https://api.telegram.org/bot${encodeURIComponent(values.botToken)}`;
+          const r = await fetch(`${base}/getMe`);
+          const d = await r.json();
+          if (!r.ok || !d?.ok) throw new Error(d?.description || `HTTP ${r.status}`);
+          connectedAppsState.telegram.username = d.result?.username || '';
+          connectedAppsState.telegram.botName = d.result?.first_name || '';
+          if (!values.chatId) {
+            try {
+              const ur = await fetch(`${base}/getUpdates?limit=10`);
+              const ud = await ur.json();
+              const latest = (ud?.result || []).reverse().find((u) => (u.message || u.channel_post)?.chat?.id);
+              if (latest) {
+                connectedAppsState.telegram.chatId = String((latest.message || latest.channel_post).chat.id);
+              }
+            } catch (e) {}
+          }
+          saveConnectedAppsState();
+          showToast(`Telegram connected: @${d.result?.username || d.result?.first_name || 'bot'}`);
         } else if (appId === 'github') {
           const r = await fetch('https://api.github.com/user', { headers: { Authorization: `Bearer ${values.accessToken}` } });
           const d = await r.json();
@@ -16755,18 +16863,13 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           connectedAppsState.huggingface.username = d.name || '';
           saveConnectedAppsState();
           showToast(`Hugging Face connected: ${d.name || 'verified'}`);
-        } else if (appId === 'openrouter') {
-          const r = await fetch('https://openrouter.ai/api/v1/auth/key', { headers: { Authorization: `Bearer ${values.apiKey}` } });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d?.error?.message || `HTTP ${r.status}`);
-          saveConnectedAppsState();
-          showToast('OpenRouter API key verified & connected!');
         } else {
           showToast(`${def.name} token saved locally.`);
         }
       } catch (err) {
         showToast(`${def.name} saved, check warning: ${err?.message || err}`);
       }
+      _expandedAppConfigId = null;
       renderConnectedAppsModal();
     }
 
@@ -16776,19 +16879,30 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       else if (appId === 'huggingface') connectedAppsState.huggingface = { connected: false, accessToken: '', username: '' };
       else if (appId === 'github') connectedAppsState.github = { connected: false, accessToken: '', username: '' };
       else if (appId === 'notion') connectedAppsState.notion = { connected: false, accessToken: '' };
-      else if (appId === 'openrouter') connectedAppsState.openrouter = { connected: false, apiKey: '', label: '' };
+      else if (appId === 'telegram') connectedAppsState.telegram = { connected: false, botToken: '', chatId: '', username: '', botName: '' };
+      if (_expandedAppConfigId === appId) _expandedAppConfigId = null;
       saveConnectedAppsState();
       renderConnectedAppsModal();
       showToast('App disconnected.');
     }
 
     document.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-app]');
+      if (toggleBtn) {
+        const appId = toggleBtn.getAttribute('data-toggle-app');
+        _expandedAppConfigId = _expandedAppConfigId === appId ? null : appId;
+        renderConnectedAppsModal();
+        return;
+      }
       const fastConnect = e.target.closest('[data-connect-app]');
       if (fastConnect) {
         const appId = fastConnect.getAttribute('data-connect-app');
         const shouldRetry = fastConnect.getAttribute('data-connect-retry') === '1';
         if (appId === 'puter') connectPuterAccount(shouldRetry);
-        else openConnectedAppsModal();
+        else {
+          _expandedAppConfigId = appId;
+          openConnectedAppsModal();
+        }
         return;
       }
       if (e.target.closest('[data-open-connected-apps]') || e.target.closest('#quotaPuterStatusBtn')) {
