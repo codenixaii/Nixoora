@@ -8910,6 +8910,404 @@ requestAnimationFrame(loop);
       return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
     }
 
+    // ---- Football / Soccer & Sports (ESPN Public Scoreboard + TheSportsDB) ----
+    async function fetchFootballSportsForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isFootball = /\b(football|soccer|match|matches|score|scores|fixture|fixtures|standings|league|premier\s*league|epl|la\s*liga|serie\s*a|bundesliga|ligue\s*1|champions\s*league|ucl|europa\s*league|world\s*cup|egyptian\s*league|ahly|al\s*ahly|zamalek|liverpool|real\s*madrid|barcelona|arsenal|man\s*city|manchester|chelsea|psg|bayern|milan|juventus|salah|mbappe|haaland|messi|ronaldo|player|team|nba|basketball)\b|(?:كرة\s*قدم|كورة|مباراة|مباريات|ماتش|ماتشات|دوري|الدوري|نتائج|نتيجة|جدول|ترتيب|الأهلي|الاهلي|الزمالك|زمالك|صلاح|ليفربول|ريال\s*مدريد|برشلونة|أبطال\s*أوروبا|دوري\s*أبطال|كأس\s*العالم|لاعب|فريق|منتخب|بطولة|السلة)/i.test(txt);
+      if (!isFootball) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, 'Fetching live football & sports data (ESPN / TheSportsDB)...');
+
+      const leagueMap = [
+        { code: 'egy.1', name: 'Egyptian Premier League', re: /egypt|egyptian|ahly|zamalek|مصري|المصري|الأهلي|الاهلي|الزمالك|زمالك/i },
+        { code: 'eng.1', name: 'Premier League', re: /premier\s*league|epl|english|liverpool|arsenal|chelsea|city|united|salah|إنجليزي|الانجليزي|ليفربول|أرسنال|تشيلسي|سيتي|يونايتد|صلاح/i },
+        { code: 'esp.1', name: 'La Liga', re: /la\s*liga|spanish|real\s*madrid|barcelona|atletico|إسباني|الاسباني|ريال\s*مدريد|برشلونة/i },
+        { code: 'ita.1', name: 'Serie A', re: /serie\s*a|italian|milan|inter|juventus|napoli|roma|إيطالي|الايطالي|ميلان|إنتر|يوفنتوس|نابولي/i },
+        { code: 'ger.1', name: 'Bundesliga', re: /bundesliga|german|bayern|dortmund|ألماني|الالماني|بايرن|دورتموند/i },
+        { code: 'fra.1', name: 'Ligue 1', re: /ligue\s*1|french|psg|paris|فرنسي|الفرنسي|باريس/i },
+        { code: 'uefa.champions', name: 'UEFA Champions League', re: /champions\s*league|ucl|uefa|أبطال\s*أوروبا|دوري\s*أبطال/i }
+      ];
+
+      let selectedLeagues = leagueMap.filter((l) => l.re.test(txt));
+      if (selectedLeagues.length === 0) {
+        selectedLeagues = [leagueMap[1], leagueMap[6], leagueMap[0]]; // EPL, UCL, Egypt
+      } else {
+        selectedLeagues = selectedLeagues.slice(0, 3);
+      }
+
+      const fetchEspnLeague = async (lg) => {
+        const url = `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.code}/scoreboard`;
+        const data = await withTimeout(fetch(url).then((r) => r.ok ? r.json() : null), 4500, 'ESPN Soccer timeout');
+        const events = Array.isArray(data?.events) ? data.events.slice(0, 6) : [];
+        if (!events.length) return '';
+        const rows = events.map((ev) => {
+          const comp = ev.competitions?.[0];
+          const home = comp?.competitors?.find((c) => c.homeAway === 'home') || comp?.competitors?.[0];
+          const away = comp?.competitors?.find((c) => c.homeAway === 'away') || comp?.competitors?.[1];
+          const status = ev.status?.type?.shortDetail || ev.status?.type?.description || '';
+          const date = (ev.date || '').slice(0, 16).replace('T', ' ');
+          return `- ${home?.team?.displayName || 'Home'} ${home?.score ?? '-'} vs ${away?.score ?? '-'} ${away?.team?.displayName || 'Away'} [${status || date}]`;
+        });
+        return `${lg.name} (ESPN Live):
+${rows.join('\n')}`;
+      };
+
+      const espnTasks = selectedLeagues.map((lg) => fetchEspnLeague(lg).catch(() => ''));
+      if (/\b(nba|basketball)\b|السلة/i.test(txt)) {
+        espnTasks.push((async () => {
+          const data = await withTimeout(fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard').then((r) => r.ok ? r.json() : null), 4500, 'ESPN NBA timeout');
+          const events = Array.isArray(data?.events) ? data.events.slice(0, 6) : [];
+          if (!events.length) return '';
+          return 'NBA Scoreboard (ESPN Live):\n' + events.map((ev) => {
+            const comp = ev.competitions?.[0];
+            const home = comp?.competitors?.find((c) => c.homeAway === 'home') || comp?.competitors?.[0];
+            const away = comp?.competitors?.find((c) => c.homeAway === 'away') || comp?.competitors?.[1];
+            const status = ev.status?.type?.shortDetail || ev.status?.type?.description || '';
+            return `- ${home?.team?.displayName || 'Home'} ${home?.score ?? '-'} vs ${away?.score ?? '-'} ${away?.team?.displayName || 'Away'} [${status}]`;
+          }).join('\n');
+        })().catch(() => ''));
+      }
+
+      const espnResults = await Promise.allSettled(espnTasks);
+      const espnBlocks = espnResults.map((r) => r.status === 'fulfilled' ? r.value : '').filter(Boolean);
+      if (espnBlocks.length) {
+        parts.push(espnBlocks.join('\n\n'));
+        sources.push({ name: 'ESPN Public Scoreboard API', url: 'https://www.espn.com/soccer/scoreboard' });
+      }
+
+      // TheSportsDB: Today's Soccer fixtures & Team/Player lookup
+      try {
+        const cleanQ = txt
+          .replace(/\b(football|soccer|match|matches|score|scores|fixture|fixtures|next|last|latest|today|team|player|info|stats|about|for|the|of|in|game|games)\b/gi, ' ')
+          .replace(/[^\w\s-]/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .filter((w) => w.length >= 2)
+          .slice(0, 3)
+          .join(' ');
+
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const dayRes = await withTimeout(fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${todayIso}&s=Soccer`).then((r) => r.ok ? r.json() : null), 4500, 'TheSportsDB day timeout').catch(() => null);
+        if (Array.isArray(dayRes?.events) && dayRes.events.length) {
+          parts.push(`Today's Soccer Fixtures (${todayIso}, TheSportsDB):\n` + dayRes.events.slice(0, 8).map((ev) => {
+            const sc = (ev.intHomeScore !== null && ev.intAwayScore !== null) ? `${ev.intHomeScore}-${ev.intAwayScore}` : (ev.strTime || 'TBD');
+            return `- ${ev.strEvent} (${ev.strLeague || 'Soccer'}) — ${sc}`;
+          }).join('\n'));
+          sources.push({ name: 'TheSportsDB API', url: 'https://www.thesportsdb.com/api.php' });
+        }
+
+        if (cleanQ.length >= 3) {
+          const teamRes = await withTimeout(fetch(`https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${encodeURIComponent(cleanQ)}`).then((r) => r.ok ? r.json() : null), 4000, 'TheSportsDB team timeout').catch(() => null);
+          const team = Array.isArray(teamRes?.teams) ? teamRes.teams[0] : null;
+          if (team?.idTeam) {
+            parts.push(`Team Info (${team.strTeam}): League: ${team.strLeague || 'N/A'}, Country: ${team.strCountry || 'N/A'}, Stadium: ${team.strStadium || 'N/A'} (${team.intStadiumCapacity || ''}), Formed: ${team.intFormedYear || 'N/A'}`);
+            const [lastRes, nextRes] = await Promise.allSettled([
+              withTimeout(fetch(`https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id=${team.idTeam}`).then((r) => r.ok ? r.json() : null), 4000, 'last'),
+              withTimeout(fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsnext.php?id=${team.idTeam}`).then((r) => r.ok ? r.json() : null), 4000, 'next')
+            ]);
+            if (lastRes.status === 'fulfilled' && Array.isArray(lastRes.value?.results) && lastRes.value.results.length) {
+              parts.push(`Recent Results (${team.strTeam}):\n` + lastRes.value.results.slice(0, 4).map((ev) => `- ${ev.dateEvent}: ${ev.strHomeTeam} ${ev.intHomeScore ?? '-'}-${ev.intAwayScore ?? '-'} ${ev.strAwayTeam} (${ev.strLeague || ''})`).join('\n'));
+            }
+            if (nextRes.status === 'fulfilled' && Array.isArray(nextRes.value?.events) && nextRes.value.events.length) {
+              parts.push(`Upcoming Fixtures (${team.strTeam}):\n` + nextRes.value.events.slice(0, 4).map((ev) => `- ${ev.dateEvent} ${ev.strTime || ''}: ${ev.strEvent} (${ev.strLeague || ''})`).join('\n'));
+            }
+            if (!sources.some((s) => s.name === 'TheSportsDB API')) {
+              sources.push({ name: 'TheSportsDB API', url: 'https://www.thesportsdb.com/api.php' });
+            }
+          } else {
+            const pRes = await withTimeout(fetch(`https://www.thesportsdb.com/api/v1/json/3/searchplayers.php?p=${encodeURIComponent(cleanQ)}`).then((r) => r.ok ? r.json() : null), 4000, 'TheSportsDB player timeout').catch(() => null);
+            const player = Array.isArray(pRes?.player) ? pRes.player[0] : null;
+            if (player?.strPlayer) {
+              parts.push(`Player Info (${player.strPlayer}): Team: ${player.strTeam || 'N/A'}, Position: ${player.strPosition || 'N/A'}, Nationality: ${player.strNationality || 'N/A'}, Born: ${player.dateBorn || 'N/A'}${player.strDescriptionEN ? ' — ' + player.strDescriptionEN.slice(0, 220) : ''}`);
+              if (!sources.some((s) => s.name === 'TheSportsDB API')) {
+                sources.push({ name: 'TheSportsDB API', url: 'https://www.thesportsdb.com/api.php' });
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
+    // ---- World News & Global Events (GDELT Doc API + Wikipedia On This Day + Spaceflight News) ----
+    async function fetchWorldNewsForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isWorldNews = /\b(world\s*news|global\s*news|breaking\s*news|headlines|news|latest\s*news|current\s*events|today'?s\s*news|politics|economy|election|summit|crisis|war|conflict|on\s*this\s*day|history\s*today|space\s*news|nasa)\b|(?:أخبار\s*العالم|اخبار\s*العالم|أخبار|اخبار|عاجل|آخر\s*الأخبار|أحداث\s*اليوم|سياسة|اقتصاد|حدث\s*في\s*مثل\s*هذا\s*اليوم)/i.test(txt);
+      if (!isWorldNews) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, 'Fetching live world news & headlines (GDELT / Wikipedia / HN)...');
+
+      const kw = txt
+        .replace(/\b(world|global|breaking|latest|news|headlines|about|on|today|search|find|for|the|what|happened|current|events|give|me)\b/gi, ' ')
+        .replace(/[^\w\s]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter((w) => w.length >= 2)
+        .slice(0, 3)
+        .join(' ') || 'world news';
+
+      // 1) GDELT Project Doc API (free global news aggregator, no API key)
+      try {
+        const gdeltUrl = `https://api.gdeltproject.org/api/v2/doc/doc?query=${encodeURIComponent(kw)}&mode=ArtList&maxrecords=6&format=json&sort=datedesc`;
+        const gRes = await withTimeout(fetch(gdeltUrl).then((r) => r.ok ? r.json() : null), 4500, 'GDELT timeout');
+        if (Array.isArray(gRes?.articles) && gRes.articles.length > 0) {
+          parts.push('Latest World News (GDELT Global Monitor):\n' + gRes.articles.slice(0, 6).map((a) => `- ${a.title} (${a.domain || 'News'}, ${a.seendate ? a.seendate.slice(0, 8) : ''}) — ${a.url}`).join('\n'));
+          sources.push({ name: 'GDELT Project Doc API', url: 'https://www.gdeltproject.org/' });
+        }
+      } catch (e) {}
+
+      // 2) Wikipedia On This Day (if asking about today in history / events)
+      if (/on\s*this\s*day|history\s*today|this\s*day|حدث\s*في\s*مثل\s*هذا\s*اليوم|اليوم\s*في\s*التاريخ/i.test(txt)) {
+        try {
+          const now = new Date();
+          const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+          const dd = String(now.getUTCDate()).padStart(2, '0');
+          const otUrl = `https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/${mm}/${dd}`;
+          const otRes = await withTimeout(fetch(otUrl).then((r) => r.ok ? r.json() : null), 4000, 'Wiki OnThisDay timeout');
+          if (Array.isArray(otRes?.selected) && otRes.selected.length > 0) {
+            parts.push(`On This Day in History (${mm}/${dd}, Wikipedia):\n` + otRes.selected.slice(0, 5).map((e) => `- ${e.year}: ${e.text}`).join('\n'));
+            sources.push({ name: 'Wikipedia On This Day API', url: 'https://en.wikipedia.org/api/rest_v1/' });
+          }
+        } catch (e) {}
+      }
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
+    // ---- Movies, TV Shows & Anime (TVMaze + Jikan MyAnimeList) ----
+    async function fetchMoviesAnimeForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isAnime = /\b(anime|manga|myanimelist|otaku|episode|shounen|isekai)\b|(?:أنمي|انمي|مانجا)/i.test(txt);
+      const isTvOrMovie = /\b(tv\s*show|series|show|movie|movies|film|netflix|hbo|episode|season|cast|rating|imdb|recommend\s*a\s*show)\b|(?:فيلم|أفلام|افلام|مسلسل|مسلسلات|حلقة|موسم)/i.test(txt);
+      if (!isAnime && !isTvOrMovie) return { hasData: false, summaryText: '', sources };
+
+      const q = txt
+        .replace(/\b(tv|show|series|movie|movies|film|anime|manga|about|find|search|recommend|best|top|rating|info|for|me|the|a)\b/gi, ' ')
+        .replace(/[^\w\s-]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 4)
+        .join(' ');
+      if (q.length < 2) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, `Searching ${isAnime ? 'anime (Jikan)' : 'TV shows & movies (TVMaze)'} for "${q}"...`);
+
+      if (isAnime) {
+        try {
+          const jRes = await withTimeout(fetch(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(q)}&limit=5`).then((r) => r.ok ? r.json() : null), 4500, 'Jikan timeout');
+          if (Array.isArray(jRes?.data) && jRes.data.length > 0) {
+            parts.push('Anime Results (Jikan / MyAnimeList):\n' + jRes.data.map((a) => `- ${a.title} (${a.type || 'Anime'}, ${a.episodes || '?'} eps, Score: ${a.score || 'N/A'}, Year: ${a.year || 'N/A'}) — ${(a.synopsis || '').slice(0, 140)}...`).join('\n'));
+            sources.push({ name: 'Jikan API (MyAnimeList)', url: 'https://jikan.moe/' });
+          }
+        } catch (e) {}
+      }
+      if (isTvOrMovie || !parts.length) {
+        try {
+          const tvRes = await withTimeout(fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`).then((r) => r.ok ? r.json() : null), 4500, 'TVMaze timeout');
+          if (Array.isArray(tvRes) && tvRes.length > 0) {
+            parts.push('TV Shows & Series (TVMaze):\n' + tvRes.slice(0, 5).map((item) => {
+              const s = item.show || {};
+              const summary = String(s.summary || '').replace(/<[^>]+>/g, '').slice(0, 150);
+              return `- ${s.name} (${(s.premiered || '').slice(0, 4) || 'N/A'}, Rating: ${s.rating?.average || 'N/A'}, Genres: ${(s.genres || []).join(', ') || 'N/A'}) — ${summary}`;
+            }).join('\n'));
+            sources.push({ name: 'TVMaze Public API', url: 'https://www.tvmaze.com/api' });
+          }
+        } catch (e) {}
+      }
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
+    // ---- Science, Earthquakes, ISS & Academic Research (USGS + WhereTheISS + OpenAlex) ----
+    async function fetchScienceSpaceForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isQuake = /\b(earthquake|earthquakes|quake|quakes|seismic|tremor|magnitude|usgs)\b|(?:زلزال|زلازل|هزة\s*أرضية)/i.test(txt);
+      const isIss = /\b(iss|space\s*station|international\s*space\s*station|astronaut|where\s*is\s*the\s*iss)\b|(?:محطة\s*الفضاء|رواد\s*الفضاء)/i.test(txt);
+      const isPaper = /\b(research\s*paper|academic\s*paper|scientific\s*paper|study|studies|journal|openalex|citation|scholar)\b|(?:بحث\s*علمي|أبحاث\s*علمية|ورقة\s*بحثية|دراسة\s*علمية)/i.test(txt);
+      if (!isQuake && !isIss && !isPaper) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, 'Fetching live science, space & research data (USGS / ISS / OpenAlex)...');
+
+      if (isQuake) {
+        try {
+          const uRes = await withTimeout(fetch('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=6&orderby=time').then((r) => r.ok ? r.json() : null), 4500, 'USGS timeout');
+          if (Array.isArray(uRes?.features) && uRes.features.length > 0) {
+            parts.push('Latest Earthquakes (USGS Real-Time):\n' + uRes.features.map((f) => {
+              const p = f.properties || {};
+              const dt = p.time ? new Date(p.time).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '';
+              return `- M${p.mag ?? '?'} — ${p.place || 'Unknown location'} (${dt})`;
+            }).join('\n'));
+            sources.push({ name: 'USGS Earthquake Hazards API', url: 'https://earthquake.usgs.gov/fdsnws/event/1/' });
+          }
+        } catch (e) {}
+      }
+
+      if (isIss) {
+        try {
+          const iss = await withTimeout(fetch('https://api.wheretheiss.at/v1/satellites/25544').then((r) => r.ok ? r.json() : null), 4000, 'ISS timeout');
+          if (iss && typeof iss.latitude === 'number') {
+            parts.push(`International Space Station (ISS) Live Position: Lat ${iss.latitude.toFixed(4)}°, Lon ${iss.longitude.toFixed(4)}°, Altitude ${iss.altitude?.toFixed(1)} km, Velocity ${iss.velocity?.toFixed(0)} km/h, Visibility: ${iss.visibility || 'N/A'}`);
+            sources.push({ name: 'Where The ISS At API', url: 'https://wheretheiss.at/w/developer' });
+          }
+        } catch (e) {}
+      }
+
+      if (isPaper) {
+        try {
+          const pq = txt.replace(/\b(research|academic|scientific|paper|papers|study|studies|journal|find|search|about|on|for|latest|me)\b/gi, ' ').replace(/[^\w\s-]/g, ' ').trim().split(/\s+/).slice(0, 4).join(' ');
+          if (pq.length >= 2) {
+            const oaRes = await withTimeout(fetch(`https://api.openalex.org/works?search=${encodeURIComponent(pq)}&per-page=5`).then((r) => r.ok ? r.json() : null), 4500, 'OpenAlex timeout');
+            if (Array.isArray(oaRes?.results) && oaRes.results.length > 0) {
+              parts.push('Academic Research Papers (OpenAlex):\n' + oaRes.results.map((w) => {
+                const authors = (w.authorships || []).slice(0, 2).map((a) => a.author?.display_name).filter(Boolean).join(', ') || 'Unknown';
+                return `- ${w.title} (${w.publication_year || 'N/A'}, Citations: ${w.cited_by_count || 0}) by ${authors}${w.doi ? ' — ' + w.doi : ''}`;
+              }).join('\n'));
+              sources.push({ name: 'OpenAlex Research API', url: 'https://openalex.org/' });
+            }
+          }
+        } catch (e) {}
+      }
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
+    // ---- Music, Songs & Artists (iTunes Search API) ----
+    async function fetchMusicForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isMusic = /\b(song|songs|music|track|album|artist|singer|band|itunes|listen)\b|(?:أغنية|اغنية|أغاني|موسيقى|ألبوم|مطرب|فنان|غناء)/i.test(txt);
+      if (!isMusic) return { hasData: false, summaryText: '', sources };
+
+      const q = txt
+        .replace(/\b(song|songs|music|track|album|artist|singer|band|by|find|search|recommend|best|top|for|me|the|a)\b/gi, ' ')
+        .replace(/[^\w\s-]/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 4)
+        .join(' ');
+      if (q.length < 2) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, `Searching songs & artists for "${q}" (iTunes API)...`);
+      try {
+        const itRes = await withTimeout(fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=5`).then((r) => r.ok ? r.json() : null), 4500, 'iTunes timeout');
+        if (Array.isArray(itRes?.results) && itRes.results.length > 0) {
+          parts.push('Music & Songs (iTunes Search):\n' + itRes.results.map((t) => `- "${t.trackName}" by ${t.artistName} — Album: ${t.collectionName || 'Single'} (${(t.releaseDate || '').slice(0, 4)}, ${t.primaryGenreName || ''})`).join('\n'));
+          sources.push({ name: 'iTunes Search API', url: 'https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/' });
+        }
+      } catch (e) {}
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
+    // ---- Health, Nutrition & Medicine (Open Food Facts + OpenFDA Drug Labels) ----
+    async function fetchHealthNutritionForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isNutrition = /\b(calories|nutrition|nutritional|protein|carbs|carbohydrates|fat|fiber|food\s*facts|open\s*food)\b|(?:سعرات|تغذية|قيمة\s*غذائية|بروتين|كربوهيدرات|دهون)/i.test(txt);
+      const isDrug = /\b(drug|medication|medicine|dosage|side\s*effects|indications|fda|paracetamol|ibuprofen|aspirin|amoxicillin)\b|(?:دواء|أدوية|جرعة|آثار\s*جانبية|استخدامات\s*دواء)/i.test(txt);
+      if (!isNutrition && !isDrug) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, 'Checking nutrition & drug reference APIs (Open Food Facts / OpenFDA)...');
+
+      if (isNutrition) {
+        try {
+          const nq = txt.replace(/\b(calories|nutrition|nutritional|facts|in|of|how|many|protein|carbs|fat|food|for|the|a)\b/gi, ' ').replace(/[^\w\s-]/g, ' ').trim().split(/\s+/).slice(0, 3).join(' ');
+          if (nq.length >= 2) {
+            const offUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(nq)}&search_simple=1&action=process&json=1&page_size=4`;
+            const offRes = await withTimeout(fetch(offUrl).then((r) => r.ok ? r.json() : null), 4500, 'OpenFoodFacts timeout');
+            if (Array.isArray(offRes?.products) && offRes.products.length > 0) {
+              const rows = offRes.products.filter((p) => p.product_name).map((p) => {
+                const n = p.nutriments || {};
+                return `- ${p.product_name} (${p.brands || 'Brand N/A'}): Energy ${n['energy-kcal_100g'] ?? 'N/A'} kcal/100g | Protein ${n.proteins_100g ?? 'N/A'}g | Carbs ${n.carbohydrates_100g ?? 'N/A'}g | Fat ${n.fat_100g ?? 'N/A'}g`;
+              });
+              if (rows.length) {
+                parts.push('Nutrition Data (Open Food Facts, per 100g):\n' + rows.join('\n'));
+                sources.push({ name: 'Open Food Facts API', url: 'https://world.openfoodfacts.org/' });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (isDrug) {
+        try {
+          const dq = txt.replace(/\b(drug|medication|medicine|dosage|side|effects|indications|uses|of|for|what|is|the|a|fda)\b/gi, ' ').replace(/[^\w\s-]/g, ' ').trim().split(/\s+/).slice(0, 2).join(' ');
+          if (dq.length >= 3) {
+            const fdaUrl = `https://api.fda.gov/drug/label.json?search=openfda.brand_name:${encodeURIComponent(dq)}+openfda.generic_name:${encodeURIComponent(dq)}&limit=2`;
+            const fdaRes = await withTimeout(fetch(fdaUrl).then((r) => r.ok ? r.json() : null), 4500, 'OpenFDA timeout');
+            if (Array.isArray(fdaRes?.results) && fdaRes.results.length > 0) {
+              parts.push('FDA Drug Label Reference (OpenFDA):\n' + fdaRes.results.map((d) => {
+                const name = d.openfda?.brand_name?.[0] || d.openfda?.generic_name?.[0] || dq;
+                const purpose = (d.indications_and_usage?.[0] || d.purpose?.[0] || '').slice(0, 220);
+                const warn = (d.warnings?.[0] || '').slice(0, 180);
+                return `- ${name}: ${purpose}${warn ? ' | Warnings: ' + warn : ''}`;
+              }).join('\n'));
+              sources.push({ name: 'OpenFDA Drug Label API', url: 'https://open.fda.gov/apis/drug/label/' });
+            }
+          }
+        } catch (e) {}
+      }
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
+    // ---- Trivia, Quotes & Jokes (Open Trivia DB + DummyJSON Quotes + JokeAPI) ----
+    async function fetchFunQuotesForPrompt(promptText, chatId = null) {
+      const parts = [];
+      const sources = [];
+      const txt = String(promptText || '');
+      const isTrivia = /\b(trivia|quiz\s*questions?|general\s*knowledge\s*quiz)\b|(?:أسئلة\s*عامة|مسابقة|معلومات\s*عامة)/i.test(txt);
+      const isQuote = /\b(quote|quotes|inspirational|motivation|motivational\s*quote|wisdom)\b|(?:اقتباس|اقتباسات|حكمة|حكم)/i.test(txt);
+      const isJoke = /\b(joke|jokes|tell\s*me\s*a\s*joke|funny\s*joke)\b|(?:نكتة|نكت|اضحكني)/i.test(txt);
+      if (!isTrivia && !isQuote && !isJoke) return { hasData: false, summaryText: '', sources };
+
+      if (chatId) pushThinkingStep(chatId, 'Fetching live trivia, quotes or jokes...');
+
+      if (isTrivia) {
+        try {
+          const tRes = await withTimeout(fetch('https://opentdb.com/api.php?amount=5&type=multiple').then((r) => r.ok ? r.json() : null), 4000, 'OpenTDB timeout');
+          if (Array.isArray(tRes?.results) && tRes.results.length > 0) {
+            parts.push('Live Trivia Questions (Open Trivia DB):\n' + tRes.results.map((q) => `- [${q.category} | ${q.difficulty}] ${q.question} (Answer: ${q.correct_answer})`).join('\n'));
+            sources.push({ name: 'Open Trivia DB API', url: 'https://opentdb.com/api_config.php' });
+          }
+        } catch (e) {}
+      }
+
+      if (isQuote) {
+        try {
+          const qRes = await withTimeout(fetch('https://dummyjson.com/quotes/random').then((r) => r.ok ? r.json() : null), 4000, 'Quotes timeout');
+          if (qRes?.quote) {
+            parts.push(`Quote of the Moment (DummyJSON): "${qRes.quote}" — ${qRes.author || 'Unknown'}`);
+            sources.push({ name: 'DummyJSON Quotes API', url: 'https://dummyjson.com/docs/quotes' });
+          }
+        } catch (e) {}
+      }
+
+      if (isJoke) {
+        try {
+          const jRes = await withTimeout(fetch('https://v2.jokeapi.dev/joke/Any?safe-mode&amount=2').then((r) => r.ok ? r.json() : null), 4000, 'JokeAPI timeout');
+          const jokes = Array.isArray(jRes?.jokes) ? jRes.jokes : (jRes?.joke || jRes?.setup ? [jRes] : []);
+          if (jokes.length > 0) {
+            parts.push('Safe Jokes (JokeAPI):\n' + jokes.map((jk) => jk.type === 'single' ? `- ${jk.joke}` : `- ${jk.setup} — ${jk.delivery}`).join('\n'));
+            sources.push({ name: 'JokeAPI (Safe Mode)', url: 'https://jokeapi.dev/' });
+          }
+        } catch (e) {}
+      }
+
+      return { hasData: parts.length > 0, summaryText: parts.join('\n\n'), sources };
+    }
+
     async function getAuthHeaders() {
       const headers = { 'Content-Type': 'application/json' };
       if (sb && state.user) {
@@ -10758,17 +11156,52 @@ requestAnimationFrame(loop);
       const lastUserText = [...recentMsgs].reverse().find((m) => m.role === 'user')?.content || '';
       const activeId = state.activeChatId || null;
 
-      // Registry of all live tools the model knows about and can choose to call dynamically
+      // Registry of all live free public APIs & tools the model knows about and can invoke dynamically via [CALL_TOOLS]
       const NIX_AVAILABLE_TOOLS = [
         {
+          name: 'football_sports',
+          description: 'Live football/soccer scores, fixtures, and league scoreboards (Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Egyptian Premier League), NBA basketball scores, team profiles, recent results, upcoming games, and player info.',
+          sources: ['ESPN Public Scoreboard API', 'TheSportsDB API']
+        },
+        {
+          name: 'world_news',
+          description: 'Real-time world news, global headlines, breaking events, politics, economy, and On This Day historical events.',
+          sources: ['GDELT Project Doc API', 'Wikipedia On This Day API', 'Hacker News', 'Spaceflight News']
+        },
+        {
           name: 'markets_gold_fx',
-          description: 'Live currency exchange rates (USD, EGP, EUR, SAR, AED, GBP, KWD), spot gold prices (24K/22K/21K/18K per gram in USD & EGP), and BTC/ETH crypto prices.',
+          description: 'Live currency exchange rates (USD, EGP, EUR, SAR, AED, GBP, KWD), spot gold prices (24K/22K/21K/18K per gram in USD & EGP), and BTC/ETH/SOL crypto prices.',
           sources: ['ExchangeRate-API', 'Currency API (fawazahmed0)', 'Frankfurter FX API', 'CoinGecko']
         },
         {
           name: 'weather',
           description: 'Current weather, forecasts, temperature, wind, and air quality for any city or country.',
           sources: ['Open-Meteo Weather & Air Quality APIs']
+        },
+        {
+          name: 'movies_anime',
+          description: 'Search TV shows, series, ratings, genres, premieres, summaries, and anime/manga details, episodes, and scores.',
+          sources: ['TVMaze Public API', 'Jikan API (MyAnimeList)']
+        },
+        {
+          name: 'science_space',
+          description: 'Real-time global earthquakes, live International Space Station (ISS) coordinates/altitude/speed, and academic research papers with citation counts.',
+          sources: ['USGS Earthquake Hazards API', 'Where The ISS At API', 'OpenAlex Research API']
+        },
+        {
+          name: 'music',
+          description: 'Search songs, artists, albums, release years, and genres.',
+          sources: ['iTunes Search API']
+        },
+        {
+          name: 'health_nutrition',
+          description: 'Food nutrition facts per 100g (calories, protein, carbs, fat) and FDA drug label references (indications, warnings).',
+          sources: ['Open Food Facts API', 'OpenFDA Drug Label API']
+        },
+        {
+          name: 'fun_quotes',
+          description: 'Live trivia multiple-choice questions, random inspirational quotes, and safe jokes.',
+          sources: ['Open Trivia DB', 'DummyJSON Quotes', 'JokeAPI']
         },
         {
           name: 'quran_tafsir',
@@ -10782,7 +11215,7 @@ requestAnimationFrame(loop);
         },
         {
           name: 'public_apis',
-          description: 'Latest tech/world news (Hacker News), spaceflight news, crypto (BTC/ETH/SOL), country facts (capital, population, currency), books (Open Library), dictionary definitions, GitHub repositories, and recipes (TheMealDB).',
+          description: 'Tech news (Hacker News), spaceflight news, crypto, country facts (capital, population, currency), books (Open Library), English dictionary definitions, GitHub repositories, and cooking recipes (TheMealDB).',
           sources: ['Hacker News', 'Spaceflight News', 'CoinGecko', 'REST Countries', 'Open Library', 'Free Dictionary', 'GitHub API', 'TheMealDB']
         },
         {
@@ -10874,6 +11307,69 @@ requestAnimationFrame(loop);
               alreadyFetchedTools.add('ecommerce_products');
               return true;
             }
+          } else if (name === 'football_sports' || name === 'football' || name === 'soccer' || name === 'sports' || name === 'scores' || name === 'matches' || name === 'nba') {
+            const fq = /football|soccer|match|score|league|nba|basketball|كرة|مباراة|دوري/i.test(q) ? q : `${q} football match`;
+            const res = await fetchFootballSportsForPrompt(fq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE FOOTBALL & SPORTS API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('football_sports');
+              return true;
+            }
+          } else if (name === 'world_news' || name === 'breaking_news' || name === 'headlines' || name === 'global_news' || name === 'on_this_day') {
+            const nq = /news|headline|breaking|event|history|on\s*this\s*day|أخبار|عاجل/i.test(q) ? q : `${q} world news`;
+            const res = await fetchWorldNewsForPrompt(nq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE WORLD NEWS API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('world_news');
+              return true;
+            }
+          } else if (name === 'movies_anime' || name === 'movies' || name === 'movie' || name === 'tv' || name === 'series' || name === 'anime' || name === 'manga') {
+            const mq = /movie|film|show|series|anime|manga|فيلم|مسلسل|أنمي/i.test(q) ? q : `${q} movie tv show`;
+            const res = await fetchMoviesAnimeForPrompt(mq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE MOVIES, TV & ANIME API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('movies_anime');
+              return true;
+            }
+          } else if (name === 'science_space' || name === 'science' || name === 'earthquakes' || name === 'earthquake' || name === 'iss' || name === 'research' || name === 'papers') {
+            const sq = /earthquake|quake|iss|space\s*station|research|paper|study|زلزال|محطة\s*الفضاء|بحث/i.test(q) ? q : `${q} research paper`;
+            const res = await fetchScienceSpaceForPrompt(sq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE SCIENCE, SPACE & RESEARCH API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('science_space');
+              return true;
+            }
+          } else if (name === 'music' || name === 'songs' || name === 'song' || name === 'itunes' || name === 'artist' || name === 'album') {
+            const muq = /song|music|track|album|artist|أغنية|موسيقى/i.test(q) ? q : `${q} song`;
+            const res = await fetchMusicForPrompt(muq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE MUSIC API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('music');
+              return true;
+            }
+          } else if (name === 'health_nutrition' || name === 'nutrition' || name === 'calories' || name === 'food_facts' || name === 'drug' || name === 'medicine' || name === 'fda') {
+            const hq = /calories|nutrition|protein|carbs|drug|medicine|fda|سعرات|تغذية|دواء/i.test(q) ? q : `${q} nutrition`;
+            const res = await fetchHealthNutritionForPrompt(hq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE NUTRITION & DRUG REFERENCE API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('health_nutrition');
+              return true;
+            }
+          } else if (name === 'fun_quotes' || name === 'trivia' || name === 'quote' || name === 'quotes' || name === 'joke' || name === 'jokes') {
+            const jq = /trivia|quote|joke|نكتة|اقتباس|مسابقة/i.test(q) ? q : `${q} quote`;
+            const res = await fetchFunQuotesForPrompt(jq, activeId);
+            if (res?.hasData) {
+              liveParts.push('[LIVE TRIVIA, QUOTES & JOKES API DATA]\n' + res.summaryText);
+              if (Array.isArray(res.sources)) verifiedSources.push(...res.sources);
+              alreadyFetchedTools.add('fun_quotes');
+              return true;
+            }
           }
         } catch (e) {}
         return false;
@@ -10882,14 +11378,21 @@ requestAnimationFrame(loop);
       const allowLiveApis = !state.forcedTool || state.forcedTool === 'auto';
       if (lastUserText && allowLiveApis) {
         try {
-          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes, marketRes, ecomRes] = await Promise.allSettled([
+          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes, marketRes, ecomRes, footballRes, worldNewsRes, moviesRes, scienceRes, musicRes, healthRes, funRes] = await Promise.allSettled([
             fetchWeatherForPrompt(lastUserText, recentMsgs, activeId),
             fetchQuranAndTafseerForPrompt(lastUserText, activeId),
             fetchIslamicApisForPrompt(lastUserText, activeId),
             fetchPublicLiveApisForPrompt(lastUserText, activeId),
             fetchWikipediaImagesForPrompt(lastUserText, activeId),
             fetchLiveMarketsAndGoldForPrompt(lastUserText, activeId),
-            fetchEcommerceForPrompt(lastUserText, activeId)
+            fetchEcommerceForPrompt(lastUserText, activeId),
+            fetchFootballSportsForPrompt(lastUserText, activeId),
+            fetchWorldNewsForPrompt(lastUserText, activeId),
+            fetchMoviesAnimeForPrompt(lastUserText, activeId),
+            fetchScienceSpaceForPrompt(lastUserText, activeId),
+            fetchMusicForPrompt(lastUserText, activeId),
+            fetchHealthNutritionForPrompt(lastUserText, activeId),
+            fetchFunQuotesForPrompt(lastUserText, activeId)
           ]);
 
           if (weatherRes.status === 'fulfilled' && weatherRes.value?.hasData) {
@@ -10925,6 +11428,41 @@ requestAnimationFrame(loop);
             liveParts.push('[LIVE E-COMMERCE PRODUCT API DATA]\n' + ecomRes.value.summaryText);
             if (Array.isArray(ecomRes.value.sources)) verifiedSources.push(...ecomRes.value.sources);
             alreadyFetchedTools.add('ecommerce_products');
+          }
+          if (footballRes.status === 'fulfilled' && footballRes.value?.hasData) {
+            liveParts.push('[LIVE FOOTBALL & SPORTS API DATA]\n' + footballRes.value.summaryText);
+            if (Array.isArray(footballRes.value.sources)) verifiedSources.push(...footballRes.value.sources);
+            alreadyFetchedTools.add('football_sports');
+          }
+          if (worldNewsRes.status === 'fulfilled' && worldNewsRes.value?.hasData) {
+            liveParts.push('[LIVE WORLD NEWS API DATA]\n' + worldNewsRes.value.summaryText);
+            if (Array.isArray(worldNewsRes.value.sources)) verifiedSources.push(...worldNewsRes.value.sources);
+            alreadyFetchedTools.add('world_news');
+          }
+          if (moviesRes.status === 'fulfilled' && moviesRes.value?.hasData) {
+            liveParts.push('[LIVE MOVIES, TV & ANIME API DATA]\n' + moviesRes.value.summaryText);
+            if (Array.isArray(moviesRes.value.sources)) verifiedSources.push(...moviesRes.value.sources);
+            alreadyFetchedTools.add('movies_anime');
+          }
+          if (scienceRes.status === 'fulfilled' && scienceRes.value?.hasData) {
+            liveParts.push('[LIVE SCIENCE, SPACE & RESEARCH API DATA]\n' + scienceRes.value.summaryText);
+            if (Array.isArray(scienceRes.value.sources)) verifiedSources.push(...scienceRes.value.sources);
+            alreadyFetchedTools.add('science_space');
+          }
+          if (musicRes.status === 'fulfilled' && musicRes.value?.hasData) {
+            liveParts.push('[LIVE MUSIC API DATA]\n' + musicRes.value.summaryText);
+            if (Array.isArray(musicRes.value.sources)) verifiedSources.push(...musicRes.value.sources);
+            alreadyFetchedTools.add('music');
+          }
+          if (healthRes.status === 'fulfilled' && healthRes.value?.hasData) {
+            liveParts.push('[LIVE NUTRITION & DRUG REFERENCE API DATA]\n' + healthRes.value.summaryText);
+            if (Array.isArray(healthRes.value.sources)) verifiedSources.push(...healthRes.value.sources);
+            alreadyFetchedTools.add('health_nutrition');
+          }
+          if (funRes.status === 'fulfilled' && funRes.value?.hasData) {
+            liveParts.push('[LIVE TRIVIA, QUOTES & JOKES API DATA]\n' + funRes.value.summaryText);
+            if (Array.isArray(funRes.value.sources)) verifiedSources.push(...funRes.value.sources);
+            alreadyFetchedTools.add('fun_quotes');
           }
           if (wikiRes.status === 'fulfilled' && Array.isArray(wikiRes.value) && wikiRes.value.length > 0) {
             const imgList = wikiRes.value.filter((w) => w && w.url).slice(0, 2);
@@ -10962,14 +11500,14 @@ requestAnimationFrame(loop);
 
       const buildToolsHint = (canCallTools) => {
         if (!allowLiveApis) return '';
-        const listLines = NIX_AVAILABLE_TOOLS.map((t) => `- ${t.name}: ${t.description}`).join('\n');
+        const listLines = NIX_AVAILABLE_TOOLS.map((t) => `- ${t.name} [${t.sources.join(', ')}]: ${t.description}`).join('\n');
         const fetchedNote = alreadyFetchedTools.size
           ? `Already fetched for this turn: ${[...alreadyFetchedTools].join(', ')}.`
           : 'No tool data has been fetched yet for this turn.';
         const callRule = canCallTools
-          ? 'If answering accurately requires live/external data from any tool NOT already fetched above, respond ONLY with: [CALL_TOOLS][{"tool":"<tool_name>","query":"<concise search or prompt>"}][/CALL_TOOLS] and nothing else. Otherwise answer the user directly.'
-          : 'All requested tool calls are complete. Answer the user directly now using the live data provided above and do NOT emit [CALL_TOOLS].';
-        return `[AVAILABLE_TOOLS]\n${listLines}\n${fetchedNote}\n${callRule}`;
+          ? 'You have FULL access to all free public APIs listed above. If answering accurately needs live/current data (football matches/scores, world news, weather, gold/currency/crypto, movies/anime, earthquakes/ISS/research papers, music, nutrition/drugs, trivia/quotes/jokes, Quran/Hadith/prayer times, books, dictionary, GitHub, recipes, products, or Wikipedia images) from any tool NOT already fetched above, respond ONLY with: [CALL_TOOLS][{"tool":"<tool_name>","query":"<concise search or prompt>"}][/CALL_TOOLS] and nothing else (up to 4 tools at once). Otherwise answer the user directly using the data provided.'
+          : 'All requested tool calls are complete. Answer the user directly now using the live data provided above, cite the exact API source(s) used, and do NOT emit [CALL_TOOLS].';
+        return `[AVAILABLE_TOOLS — LIVE FREE PUBLIC APIS]\n${listLines}\n${fetchedNote}\n${callRule}`;
       };
 
       const sendBackendRequest = async (messagesForCall) => {
@@ -11031,10 +11569,11 @@ requestAnimationFrame(loop);
         const lastIdx = next.length - 1;
         const extras = [];
         if (liveParts.length > 0) {
-          extras.push(liveParts.join('\n\n') + '\n\n(IMPORTANT: Live API data is provided above—answer directly using these exact live numbers and timestamps. Do NOT say you lack access to real-time or live currency/gold/crypto prices, weather, or API data. Cite the API source(s) used. You can also include [QUIZ]{...}[/QUIZ] for interactive tests and [SUGGESTIONS]["suggestion 1", "suggestion 2", "suggestion 3"] for recommended fast follow-up questions when helpful.)');
+          extras.push(liveParts.join('\n\n') + '\n\n(IMPORTANT: Live API data is provided above—answer directly using these exact live facts, scores, headlines, numbers, and timestamps. Do NOT say you lack access to real-time or live API data. Cite the API source(s) used. You can also include [QUIZ]{...}[/QUIZ] for interactive tests when helpful.)');
         }
         const toolsHint = buildToolsHint(canCallTools);
         if (toolsHint) extras.push(toolsHint);
+        extras.push('[FOLLOW_UP_SUGGESTIONS_RULE]\nUnless you are responding ONLY with [CALL_TOOLS]...[/CALL_TOOLS], ALWAYS end your final answer with 3 concise, useful, context-relevant follow-up response suggestions in the SAME language as the user, formatted EXACTLY as:\n[SUGGESTIONS]["Suggestion 1", "Suggestion 2", "Suggestion 3"][/SUGGESTIONS]');
         if (extras.length > 0) {
           next[lastIdx] = {
             ...next[lastIdx],
