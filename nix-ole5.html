@@ -6503,7 +6503,7 @@ requestAnimationFrame(loop);
           </a>
         `).join('');
         const cardHtml = `
-          <details class="nx-sources-wrap" open dir="${hasArTitle ? 'rtl' : 'ltr'}">
+          <details class="nx-sources-wrap" dir="${hasArTitle ? 'rtl' : 'ltr'}">
             <summary class="nx-sources-toggle">
               ${stackHtml ? `<span class="nx-sources-fav-stack">${stackHtml}</span>` : ''}
               <span>${sourcesLabel}</span>
@@ -11376,104 +11376,28 @@ ${rows.join('\n')}`;
       };
 
       const allowLiveApis = !state.forcedTool || state.forcedTool === 'auto';
-      if (lastUserText && allowLiveApis) {
-        try {
-          const [weatherRes, quranRes, islamicRes, pubRes, wikiRes, marketRes, ecomRes, footballRes, worldNewsRes, moviesRes, scienceRes, musicRes, healthRes, funRes] = await Promise.allSettled([
-            fetchWeatherForPrompt(lastUserText, recentMsgs, activeId),
-            fetchQuranAndTafseerForPrompt(lastUserText, activeId),
-            fetchIslamicApisForPrompt(lastUserText, activeId),
-            fetchPublicLiveApisForPrompt(lastUserText, activeId),
-            fetchWikipediaImagesForPrompt(lastUserText, activeId),
-            fetchLiveMarketsAndGoldForPrompt(lastUserText, activeId),
-            fetchEcommerceForPrompt(lastUserText, activeId),
-            fetchFootballSportsForPrompt(lastUserText, activeId),
-            fetchWorldNewsForPrompt(lastUserText, activeId),
-            fetchMoviesAnimeForPrompt(lastUserText, activeId),
-            fetchScienceSpaceForPrompt(lastUserText, activeId),
-            fetchMusicForPrompt(lastUserText, activeId),
-            fetchHealthNutritionForPrompt(lastUserText, activeId),
-            fetchFunQuotesForPrompt(lastUserText, activeId)
-          ]);
 
-          if (weatherRes.status === 'fulfilled' && weatherRes.value?.hasData) {
-            liveParts.push('[LIVE WEATHER API DATA]\n' + weatherRes.value.summaryText);
-            if (Array.isArray(weatherRes.value.sources)) verifiedSources.push(...weatherRes.value.sources);
-            else if (weatherRes.value.providerUrl) verifiedSources.push({ name: weatherRes.value.providerName || 'Open-Meteo Weather API', url: weatherRes.value.providerUrl });
-            alreadyFetchedTools.add('weather');
-          }
-          if (quranRes.status === 'fulfilled' && quranRes.value?.hasMatches) {
-            liveParts.push('[LIVE QURAN & TAFSIR API DATA]\n' + quranRes.value.summaryText);
-            verifiedSources.push({ name: quranRes.value.providerName || 'AlQuran Cloud API', url: quranRes.value.providerUrl || 'https://alquran.cloud/api' });
-            if (quranRes.value.usedIbnKathir) {
-              verifiedSources.push({ name: quranRes.value.tafsirProviderName || 'Tafsir Ibn Kathir', url: quranRes.value.tafsirProviderUrl || 'https://github.com/spa5k/tafsir_api' });
-            }
-            alreadyFetchedTools.add('quran_tafsir');
-          }
-          if (islamicRes.status === 'fulfilled' && islamicRes.value?.isIslamicQuery) {
-            liveParts.push('[LIVE ISLAMIC / HADITH / PRAYER API DATA]\n' + islamicRes.value.summaryText);
-            if (Array.isArray(islamicRes.value.sources)) verifiedSources.push(...islamicRes.value.sources);
-            alreadyFetchedTools.add('islamic_prayer_hadith');
-          }
-          if (pubRes.status === 'fulfilled' && pubRes.value?.summaryText) {
-            liveParts.push('[LIVE PUBLIC API DATA]\n' + pubRes.value.summaryText);
-            if (Array.isArray(pubRes.value.sources)) verifiedSources.push(...pubRes.value.sources);
-            alreadyFetchedTools.add('public_apis');
-          }
-          if (marketRes.status === 'fulfilled' && marketRes.value?.hasData) {
-            liveParts.push('[LIVE CURRENCY, GOLD & CRYPTO API DATA]\n' + marketRes.value.summaryText);
-            if (Array.isArray(marketRes.value.sources)) verifiedSources.push(...marketRes.value.sources);
-            alreadyFetchedTools.add('markets_gold_fx');
-          }
-          if (ecomRes.status === 'fulfilled' && ecomRes.value?.isEcomQuery && ecomRes.value?.summaryText) {
-            liveParts.push('[LIVE E-COMMERCE PRODUCT API DATA]\n' + ecomRes.value.summaryText);
-            if (Array.isArray(ecomRes.value.sources)) verifiedSources.push(...ecomRes.value.sources);
-            alreadyFetchedTools.add('ecommerce_products');
-          }
-          if (footballRes.status === 'fulfilled' && footballRes.value?.hasData) {
-            liveParts.push('[LIVE FOOTBALL & SPORTS API DATA]\n' + footballRes.value.summaryText);
-            if (Array.isArray(footballRes.value.sources)) verifiedSources.push(...footballRes.value.sources);
-            alreadyFetchedTools.add('football_sports');
-          }
-          if (worldNewsRes.status === 'fulfilled' && worldNewsRes.value?.hasData) {
-            liveParts.push('[LIVE WORLD NEWS API DATA]\n' + worldNewsRes.value.summaryText);
-            if (Array.isArray(worldNewsRes.value.sources)) verifiedSources.push(...worldNewsRes.value.sources);
-            alreadyFetchedTools.add('world_news');
-          }
-          if (moviesRes.status === 'fulfilled' && moviesRes.value?.hasData) {
-            liveParts.push('[LIVE MOVIES, TV & ANIME API DATA]\n' + moviesRes.value.summaryText);
-            if (Array.isArray(moviesRes.value.sources)) verifiedSources.push(...moviesRes.value.sources);
-            alreadyFetchedTools.add('movies_anime');
-          }
-          if (scienceRes.status === 'fulfilled' && scienceRes.value?.hasData) {
-            liveParts.push('[LIVE SCIENCE, SPACE & RESEARCH API DATA]\n' + scienceRes.value.summaryText);
-            if (Array.isArray(scienceRes.value.sources)) verifiedSources.push(...scienceRes.value.sources);
-            alreadyFetchedTools.add('science_space');
-          }
-          if (musicRes.status === 'fulfilled' && musicRes.value?.hasData) {
-            liveParts.push('[LIVE MUSIC API DATA]\n' + musicRes.value.summaryText);
-            if (Array.isArray(musicRes.value.sources)) verifiedSources.push(...musicRes.value.sources);
-            alreadyFetchedTools.add('music');
-          }
-          if (healthRes.status === 'fulfilled' && healthRes.value?.hasData) {
-            liveParts.push('[LIVE NUTRITION & DRUG REFERENCE API DATA]\n' + healthRes.value.summaryText);
-            if (Array.isArray(healthRes.value.sources)) verifiedSources.push(...healthRes.value.sources);
-            alreadyFetchedTools.add('health_nutrition');
-          }
-          if (funRes.status === 'fulfilled' && funRes.value?.hasData) {
-            liveParts.push('[LIVE TRIVIA, QUOTES & JOKES API DATA]\n' + funRes.value.summaryText);
-            if (Array.isArray(funRes.value.sources)) verifiedSources.push(...funRes.value.sources);
-            alreadyFetchedTools.add('fun_quotes');
-          }
-          if (wikiRes.status === 'fulfilled' && Array.isArray(wikiRes.value) && wikiRes.value.length > 0) {
-            const imgList = wikiRes.value.filter((w) => w && w.url).slice(0, 2);
-            if (imgList.length && /\b(who|what|where|history|planet|city|country|animal|science|photo|image|show|explain|about|من|ما|أين|تاريخ|صورة|شرح|مدينة|دولة)\b/i.test(lastUserText)) {
-              wikiImagesToAttach.push(...imgList);
-              verifiedSources.push({ name: 'Wikipedia Media', url: 'https://en.wikipedia.org/' });
-              alreadyFetchedTools.add('wikipedia_images');
-            }
-          }
+      const buildCurrentDateContext = () => {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const isoDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const localTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        let timezone = 'UTC';
+        try {
+          timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
         } catch (e) {}
-      }
+        let fullDate = isoDate;
+        try {
+          fullDate = new Intl.DateTimeFormat('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          }).format(now);
+        } catch (e) {}
+        return { isoDate, fullDate, localTime, timezone, utcIso: now.toISOString() };
+      };
+      const dateCtx = buildCurrentDateContext();
 
       const formattedMessages = buildMessagesWithFileContext(recentMsgs, attachments);
       const baseUserContent = formattedMessages.length > 0 ? formattedMessages[formattedMessages.length - 1].content : '';
@@ -11502,12 +11426,12 @@ ${rows.join('\n')}`;
         if (!allowLiveApis) return '';
         const listLines = NIX_AVAILABLE_TOOLS.map((t) => `- ${t.name} [${t.sources.join(', ')}]: ${t.description}`).join('\n');
         const fetchedNote = alreadyFetchedTools.size
-          ? `Already fetched for this turn: ${[...alreadyFetchedTools].join(', ')}.`
-          : 'No tool data has been fetched yet for this turn.';
+          ? `Already called this turn: ${[...alreadyFetchedTools].join(', ')}.`
+          : 'No tools have been called yet for this turn.';
         const callRule = canCallTools
-          ? 'You have FULL access to all free public APIs listed above. If answering accurately needs live/current data (football matches/scores, world news, weather, gold/currency/crypto, movies/anime, earthquakes/ISS/research papers, music, nutrition/drugs, trivia/quotes/jokes, Quran/Hadith/prayer times, books, dictionary, GitHub, recipes, products, or Wikipedia images) from any tool NOT already fetched above, respond ONLY with: [CALL_TOOLS][{"tool":"<tool_name>","query":"<concise search or prompt>"}][/CALL_TOOLS] and nothing else (up to 4 tools at once). Otherwise answer the user directly using the data provided.'
+          ? `YOU decide which tool(s) to use (0, 1, or up to 4 at once).\n- If the user asks a general knowledge, coding, math, translation, or creative question that does NOT need live/verified external data, answer directly WITHOUT calling any tool.\n- If the user needs live, current, date-sensitive (today is ${dateCtx.isoDate}), or verified API data covered by any tool above, respond with ONLY: [CALL_TOOLS][{"tool":"<exact_tool_name>","query":"<concise search query>"}][/CALL_TOOLS] and nothing else.\n- Use exact tool names from the list above (for example: "weather", "markets_gold_fx", "football_sports", "world_news", "quran_tafsir", "islamic_prayer_hadith", "movies_anime", "science_space", "music", "health_nutrition", "fun_quotes", "public_apis", "wikipedia_images", "ecommerce_products").`
           : 'All requested tool calls are complete. Answer the user directly now using the live data provided above, cite the exact API source(s) used, and do NOT emit [CALL_TOOLS].';
-        return `[AVAILABLE_TOOLS — LIVE FREE PUBLIC APIS]\n${listLines}\n${fetchedNote}\n${callRule}`;
+        return `[AVAILABLE_TOOLS — YOU DECIDE WHAT TO CALL]\n${listLines}\n${fetchedNote}\n${callRule}`;
       };
 
       const sendBackendRequest = async (messagesForCall) => {
@@ -11518,6 +11442,9 @@ ${rows.join('\n')}`;
           memories,
           forcedTool: state.forcedTool,
           webSearch: Boolean(state.webSearchEnabled),
+          currentDate: dateCtx.isoDate,
+          currentDateTime: dateCtx.utcIso,
+          timezone: dateCtx.timezone,
           availableTools: allowLiveApis ? NIX_AVAILABLE_TOOLS : [],
           attachments: safeAttachments
         };
@@ -11568,6 +11495,7 @@ ${rows.join('\n')}`;
         const next = [...msgsArr];
         const lastIdx = next.length - 1;
         const extras = [];
+        extras.push(`[CURRENT_DATE_AND_TIME]\nToday is ${dateCtx.fullDate} (${dateCtx.isoDate}). Local time: ${dateCtx.localTime} (${dateCtx.timezone}). UTC: ${dateCtx.utcIso}. Always use this exact date when answering questions about "today", "now", "this year", current events, fixtures, schedules, or age/time calculations.`);
         if (liveParts.length > 0) {
           extras.push(liveParts.join('\n\n') + '\n\n(IMPORTANT: Live API data is provided above—answer directly using these exact live facts, scores, headlines, numbers, and timestamps. Do NOT say you lack access to real-time or live API data. Cite the API source(s) used. You can also include [QUIZ]{...}[/QUIZ] for interactive tests when helpful.)');
         }
@@ -11591,7 +11519,12 @@ ${rows.join('\n')}`;
         if (callToolsMatch) {
           let requestedTools = [];
           try {
-            const parsedTools = JSON.parse(callToolsMatch[1].trim());
+            const cleanedToolsJson = callToolsMatch[1]
+              .trim()
+              .replace(/^```(?:json)?\s*/i, '')
+              .replace(/\s*```$/i, '')
+              .trim();
+            const parsedTools = JSON.parse(cleanedToolsJson);
             if (Array.isArray(parsedTools)) requestedTools = parsedTools;
             else if (parsedTools && typeof parsedTools === 'object') requestedTools = [parsedTools];
           } catch (e) {}
