@@ -2340,13 +2340,14 @@
     }
   
     /* =====================================================================
-       Nixoora Real Video Call / Meeting UI + Mascot + Incoming Call Overlay
+       Nixoora Real Video Call / Meeting UI + Mascot + Hands + Incoming Call
        ===================================================================== */
     #voiceModal {
       background:
-        radial-gradient(ellipse 80% 55% at 50% 10%, rgba(124, 58, 237, 0.24), transparent 60%),
-        radial-gradient(ellipse 60% 45% at 85% 90%, rgba(45, 212, 191, 0.14), transparent 60%),
-        #07070c;
+        radial-gradient(ellipse 80% 55% at 50% 8%, rgba(124, 58, 237, 0.28), transparent 60%),
+        radial-gradient(ellipse 65% 48% at 88% 92%, rgba(45, 212, 191, 0.16), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 10% 85%, rgba(168, 85, 247, 0.12), transparent 60%),
+        #06060b;
     }
 
     .nx-meet-shell {
@@ -2357,38 +2358,67 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px 18px;
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto;
     }
     @media (min-width: 640px) {
-      .nx-meet-shell { padding: 18px 24px 22px; gap: 14px; }
+      .nx-meet-shell { padding: 18px 24px 20px; gap: 14px; }
+    }
+
+    .nx-meet-body {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      gap: 12px;
     }
 
     .nx-meet-stage {
       position: relative;
       flex: 1 1 auto;
+      min-width: 0;
       min-height: 0;
-      width: 100%;
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
       align-items: stretch;
     }
-    .nx-meet-stage.has-screen {
-      grid-template-columns: 1fr;
-    }
     @media (min-width: 960px) {
       .nx-meet-stage.has-screen {
-        grid-template-columns: minmax(0, 1fr) 310px;
+        grid-template-columns: minmax(0, 1fr) 330px;
+      }
+    }
+
+    .nx-transcript-drawer {
+      width: 300px;
+      max-width: 85vw;
+      border-radius: 22px;
+      background: rgba(13, 13, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.85);
+    }
+    @media (max-width: 767px) {
+      .nx-transcript-drawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 35;
       }
     }
 
     .nx-screen-tile {
       position: relative;
-      border-radius: 22px;
+      border-radius: 24px;
       overflow: hidden;
       background: #0d0d16;
-      border: 1px solid rgba(45, 212, 191, 0.35);
+      border: 1px solid rgba(45, 212, 191, 0.40);
       box-shadow: 0 24px 70px -24px rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
@@ -2404,66 +2434,72 @@
 
     .nx-model-tile {
       position: relative;
-      border-radius: 24px;
+      border-radius: 26px;
       overflow: hidden;
       background:
-        radial-gradient(circle at 50% 38%, rgba(139, 92, 246, 0.22), rgba(17, 17, 29, 0.96) 62%),
-        #0c0c14;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: 0 24px 70px -28px rgba(0, 0, 0, 0.9);
+        radial-gradient(circle at 50% 36%, rgba(139, 92, 246, 0.24), rgba(14, 14, 24, 0.96) 64%),
+        #0a0a12;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 28px 80px -28px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 22px;
       min-height: 260px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
     #voiceModal[data-voice-state="listening"] .nx-model-tile {
-      border-color: rgba(45, 212, 191, 0.42);
-      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.16), 0 26px 80px -26px rgba(45, 212, 191, 0.28);
+      border-color: rgba(45, 212, 191, 0.45);
+      box-shadow: 0 0 0 1px rgba(45, 212, 191, 0.18), 0 26px 80px -26px rgba(45, 212, 191, 0.28);
     }
     #voiceModal[data-voice-state="speaking"] .nx-model-tile {
-      border-color: rgba(168, 85, 247, 0.55);
-      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.25), 0 26px 80px -26px rgba(168, 85, 247, 0.40);
+      border-color: rgba(168, 85, 247, 0.58);
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.26), 0 26px 80px -26px rgba(168, 85, 247, 0.42);
     }
     #voiceModal[data-voice-state="thinking"] .nx-model-tile {
-      border-color: rgba(251, 191, 36, 0.42);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    #voiceModal[data-mascot-emotion="angry"] .nx-model-tile {
+      border-color: rgba(239, 68, 68, 0.62);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.28), 0 26px 85px -24px rgba(220, 38, 38, 0.42);
     }
 
-    /* Mascot: Purple blank ball with TWO blank white balls as eyes ONLY */
+    /* Mascot: Purple blank ball with TWO blank white balls as eyes ONLY + Virtual Floating Hands (NO arms!) */
     .nx-mascot-wrap {
       position: relative;
-      width: 210px;
-      height: 210px;
+      width: 268px;
+      height: 224px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .nx-mascot-wrap.compact {
-      width: 112px;
-      height: 112px;
+      width: 176px;
+      height: 126px;
     }
     .nx-mascot-ball {
       position: relative;
-      width: 148px;
-      height: 148px;
+      width: 150px;
+      height: 150px;
       border-radius: 9999px;
       background: radial-gradient(circle at 32% 28%, #c084fc 0%, #9333ea 42%, #6d28d9 76%, #4c1d95 100%);
       box-shadow:
         inset -10px -14px 28px rgba(30, 10, 60, 0.52),
         inset 8px 10px 22px rgba(243, 232, 255, 0.34),
-        0 20px 55px rgba(124, 58, 237, 0.48);
+        0 20px 58px rgba(124, 58, 237, 0.50);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 24px;
       transform: scale(var(--voice-scale, 1));
-      transition: transform 0.14s ease-out, box-shadow 0.25s ease;
+      transition: transform 0.14s ease-out, box-shadow 0.25s ease, background 0.3s ease;
       animation: nxMascotFloat 3.8s ease-in-out infinite;
+      z-index: 4;
     }
     .nx-mascot-wrap.compact .nx-mascot-ball {
-      width: 96px;
-      height: 96px;
+      width: 98px;
+      height: 98px;
       gap: 16px;
     }
     .nx-mascot-eye {
@@ -2473,133 +2509,16 @@
       background: radial-gradient(circle at 35% 32%, #ffffff 0%, #f5f3ff 70%, #e9d5ff 100%);
       box-shadow: 0 2px 10px rgba(255, 255, 255, 0.45), inset -2px -3px 5px rgba(109, 40, 217, 0.18);
       transform-origin: center center;
+      transition: transform 0.22s ease, width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
       animation: nxMascotBlink 4.6s ease-in-out infinite;
     }
     .nx-mascot-wrap.compact .nx-mascot-eye {
       width: 17px;
       height: 17px;
     }
-    .nx-mascot-eye:nth-child(2) {
-      animation-delay: 0.03s;
-    }
+    .nx-mascot-eye:nth-child(2) { animation-delay: 0.03s; }
 
-    #voiceOrb.listening .nx-mascot-ball {
-      box-shadow:
-        inset -10px -14px 28px rgba(30, 10, 60, 0.52),
-        inset 8px 10px 22px rgba(243, 232, 255, 0.36),
-        0 0 0 8px rgba(45, 212, 191, 0.16),
-        0 20px 62px rgba(45, 212, 191, 0.36);
-    }
-    #voiceOrb.thinking .nx-mascot-ball {
-      animation: nxMascotThink 1.8s ease-in-out infinite;
-    }
-    #voiceOrb.speaking .nx-mascot-ball {
-      animation: nxMascotSpeak 0.65s ease-in-out infinite;
-      box-shadow:
-        inset -10px -14px 28px rgba(30, 10, 60, 0.52),
-        inset 8px 10px 22px rgba(243, 232, 255, 0.42),
-        0 0 0 12px rgba(168, 85, 247, 0.22),
-        0 22px 72px rgba(168, 85, 247, 0.62);
-    }
-
-    @keyframes nxMascotFloat {
-      0%, 100% { transform: translateY(0px) scale(var(--voice-scale, 1)); }
-      50% { transform: translateY(-6px) scale(var(--voice-scale, 1)); }
-    }
-    @keyframes nxMascotThink {
-      0%, 100% { transform: translateY(0px) rotate(-2.5deg) scale(0.98); }
-      50% { transform: translateY(-7px) rotate(2.5deg) scale(1.02); }
-    }
-    @keyframes nxMascotSpeak {
-      0%, 100% { transform: scale(var(--voice-scale, 1)); }
-      50% { transform: scale(calc(var(--voice-scale, 1) * 1.07)); }
-    }
-    @keyframes nxMascotBlink {
-      0%, 44%, 48%, 100% { transform: scaleY(1); }
-      46% { transform: scaleY(0.12); }
-    }
-
-    /* Self-view Live Camera PIP Tile */
-    .nx-cam-pip {
-      position: absolute;
-      right: 16px;
-      bottom: 16px;
-      width: 156px;
-      height: 112px;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #0f0f19;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.7);
-      z-index: 20;
-    }
-    @media (min-width: 640px) {
-      .nx-cam-pip { width: 204px; height: 140px; }
-    }
-    .nx-cam-pip video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scaleX(-1);
-    }
-
-    .nx-meet-btn {
-      width: 50px;
-      height: 50px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
-      cursor: pointer;
-    }
-    .nx-meet-btn:hover { background: rgba(255, 255, 255, 0.17); }
-    .nx-meet-btn:active { transform: scale(0.94); }
-    .nx-meet-btn.is-active {
-      background: rgba(45, 212, 191, 0.20);
-      border-color: rgba(45, 212, 191, 0.55);
-      color: #5eead4;
-    }
-    .nx-meet-btn.is-danger {
-      background: #dc2626;
-      border-color: #ef4444;
-      color: #fff;
-    }
-    .nx-meet-btn.is-danger:hover { background: #b91c1c; }
-
-    /* Incoming Call Ringing Overlay */
-    #incomingCallModal {
-      background:
-        radial-gradient(circle at 50% 40%, rgba(124, 58, 237, 0.32), rgba(7, 7, 13, 0.96) 62%),
-        #07070c;
-    }
-    .nx-ring-pulse {
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      border: 2px solid rgba(168, 85, 247, 0.55);
-      animation: nxRingExpand 2.1s ease-out infinite;
-      pointer-events: none;
-    }
-    .nx-ring-pulse:nth-child(2) { animation-delay: 0.7s; }
-    .nx-ring-pulse:nth-child(3) { animation-delay: 1.4s; }
-
-    /* =====================================================================
-       Mascot Virtual Floating Hands (NO arms!) & Expressive Emotions
-       Strictly: purple blank ball + two blank white ball eyes ONLY
-       ===================================================================== */
-    .nx-mascot-wrap {
-      width: 260px;
-      height: 220px;
-    }
-    .nx-mascot-wrap.compact {
-      width: 170px;
-      height: 124px;
-    }
-
+    /* Virtual Floating Hands WITHOUT arms */
     .nx-mascot-hand {
       position: absolute;
       top: 56%;
@@ -2613,7 +2532,7 @@
         0 10px 26px rgba(124, 58, 237, 0.45);
       pointer-events: none;
       z-index: 6;
-      transition: transform 0.25s ease, background 0.3s ease, box-shadow 0.3s ease;
+      transition: transform 0.25s ease, background 0.3s ease, box-shadow 0.3s ease, border-radius 0.25s ease;
     }
     .nx-mascot-hand::before {
       content: '';
@@ -2624,151 +2543,161 @@
       border-radius: 9999px;
       background: radial-gradient(circle at 35% 30%, #e9d5ff 0%, #a855f7 60%, #6d28d9 100%);
     }
-    .nx-mascot-hand.left { left: 14px; animation: nxHandFloatL 3.6s ease-in-out infinite; }
+    .nx-mascot-hand.left { left: 16px; animation: nxHandFloatL 3.6s ease-in-out infinite; }
     .nx-mascot-hand.left::before { right: -6px; transform: rotate(28deg); }
-    .nx-mascot-hand.right { right: 14px; animation: nxHandFloatR 3.6s ease-in-out infinite; }
+    .nx-mascot-hand.right { right: 16px; animation: nxHandFloatR 3.6s ease-in-out infinite; }
     .nx-mascot-hand.right::before { left: -6px; transform: rotate(-28deg); }
 
     .nx-mascot-wrap.compact .nx-mascot-hand { width: 24px; height: 27px; border-radius: 12px 12px 14px 14px; }
     .nx-mascot-wrap.compact .nx-mascot-hand::before { top: 7px; width: 9px; height: 11px; }
-    .nx-mascot-wrap.compact .nx-mascot-hand.left { left: 4px; animation: nxHandWaveCall 0.9s ease-in-out infinite; }
-    .nx-mascot-wrap.compact .nx-mascot-hand.right { right: 4px; animation: nxHandWaveCall 0.9s ease-in-out infinite reverse; }
+    .nx-mascot-wrap.compact .nx-mascot-hand.left { left: 6px; animation: nxHandWaveCall 0.9s ease-in-out infinite; }
+    .nx-mascot-wrap.compact .nx-mascot-hand.right { right: 6px; animation: nxHandWaveCall 0.9s ease-in-out infinite reverse; }
 
-    @keyframes nxHandFloatL {
-      0%, 100% { transform: translate(0px, 0px) rotate(-10deg); }
-      50% { transform: translate(-4px, -9px) rotate(-18deg); }
+    #voiceOrb.listening .nx-mascot-ball {
+      box-shadow:
+        inset -10px -14px 28px rgba(30, 10, 60, 0.52),
+        inset 8px 10px 22px rgba(243, 232, 255, 0.36),
+        0 0 0 8px rgba(45, 212, 191, 0.16),
+        0 20px 62px rgba(45, 212, 191, 0.36);
     }
-    @keyframes nxHandFloatR {
-      0%, 100% { transform: translate(0px, 0px) rotate(10deg); }
-      50% { transform: translate(4px, -9px) rotate(18deg); }
+    #voiceOrb.thinking .nx-mascot-ball { animation: nxMascotThink 1.8s ease-in-out infinite; }
+    #voiceOrb.speaking .nx-mascot-ball {
+      animation: nxMascotSpeak 0.65s ease-in-out infinite;
+      box-shadow:
+        inset -10px -14px 28px rgba(30, 10, 60, 0.52),
+        inset 8px 10px 22px rgba(243, 232, 255, 0.42),
+        0 0 0 12px rgba(168, 85, 247, 0.22),
+        0 22px 72px rgba(168, 85, 247, 0.62);
     }
-    @keyframes nxHandWaveCall {
-      0%, 100% { transform: translateY(-4px) rotate(-18deg); }
-      50% { transform: translateY(-14px) rotate(18deg); }
-    }
-
     #voiceOrb.speaking .nx-mascot-hand.left { animation: nxHandSpeakL 0.72s ease-in-out infinite; }
     #voiceOrb.speaking .nx-mascot-hand.right { animation: nxHandSpeakR 0.72s ease-in-out infinite; }
-    @keyframes nxHandSpeakL {
-      0%, 100% { transform: translate(2px, -2px) rotate(-12deg); }
-      50% { transform: translate(-8px, -20px) rotate(-32deg) scale(1.06); }
-    }
-    @keyframes nxHandSpeakR {
-      0%, 100% { transform: translate(-2px, -2px) rotate(12deg); }
-      50% { transform: translate(8px, -22px) rotate(32deg) scale(1.06); }
-    }
 
-    /* Emotion: HAPPY */
+    /* Emotions */
     #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-ball {
       background: radial-gradient(circle at 32% 28%, #e879f9 0%, #a855f7 44%, #7e22ce 78%, #581c87 100%);
       animation: nxMascotBounce 1.15s ease-in-out infinite;
-      box-shadow: inset -10px -14px 28px rgba(40, 10, 75, 0.46), inset 8px 10px 22px rgba(255, 240, 255, 0.42), 0 0 0 10px rgba(232, 121, 249, 0.16), 0 20px 64px rgba(192, 132, 252, 0.56);
+      box-shadow: inset -10px -14px 28px rgba(40,10,75,0.46), inset 8px 10px 22px rgba(255,240,255,0.42), 0 0 0 10px rgba(232,121,249,0.16), 0 20px 64px rgba(192,132,252,0.56);
     }
     #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-eye { height: 19px; border-radius: 9999px 9999px 10px 10px; transform: translateY(-2px) scaleX(1.08); }
     #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-hand.left { animation: nxHandCheerL 0.85s ease-in-out infinite; }
     #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-hand.right { animation: nxHandCheerR 0.85s ease-in-out infinite; }
-    @keyframes nxMascotBounce {
-      0%, 100% { transform: translateY(0px) scale(var(--voice-scale, 1)); }
-      50% { transform: translateY(-13px) scale(calc(var(--voice-scale, 1) * 1.04)); }
-    }
-    @keyframes nxHandCheerL {
-      0%, 100% { transform: translate(-6px, -26px) rotate(-32deg); }
-      50% { transform: translate(-10px, -42px) rotate(-42deg); }
-    }
-    @keyframes nxHandCheerR {
-      0%, 100% { transform: translate(6px, -26px) rotate(32deg); }
-      50% { transform: translate(10px, -42px) rotate(42deg); }
-    }
 
-    /* Emotion: EXCITED */
     #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-ball {
       background: radial-gradient(circle at 32% 28%, #f0abfc 0%, #c026d3 42%, #7e22ce 78%, #4c1d95 100%);
       animation: nxMascotBounce 0.55s ease-in-out infinite;
-      box-shadow: inset -10px -14px 28px rgba(45, 8, 70, 0.45), inset 8px 10px 22px rgba(255, 255, 255, 0.45), 0 0 0 14px rgba(244, 114, 182, 0.22), 0 24px 74px rgba(217, 70, 239, 0.68);
+      box-shadow: inset -10px -14px 28px rgba(45,8,70,0.45), inset 8px 10px 22px rgba(255,255,255,0.45), 0 0 0 14px rgba(244,114,182,0.22), 0 24px 74px rgba(217,70,239,0.68);
     }
-    #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-eye { width: 30px; height: 30px; box-shadow: 0 0 16px rgba(255, 255, 255, 0.85); }
+    #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-eye { width: 30px; height: 30px; box-shadow: 0 0 16px rgba(255,255,255,0.85); }
     #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-hand.left { animation: nxHandCheerL 0.42s ease-in-out infinite; }
     #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-hand.right { animation: nxHandCheerR 0.42s ease-in-out infinite; }
 
-    /* Emotion: ANGRY */
     #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-ball {
       background: radial-gradient(circle at 32% 28%, #d946ef 0%, #9333ea 28%, #991b1b 78%, #450a0a 100%);
       animation: nxMascotAngryShake 0.22s linear infinite;
-      box-shadow: inset -10px -14px 28px rgba(69, 10, 10, 0.62), inset 8px 10px 20px rgba(252, 165, 165, 0.28), 0 0 0 12px rgba(239, 68, 68, 0.26), 0 22px 72px rgba(220, 38, 38, 0.62);
+      box-shadow: inset -10px -14px 28px rgba(69,10,10,0.62), inset 8px 10px 20px rgba(252,165,165,0.28), 0 0 0 14px rgba(239,68,68,0.28), 0 22px 72px rgba(220,38,38,0.62);
     }
-    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye { width: 28px; height: 16px; border-radius: 9999px; animation: none; }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye { width: 28px; height: 15px; border-radius: 9999px; animation: none; }
     #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye:nth-child(1) { transform: rotate(22deg) translateY(2px); }
     #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye:nth-child(2) { transform: rotate(-22deg) translateY(2px); }
     #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-hand {
       background: radial-gradient(circle at 34% 28%, #fca5a5 0%, #a855f7 45%, #7f1d1d 100%);
-      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.55);
+      box-shadow: 0 10px 26px rgba(220,38,38,0.55);
       border-radius: 9999px;
     }
     #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-hand.left { animation: nxHandAngryL 0.28s ease-in-out infinite; }
     #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-hand.right { animation: nxHandAngryR 0.28s ease-in-out infinite; }
-    @keyframes nxMascotAngryShake {
-      0%, 100% { transform: translate(0px, 0px) scale(1.03); }
-      25% { transform: translate(-4px, 1px) scale(1.04); }
-      50% { transform: translate(4px, -1px) scale(1.03); }
-      75% { transform: translate(-3px, -2px) scale(1.04); }
-    }
-    @keyframes nxHandAngryL {
-      0%, 100% { transform: translate(4px, -14px) rotate(12deg) scale(1.08); }
-      50% { transform: translate(-4px, -22px) rotate(-8deg) scale(1.14); }
-    }
-    @keyframes nxHandAngryR {
-      0%, 100% { transform: translate(-4px, -14px) rotate(-12deg) scale(1.08); }
-      50% { transform: translate(4px, -22px) rotate(8deg) scale(1.14); }
-    }
 
-    /* Emotion: SAD */
     #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-ball {
       background: radial-gradient(circle at 32% 28%, #a5b4fc 0%, #6366f1 40%, #4338ca 76%, #1e1b4b 100%);
       animation: nxMascotSad 3.6s ease-in-out infinite;
-      box-shadow: inset -10px -14px 28px rgba(15, 15, 45, 0.58), inset 8px 10px 20px rgba(224, 231, 255, 0.22), 0 18px 46px rgba(67, 56, 202, 0.42);
     }
     #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-eye { width: 24px; height: 18px; animation: none; }
     #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-eye:nth-child(1) { transform: rotate(-16deg) translateY(6px); }
     #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-eye:nth-child(2) { transform: rotate(16deg) translateY(6px); }
     #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-hand.left { transform: translate(8px, 28px) rotate(22deg) scale(0.92); animation: none; }
     #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-hand.right { transform: translate(-8px, 28px) rotate(-22deg) scale(0.92); animation: none; }
-    @keyframes nxMascotSad {
-      0%, 100% { transform: translateY(8px) scale(0.96); }
-      50% { transform: translateY(13px) scale(0.95); }
-    }
 
-    /* Emotion: SURPRISED */
     #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-ball {
       animation: nxMascotSurprise 0.65s ease-out infinite alternate;
-      box-shadow: inset -10px -14px 28px rgba(30, 10, 60, 0.45), inset 8px 10px 22px rgba(255, 255, 255, 0.42), 0 0 0 12px rgba(56, 189, 248, 0.24), 0 20px 66px rgba(139, 92, 246, 0.58);
+      box-shadow: inset -10px -14px 28px rgba(30,10,60,0.45), inset 8px 10px 22px rgba(255,255,255,0.42), 0 0 0 12px rgba(56,189,248,0.24), 0 20px 66px rgba(139,92,246,0.58);
     }
     #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-eye { width: 34px; height: 34px; animation: none; }
     #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-hand.left { transform: translate(4px, -28px) rotate(-20deg) scale(1.06); animation: none; }
     #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-hand.right { transform: translate(-4px, -28px) rotate(20deg) scale(1.06); animation: none; }
-    @keyframes nxMascotSurprise {
-      0% { transform: translateY(-4px) scale(1.02); }
-      100% { transform: translateY(-12px) scale(1.07); }
-    }
 
-    /* Emotion: THINKING */
     #voiceOrb[data-mascot-emotion="thinking"] .nx-mascot-eye { transform: translate(4px, -5px) scale(0.94); }
     #voiceOrb[data-mascot-emotion="thinking"] .nx-mascot-hand.right { animation: nxHandThinkTap 1.4s ease-in-out infinite; }
-    @keyframes nxHandThinkTap {
-      0%, 100% { transform: translate(-22px, -4px) rotate(-20deg); }
-      50% { transform: translate(-22px, -12px) rotate(-12deg); }
-    }
 
+    @keyframes nxMascotFloat { 0%,100% { transform: translateY(0px) scale(var(--voice-scale,1)); } 50% { transform: translateY(-6px) scale(var(--voice-scale,1)); } }
+    @keyframes nxMascotThink { 0%,100% { transform: translateY(0px) rotate(-2.5deg) scale(0.98); } 50% { transform: translateY(-7px) rotate(2.5deg) scale(1.02); } }
+    @keyframes nxMascotSpeak { 0%,100% { transform: scale(var(--voice-scale,1)); } 50% { transform: scale(calc(var(--voice-scale,1)*1.07)); } }
+    @keyframes nxMascotBounce { 0%,100% { transform: translateY(0px) scale(var(--voice-scale,1)); } 50% { transform: translateY(-13px) scale(calc(var(--voice-scale,1)*1.04)); } }
+    @keyframes nxMascotAngryShake { 0%,100% { transform: translate(0,0) scale(1.03); } 25% { transform: translate(-4px,1px) scale(1.04); } 50% { transform: translate(4px,-1px) scale(1.03); } 75% { transform: translate(-3px,-2px) scale(1.04); } }
+    @keyframes nxMascotSad { 0%,100% { transform: translateY(8px) scale(0.96); } 50% { transform: translateY(13px) scale(0.95); } }
+    @keyframes nxMascotSurprise { 0% { transform: translateY(-4px) scale(1.02); } 100% { transform: translateY(-12px) scale(1.07); } }
+    @keyframes nxMascotBlink { 0%,44%,48%,100% { transform: scaleY(1); } 46% { transform: scaleY(0.12); } }
+    @keyframes nxHandFloatL { 0%,100% { transform: translate(0,0) rotate(-10deg); } 50% { transform: translate(-4px,-9px) rotate(-18deg); } }
+    @keyframes nxHandFloatR { 0%,100% { transform: translate(0,0) rotate(10deg); } 50% { transform: translate(4px,-9px) rotate(18deg); } }
+    @keyframes nxHandWaveCall { 0%,100% { transform: translateY(-4px) rotate(-18deg); } 50% { transform: translateY(-14px) rotate(18deg); } }
+    @keyframes nxHandSpeakL { 0%,100% { transform: translate(2px,-2px) rotate(-12deg); } 50% { transform: translate(-8px,-20px) rotate(-32deg) scale(1.06); } }
+    @keyframes nxHandSpeakR { 0%,100% { transform: translate(-2px,-2px) rotate(12deg); } 50% { transform: translate(8px,-22px) rotate(32deg) scale(1.06); } }
+    @keyframes nxHandCheerL { 0%,100% { transform: translate(-6px,-26px) rotate(-32deg); } 50% { transform: translate(-10px,-42px) rotate(-42deg); } }
+    @keyframes nxHandCheerR { 0%,100% { transform: translate(6px,-26px) rotate(32deg); } 50% { transform: translate(10px,-42px) rotate(42deg); } }
+    @keyframes nxHandAngryL { 0%,100% { transform: translate(4px,-14px) rotate(12deg) scale(1.08); } 50% { transform: translate(-4px,-22px) rotate(-8deg) scale(1.14); } }
+    @keyframes nxHandAngryR { 0%,100% { transform: translate(-4px,-14px) rotate(-12deg) scale(1.08); } 50% { transform: translate(4px,-22px) rotate(8deg) scale(1.14); } }
+    @keyframes nxHandThinkTap { 0%,100% { transform: translate(-22px,-4px) rotate(-20deg); } 50% { transform: translate(-22px,-12px) rotate(-12deg); } }
+
+    .nx-cam-pip {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 156px;
+      height: 112px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0f0f19;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      z-index: 20;
+    }
+    @media (min-width: 640px) { .nx-cam-pip { width: 208px; height: 144px; } }
+    .nx-cam-pip video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+    .nx-meet-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s ease, transform 0.12s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+    .nx-meet-btn:hover { background: rgba(255, 255, 255, 0.17); }
+    .nx-meet-btn:active { transform: scale(0.94); }
     #voiceMicMuteBtn.is-locked-on {
       background: rgba(16, 185, 129, 0.16);
       border-color: rgba(52, 211, 153, 0.45);
       color: #6ee7b7;
-      cursor: default;
     }
 
-    @keyframes nxRingExpand {
-      0% { transform: scale(0.72); opacity: 0.85; }
-      100% { transform: scale(1.75); opacity: 0; }
+    #incomingCallModal {
+      background: radial-gradient(circle at 50% 40%, rgba(124, 58, 237, 0.34), rgba(7, 7, 13, 0.96) 62%), #07070c;
     }
+    .nx-ring-pulse {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid rgba(168, 85, 247, 0.55);
+      animation: nxRingExpand 2.1s ease-out infinite;
+      pointer-events: none;
+    }
+    .nx-ring-pulse:nth-child(2) { animation-delay: 0.7s; }
+    .nx-ring-pulse:nth-child(3) { animation-delay: 1.4s; }
+    @keyframes nxRingExpand { 0% { transform: scale(0.72); opacity: 0.85; } 100% { transform: scale(1.75); opacity: 0; } }
 
 </style>
   <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
@@ -3310,170 +3239,208 @@
     </div>
   </div>
 
-  <!-- Live Voice Mode Overlay (Real Video Call / Meeting UI) -->
-  <div id="voiceModal" data-voice-state="idle" class="hidden fixed inset-0 z-50 text-white select-none overflow-hidden">
+  <!-- Live Voice Mode Overlay (Improved Real Video Call / Meeting UI) -->
+  <div id="voiceModal" data-voice-state="idle" data-mascot-emotion="neutral" class="hidden fixed inset-0 z-50 text-white select-none overflow-hidden">
     <div class="nx-meet-shell">
       <!-- Top Meeting Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2.5 z-10">
-        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.06] border border-white/[0.11] backdrop-blur-md">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-white/[0.07] border border-white/[0.12] backdrop-blur-xl shadow-lg">
           <span id="voiceLiveDot" class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></span>
-          <span class="text-xs sm:text-sm font-semibold tracking-wide text-white/95">Nixoora Meeting · Nix Olé 5.5</span>
+          <span class="text-xs sm:text-sm font-semibold tracking-wide text-white/95">Nixoora Call · Nix Olé 5.5</span>
           <span class="text-white/20">|</span>
-          <span id="voiceCallTimer" class="text-[11px] font-mono text-white/75 tabular-nums">00:00</span>
+          <span id="voiceCallTimer" class="text-[11px] font-mono text-white/80 tabular-nums">00:00</span>
           <span class="text-white/20 hidden sm:inline">|</span>
           <span id="voiceStatePill" class="text-[11px] font-medium text-teal-200 tracking-wide">Ready</span>
         </div>
 
-        <div class="flex items-center gap-2">
-          <select id="voiceLangSelect" title="Voice recognition language (any language supported)" class="text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-white/[0.07] border border-white/[0.14] text-white/90 focus:outline-none focus:border-teal-400 cursor-pointer">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="voiceLangSelect" title="Voice recognition language (any language supported)" class="text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-white/90 focus:outline-none focus:border-teal-400 cursor-pointer backdrop-blur-md">
             <option value="auto" class="bg-zinc-900">Auto (Any Lang)</option>
-            <option value="en-US" class="bg-zinc-900">English</option>
             <option value="ar-EG" class="bg-zinc-900">العربية (Egypt)</option>
             <option value="ar-SA" class="bg-zinc-900">العربية (Saudi)</option>
+            <option value="en-US" class="bg-zinc-900">English (US)</option>
+            <option value="en-GB" class="bg-zinc-900">English (UK)</option>
             <option value="es-ES" class="bg-zinc-900">Español</option>
             <option value="fr-FR" class="bg-zinc-900">Français</option>
             <option value="de-DE" class="bg-zinc-900">Deutsch</option>
             <option value="tr-TR" class="bg-zinc-900">Türkçe</option>
             <option value="hi-IN" class="bg-zinc-900">हिन्दी</option>
-            <option value="zh-CN" class="bg-zinc-900">中文</option>
+            <option value="ur-PK" class="bg-zinc-900">اردو</option>
+            <option value="fa-IR" class="bg-zinc-900">فارسی</option>
+            <option value="zh-CN" class="bg-zinc-900">中文 (Simplified)</option>
+            <option value="zh-TW" class="bg-zinc-900">中文 (Traditional)</option>
             <option value="ja-JP" class="bg-zinc-900">日本語</option>
             <option value="ko-KR" class="bg-zinc-900">한국어</option>
             <option value="ru-RU" class="bg-zinc-900">Русский</option>
             <option value="pt-BR" class="bg-zinc-900">Português</option>
             <option value="it-IT" class="bg-zinc-900">Italiano</option>
+            <option value="nl-NL" class="bg-zinc-900">Nederlands</option>
+            <option value="pl-PL" class="bg-zinc-900">Polski</option>
             <option value="id-ID" class="bg-zinc-900">Bahasa Indonesia</option>
-            <option value="ur-PK" class="bg-zinc-900">اردو</option>
+            <option value="vi-VN" class="bg-zinc-900">Tiếng Việt</option>
+            <option value="th-TH" class="bg-zinc-900">ไทย</option>
+            <option value="uk-UA" class="bg-zinc-900">Українська</option>
+            <option value="el-GR" class="bg-zinc-900">Ελληνικά</option>
+            <option value="he-IL" class="bg-zinc-900">עברית</option>
           </select>
-          <span id="voiceEmotionBadge" class="inline-flex items-center gap-1 text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 capitalize">neutral</span>
+          <span id="voiceEmotionBadge" class="inline-flex items-center gap-1 text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-200 capitalize">neutral</span>
           <span id="voiceVisionBadge" class="hidden items-center gap-1.5 text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-200">
             <i data-lucide="eye" class="w-3.5 h-3.5"></i>
             <span>Vision Active</span>
           </span>
-          <span id="voiceEngineBadge" class="hidden md:inline-flex items-center gap-1.5 text-[10.5px] font-mono px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.10] text-white/60">STT: Browser · TTS: ElevenLabs</span>
-          <button id="closeVoiceBtn" type="button" class="w-9 h-9 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.12] flex items-center justify-center transition" title="Minimize / Close Call">
+          <span id="voiceEngineBadge" class="hidden xl:inline-flex items-center gap-1.5 text-[10.5px] font-mono px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.10] text-white/60">STT: Browser · TTS: ElevenLabs</span>
+          <button id="closeVoiceBtn" type="button" class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/[0.18] border border-white/[0.14] flex items-center justify-center transition" title="Close Call">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
 
-      <!-- Main Video Call Stage -->
-      <div id="voiceMeetStage" class="nx-meet-stage">
-        <!-- Shared Screen Tile (shown when screen share is active) -->
-        <div id="voiceScreenStage" class="hidden nx-screen-tile">
-          <video id="voiceScreenVideo" autoplay playsinline muted></video>
-          <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 border border-teal-400/35 text-[11px] text-teal-200 backdrop-blur-md">
-            <i data-lucide="monitor-up" class="w-3.5 h-3.5"></i>
-            <span>Your Shared Screen · Model can see this</span>
-          </div>
-        </div>
-
-        <!-- Model Tile (Purple blank ball mascot with two blank white ball eyes ONLY) -->
-        <div class="nx-model-tile">
-          <div id="voiceOrb" data-mascot-emotion="neutral" class="nx-mascot-wrap mb-4">
-            <svg class="nv-progress-svg" viewBox="0 0 240 240" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
-              <defs>
-                <linearGradient id="nvRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#2dd4bf" />
-                  <stop offset="55%" stop-color="#a855f7" />
-                  <stop offset="100%" stop-color="#38bdf8" />
-                </linearGradient>
-              </defs>
-              <circle class="nv-progress-track" cx="120" cy="120" r="110" />
-              <circle id="voiceAutoSendRing" class="nv-progress-arc" cx="120" cy="120" r="110" />
-            </svg>
-            <!-- Virtual floating hands (NO arms) -->
-            <span class="nx-mascot-hand left" aria-hidden="true"></span>
-            <span class="nx-mascot-hand right" aria-hidden="true"></span>
-            <!-- Purple blank ball mascot with TWO blank white balls as eyes only -->
-            <div class="nx-mascot-ball" role="img" aria-label="Nixoora model mascot: purple ball with two white spherical eyes and floating virtual hands">
-              <span class="nx-mascot-eye"></span>
-              <span class="nx-mascot-eye"></span>
+      <!-- Main Call Body: Video Stage + Optional Transcript Drawer -->
+      <div class="nx-meet-body">
+        <div id="voiceMeetStage" class="nx-meet-stage">
+          <!-- Shared Screen Tile -->
+          <div id="voiceScreenStage" class="hidden nx-screen-tile">
+            <video id="voiceScreenVideo" autoplay playsinline muted></video>
+            <div class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 border border-teal-400/35 text-[11px] text-teal-200 backdrop-blur-md">
+              <i data-lucide="monitor-up" class="w-3.5 h-3.5"></i>
+              <span>Shared Screen · Visible to Model</span>
             </div>
           </div>
 
-          <div id="voiceWaveRow" class="flex items-center justify-center gap-1.5 h-8 mb-2" aria-hidden="true">
-            <span class="voice-wave-bar" style="animation-delay:0.00s"></span>
-            <span class="voice-wave-bar" style="animation-delay:0.12s"></span>
-            <span class="voice-wave-bar" style="animation-delay:0.24s"></span>
-            <span class="voice-wave-bar" style="animation-delay:0.08s"></span>
-            <span class="voice-wave-bar" style="animation-delay:0.20s"></span>
-            <span class="voice-wave-bar" style="animation-delay:0.30s"></span>
-            <span class="voice-wave-bar" style="animation-delay:0.15s"></span>
-          </div>
+          <!-- Model Tile: Purple blank ball mascot with 2 blank white ball eyes ONLY + Floating Virtual Hands (NO arms!) -->
+          <div class="nx-model-tile">
+            <div id="voiceOrb" data-mascot-emotion="neutral" class="nx-mascot-wrap mb-3">
+              <svg class="nv-progress-svg" viewBox="0 0 240 240" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+                <defs>
+                  <linearGradient id="nvRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#2dd4bf" />
+                    <stop offset="55%" stop-color="#a855f7" />
+                    <stop offset="100%" stop-color="#38bdf8" />
+                  </linearGradient>
+                </defs>
+                <circle class="nv-progress-track" cx="120" cy="120" r="110" />
+                <circle id="voiceAutoSendRing" class="nv-progress-arc" cx="120" cy="120" r="110" />
+              </svg>
+              <span class="nx-mascot-hand left" aria-hidden="true"></span>
+              <span class="nx-mascot-hand right" aria-hidden="true"></span>
+              <div class="nx-mascot-ball" role="img" aria-label="Nixoora model mascot: purple ball with two white spherical eyes and floating virtual hands">
+                <span class="nx-mascot-eye"></span>
+                <span class="nx-mascot-eye"></span>
+              </div>
+            </div>
 
-          <div id="voiceStatusText" class="text-lg sm:text-xl font-semibold tracking-tight text-white mb-1 text-center">Ready in call</div>
+            <div id="voiceWaveRow" class="flex items-center justify-center gap-1.5 h-7 mb-2" aria-hidden="true">
+              <span class="voice-wave-bar" style="animation-delay:0.00s"></span>
+              <span class="voice-wave-bar" style="animation-delay:0.12s"></span>
+              <span class="voice-wave-bar" style="animation-delay:0.24s"></span>
+              <span class="voice-wave-bar" style="animation-delay:0.08s"></span>
+              <span class="voice-wave-bar" style="animation-delay:0.20s"></span>
+              <span class="voice-wave-bar" style="animation-delay:0.30s"></span>
+              <span class="voice-wave-bar" style="animation-delay:0.15s"></span>
+            </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-2 min-h-[1.5rem] mb-2">
-            <span id="voiceNoiseBadge" class="hidden text-[10.5px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 font-medium">Noise filter active</span>
-            <span id="voiceNoticeText" class="hidden text-[10.5px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-200"></span>
-          </div>
+            <div id="voiceStatusText" class="text-lg sm:text-xl font-semibold tracking-tight text-white mb-1 text-center">Listening continuously...</div>
 
-          <!-- Hidden bar ref kept for compatibility -->
-          <div id="voiceAutoSendBarWrap" class="hidden"><div id="voiceAutoSendBar"></div></div>
+            <div class="flex flex-wrap items-center justify-center gap-2 min-h-[1.5rem] mb-2">
+              <span id="voiceNoiseBadge" class="hidden text-[10.5px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 font-medium">Noise filter active</span>
+              <span id="voiceNoticeText" class="hidden text-[10.5px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-200"></span>
+            </div>
 
-          <!-- Live Captions Bar -->
-          <div class="w-full max-w-xl px-4 py-2 rounded-2xl bg-black/45 border border-white/[0.08] backdrop-blur-md text-center">
-            <p id="voiceTranscriptText" class="text-sm sm:text-base font-medium text-white/90 leading-relaxed min-h-[1.8rem] max-h-20 overflow-y-auto"></p>
-          </div>
+            <div id="voiceAutoSendBarWrap" class="hidden"><div id="voiceAutoSendBar"></div></div>
 
-          <!-- Bottom-left participant nameplate -->
-          <div class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 border border-white/[0.12] text-[11px] text-white/85 backdrop-blur-md">
-            <span class="w-2 h-2 rounded-full bg-violet-400"></span>
-            <span>Nix Olé 5.5</span>
-          </div>
+            <!-- Live Captions Bar -->
+            <div class="w-full max-w-xl px-4 py-2.5 rounded-2xl bg-black/50 border border-white/[0.10] backdrop-blur-md text-center">
+              <p id="voiceTranscriptText" class="text-sm sm:text-base font-medium text-white/90 leading-relaxed min-h-[1.8rem] max-h-20 overflow-y-auto"></p>
+            </div>
 
-          <!-- User Self-View Live Camera PIP -->
-          <div id="voiceCamPip" class="hidden nx-cam-pip">
-            <video id="voiceCamVideo" autoplay playsinline muted></video>
-            <div class="absolute bottom-1.5 left-2 px-2 py-0.5 rounded-full bg-black/60 text-[10px] font-medium text-white/90">You · Cam On</div>
+            <!-- Attached Files Indicator inside Call -->
+            <div id="voicePendingFilesBadge" class="hidden mt-2 text-[11px] px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200"></div>
+
+            <!-- Bottom-left participant nameplate -->
+            <div class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 border border-white/[0.12] text-[11px] text-white/85 backdrop-blur-md">
+              <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+              <span>Nix Olé 5.5</span>
+            </div>
+
+            <!-- Self-view Live Camera PIP -->
+            <div id="voiceCamPip" class="hidden nx-cam-pip">
+              <video id="voiceCamVideo" autoplay playsinline muted></video>
+              <div class="absolute bottom-1.5 left-2 px-2 py-0.5 rounded-full bg-black/60 text-[10px] font-medium text-white/90">You · Cam On</div>
+            </div>
           </div>
         </div>
+
+        <!-- In-Call Chat Transcript Side Drawer -->
+        <aside id="voiceTranscriptDrawer" class="hidden nx-transcript-drawer">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-white/[0.09]">
+            <div class="flex items-center gap-2">
+              <i data-lucide="message-square-text" class="w-4 h-4 text-teal-300"></i>
+              <span class="text-xs font-semibold tracking-wide text-white/95">Chat Transcript</span>
+            </div>
+            <button id="closeVoiceTranscriptBtn" type="button" class="p-1 rounded-lg hover:bg-white/10 text-white/70">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div id="voiceTranscriptList" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs leading-relaxed"></div>
+        </aside>
       </div>
 
       <!-- Bottom Meeting Control Dock -->
-      <div class="w-full flex flex-col items-center gap-2.5 z-10">
+      <div class="w-full flex flex-col items-center gap-2 z-10">
         <div class="nv-dock">
           <button id="voiceAutoSendToggle" type="button" class="voice-toggle-pill is-on" title="Auto-send after you pause">Auto-Send</button>
           <button id="voiceNoiseToggle" type="button" class="voice-toggle-pill is-on" title="Ignore background noise around you">Noise Filter</button>
           <button id="voiceHmmToggle" type="button" class="voice-toggle-pill is-on" title="Play soft thinking hmm sound">Hmm</button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 px-4 py-2.5 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-xl shadow-2xl">
-          <button id="voiceMicMuteBtn" type="button" class="is-locked-on h-12 px-4 rounded-full border font-medium text-xs sm:text-sm flex items-center gap-2 transition" title="Microphone stays always on until you close the call">
+        <input id="voiceFileUploadInput" type="file" multiple class="hidden" accept="image/*,application/pdf,text/*,.doc,.docx,.xlsx,.csv,.json,.md" />
+
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-2.5 rounded-full bg-white/[0.07] border border-white/[0.13] backdrop-blur-2xl shadow-2xl">
+          <button id="voiceMicMuteBtn" type="button" class="is-locked-on h-11 px-3.5 rounded-full border font-medium text-xs flex items-center gap-1.5 transition" title="Microphone stays always on until you close the call">
             <i id="voiceMicMuteIcon" data-lucide="mic" class="w-4 h-4 text-emerald-300"></i>
             <span id="voiceMicMuteLabel">Mic Always On</span>
-            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-300/80"></i>
+            <i data-lucide="lock" class="w-3 h-3 text-emerald-300/80"></i>
           </button>
 
-          <button id="voiceCamToggleBtn" type="button" class="h-12 px-4 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.14] text-white font-medium text-xs sm:text-sm flex items-center gap-2 transition active:scale-95" title="Open / Close Live Camera (model can see it)">
+          <button id="voiceCamToggleBtn" type="button" class="h-11 px-3.5 rounded-full bg-white/[0.09] hover:bg-white/[0.17] border border-white/[0.14] text-white font-medium text-xs flex items-center gap-1.5 transition active:scale-95" title="Open / Close Live Camera (model can see it)">
             <i id="voiceCamToggleIcon" data-lucide="video-off" class="w-4 h-4 text-white/80"></i>
             <span id="voiceCamToggleLabel">Camera</span>
           </button>
 
-          <button id="voiceScreenToggleBtn" type="button" class="h-12 px-4 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.14] text-white font-medium text-xs sm:text-sm flex items-center gap-2 transition active:scale-95" title="Share your screen (model can see it)">
+          <button id="voiceScreenToggleBtn" type="button" class="h-11 px-3.5 rounded-full bg-white/[0.09] hover:bg-white/[0.17] border border-white/[0.14] text-white font-medium text-xs flex items-center gap-1.5 transition active:scale-95" title="Share your screen (model can see it)">
             <i id="voiceScreenToggleIcon" data-lucide="monitor" class="w-4 h-4 text-white/80"></i>
-            <span id="voiceScreenToggleLabel">Share Screen</span>
+            <span id="voiceScreenToggleLabel">Screen</span>
           </button>
 
-          <button id="voiceListenBtn" type="button" class="h-12 px-5 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition active:scale-95" title="Send current transcript now">
-            <i data-lucide="send" class="w-4 h-4"></i>
+          <button id="voiceUploadFileBtn" type="button" class="h-11 px-3.5 rounded-full bg-white/[0.09] hover:bg-white/[0.17] border border-white/[0.14] text-white font-medium text-xs flex items-center gap-1.5 transition active:scale-95" title="Upload files or images into the call">
+            <i data-lucide="paperclip" class="w-4 h-4 text-violet-300"></i>
+            <span class="hidden sm:inline">Upload</span>
+          </button>
+
+          <button id="voiceTranscriptToggleBtn" type="button" class="h-11 px-3.5 rounded-full bg-white/[0.09] hover:bg-white/[0.17] border border-white/[0.14] text-white font-medium text-xs flex items-center gap-1.5 transition active:scale-95" title="Show / Hide chat transcript">
+            <i data-lucide="message-square-text" class="w-4 h-4 text-teal-300"></i>
+            <span class="hidden sm:inline">Transcript</span>
+          </button>
+
+          <button id="voiceListenBtn" type="button" class="h-11 px-4 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs flex items-center gap-1.5 shadow-lg transition active:scale-95" title="Send current transcript now">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span id="voiceListenLabel">Send Now</span>
           </button>
 
-          <button id="voiceStopAudioBtn" type="button" class="nx-meet-btn" title="Stop audio">
+          <button id="voiceStopAudioBtn" type="button" class="nx-meet-btn" title="Interrupt model speech">
             <i data-lucide="square" class="w-4 h-4"></i>
           </button>
 
-          <button id="voiceEndCallBtn" type="button" class="h-12 px-4 rounded-full bg-red-600 hover:bg-red-700 border border-red-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-lg transition active:scale-95" title="End Call">
+          <button id="voiceEndCallBtn" type="button" class="h-11 px-4 rounded-full bg-red-600 hover:bg-red-700 border border-red-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-lg transition active:scale-95" title="End Call & Turn Off Mic">
             <i data-lucide="phone-off" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">End</span>
+            <span>End</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Incoming Call Ringing Overlay (triggered when user asks the model to call them) -->
+  <!-- Incoming Call Ringing Overlay -->
   <div id="incomingCallModal" class="hidden fixed inset-0 z-[60] flex flex-col items-center justify-center p-6 text-white select-none">
     <div class="relative flex flex-col items-center text-center max-w-sm w-full">
       <div class="text-xs uppercase tracking-[0.22em] text-purple-200/85 font-semibold mb-2">Incoming Video Call</div>
@@ -3499,7 +3466,6 @@
           </button>
           <span class="text-xs text-white/75 font-medium">Decline</span>
         </div>
-
         <div class="flex flex-col items-center gap-2">
           <button id="acceptIncomingCallBtn" type="button" class="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-600 shadow-xl shadow-emerald-900/50 flex items-center justify-center transition active:scale-95 animate-bounce" title="Accept Call">
             <i data-lucide="phone" class="w-7 h-7 text-white"></i>
@@ -3615,6 +3581,30 @@
         </div>
       </div>
 
+      <!-- Call Ringtone Settings -->
+      <div class="space-y-2.5 pt-1 border-t border-zinc-200/70 dark:border-white/[0.07]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Call Ringtone</span>
+          <span class="text-[10px] text-zinc-400">Incoming calls</span>
+        </div>
+        <select id="ringtoneSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.12] text-sm focus:outline-none focus:border-teal-500">
+          <option value="device_default">Device Default (System chime + Vibrate)</option>
+          <option value="classic">Classic Phone Ring</option>
+          <option value="marimba">Soft Marimba Melody</option>
+          <option value="crystal">Crystal Bell Chime</option>
+          <option value="digital">Modern Pulse Synth</option>
+        </select>
+        <div class="flex gap-2">
+          <button id="testRingtoneBtn" type="button" class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-violet-600/15 hover:bg-violet-600/25 border border-violet-500/35 text-violet-600 dark:text-violet-300 text-xs font-semibold transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            <span>Test Ringtone</span>
+          </button>
+          <button id="stopRingtoneTestBtn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-100 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.10] text-xs font-semibold transition">
+            Stop
+          </button>
+        </div>
+      </div>
+
       <div class="space-y-2.5">
         <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Memories & Data</div>
         <div class="grid grid-cols-2 gap-2">
@@ -3669,7 +3659,7 @@
         </button>
       </div>
       <p class="text-xs text-zinc-500 dark:text-zinc-400">
-        Encrypted locally in your browser with <strong class="text-zinc-700 dark:text-teal-300">AES-GCM-256</strong> (PBKDF2-SHA-256, 150k rounds) before upload. The link and data are automatically removed after 24 hours.
+        Encrypted in your browser with <strong class="text-zinc-700 dark:text-teal-300">AES-GCM-256</strong> (PBKDF2-SHA-256, 150k rounds) and saved directly to <strong class="text-zinc-700 dark:text-teal-300">Supabase</strong>. Automatically deleted after 24 hours.
       </p>
       <div>
         <label class="block text-xs font-medium mb-1">4–6 Digit PIN</label>
@@ -3682,7 +3672,7 @@
       <div id="shareResultBox" class="hidden space-y-2 pt-2">
         <div id="shareExpiryBadge" class="text-[11px] text-teal-600 dark:text-teal-300 font-medium flex items-center gap-1.5">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          <span>AES-GCM-256 encrypted · Auto-deletes in 24h</span>
+          <span>Saved in Supabase · AES-GCM-256 · Auto-deletes in 24h</span>
         </div>
         <input id="shareResultUrl" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-black/20 border border-teal-500/25 text-xs font-mono" />
         <button id="copyShareUrlBtn" type="button" class="w-full py-2 rounded-xl bg-violet-500/12 text-teal-600 dark:text-teal-300 text-xs font-semibold">Copy Link</button>
@@ -5275,7 +5265,7 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
         return explicitLang.toLowerCase().slice(0, 2);
       }
       if (/[\u0600-\u06FF\u0750-\u077F]/.test(s)) {
-        if (/[ٹڈڑںےگچپژ]/.test(s)) return 'ur';
+        if (/[ٹڈڑںے]/.test(s)) return 'ur';
         if (/[گچپژ]/.test(s)) return 'fa';
         return 'ar';
       }
@@ -5287,24 +5277,34 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
       if (/[\u3040-\u30FF]/.test(s)) return 'ja';
       if (/[\uAC00-\uD7AF]/.test(s)) return 'ko';
       if (/[\u4E00-\u9FFF]/.test(s)) return 'zh';
-      if (/[ğşıİöüç]/i.test(s)) return 'tr';
+      if (/[ğşıİ]/i.test(s)) return 'tr';
       if (/[äöüß]/i.test(s)) return 'de';
-      if (/[ãõçáéíóúâêô]/i.test(s)) return 'pt';
+      if (/[ãõçâêô]/i.test(s)) return 'pt';
       if (/[ñ¿¡]/i.test(s)) return 'es';
       if (/[àâçéèêëîïôûùüÿœ]/i.test(s)) return 'fr';
-      const navLang = (navigator.language || state.lang || 'en').toLowerCase().slice(0, 2);
-      return state.lang || navLang || 'en';
+      return state.lang || (navigator.language || 'en').toLowerCase().slice(0, 2);
     }
 
     function getActiveRecognitionLang() {
       const sel = document.getElementById('voiceLangSelect');
       const val = sel ? sel.value : 'auto';
       if (val && val !== 'auto') return val;
-      if (navigator.language) return navigator.language;
-      if (state.lang === 'ar') return 'ar-EG';
-      if (state.lang === 'es') return 'es-ES';
-      if (state.lang === 'fr') return 'fr-FR';
-      return 'en-US';
+      // In Auto mode, do NOT lock to browser language alone:
+      // Adapt to the language of the latest message if clearly detected; otherwise leave empty
+      // so the browser SpeechRecognition engine auto-detects when supported.
+      const lastTxt = (state.messages && state.messages.length)
+        ? String(state.messages[state.messages.length - 1]?.content || '')
+        : '';
+      if (/[\u0600-\u06FF]/.test(lastTxt)) return 'ar-EG';
+      if (/[\u0400-\u04FF]/.test(lastTxt)) return 'ru-RU';
+      if (/[\u0900-\u097F]/.test(lastTxt)) return 'hi-IN';
+      if (/[\u3040-\u30FF]/.test(lastTxt)) return 'ja-JP';
+      if (/[\uAC00-\uD7AF]/.test(lastTxt)) return 'ko-KR';
+      if (/[\u4E00-\u9FFF]/.test(lastTxt)) return 'zh-CN';
+      if (/[\u0E00-\u0E7F]/.test(lastTxt)) return 'th-TH';
+      if (/[\u0590-\u05FF]/.test(lastTxt)) return 'he-IL';
+      if (/[\u0370-\u03FF]/.test(lastTxt)) return 'el-GR';
+      return '';
     }
 
     async function synthesizeVoiceoversForVideo(voiceCues = []) {
@@ -9054,17 +9054,31 @@ requestAnimationFrame(loop);
         renderAll();
         try {
           const _lastMsg = state.messages && state.messages[state.messages.length - 1];
-          const _replyHasTag = _lastMsg && _lastMsg.role === 'assistant' && /\[TRIGGER_CALL\]/i.test(_lastMsg.content || '');
-          const _replyEmotion = _lastMsg && _lastMsg.role === 'assistant' ? detectMascotEmotion(_lastMsg.content || '') : null;
-          if (_lastMsg && _lastMsg.role === 'assistant' && (/\[EMOTION:[a-z]+\]/i.test(_lastMsg.content || '') || _replyHasTag)) {
-            _lastMsg.content = stripControlTagsForDisplay(_lastMsg.content || '');
+          const _rawReply = _lastMsg && _lastMsg.role === 'assistant' ? (_lastMsg.content || '') : '';
+          const _replyHasCallTag = /\[TRIGGER_CALL\]/i.test(_rawReply);
+          const _userAskedSchedule = parseUserScheduleRequest(rawText);
+          if (/\[SCHEDULE_MSG\]/i.test(_rawReply)) {
+            extractAndEnqueueScheduledTags(_rawReply, targetChatId);
+          } else if (_userAskedSchedule) {
+            scheduleNixooraMessage({ ..._userAskedSchedule, chatId: targetChatId });
+          }
+
+          if (hasExcessiveWordRepetition(rawText)) {
+            setMascotEmotion('angry');
+          } else if (_rawReply) {
+            setMascotEmotion(detectMascotEmotion(_rawReply));
+          }
+
+          if (_lastMsg && _lastMsg.role === 'assistant' && (/\[(?:TRIGGER_CALL|EMOTION:[a-z]+|SCHEDULE_MSG)\]/i.test(_rawReply))) {
+            _lastMsg.content = stripControlTagsForDisplay(_rawReply);
             renderAll();
           }
-          if (_replyEmotion) setMascotEmotion(_replyEmotion);
+
           const _voiceHidden = document.getElementById('voiceModal')?.classList.contains('hidden');
-          if (_voiceHidden && (detectCallMeIntent(rawText) || _replyHasTag)) {
+          if (_voiceHidden && (detectCallMeIntent(rawText) || _replyHasCallTag)) {
             setTimeout(() => triggerIncomingCall('Nixoora is calling you · Accept to start video call'), 250);
           }
+          renderVoiceTranscriptDrawer();
         } catch (e) {}
       }
     }
@@ -13121,7 +13135,7 @@ ${rows.join('\n')}`;
         const lastIdxCap = formattedMessages.length - 1;
         formattedMessages[lastIdxCap] = {
           ...formattedMessages[lastIdxCap],
-          content: `${formattedMessages[lastIdxCap].content}\n\n[SYSTEM_CAPABILITIES_HINT: You can understand and respond fluently in ANY language the user writes or speaks—always reply in the user's exact language. You ALSO have a built-in real video call feature with the user directly from this chat! If the user asks you to call them, ring them, start a call, or make a voice/video call with them (e.g., "call me", "make a call with me", "make a video call with me", "اتصل بي", "اعمل معايا مكالمة", "كلمني فيديو"), include the exact tag [TRIGGER_CALL] in your reply so the app immediately rings the user with a real incoming call UI and ringtone. During a voice/video call you can also set your mascot's emotion by including one optional tag: [EMOTION:happy], [EMOTION:angry], [EMOTION:sad], [EMOTION:surprised], [EMOTION:thinking], [EMOTION:excited], or [EMOTION:neutral].]`
+          content: `${formattedMessages[lastIdxCap].content}\n\n[SYSTEM_CAPABILITIES_HINT: You can understand and respond fluently in ANY language the user writes or speaks—always reply in the exact language and script the user used. You have THREE built-in interactive capabilities:\n1) REAL VIDEO CALL: When the user asks you to call them, ring them, or make a voice/video call with them (e.g. "call me", "make a call with me", "make a video call with me", "اتصل بي", "اعمل معايا مكالمة"), include the exact tag [TRIGGER_CALL] in your reply so the app immediately rings the user with a real incoming call UI and ringtone.\n2) MASCOT EMOTIONS: During voice/video calls, express emotion on your mascot by adding one optional tag: [EMOTION:happy], [EMOTION:angry], [EMOTION:sad], [EMOTION:surprised], [EMOTION:thinking], [EMOTION:excited], or [EMOTION:neutral]. Get [EMOTION:angry] if the user keeps repeating the same word more than 3 times or is rude/annoying.\n3) SCHEDULED MESSAGES: When the user asks you to schedule a message or remind them after a delay (e.g. "remind me in 2 minutes", "send me a message in 30 seconds", "ذكرني بعد دقيقة"), include [SCHEDULE_MSG]{"delaySec":120,"label":"Reminder","text":"Your scheduled message text"}[/SCHEDULE_MSG] with valid JSON so the app schedules and delivers it automatically.]`
         };
       }
 
@@ -13861,9 +13875,8 @@ ${rows.join('\n')}`;
     });
     document.getElementById('closeShareModalBtn').addEventListener('click', () => document.getElementById('shareModal').classList.add('hidden'));
 
-    // --- E2EE Share Helpers (AES-GCM-256 + PBKDF2-SHA-256 150,000 iterations) ---
+    // --- E2EE Share Helpers (AES-GCM-256 + PBKDF2-SHA-256 150,000 rounds · Supabase ONLY) ---
     const SHARED_CHAT_TTL_MS = 24 * 60 * 60 * 1000;
-    const LOCAL_SHARED_STORE_KEY = 'nixoora_local_shared_chats_v1';
 
     function bytesToBase64(bytes) {
       let bin = '';
@@ -13913,45 +13926,19 @@ ${rows.join('\n')}`;
       return JSON.parse(new TextDecoder().decode(plainBuf));
     }
 
-    function readLocalSharedChats() {
-      try {
-        const raw = localStorage.getItem(LOCAL_SHARED_STORE_KEY);
-        const map = raw ? JSON.parse(raw) : {};
-        const now = Date.now();
-        let dirty = false;
-        for (const k of Object.keys(map)) {
-          if (!map[k] || !map[k].expires_at || new Date(map[k].expires_at).getTime() <= now) {
-            delete map[k];
-            dirty = true;
-          }
-        }
-        if (dirty) localStorage.setItem(LOCAL_SHARED_STORE_KEY, JSON.stringify(map));
-        return map;
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveLocalSharedChat(id, record) {
-      try {
-        const map = readLocalSharedChats();
-        map[id] = record;
-        localStorage.setItem(LOCAL_SHARED_STORE_KEY, JSON.stringify(map));
-      } catch (e) {}
-    }
-
     document.getElementById('createShareLinkBtn').addEventListener('click', async () => {
       const pin = document.getElementById('sharePinInput').value.trim();
       if (!/^\d{4,6}$/.test(pin)) { showToast('Please enter a 4–6 digit numeric PIN (6 digits recommended).'); return; }
       if (!state.messages || state.messages.length === 0) { showToast('Send at least one message before sharing.'); return; }
       if (!window.crypto?.subtle) { showToast('Browser encryption API unavailable.'); return; }
+      if (!sb) { showToast('Supabase is unavailable. Cannot create cloud share link.'); return; }
 
       const chat = state.chats.find((c) => c.id === state.activeChatId);
       const title = chat?.title || 'Shared Conversation';
       const btn = document.getElementById('createShareLinkBtn');
       const oldBtnText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = 'Encrypting (AES-GCM-256)...';
+      btn.textContent = 'Encrypting & saving to Supabase...';
 
       try {
         const sanitizedMessages = (state.messages || []).map((m) => ({
@@ -13973,72 +13960,74 @@ ${rows.join('\n')}`;
         }, pin);
 
         const expiresAtIso = new Date(Date.now() + SHARED_CHAT_TTL_MS).toISOString();
-        let shareId = 'local-share-' + Date.now();
-        let savedRemote = false;
+        let shareId = null;
+        let lastError = null;
 
-        if (!state.previewMode && sb) {
+        // 1. Primary path: Supabase RPC nixoora_create_shared_chat (server bcrypt PIN + 24h TTL)
+        try {
+          const { data: rpcData, error: rpcErr } = await sb.rpc('nixoora_create_shared_chat', {
+            p_chat_id: state.activeChatId,
+            p_title: title,
+            p_pin: pin,
+            p_encrypted_payload: enc.encrypted_payload,
+            p_enc_iv: enc.enc_iv,
+            p_enc_salt: enc.enc_salt,
+            p_enc_algo: enc.enc_algo,
+            p_messages: null
+          });
+          if (!rpcErr && rpcData?.id) {
+            shareId = rpcData.id;
+          } else if (rpcErr) {
+            lastError = rpcErr;
+          }
+        } catch (e) {
+          lastError = e;
+        }
+
+        // 2. Direct table insert fallback (still strictly Supabase — NEVER localStorage)
+        if (!shareId && state.user) {
           try {
-            const { data: rpcData, error: rpcErr } = await sb.rpc('nixoora_create_shared_chat', {
-              p_chat_id: state.activeChatId,
-              p_title: title,
-              p_pin: pin,
-              p_encrypted_payload: enc.encrypted_payload,
-              p_enc_iv: enc.enc_iv,
-              p_enc_salt: enc.enc_salt,
-              p_enc_algo: enc.enc_algo,
-              p_messages: null
-            });
-            if (!rpcErr && rpcData?.id) {
-              shareId = rpcData.id;
-              savedRemote = true;
+            const hashed = typeof hashVaultCredential === 'function'
+              ? await hashVaultCredential(pin)
+              : { hash: await sha256(pin), salt: '' };
+            const pinPayload = hashed.salt ? `pbkdf2$${hashed.salt}$${hashed.hash}` : hashed.hash;
+            const { data, error } = await sb.from('nixoora_shared_chats').insert({
+              chat_id: state.activeChatId,
+              user_id: state.user.id,
+              title,
+              encrypted_payload: enc.encrypted_payload,
+              enc_iv: enc.enc_iv,
+              enc_salt: enc.enc_salt,
+              enc_algo: enc.enc_algo,
+              pin_hash: pinPayload,
+              expires_at: expiresAtIso
+            }).select('id').single();
+            if (!error && data?.id) {
+              shareId = data.id;
+            } else if (error) {
+              lastError = error;
             }
-          } catch (e) {}
-
-          if (!savedRemote && state.user) {
-            try {
-              const hashed = typeof hashVaultCredential === 'function'
-                ? await hashVaultCredential(pin)
-                : { hash: await sha256(pin), salt: '' };
-              const pinPayload = hashed.salt ? `pbkdf2$${hashed.salt}$${hashed.hash}` : hashed.hash;
-              const { data, error } = await sb.from('nixoora_shared_chats').insert({
-                chat_id: state.activeChatId,
-                user_id: state.user.id,
-                title,
-                encrypted_payload: enc.encrypted_payload,
-                enc_iv: enc.enc_iv,
-                enc_salt: enc.enc_salt,
-                enc_algo: enc.enc_algo,
-                pin_hash: pinPayload,
-                expires_at: expiresAtIso
-              }).select('id').single();
-              if (!error && data?.id) {
-                shareId = data.id;
-                savedRemote = true;
-              }
-            } catch (e) {}
+          } catch (e) {
+            lastError = e;
           }
         }
 
-        // Always keep local encrypted copy for offline/preview/instant testing
-        saveLocalSharedChat(shareId, {
-          id: shareId,
-          chat_id: state.activeChatId,
-          title,
-          ...enc,
-          created_at: new Date().toISOString(),
-          expires_at: expiresAtIso
-        });
+        if (!shareId) {
+          const msg = lastError?.message || 'Could not save to Supabase. Run nixoora_shared_chats.sql and sign in.';
+          showToast(msg);
+          return;
+        }
 
         const shareUrl = `${window.location.origin}${window.location.pathname}?share=${encodeURIComponent(shareId)}`;
         document.getElementById('shareResultUrl').value = shareUrl;
         const badge = document.getElementById('shareExpiryBadge');
         if (badge) {
           const expStr = new Date(expiresAtIso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-          badge.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>${savedRemote ? 'AES-GCM-256 cloud share' : 'AES-GCM-256 local preview share'} · Expires ${expStr}</span>`;
+          badge.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Saved in Supabase · AES-GCM-256 · Expires ${expStr}</span>`;
           if (typeof lucide !== 'undefined') lucide.createIcons();
         }
         document.getElementById('shareResultBox').classList.remove('hidden');
-        showToast(savedRemote ? 'Encrypted 24h share link created!' : 'Encrypted local share link created (run SQL for cloud sync).');
+        showToast('Encrypted 24h share link saved to Supabase!');
       } catch (err) {
         showToast(err?.message || 'Could not encrypt and share conversation.');
       } finally {
@@ -14071,33 +14060,32 @@ ${rows.join('\n')}`;
         return;
       }
 
-      let shared = null;
-      if (sb && !String(shareId || '').startsWith('local-share-')) {
-        try {
-          const { data: vData, error: vErr } = await sb.rpc('nixoora_unlock_shared_chat', { p_share_id: shareId, p_pin: pin });
-          if (!vErr && vData) {
-            if (Array.isArray(vData) && vData.length > 0) shared = vData[0];
-            else if (vData.ok === true) shared = vData;
-            else if (vData.ok === false) {
-              errEl.textContent = vData.message || 'Invalid PIN or expired share link.';
-              errEl.classList.remove('hidden');
-              return;
-            }
-          }
-        } catch (e) {}
-
-        if (!shared) {
-          try {
-            const pinHash = await sha256(pin);
-            const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
-            if (!error && data && data.length > 0) shared = data[0];
-          } catch (e) {}
-        }
+      if (!sb) {
+        errEl.textContent = 'Supabase is unavailable. Cannot unlock shared conversation.';
+        errEl.classList.remove('hidden');
+        return;
       }
 
+      let shared = null;
+      try {
+        const { data: vData, error: vErr } = await sb.rpc('nixoora_unlock_shared_chat', { p_share_id: shareId, p_pin: pin });
+        if (!vErr && vData) {
+          if (Array.isArray(vData) && vData.length > 0) shared = vData[0];
+          else if (vData.ok === true) shared = vData;
+          else if (vData.ok === false) {
+            errEl.textContent = vData.message || 'Invalid PIN or expired share link.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+      } catch (e) {}
+
       if (!shared) {
-        const localMap = readLocalSharedChats();
-        if (localMap[shareId]) shared = localMap[shareId];
+        try {
+          const pinHash = await sha256(pin);
+          const { data, error } = await sb.rpc('nixoora_get_shared_chat', { p_share_id: shareId, p_pin_hash: pinHash });
+          if (!error && data && data.length > 0) shared = data[0];
+        } catch (e) {}
       }
 
       if (!shared) {
@@ -14115,7 +14103,7 @@ ${rows.join('\n')}`;
       }
 
       if (shared.expires_at && new Date(shared.expires_at).getTime() <= Date.now()) {
-        errEl.textContent = 'This shared link expired after 24 hours and has been removed.';
+        errEl.textContent = 'This shared link expired after 24 hours and has been removed from Supabase.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -14149,7 +14137,7 @@ ${rows.join('\n')}`;
       const expNote = shared.expires_at
         ? ` · expires ${new Date(shared.expires_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`
         : '';
-      showToast(`Shared conversation unlocked (Read-only, E2EE${expNote}).`);
+      showToast(`Shared conversation unlocked from Supabase (Read-only, E2EE${expNote}).`);
     });
     document.getElementById('closeUnlockBtn').addEventListener('click', () => document.getElementById('unlockShareModal').classList.add('hidden'));
 
@@ -14596,7 +14584,8 @@ ${rows.join('\n')}`;
     let _ringtoneIntervalId = null;
     let _lastIncomingCallAt = 0;
     let _currentMascotEmotion = 'neutral';
-
+    const RINGTONE_PREF_KEY = 'nixoora_ringtone_pref_v1';
+    const SCHEDULED_MSGS_KEY = 'nixoora_scheduled_messages_v1';
     const VALID_MASCOT_EMOTIONS = ['neutral', 'happy', 'excited', 'angry', 'sad', 'surprised', 'thinking'];
 
     function setMascotEmotion(emotion = 'neutral') {
@@ -14605,9 +14594,45 @@ ${rows.join('\n')}`;
         : 'neutral';
       _currentMascotEmotion = normalized;
       const orb = document.getElementById('voiceOrb');
+      const modal = document.getElementById('voiceModal');
       if (orb) orb.dataset.mascotEmotion = normalized;
+      if (modal) modal.dataset.mascotEmotion = normalized;
       const badge = document.getElementById('voiceEmotionBadge');
-      if (badge) badge.textContent = normalized;
+      if (badge) {
+        badge.textContent = normalized;
+        badge.className = normalized === 'angry'
+          ? 'inline-flex items-center gap-1 text-[10.5px] font-semibold px-2.5 py-1 rounded-full bg-red-500/25 border border-red-400/50 text-red-200 capitalize'
+          : 'inline-flex items-center gap-1 text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/35 text-purple-200 capitalize';
+      }
+    }
+
+    // Detects if user repeats the same word MORE than 3 times (triggers ANGRY mascot!)
+    function hasExcessiveWordRepetition(text = '') {
+      const cleaned = String(text || '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+        .trim();
+      if (!cleaned) return false;
+      const words = cleaned.split(/\s+/).filter((w) => w.length >= 1);
+      if (words.length <= 3) return false;
+
+      // Count overall frequency of each word
+      const counts = {};
+      for (const w of words) {
+        counts[w] = (counts[w] || 0) + 1;
+        if (counts[w] > 3) return w;
+      }
+      // Also check consecutive repeats > 3
+      let run = 1;
+      for (let i = 1; i < words.length; i++) {
+        if (words[i] === words[i - 1]) {
+          run += 1;
+          if (run > 3) return words[i];
+        } else {
+          run = 1;
+        }
+      }
+      return false;
     }
 
     function detectMascotEmotion(text = '') {
@@ -14616,12 +14641,13 @@ ${rows.join('\n')}`;
       if (tagMatch && VALID_MASCOT_EMOTIONS.includes(tagMatch[1].toLowerCase())) {
         return tagMatch[1].toLowerCase();
       }
-      if (/(😡|😠|🤬|💢|\b(angry|furious|mad|annoyed|frustrated|unacceptable|ridiculous|stop it)\b|غاضب|زعلان جدا|متعصب|عصبي|مش معقول|enojado|en colère)/i.test(raw)) return 'angry';
-      if (/(🤩|🔥|🎉|🚀|\b(awesome|amazing|incredible|woohoo|fantastic|excited|let's go)\b|حماسي|رائع جدا|مذهل|يلا بينا|ممتاز)/i.test(raw)) return 'excited';
-      if (/(😊|😄|😁|🥳|❤️|💖|\b(happy|glad|great|love|wonderful|joy|smile|congrats)\b|سعيد|فرحان|مبسوط|حلو|جميل|feliz|heureux)/i.test(raw)) return 'happy';
-      if (/(😢|😭|💔|😞|😔|\b(sad|sorry|unfortunately|heartbroken|miss|crying)\b|حزين|آسف|للاسف|للأسف|زعلان|triste)/i.test(raw)) return 'sad';
-      if (/(😮|😲|🤯|😱|\b(wow|whoa|surprised|shocked|unbelievable|no way|seriously)\b|مفاجأة|واو|مش مصدق|معقول|يا سلام)/i.test(raw)) return 'surprised';
-      if (/(🤔|\b(hmm|thinking|let me think|analyzing|considering)\b|بفكر|هممم|خليني أفكر)/i.test(raw)) return 'thinking';
+      if (hasExcessiveWordRepetition(raw)) return 'angry';
+      if (/(😡|😠|🤬|💢|\b(angry|furious|mad|annoyed|frustrated|unacceptable|ridiculous|stop\s+repeating|stop\s+it|غاضب|متعصب|عصبي|مش\s+معقول|بطل\s+تكرر|enojado|en\s+colère)\b)/i.test(raw)) return 'angry';
+      if (/(🤩|🔥|🎉|🚀|\b(awesome|amazing|incredible|woohoo|fantastic|excited|let's\s+go|حماسي|رائع\s+جدا|مذهل|يلا\s+بينا|ممتاز)\b)/i.test(raw)) return 'excited';
+      if (/(😊|😄|😁|🥳|❤️|💖|\b(happy|glad|great|love|wonderful|joy|smile|congrats|سعيد|فرحان|مبسوط|حلو|جميل|feliz|heureux)\b)/i.test(raw)) return 'happy';
+      if (/(😢|😭|💔|😞|😔|\b(sad|sorry|unfortunately|heartbroken|miss|crying|حزين|آسف|للاسف|للأسف|زعلان|triste)\b)/i.test(raw)) return 'sad';
+      if (/(😮|😲|🤯|😱|\b(wow|whoa|surprised|shocked|unbelievable|no\s+way|seriously|مفاجأة|واو|مش\s+مصدق|معقول|يا\s+سلام)\b)/i.test(raw)) return 'surprised';
+      if (/(🤔|\b(hmm|thinking|let\s+me\s+think|analyzing|considering|بفكر|هممم|خليني\s+أفكر)\b)/i.test(raw)) return 'thinking';
       return 'neutral';
     }
 
@@ -14629,34 +14655,178 @@ ${rows.join('\n')}`;
       return String(text || '')
         .replace(/\[TRIGGER_CALL\]/gi, '')
         .replace(/\[EMOTION:[a-z]+\]/gi, '')
+        .replace(/\[SCHEDULE_MSG\][\s\S]*?\[\/SCHEDULE_MSG\]/gi, '')
         .trim();
     }
 
-    function startVoiceMicWatchdog() {
-      stopVoiceMicWatchdog();
-      _voiceMicWatchdogId = setInterval(() => {
-        const modal = document.getElementById('voiceModal');
-        if (!voiceCallActive || !modal || modal.classList.contains('hidden')) {
-          stopVoiceMicWatchdog();
-          return;
-        }
-        voiceMicMuted = false; // Mic stays ALWAYS ON until call closes
-        const curState = modal.dataset.voiceState || 'idle';
-        if (curState !== 'thinking' && curState !== 'speaking' && !liveVoiceAutoSendBusy) {
-          if (!liveVoiceRecorder || liveVoiceRecorder.state === 'inactive') {
-            startLiveVoiceListening();
-          }
-        }
-      }, 1500);
+    // --- Scheduled Messages Engine ---
+    function loadScheduledMessages() {
+      try {
+        const raw = localStorage.getItem(SCHEDULED_MSGS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
     }
 
-    function stopVoiceMicWatchdog() {
-      if (_voiceMicWatchdogId) {
-        clearInterval(_voiceMicWatchdogId);
-        _voiceMicWatchdogId = null;
+    function saveScheduledMessages(list) {
+      try { localStorage.setItem(SCHEDULED_MSGS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function scheduleNixooraMessage({ text, delaySec = 60, sendAt = null, label = 'Scheduled Message', chatId = null }) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return null;
+      const fireAt = sendAt ? new Date(sendAt).getTime() : (Date.now() + Math.max(5, Number(delaySec) || 60) * 1000);
+      const item = {
+        id: 'sched-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        text: cleanText,
+        label: String(label || 'Scheduled Message').slice(0, 80),
+        chatId: chatId || state.activeChatId || null,
+        fireAt
+      };
+      const list = loadScheduledMessages();
+      list.push(item);
+      saveScheduledMessages(list);
+      const whenStr = new Date(fireAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      showToast(`Scheduled "${item.label}" for ${whenStr}`);
+      return item;
+    }
+
+    function parseUserScheduleRequest(promptText = '') {
+      const s = String(promptText || '').trim();
+      // English: "remind me in 2 minutes to ...", "send me a message in 30 seconds: ..."
+      const enMatch = s.match(/\b(?:remind\s+me|schedule\s+(?:a\s+)?message|send\s+(?:me\s+)?(?:a\s+)?message)\s+in\s+(\d+)\s*(sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|hr|hrs)\b(?:\s*(?:to|that|saying|:|-)\s*(.+))?/i);
+      if (enMatch) {
+        const n = Number(enMatch[1]);
+        const unit = enMatch[2].toLowerCase();
+        const mult = unit.startsWith('h') ? 3600 : unit.startsWith('m') ? 60 : 1;
+        return { delaySec: n * mult, label: 'Scheduled Reminder', text: (enMatch[3] || s).trim() };
+      }
+      // Arabic: "ذكرني بعد 5 دقايق ..." / "ابعتلي رسالة بعد دقيقة ..."
+      const arMatch = s.match(/(?:ذكرني|فكرني|ابعتلي\s+رسالة|جدول\s+رسالة)\s+بعد\s+(\d+)?\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات)(?:\s+(.+))?/i);
+      if (arMatch) {
+        const n = Number(arMatch[1] || 1);
+        const unit = arMatch[2];
+        const mult = /ساع/.test(unit) ? 3600 : /دق/.test(unit) ? 60 : 1;
+        return { delaySec: n * mult, label: 'رسالة مجدولة', text: (arMatch[3] || s).trim() };
+      }
+      return null;
+    }
+
+    function extractAndEnqueueScheduledTags(replyText = '', chatId = null) {
+      const matches = [...String(replyText || '').matchAll(/\[SCHEDULE_MSG\]([\s\S]*?)\[\/SCHEDULE_MSG\]/gi)];
+      for (const m of matches) {
+        try {
+          const obj = JSON.parse(m[1].trim());
+          if (obj && obj.text) {
+            scheduleNixooraMessage({
+              text: obj.text,
+              delaySec: obj.delaySec || obj.delay_sec || 60,
+              sendAt: obj.sendAt || obj.send_at || null,
+              label: obj.label || 'Scheduled Message',
+              chatId
+            });
+          }
+        } catch (e) {}
       }
     }
 
+    setInterval(async () => {
+      const list = loadScheduledMessages();
+      if (!list.length) return;
+      const now = Date.now();
+      const due = list.filter((it) => it.fireAt <= now);
+      if (!due.length) return;
+      const remaining = list.filter((it) => it.fireAt > now);
+      saveScheduledMessages(remaining);
+
+      for (const it of due) {
+        const displayMsg = `⏰ **${it.label}**: ${it.text}`;
+        try {
+          if (typeof appendAssistantMessage === 'function' && (it.chatId || state.activeChatId)) {
+            await appendAssistantMessage(displayMsg, null, it.chatId || state.activeChatId);
+          }
+        } catch (e) {}
+        showToast(`⏰ ${it.label}: ${it.text}`);
+        if (typeof renderVoiceTranscriptDrawer === 'function') renderVoiceTranscriptDrawer();
+      }
+    }, 1000);
+
+    // --- Improved Multi-Ringtone Synthesizer (Device Default + 4 Custom Ringtones) ---
+    function getSelectedRingtone() {
+      try {
+        return localStorage.getItem(RINGTONE_PREF_KEY) || 'classic';
+      } catch (e) { return 'classic'; }
+    }
+
+    function setSelectedRingtone(name) {
+      try { localStorage.setItem(RINGTONE_PREF_KEY, name); } catch (e) {}
+    }
+
+    function playToneNote(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.12) {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      g.gain.setValueAtTime(0.0001, now + startOffset);
+      g.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.025);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + duration + 0.03);
+    }
+
+    function playRingtoneChime(presetOverride = null) {
+      const preset = presetOverride || getSelectedRingtone();
+      if (preset === 'device_default' && typeof navigator.vibrate === 'function') {
+        try { navigator.vibrate([320, 140, 320, 140, 200]); } catch (e) {}
+      }
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!_ringtoneAudioCtx) _ringtoneAudioCtx = new Ctx();
+        if (_ringtoneAudioCtx.state === 'suspended') _ringtoneAudioCtx.resume().catch(() => {});
+        const ctx = _ringtoneAudioCtx;
+
+        if (preset === 'marimba') {
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 880.0, 1046.5];
+          notes.forEach((f, i) => playToneNote(ctx, f, i * 0.14, 0.22, 'triangle', 0.16));
+        } else if (preset === 'crystal') {
+          const chords = [[587.33, 880], [659.25, 987.77], [783.99, 1174.66]];
+          chords.forEach((pair, idx) => {
+            pair.forEach((f) => playToneNote(ctx, f, idx * 0.28, 0.55, 'sine', 0.09));
+          });
+        } else if (preset === 'digital') {
+          for (let i = 0; i < 4; i++) {
+            playToneNote(ctx, i % 2 === 0 ? 740 : 988, i * 0.16, 0.13, 'square', 0.06);
+          }
+        } else if (preset === 'device_default') {
+          // Clean neutral OS-like double chime
+          playToneNote(ctx, 523.25, 0.00, 0.28, 'sine', 0.14);
+          playToneNote(ctx, 659.25, 0.18, 0.34, 'sine', 0.14);
+          playToneNote(ctx, 783.99, 0.58, 0.42, 'sine', 0.12);
+        } else {
+          // Classic dual-tone telephone ring
+          playToneNote(ctx, 440, 0.00, 0.38, 'sine', 0.10);
+          playToneNote(ctx, 480, 0.00, 0.38, 'sine', 0.10);
+          playToneNote(ctx, 440, 0.48, 0.38, 'sine', 0.10);
+          playToneNote(ctx, 480, 0.48, 0.38, 'sine', 0.10);
+        }
+      } catch (e) {}
+    }
+
+    function startCallRingtone(presetOverride = null) {
+      stopCallRingtone();
+      playRingtoneChime(presetOverride);
+      _ringtoneIntervalId = setInterval(() => playRingtoneChime(presetOverride), 2500);
+    }
+
+    function stopCallRingtone() {
+      if (_ringtoneIntervalId) { clearInterval(_ringtoneIntervalId); _ringtoneIntervalId = null; }
+      if (typeof navigator.vibrate === 'function') { try { navigator.vibrate(0); } catch (e) {} }
+    }
+
+    // --- Call Timer & Always-On Mic Watchdog ---
     function formatCallTimer(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
@@ -14675,12 +14845,64 @@ ${rows.join('\n')}`;
     }
 
     function stopVoiceCallTimer() {
-      if (voiceCallTimerId) {
-        clearInterval(voiceCallTimerId);
-        voiceCallTimerId = null;
+      if (voiceCallTimerId) { clearInterval(voiceCallTimerId); voiceCallTimerId = null; }
+    }
+
+    function startVoiceMicWatchdog() {
+      stopVoiceMicWatchdog();
+      _voiceMicWatchdogId = setInterval(() => {
+        const modal = document.getElementById('voiceModal');
+        if (!voiceCallActive || !modal || modal.classList.contains('hidden')) {
+          stopVoiceMicWatchdog();
+          return;
+        }
+        voiceMicMuted = false; // Mic CANNOT turn off until user closes call
+        const curState = modal.dataset.voiceState || 'idle';
+        if (curState !== 'thinking' && curState !== 'speaking' && !liveVoiceAutoSendBusy) {
+          if (!liveVoiceRecorder || liveVoiceRecorder.state === 'inactive') {
+            startLiveVoiceListening();
+          }
+        }
+      }, 1400);
+    }
+
+    function stopVoiceMicWatchdog() {
+      if (_voiceMicWatchdogId) { clearInterval(_voiceMicWatchdogId); _voiceMicWatchdogId = null; }
+    }
+
+    // --- Transcript Drawer & Pending Files UI ---
+    function renderVoiceTranscriptDrawer() {
+      const listEl = document.getElementById('voiceTranscriptList');
+      if (!listEl) return;
+      const msgs = state.messages || [];
+      if (!msgs.length) {
+        listEl.innerHTML = '<div class="text-white/45 text-center py-8">No messages yet. Start speaking!</div>';
+        return;
+      }
+      listEl.innerHTML = msgs.slice(-30).map((m) => {
+        const isUser = m.role === 'user';
+        const txt = stripControlTagsForDisplay(m.content || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<div class="p-2.5 rounded-xl ${isUser ? 'bg-teal-500/15 border border-teal-400/25 ml-4' : 'bg-white/[0.06] border border-white/[0.10] mr-4'}">
+          <div class="text-[10px] font-semibold uppercase tracking-wider mb-1 ${isUser ? 'text-teal-300' : 'text-purple-300'}">${isUser ? 'You' : 'Nix Olé 5.5'}</div>
+          <div class="text-white/90 whitespace-pre-wrap break-words">${txt || '…'}</div>
+        </div>`;
+      }).join('');
+      listEl.scrollTop = listEl.scrollHeight;
+    }
+
+    function syncVoicePendingFilesBadge() {
+      const badge = document.getElementById('voicePendingFilesBadge');
+      if (!badge) return;
+      const count = (state.attachments || []).length;
+      if (count > 0) {
+        badge.textContent = `${count} file${count > 1 ? 's' : ''} attached — sent with next turn`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
       }
     }
 
+    // --- Live Cam & Screen Share + Vision Frame Capture ---
     function syncVoiceVisionUI() {
       const hasCam = !!(voiceCamStream && voiceCamStream.active);
       const hasScreen = !!(voiceScreenStream && voiceScreenStream.active);
@@ -14703,77 +14925,51 @@ ${rows.join('\n')}`;
         visionBadge.classList.toggle('inline-flex', (hasCam || hasScreen));
         const span = visionBadge.querySelector('span');
         if (span) {
-          if (hasCam && hasScreen) span.textContent = 'Cam + Screen Visible';
-          else if (hasScreen) span.textContent = 'Screen Visible';
-          else span.textContent = 'Camera Visible';
+          span.textContent = (hasCam && hasScreen) ? 'Cam + Screen Visible' : hasScreen ? 'Screen Visible' : 'Camera Visible';
         }
       }
-      if (camBtn) camBtn.classList.toggle('bg-teal-500/25', hasCam);
-      if (camBtn) camBtn.classList.toggle('border-teal-400/50', hasCam);
+      if (camBtn) { camBtn.classList.toggle('bg-teal-500/25', hasCam); camBtn.classList.toggle('border-teal-400/50', hasCam); }
       if (camIcon) camIcon.setAttribute('data-lucide', hasCam ? 'video' : 'video-off');
       if (camLabel) camLabel.textContent = hasCam ? 'Cam On' : 'Camera';
-      if (scrBtn) scrBtn.classList.toggle('bg-teal-500/25', hasScreen);
-      if (scrBtn) scrBtn.classList.toggle('border-teal-400/50', hasScreen);
+      if (scrBtn) { scrBtn.classList.toggle('bg-teal-500/25', hasScreen); scrBtn.classList.toggle('border-teal-400/50', hasScreen); }
       if (scrIcon) scrIcon.setAttribute('data-lucide', hasScreen ? 'monitor-stop' : 'monitor');
-      if (scrLabel) scrLabel.textContent = hasScreen ? 'Stop Share' : 'Share Screen';
+      if (scrLabel) scrLabel.textContent = hasScreen ? 'Stop Share' : 'Screen';
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
 
     async function startVoiceCam() {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showToast('Camera is not supported in this browser.');
-        return;
-      }
+      if (!navigator.mediaDevices?.getUserMedia) { showToast('Camera is not supported in this browser.'); return; }
       try {
-        voiceCamStream = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-          audio: false
-        });
+        voiceCamStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false });
         const v = document.getElementById('voiceCamVideo');
         if (v) { v.srcObject = voiceCamStream; await v.play().catch(() => {}); }
         voiceCamStream.getVideoTracks().forEach((t) => { t.onended = () => stopVoiceCam(); });
         syncVoiceVisionUI();
-        showToast('Live camera on — Nixoora can see it on your next turn.');
-      } catch (e) {
-        showToast('Camera permission denied or unavailable.');
-      }
+        showToast('Live camera on — model can see you now.');
+      } catch (e) { showToast('Camera permission denied or unavailable.'); }
     }
 
     function stopVoiceCam() {
-      if (voiceCamStream) {
-        voiceCamStream.getTracks().forEach((t) => t.stop());
-        voiceCamStream = null;
-      }
+      if (voiceCamStream) { voiceCamStream.getTracks().forEach((t) => t.stop()); voiceCamStream = null; }
       const v = document.getElementById('voiceCamVideo');
       if (v) v.srcObject = null;
       syncVoiceVisionUI();
     }
 
     async function startVoiceScreenShare() {
-      if (!navigator.mediaDevices?.getDisplayMedia) {
-        showToast('Screen sharing is not supported in this browser.');
-        return;
-      }
+      if (!navigator.mediaDevices?.getDisplayMedia) { showToast('Screen sharing is not supported in this browser.'); return; }
       try {
-        voiceScreenStream = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: { ideal: 15, max: 30 } },
-          audio: false
-        });
+        voiceScreenStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15, max: 30 } }, audio: false });
         const v = document.getElementById('voiceScreenVideo');
         if (v) { v.srcObject = voiceScreenStream; await v.play().catch(() => {}); }
         voiceScreenStream.getVideoTracks().forEach((t) => { t.onended = () => stopVoiceScreenShare(); });
         syncVoiceVisionUI();
-        showToast('Screen shared — Nixoora can see your screen now.');
-      } catch (e) {
-        showToast('Screen sharing cancelled or denied.');
-      }
+        showToast('Screen shared — model can see your screen now.');
+      } catch (e) { showToast('Screen sharing cancelled or denied.'); }
     }
 
     function stopVoiceScreenShare() {
-      if (voiceScreenStream) {
-        voiceScreenStream.getTracks().forEach((t) => t.stop());
-        voiceScreenStream = null;
-      }
+      if (voiceScreenStream) { voiceScreenStream.getTracks().forEach((t) => t.stop()); voiceScreenStream = null; }
       const v = document.getElementById('voiceScreenVideo');
       if (v) v.srcObject = null;
       syncVoiceVisionUI();
@@ -14787,10 +14983,8 @@ ${rows.join('\n')}`;
         const w = Math.max(1, Math.round(videoEl.videoWidth * scale));
         const h = Math.max(1, Math.round(videoEl.videoHeight * scale));
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(videoEl, 0, 0, w, h);
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(videoEl, 0, 0, w, h);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
         return {
           name: `${labelName}-${Date.now()}.jpg`,
@@ -14801,9 +14995,7 @@ ${rows.join('\n')}`;
           extractionStatus: 'ready',
           metaSummary: labelName === 'live-cam' ? 'Live camera frame' : 'Shared screen frame'
         };
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
     function captureCallVisionAttachments() {
@@ -14819,49 +15011,7 @@ ${rows.join('\n')}`;
       return out;
     }
 
-    // --- Incoming Call Ringtone (Web Audio API synthesizer, zero external files) ---
-    function playRingtoneChime() {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        if (!_ringtoneAudioCtx) _ringtoneAudioCtx = new Ctx();
-        if (_ringtoneAudioCtx.state === 'suspended') _ringtoneAudioCtx.resume().catch(() => {});
-        const ctx = _ringtoneAudioCtx;
-        const now = ctx.currentTime;
-
-        const tonePairs = [
-          [0.00, 0.38, 440, 480],
-          [0.48, 0.86, 440, 480]
-        ];
-        tonePairs.forEach(([startOff, endOff, f1, f2]) => {
-          const o1 = ctx.createOscillator();
-          const o2 = ctx.createOscillator();
-          const gain = ctx.createGain();
-          o1.type = 'sine'; o1.frequency.setValueAtTime(f1, now + startOff);
-          o2.type = 'sine'; o2.frequency.setValueAtTime(f2, now + startOff);
-          gain.gain.setValueAtTime(0.0001, now + startOff);
-          gain.gain.linearRampToValueAtTime(0.11, now + startOff + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + endOff);
-          o1.connect(gain); o2.connect(gain); gain.connect(ctx.destination);
-          o1.start(now + startOff); o2.start(now + startOff);
-          o1.stop(now + endOff + 0.04); o2.stop(now + endOff + 0.04);
-        });
-      } catch (e) {}
-    }
-
-    function startCallRingtone() {
-      stopCallRingtone();
-      playRingtoneChime();
-      _ringtoneIntervalId = setInterval(playRingtoneChime, 2600);
-    }
-
-    function stopCallRingtone() {
-      if (_ringtoneIntervalId) {
-        clearInterval(_ringtoneIntervalId);
-        _ringtoneIntervalId = null;
-      }
-    }
-
+    // --- Incoming Call Intent (proper \b word boundaries) ---
     function detectCallMeIntent(text = '') {
       const s = String(text || '').trim();
       if (!s) return false;
@@ -14875,7 +15025,7 @@ ${rows.join('\n')}`;
       const voiceModal = document.getElementById('voiceModal');
       if (!callModal) return;
       if (voiceModal && !voiceModal.classList.contains('hidden')) return;
-      if (Date.now() - _lastIncomingCallAt < 4000) return;
+      if (Date.now() - _lastIncomingCallAt < 3500) return;
       _lastIncomingCallAt = Date.now();
       const sub = document.getElementById('incomingCallSubtext');
       if (sub) sub.textContent = subtitle;
@@ -14886,15 +15036,13 @@ ${rows.join('\n')}`;
 
     function acceptIncomingCall() {
       stopCallRingtone();
-      const callModal = document.getElementById('incomingCallModal');
-      if (callModal) callModal.classList.add('hidden');
+      document.getElementById('incomingCallModal')?.classList.add('hidden');
       openVoiceModal();
     }
 
     function declineIncomingCall() {
       stopCallRingtone();
-      const callModal = document.getElementById('incomingCallModal');
-      if (callModal) callModal.classList.add('hidden');
+      document.getElementById('incomingCallModal')?.classList.add('hidden');
       showToast('Call declined.');
     }
 
@@ -14911,6 +15059,8 @@ ${rows.join('\n')}`;
       setMascotEmotion('happy');
       setTimeout(() => { if (voiceCallActive && _currentMascotEmotion === 'happy') setMascotEmotion('neutral'); }, 2200);
       syncVoiceVisionUI();
+      syncVoicePendingFilesBadge();
+      renderVoiceTranscriptDrawer();
       startVoiceCallTimer();
       startVoiceMicWatchdog();
       if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -14974,8 +15124,8 @@ ${rows.join('\n')}`;
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      const detectedEmotion = detectMascotEmotion(text);
-      setMascotEmotion(detectedEmotion);
+      const _emo = detectMascotEmotion(text);
+      if (_emo !== 'neutral' || _currentMascotEmotion !== 'angry') setMascotEmotion(_emo);
       const rawClean = stripControlTagsForDisplay(String(text || '')).replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/\[WIKI_IMG_URL:[^\]]+\]/gi, '').replace(/\[QUIZ\][\s\S]*?\[\/QUIZ\]/gi, 'Interactive quiz ready.').replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '').replace(/\[SUGGESTIONS\]\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]/gi, '').replace(/[*#`]/g, '').slice(0, 750);
       const voiceLang = detectVoiceLanguage(rawClean);
       const clean = cleanTtsText(rawClean, voiceLang) || rawClean;
@@ -15027,7 +15177,7 @@ ${rows.join('\n')}`;
 
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = speechLangMap[voiceLang] || (document.getElementById('voiceLangSelect')?.value !== 'auto' ? document.getElementById('voiceLangSelect')?.value : '') || voiceLang || navigator.language || 'en-US';
+        utter.lang = speechLangMap[voiceLang] || (document.getElementById('voiceLangSelect')?.value !== 'auto' ? document.getElementById('voiceLangSelect')?.value : '') || voiceLang || 'en-US';
         utter.onend = () => { orb?.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         utter.onerror = () => { orb?.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
@@ -15328,7 +15478,7 @@ ${rows.join('\n')}`;
       const recRef = liveVoiceRecorder;
       liveVoiceRecorder = null;
       setVoiceVisualState('thinking', 'Processing browser voice...');
-      document.getElementById('voiceListenLabel').textContent = 'Start Listening';
+      document.getElementById('voiceListenLabel').textContent = 'Send Now';
 
       if (recRef && recRef.state === 'recording') {
         await new Promise((resolve) => {
@@ -15338,7 +15488,6 @@ ${rows.join('\n')}`;
       }
       stopLiveVoiceCapture();
 
-      // Use Browser Voice (Web SpeechRecognition) directly for STT
       const transcript = (liveVoiceFallbackTranscript || '').trim();
       setVoiceNotice('');
 
@@ -15348,29 +15497,40 @@ ${rows.join('\n')}`;
           setVoiceVisualState('listening', SpeechRec ? 'Listening continuously (mic always on)...' : 'Browser voice STT unavailable');
           setTimeout(() => { if (voiceCallActive) startLiveVoiceListening(); }, 180);
         } else {
-          setVoiceVisualState('idle', SpeechRec ? 'Didn’t catch that — tap Send/Speak' : 'Browser voice STT unavailable in this browser');
+          setVoiceVisualState('idle', SpeechRec ? 'Didn’t catch that — tap mic to speak' : 'Browser voice STT unavailable');
         }
         return;
       }
 
       document.getElementById('voiceTranscriptText').textContent = `"${transcript}"`;
 
-      // Attach live camera and/or shared screen snapshot so the model can SEE them
+      // Get ANGRY immediately if user repeats the same word more than 3 times!
+      const repeatedWord = hasExcessiveWordRepetition(transcript);
+      if (repeatedWord) {
+        setMascotEmotion('angry');
+        showToast(`Stop repeating "${repeatedWord}"!`);
+      } else {
+        setMascotEmotion('thinking');
+      }
+
+      // Attach live camera / screen share frames so the model can see them
       const visionFrames = captureCallVisionAttachments();
       let promptToSend = transcript;
       if (visionFrames.length > 0) {
         state.attachments = [...state.attachments, ...visionFrames];
-        const names = visionFrames.map((f) => f.metaSummary).join(' & ');
-        promptToSend = `[Attached live call view: ${names}] ${transcript}`;
+        promptToSend = `[Attached live call view: ${visionFrames.map((f) => f.metaSummary).join(' & ')}] ${transcript}`;
       }
+      syncVoicePendingFilesBadge();
 
-      setVoiceVisualState('thinking', `Hmm... thinking with ${state.model}`);
+      setVoiceVisualState('thinking', repeatedWord ? 'Hey! Stop repeating yourself!' : `Hmm... thinking with ${state.model}`);
       startHmmLoop();
 
       try {
         await handleSend(promptToSend);
       } finally {
         stopHmmLoop();
+        syncVoicePendingFilesBadge();
+        renderVoiceTranscriptDrawer();
       }
 
       const last = state.messages[state.messages.length - 1];
@@ -15444,7 +15604,7 @@ ${rows.join('\n')}`;
 
           if (SpeechRec) {
             recognition = new SpeechRec();
-            recognition.lang = getActiveRecognitionLang();
+            const _rLang = getActiveRecognitionLang(); if (_rLang) recognition.lang = _rLang;
             recognition.continuous = true;
             recognition.interimResults = true;
             recognition.onresult = (event) => {
@@ -15463,9 +15623,7 @@ ${rows.join('\n')}`;
             recognition.onend = () => {
               const modal = document.getElementById('voiceModal');
               if (voiceCallActive && modal && !modal.classList.contains('hidden') && !liveVoiceAutoSendBusy && modal.dataset.voiceState === 'listening') {
-                setTimeout(() => {
-                  try { if (voiceCallActive && recognition) recognition.start(); } catch (e) {}
-                }, 120);
+                setTimeout(() => { try { if (voiceCallActive && recognition) recognition.start(); } catch (e) {} }, 120);
               }
             };
             try { recognition.start(); } catch (e) {}
@@ -15555,7 +15713,7 @@ ${rows.join('\n')}`;
       // Fallback if MediaRecorder unavailable: Browser SpeechRec
       if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
       recognition = new SpeechRec();
-      recognition.lang = getActiveRecognitionLang();
+      const _rLang = getActiveRecognitionLang(); if (_rLang) recognition.lang = _rLang;
       recognition.interimResults = false;
       setVoiceVisualState('listening', 'Listening...');
       document.getElementById('voiceListenLabel').textContent = 'Listening...';
@@ -15564,15 +15722,17 @@ ${rows.join('\n')}`;
         const transcript = event.results[0][0].transcript;
         document.getElementById('voiceTranscriptText').textContent = `"${transcript}"`;
         document.getElementById('voiceListenLabel').textContent = 'Start Listening';
+        const repeatedW = hasExcessiveWordRepetition(transcript);
+        if (repeatedW) setMascotEmotion('angry'); else setMascotEmotion('thinking');
         const visionFrames = captureCallVisionAttachments();
         let promptToSend = transcript;
         if (visionFrames.length > 0) {
           state.attachments = [...state.attachments, ...visionFrames];
           promptToSend = `[Attached live call view: ${visionFrames.map((f) => f.metaSummary).join(' & ')}] ${transcript}`;
         }
-        setVoiceVisualState('thinking', `Hmm... thinking with ${state.model}`);
+        setVoiceVisualState('thinking', repeatedW ? 'Hey! Stop repeating yourself!' : `Hmm... thinking with ${state.model}`);
         startHmmLoop();
-        try { await handleSend(promptToSend); } finally { stopHmmLoop(); }
+        try { await handleSend(promptToSend); } finally { stopHmmLoop(); renderVoiceTranscriptDrawer(); syncVoicePendingFilesBadge(); }
         const last = state.messages[state.messages.length - 1];
         if (last && last.role === 'assistant') {
           setVoiceVisualState('speaking', `${state.model} is speaking...`);
@@ -15597,7 +15757,7 @@ ${rows.join('\n')}`;
 
     document.getElementById('voiceMicMuteBtn')?.addEventListener('click', () => {
       voiceMicMuted = false;
-      showToast('Mic stays always on during the call. Click End to turn it off.');
+      showToast('Mic stays always on until you click End Call.');
       if (voiceCallActive && (!liveVoiceRecorder || liveVoiceRecorder.state === 'inactive') && !liveVoiceAutoSendBusy) {
         startLiveVoiceListening();
       }
@@ -16293,6 +16453,54 @@ ${rows.join('\n')}`;
     });
     document.getElementById('acceptIncomingCallBtn')?.addEventListener('click', acceptIncomingCall);
     document.getElementById('declineIncomingCallBtn')?.addEventListener('click', declineIncomingCall);
+
+    // Transcript drawer toggle inside call
+    document.getElementById('voiceTranscriptToggleBtn')?.addEventListener('click', () => {
+      const dr = document.getElementById('voiceTranscriptDrawer');
+      if (!dr) return;
+      dr.classList.toggle('hidden');
+      if (!dr.classList.contains('hidden')) renderVoiceTranscriptDrawer();
+    });
+    document.getElementById('closeVoiceTranscriptBtn')?.addEventListener('click', () => {
+      document.getElementById('voiceTranscriptDrawer')?.classList.add('hidden');
+    });
+
+    // File upload inside call
+    document.getElementById('voiceUploadFileBtn')?.addEventListener('click', () => {
+      document.getElementById('voiceFileUploadInput')?.click();
+    });
+    document.getElementById('voiceFileUploadInput')?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const file of files) {
+        try {
+          if (typeof addAttachmentFile === 'function') {
+            await addAttachmentFile(file);
+          } else {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = reject;
+              r.readAsDataURL(file);
+            });
+            state.attachments.push({
+              name: file.name,
+              type: file.type.startsWith('image/') ? 'image' : 'file',
+              mimeType: file.type || 'application/octet-stream',
+              size: file.size,
+              dataUrl,
+              extractionStatus: 'ready',
+              metaSummary: file.name
+            });
+          }
+        } catch (err) {}
+      }
+      e.target.value = '';
+      syncVoicePendingFilesBadge();
+      showToast(`${files.length} file${files.length > 1 ? 's' : ''} added to call!`);
+    });
+
+    // Language selector restarts SpeechRec immediately with chosen language
     document.getElementById('voiceLangSelect')?.addEventListener('change', () => {
       if (voiceCallActive) {
         stopLiveVoiceCapture();
@@ -16303,9 +16511,27 @@ ${rows.join('\n')}`;
         }
         setTimeout(() => { if (voiceCallActive) startLiveVoiceListening(); }, 120);
         const sel = document.getElementById('voiceLangSelect');
-        showToast(`Voice language set to: ${sel.options[sel.selectedIndex]?.text || sel.value}`);
+        showToast(`Voice STT language: ${sel.options[sel.selectedIndex]?.text || sel.value}`);
       }
     });
+
+    // Settings Ringtone selector & preview
+    (function initRingtoneSettings() {
+      const sel = document.getElementById('ringtoneSelect');
+      if (sel) {
+        sel.value = getSelectedRingtone();
+        sel.addEventListener('change', () => {
+          setSelectedRingtone(sel.value);
+          showToast(`Ringtone saved: ${sel.options[sel.selectedIndex]?.text || sel.value}`);
+        });
+      }
+      document.getElementById('testRingtoneBtn')?.addEventListener('click', () => {
+        const preset = document.getElementById('ringtoneSelect')?.value || getSelectedRingtone();
+        startCallRingtone(preset);
+        setTimeout(stopCallRingtone, 3200);
+      });
+      document.getElementById('stopRingtoneTestBtn')?.addEventListener('click', stopCallRingtone);
+    })();
 
     document.querySelectorAll('.quick-prompt').forEach((btn) => btn.addEventListener('click', () => handleSend(btn.dataset.prompt)));
     document.getElementById('sendBtn').addEventListener('click', () => handleSend());
