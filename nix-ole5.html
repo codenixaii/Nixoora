@@ -2586,6 +2586,185 @@
     }
     .nx-ring-pulse:nth-child(2) { animation-delay: 0.7s; }
     .nx-ring-pulse:nth-child(3) { animation-delay: 1.4s; }
+
+    /* =====================================================================
+       Mascot Virtual Floating Hands (NO arms!) & Expressive Emotions
+       Strictly: purple blank ball + two blank white ball eyes ONLY
+       ===================================================================== */
+    .nx-mascot-wrap {
+      width: 260px;
+      height: 220px;
+    }
+    .nx-mascot-wrap.compact {
+      width: 170px;
+      height: 124px;
+    }
+
+    .nx-mascot-hand {
+      position: absolute;
+      top: 56%;
+      width: 34px;
+      height: 38px;
+      border-radius: 16px 16px 18px 18px;
+      background: radial-gradient(circle at 34% 28%, #d8b4fe 0%, #a855f7 48%, #6d28d9 100%);
+      box-shadow:
+        inset -4px -6px 12px rgba(30, 10, 60, 0.45),
+        inset 4px 5px 10px rgba(243, 232, 255, 0.36),
+        0 10px 26px rgba(124, 58, 237, 0.45);
+      pointer-events: none;
+      z-index: 6;
+      transition: transform 0.25s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .nx-mascot-hand::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      width: 12px;
+      height: 15px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #e9d5ff 0%, #a855f7 60%, #6d28d9 100%);
+    }
+    .nx-mascot-hand.left { left: 14px; animation: nxHandFloatL 3.6s ease-in-out infinite; }
+    .nx-mascot-hand.left::before { right: -6px; transform: rotate(28deg); }
+    .nx-mascot-hand.right { right: 14px; animation: nxHandFloatR 3.6s ease-in-out infinite; }
+    .nx-mascot-hand.right::before { left: -6px; transform: rotate(-28deg); }
+
+    .nx-mascot-wrap.compact .nx-mascot-hand { width: 24px; height: 27px; border-radius: 12px 12px 14px 14px; }
+    .nx-mascot-wrap.compact .nx-mascot-hand::before { top: 7px; width: 9px; height: 11px; }
+    .nx-mascot-wrap.compact .nx-mascot-hand.left { left: 4px; animation: nxHandWaveCall 0.9s ease-in-out infinite; }
+    .nx-mascot-wrap.compact .nx-mascot-hand.right { right: 4px; animation: nxHandWaveCall 0.9s ease-in-out infinite reverse; }
+
+    @keyframes nxHandFloatL {
+      0%, 100% { transform: translate(0px, 0px) rotate(-10deg); }
+      50% { transform: translate(-4px, -9px) rotate(-18deg); }
+    }
+    @keyframes nxHandFloatR {
+      0%, 100% { transform: translate(0px, 0px) rotate(10deg); }
+      50% { transform: translate(4px, -9px) rotate(18deg); }
+    }
+    @keyframes nxHandWaveCall {
+      0%, 100% { transform: translateY(-4px) rotate(-18deg); }
+      50% { transform: translateY(-14px) rotate(18deg); }
+    }
+
+    #voiceOrb.speaking .nx-mascot-hand.left { animation: nxHandSpeakL 0.72s ease-in-out infinite; }
+    #voiceOrb.speaking .nx-mascot-hand.right { animation: nxHandSpeakR 0.72s ease-in-out infinite; }
+    @keyframes nxHandSpeakL {
+      0%, 100% { transform: translate(2px, -2px) rotate(-12deg); }
+      50% { transform: translate(-8px, -20px) rotate(-32deg) scale(1.06); }
+    }
+    @keyframes nxHandSpeakR {
+      0%, 100% { transform: translate(-2px, -2px) rotate(12deg); }
+      50% { transform: translate(8px, -22px) rotate(32deg) scale(1.06); }
+    }
+
+    /* Emotion: HAPPY */
+    #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-ball {
+      background: radial-gradient(circle at 32% 28%, #e879f9 0%, #a855f7 44%, #7e22ce 78%, #581c87 100%);
+      animation: nxMascotBounce 1.15s ease-in-out infinite;
+      box-shadow: inset -10px -14px 28px rgba(40, 10, 75, 0.46), inset 8px 10px 22px rgba(255, 240, 255, 0.42), 0 0 0 10px rgba(232, 121, 249, 0.16), 0 20px 64px rgba(192, 132, 252, 0.56);
+    }
+    #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-eye { height: 19px; border-radius: 9999px 9999px 10px 10px; transform: translateY(-2px) scaleX(1.08); }
+    #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-hand.left { animation: nxHandCheerL 0.85s ease-in-out infinite; }
+    #voiceOrb[data-mascot-emotion="happy"] .nx-mascot-hand.right { animation: nxHandCheerR 0.85s ease-in-out infinite; }
+    @keyframes nxMascotBounce {
+      0%, 100% { transform: translateY(0px) scale(var(--voice-scale, 1)); }
+      50% { transform: translateY(-13px) scale(calc(var(--voice-scale, 1) * 1.04)); }
+    }
+    @keyframes nxHandCheerL {
+      0%, 100% { transform: translate(-6px, -26px) rotate(-32deg); }
+      50% { transform: translate(-10px, -42px) rotate(-42deg); }
+    }
+    @keyframes nxHandCheerR {
+      0%, 100% { transform: translate(6px, -26px) rotate(32deg); }
+      50% { transform: translate(10px, -42px) rotate(42deg); }
+    }
+
+    /* Emotion: EXCITED */
+    #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-ball {
+      background: radial-gradient(circle at 32% 28%, #f0abfc 0%, #c026d3 42%, #7e22ce 78%, #4c1d95 100%);
+      animation: nxMascotBounce 0.55s ease-in-out infinite;
+      box-shadow: inset -10px -14px 28px rgba(45, 8, 70, 0.45), inset 8px 10px 22px rgba(255, 255, 255, 0.45), 0 0 0 14px rgba(244, 114, 182, 0.22), 0 24px 74px rgba(217, 70, 239, 0.68);
+    }
+    #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-eye { width: 30px; height: 30px; box-shadow: 0 0 16px rgba(255, 255, 255, 0.85); }
+    #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-hand.left { animation: nxHandCheerL 0.42s ease-in-out infinite; }
+    #voiceOrb[data-mascot-emotion="excited"] .nx-mascot-hand.right { animation: nxHandCheerR 0.42s ease-in-out infinite; }
+
+    /* Emotion: ANGRY */
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-ball {
+      background: radial-gradient(circle at 32% 28%, #d946ef 0%, #9333ea 28%, #991b1b 78%, #450a0a 100%);
+      animation: nxMascotAngryShake 0.22s linear infinite;
+      box-shadow: inset -10px -14px 28px rgba(69, 10, 10, 0.62), inset 8px 10px 20px rgba(252, 165, 165, 0.28), 0 0 0 12px rgba(239, 68, 68, 0.26), 0 22px 72px rgba(220, 38, 38, 0.62);
+    }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye { width: 28px; height: 16px; border-radius: 9999px; animation: none; }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye:nth-child(1) { transform: rotate(22deg) translateY(2px); }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-eye:nth-child(2) { transform: rotate(-22deg) translateY(2px); }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-hand {
+      background: radial-gradient(circle at 34% 28%, #fca5a5 0%, #a855f7 45%, #7f1d1d 100%);
+      box-shadow: 0 10px 26px rgba(220, 38, 38, 0.55);
+      border-radius: 9999px;
+    }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-hand.left { animation: nxHandAngryL 0.28s ease-in-out infinite; }
+    #voiceOrb[data-mascot-emotion="angry"] .nx-mascot-hand.right { animation: nxHandAngryR 0.28s ease-in-out infinite; }
+    @keyframes nxMascotAngryShake {
+      0%, 100% { transform: translate(0px, 0px) scale(1.03); }
+      25% { transform: translate(-4px, 1px) scale(1.04); }
+      50% { transform: translate(4px, -1px) scale(1.03); }
+      75% { transform: translate(-3px, -2px) scale(1.04); }
+    }
+    @keyframes nxHandAngryL {
+      0%, 100% { transform: translate(4px, -14px) rotate(12deg) scale(1.08); }
+      50% { transform: translate(-4px, -22px) rotate(-8deg) scale(1.14); }
+    }
+    @keyframes nxHandAngryR {
+      0%, 100% { transform: translate(-4px, -14px) rotate(-12deg) scale(1.08); }
+      50% { transform: translate(4px, -22px) rotate(8deg) scale(1.14); }
+    }
+
+    /* Emotion: SAD */
+    #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-ball {
+      background: radial-gradient(circle at 32% 28%, #a5b4fc 0%, #6366f1 40%, #4338ca 76%, #1e1b4b 100%);
+      animation: nxMascotSad 3.6s ease-in-out infinite;
+      box-shadow: inset -10px -14px 28px rgba(15, 15, 45, 0.58), inset 8px 10px 20px rgba(224, 231, 255, 0.22), 0 18px 46px rgba(67, 56, 202, 0.42);
+    }
+    #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-eye { width: 24px; height: 18px; animation: none; }
+    #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-eye:nth-child(1) { transform: rotate(-16deg) translateY(6px); }
+    #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-eye:nth-child(2) { transform: rotate(16deg) translateY(6px); }
+    #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-hand.left { transform: translate(8px, 28px) rotate(22deg) scale(0.92); animation: none; }
+    #voiceOrb[data-mascot-emotion="sad"] .nx-mascot-hand.right { transform: translate(-8px, 28px) rotate(-22deg) scale(0.92); animation: none; }
+    @keyframes nxMascotSad {
+      0%, 100% { transform: translateY(8px) scale(0.96); }
+      50% { transform: translateY(13px) scale(0.95); }
+    }
+
+    /* Emotion: SURPRISED */
+    #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-ball {
+      animation: nxMascotSurprise 0.65s ease-out infinite alternate;
+      box-shadow: inset -10px -14px 28px rgba(30, 10, 60, 0.45), inset 8px 10px 22px rgba(255, 255, 255, 0.42), 0 0 0 12px rgba(56, 189, 248, 0.24), 0 20px 66px rgba(139, 92, 246, 0.58);
+    }
+    #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-eye { width: 34px; height: 34px; animation: none; }
+    #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-hand.left { transform: translate(4px, -28px) rotate(-20deg) scale(1.06); animation: none; }
+    #voiceOrb[data-mascot-emotion="surprised"] .nx-mascot-hand.right { transform: translate(-4px, -28px) rotate(20deg) scale(1.06); animation: none; }
+    @keyframes nxMascotSurprise {
+      0% { transform: translateY(-4px) scale(1.02); }
+      100% { transform: translateY(-12px) scale(1.07); }
+    }
+
+    /* Emotion: THINKING */
+    #voiceOrb[data-mascot-emotion="thinking"] .nx-mascot-eye { transform: translate(4px, -5px) scale(0.94); }
+    #voiceOrb[data-mascot-emotion="thinking"] .nx-mascot-hand.right { animation: nxHandThinkTap 1.4s ease-in-out infinite; }
+    @keyframes nxHandThinkTap {
+      0%, 100% { transform: translate(-22px, -4px) rotate(-20deg); }
+      50% { transform: translate(-22px, -12px) rotate(-12deg); }
+    }
+
+    #voiceMicMuteBtn.is-locked-on {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+      cursor: default;
+    }
+
     @keyframes nxRingExpand {
       0% { transform: scale(0.72); opacity: 0.85; }
       100% { transform: scale(1.75); opacity: 0; }
@@ -3146,6 +3325,26 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <select id="voiceLangSelect" title="Voice recognition language (any language supported)" class="text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-white/[0.07] border border-white/[0.14] text-white/90 focus:outline-none focus:border-teal-400 cursor-pointer">
+            <option value="auto" class="bg-zinc-900">Auto (Any Lang)</option>
+            <option value="en-US" class="bg-zinc-900">English</option>
+            <option value="ar-EG" class="bg-zinc-900">العربية (Egypt)</option>
+            <option value="ar-SA" class="bg-zinc-900">العربية (Saudi)</option>
+            <option value="es-ES" class="bg-zinc-900">Español</option>
+            <option value="fr-FR" class="bg-zinc-900">Français</option>
+            <option value="de-DE" class="bg-zinc-900">Deutsch</option>
+            <option value="tr-TR" class="bg-zinc-900">Türkçe</option>
+            <option value="hi-IN" class="bg-zinc-900">हिन्दी</option>
+            <option value="zh-CN" class="bg-zinc-900">中文</option>
+            <option value="ja-JP" class="bg-zinc-900">日本語</option>
+            <option value="ko-KR" class="bg-zinc-900">한국어</option>
+            <option value="ru-RU" class="bg-zinc-900">Русский</option>
+            <option value="pt-BR" class="bg-zinc-900">Português</option>
+            <option value="it-IT" class="bg-zinc-900">Italiano</option>
+            <option value="id-ID" class="bg-zinc-900">Bahasa Indonesia</option>
+            <option value="ur-PK" class="bg-zinc-900">اردو</option>
+          </select>
+          <span id="voiceEmotionBadge" class="inline-flex items-center gap-1 text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 capitalize">neutral</span>
           <span id="voiceVisionBadge" class="hidden items-center gap-1.5 text-[10.5px] font-medium px-2.5 py-1 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-200">
             <i data-lucide="eye" class="w-3.5 h-3.5"></i>
             <span>Vision Active</span>
@@ -3170,7 +3369,7 @@
 
         <!-- Model Tile (Purple blank ball mascot with two blank white ball eyes ONLY) -->
         <div class="nx-model-tile">
-          <div id="voiceOrb" class="nx-mascot-wrap mb-4">
+          <div id="voiceOrb" data-mascot-emotion="neutral" class="nx-mascot-wrap mb-4">
             <svg class="nv-progress-svg" viewBox="0 0 240 240" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
               <defs>
                 <linearGradient id="nvRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3182,8 +3381,11 @@
               <circle class="nv-progress-track" cx="120" cy="120" r="110" />
               <circle id="voiceAutoSendRing" class="nv-progress-arc" cx="120" cy="120" r="110" />
             </svg>
+            <!-- Virtual floating hands (NO arms) -->
+            <span class="nx-mascot-hand left" aria-hidden="true"></span>
+            <span class="nx-mascot-hand right" aria-hidden="true"></span>
             <!-- Purple blank ball mascot with TWO blank white balls as eyes only -->
-            <div class="nx-mascot-ball" role="img" aria-label="Nixoora model mascot: purple ball with two white spherical eyes">
+            <div class="nx-mascot-ball" role="img" aria-label="Nixoora model mascot: purple ball with two white spherical eyes and floating virtual hands">
               <span class="nx-mascot-eye"></span>
               <span class="nx-mascot-eye"></span>
             </div>
@@ -3237,9 +3439,10 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 px-4 py-2.5 rounded-full bg-white/[0.06] border border-white/[0.12] backdrop-blur-xl shadow-2xl">
-          <button id="voiceMicMuteBtn" type="button" class="h-12 px-4 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.14] text-white font-medium text-xs sm:text-sm flex items-center gap-2 transition active:scale-95" title="Mute / Unmute microphone">
-            <i id="voiceMicMuteIcon" data-lucide="mic" class="w-4 h-4 text-teal-300"></i>
-            <span id="voiceMicMuteLabel">Mic On</span>
+          <button id="voiceMicMuteBtn" type="button" class="is-locked-on h-12 px-4 rounded-full border font-medium text-xs sm:text-sm flex items-center gap-2 transition" title="Microphone stays always on until you close the call">
+            <i id="voiceMicMuteIcon" data-lucide="mic" class="w-4 h-4 text-emerald-300"></i>
+            <span id="voiceMicMuteLabel">Mic Always On</span>
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-300/80"></i>
           </button>
 
           <button id="voiceCamToggleBtn" type="button" class="h-12 px-4 rounded-full bg-white/[0.09] hover:bg-white/[0.16] border border-white/[0.14] text-white font-medium text-xs sm:text-sm flex items-center gap-2 transition active:scale-95" title="Open / Close Live Camera (model can see it)">
@@ -3281,6 +3484,8 @@
         <span class="nx-ring-pulse"></span>
         <span class="nx-ring-pulse"></span>
         <span class="nx-ring-pulse"></span>
+        <span class="nx-mascot-hand left" aria-hidden="true"></span>
+        <span class="nx-mascot-hand right" aria-hidden="true"></span>
         <div class="nx-mascot-ball relative z-10" role="img" aria-label="Nixoora caller mascot">
           <span class="nx-mascot-eye"></span>
           <span class="nx-mascot-eye"></span>
@@ -5066,11 +5271,40 @@ window.parent.postMessage({ type: 'sandbox_ready' }, '*');
 
     function detectVoiceLanguage(text, explicitLang) {
       const s = String(text || '');
-      if (/[\u0600-\u06FF]/.test(s)) return 'ar';
-      if (explicitLang && typeof explicitLang === 'string') return explicitLang.toLowerCase().slice(0, 2);
-      if (/[áéíóúñ¿¡]/i.test(s)) return 'es';
+      if (explicitLang && typeof explicitLang === 'string' && explicitLang !== 'auto') {
+        return explicitLang.toLowerCase().slice(0, 2);
+      }
+      if (/[\u0600-\u06FF\u0750-\u077F]/.test(s)) {
+        if (/[ٹڈڑںےگچپژ]/.test(s)) return 'ur';
+        if (/[گچپژ]/.test(s)) return 'fa';
+        return 'ar';
+      }
+      if (/[\u0590-\u05FF]/.test(s)) return 'he';
+      if (/[\u0400-\u04FF]/.test(s)) return 'ru';
+      if (/[\u0370-\u03FF]/.test(s)) return 'el';
+      if (/[\u0900-\u097F]/.test(s)) return 'hi';
+      if (/[\u0E00-\u0E7F]/.test(s)) return 'th';
+      if (/[\u3040-\u30FF]/.test(s)) return 'ja';
+      if (/[\uAC00-\uD7AF]/.test(s)) return 'ko';
+      if (/[\u4E00-\u9FFF]/.test(s)) return 'zh';
+      if (/[ğşıİöüç]/i.test(s)) return 'tr';
+      if (/[äöüß]/i.test(s)) return 'de';
+      if (/[ãõçáéíóúâêô]/i.test(s)) return 'pt';
+      if (/[ñ¿¡]/i.test(s)) return 'es';
       if (/[àâçéèêëîïôûùüÿœ]/i.test(s)) return 'fr';
-      return state.lang || 'en';
+      const navLang = (navigator.language || state.lang || 'en').toLowerCase().slice(0, 2);
+      return state.lang || navLang || 'en';
+    }
+
+    function getActiveRecognitionLang() {
+      const sel = document.getElementById('voiceLangSelect');
+      const val = sel ? sel.value : 'auto';
+      if (val && val !== 'auto') return val;
+      if (navigator.language) return navigator.language;
+      if (state.lang === 'ar') return 'ar-EG';
+      if (state.lang === 'es') return 'es-ES';
+      if (state.lang === 'fr') return 'fr-FR';
+      return 'en-US';
     }
 
     async function synthesizeVoiceoversForVideo(voiceCues = []) {
@@ -8821,13 +9055,15 @@ requestAnimationFrame(loop);
         try {
           const _lastMsg = state.messages && state.messages[state.messages.length - 1];
           const _replyHasTag = _lastMsg && _lastMsg.role === 'assistant' && /\[TRIGGER_CALL\]/i.test(_lastMsg.content || '');
+          const _replyEmotion = _lastMsg && _lastMsg.role === 'assistant' ? detectMascotEmotion(_lastMsg.content || '') : null;
+          if (_lastMsg && _lastMsg.role === 'assistant' && (/\[EMOTION:[a-z]+\]/i.test(_lastMsg.content || '') || _replyHasTag)) {
+            _lastMsg.content = stripControlTagsForDisplay(_lastMsg.content || '');
+            renderAll();
+          }
+          if (_replyEmotion) setMascotEmotion(_replyEmotion);
           const _voiceHidden = document.getElementById('voiceModal')?.classList.contains('hidden');
           if (_voiceHidden && (detectCallMeIntent(rawText) || _replyHasTag)) {
-            if (_replyHasTag && _lastMsg) {
-              _lastMsg.content = _lastMsg.content.replace(/\[TRIGGER_CALL\]/gi, '').trim();
-              renderAll();
-            }
-            setTimeout(() => triggerIncomingCall('Nixoora is calling you · Accept to start video call'), 450);
+            setTimeout(() => triggerIncomingCall('Nixoora is calling you · Accept to start video call'), 250);
           }
         } catch (e) {}
       }
@@ -12881,6 +13117,14 @@ ${rows.join('\n')}`;
         };
       }
 
+      if (formattedMessages.length > 0 && formattedMessages[formattedMessages.length - 1]?.role === 'user') {
+        const lastIdxCap = formattedMessages.length - 1;
+        formattedMessages[lastIdxCap] = {
+          ...formattedMessages[lastIdxCap],
+          content: `${formattedMessages[lastIdxCap].content}\n\n[SYSTEM_CAPABILITIES_HINT: You can understand and respond fluently in ANY language the user writes or speaks—always reply in the user's exact language. You ALSO have a built-in real video call feature with the user directly from this chat! If the user asks you to call them, ring them, start a call, or make a voice/video call with them (e.g., "call me", "make a call with me", "make a video call with me", "اتصل بي", "اعمل معايا مكالمة", "كلمني فيديو"), include the exact tag [TRIGGER_CALL] in your reply so the app immediately rings the user with a real incoming call UI and ringtone. During a voice/video call you can also set your mascot's emotion by including one optional tag: [EMOTION:happy], [EMOTION:angry], [EMOTION:sad], [EMOTION:surprised], [EMOTION:thinking], [EMOTION:excited], or [EMOTION:neutral].]`
+        };
+      }
+
       const buildToolsHint = (canCallTools) => {
         if (!allowLiveApis) return '';
         const listLines = NIX_AVAILABLE_TOOLS.map((t) => `- ${t.name} [${t.sources.join(', ')}]: ${t.description}`).join('\n');
@@ -14346,9 +14590,72 @@ ${rows.join('\n')}`;
     let voiceScreenStream = null;
     let voiceCallStartedAt = 0;
     let voiceCallTimerId = null;
+    let voiceCallActive = false;
+    let _voiceMicWatchdogId = null;
     let _ringtoneAudioCtx = null;
     let _ringtoneIntervalId = null;
     let _lastIncomingCallAt = 0;
+    let _currentMascotEmotion = 'neutral';
+
+    const VALID_MASCOT_EMOTIONS = ['neutral', 'happy', 'excited', 'angry', 'sad', 'surprised', 'thinking'];
+
+    function setMascotEmotion(emotion = 'neutral') {
+      const normalized = VALID_MASCOT_EMOTIONS.includes(String(emotion).toLowerCase())
+        ? String(emotion).toLowerCase()
+        : 'neutral';
+      _currentMascotEmotion = normalized;
+      const orb = document.getElementById('voiceOrb');
+      if (orb) orb.dataset.mascotEmotion = normalized;
+      const badge = document.getElementById('voiceEmotionBadge');
+      if (badge) badge.textContent = normalized;
+    }
+
+    function detectMascotEmotion(text = '') {
+      const raw = String(text || '');
+      const tagMatch = raw.match(/\[EMOTION:([a-z]+)\]/i);
+      if (tagMatch && VALID_MASCOT_EMOTIONS.includes(tagMatch[1].toLowerCase())) {
+        return tagMatch[1].toLowerCase();
+      }
+      if (/(😡|😠|🤬|💢|\b(angry|furious|mad|annoyed|frustrated|unacceptable|ridiculous|stop it)\b|غاضب|زعلان جدا|متعصب|عصبي|مش معقول|enojado|en colère)/i.test(raw)) return 'angry';
+      if (/(🤩|🔥|🎉|🚀|\b(awesome|amazing|incredible|woohoo|fantastic|excited|let's go)\b|حماسي|رائع جدا|مذهل|يلا بينا|ممتاز)/i.test(raw)) return 'excited';
+      if (/(😊|😄|😁|🥳|❤️|💖|\b(happy|glad|great|love|wonderful|joy|smile|congrats)\b|سعيد|فرحان|مبسوط|حلو|جميل|feliz|heureux)/i.test(raw)) return 'happy';
+      if (/(😢|😭|💔|😞|😔|\b(sad|sorry|unfortunately|heartbroken|miss|crying)\b|حزين|آسف|للاسف|للأسف|زعلان|triste)/i.test(raw)) return 'sad';
+      if (/(😮|😲|🤯|😱|\b(wow|whoa|surprised|shocked|unbelievable|no way|seriously)\b|مفاجأة|واو|مش مصدق|معقول|يا سلام)/i.test(raw)) return 'surprised';
+      if (/(🤔|\b(hmm|thinking|let me think|analyzing|considering)\b|بفكر|هممم|خليني أفكر)/i.test(raw)) return 'thinking';
+      return 'neutral';
+    }
+
+    function stripControlTagsForDisplay(text = '') {
+      return String(text || '')
+        .replace(/\[TRIGGER_CALL\]/gi, '')
+        .replace(/\[EMOTION:[a-z]+\]/gi, '')
+        .trim();
+    }
+
+    function startVoiceMicWatchdog() {
+      stopVoiceMicWatchdog();
+      _voiceMicWatchdogId = setInterval(() => {
+        const modal = document.getElementById('voiceModal');
+        if (!voiceCallActive || !modal || modal.classList.contains('hidden')) {
+          stopVoiceMicWatchdog();
+          return;
+        }
+        voiceMicMuted = false; // Mic stays ALWAYS ON until call closes
+        const curState = modal.dataset.voiceState || 'idle';
+        if (curState !== 'thinking' && curState !== 'speaking' && !liveVoiceAutoSendBusy) {
+          if (!liveVoiceRecorder || liveVoiceRecorder.state === 'inactive') {
+            startLiveVoiceListening();
+          }
+        }
+      }, 1500);
+    }
+
+    function stopVoiceMicWatchdog() {
+      if (_voiceMicWatchdogId) {
+        clearInterval(_voiceMicWatchdogId);
+        _voiceMicWatchdogId = null;
+      }
+    }
 
     function formatCallTimer(sec) {
       const m = Math.floor(sec / 60);
@@ -14558,9 +14865,9 @@ ${rows.join('\n')}`;
     function detectCallMeIntent(text = '') {
       const s = String(text || '').trim();
       if (!s) return false;
-      return /(call\s+me|ring\s+me|give\s+me\s+a\s+call|video\s+call\s+me|start\s+a\s+call)/i.test(s)
-        || /(اتصل\s*بي|اتصل\s*عليا|اتصل\s*علي|رن\s*عليا|رن\s*علي|كلمني\s*فيديو|اعمل\s*معايا\s*مكالمة|اتصلي\s*بي)/i.test(s)
-        || /(ll[aá]mame|appelle[-\s]*moi|appeler\s*moi)/i.test(s);
+      return /\b(call\s+me|ring\s+me|give\s+me\s+a\s+call|make\s+a\s+call(?:\s+with\s+me)?|make\s+a\s+video\s+call(?:\s+with\s+me)?|start\s+a\s+(?:voice|video)?\s*call|hop\s+on\s+a\s+call|video\s+call\s+me|can\s+you\s+call\s+me)\b/i.test(s)
+        || /(اتصل\s*بي|اتصل\s*عليا|اتصل\s*علي|رن\s*عليا|رن\s*علي|كلمني\s*فيديو|اعمل\s*معايا\s*مكالمة|اعملي\s*مكالمة|مكالمة\s*فيديو|اتصلي\s*بي)/i.test(s)
+        || /(ll[aá]mame|haz\s+una\s+llamada|appelle[-\s]*moi|appeler\s*moi|rufe?\s*mich\s*an|beni\s*ara)/i.test(s);
     }
 
     function triggerIncomingCall(subtitle = 'Calling you right now · Live Voice & Vision') {
@@ -14594,15 +14901,18 @@ ${rows.join('\n')}`;
     function openVoiceModal() {
       const modal = document.getElementById('voiceModal');
       if (modal) modal.classList.remove('hidden');
+      voiceCallActive = true;
       if (typeof voiceMicMuted !== 'undefined') voiceMicMuted = false;
-      if (typeof syncVoiceMicMuteUI === 'function') syncVoiceMicMuteUI();
       if (typeof voicePrefs !== 'undefined') {
         voicePrefs.autoSend = true;
         if (typeof syncVoiceTogglePills === 'function') syncVoiceTogglePills();
       }
       document.getElementById('voiceTranscriptText').textContent = '';
+      setMascotEmotion('happy');
+      setTimeout(() => { if (voiceCallActive && _currentMascotEmotion === 'happy') setMascotEmotion('neutral'); }, 2200);
       syncVoiceVisionUI();
       startVoiceCallTimer();
+      startVoiceMicWatchdog();
       if (typeof lucide !== 'undefined') lucide.createIcons();
       if (typeof startLiveVoiceListening === 'function') {
         setTimeout(() => {
@@ -14664,7 +14974,9 @@ ${rows.join('\n')}`;
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-      const rawClean = String(text || '').replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/\[WIKI_IMG_URL:[^\]]+\]/gi, '').replace(/\[QUIZ\][\s\S]*?\[\/QUIZ\]/gi, 'Interactive quiz ready.').replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '').replace(/\[SUGGESTIONS\]\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]/gi, '').replace(/[*#`]/g, '').slice(0, 750);
+      const detectedEmotion = detectMascotEmotion(text);
+      setMascotEmotion(detectedEmotion);
+      const rawClean = stripControlTagsForDisplay(String(text || '')).replace(/```[\s\S]*?```/g, 'Code generated in Canvas.').replace(/\[WIKI_IMG_URL:[^\]]+\]/gi, '').replace(/\[QUIZ\][\s\S]*?\[\/QUIZ\]/gi, 'Interactive quiz ready.').replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '').replace(/\[SUGGESTIONS\]\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\]/gi, '').replace(/[*#`]/g, '').slice(0, 750);
       const voiceLang = detectVoiceLanguage(rawClean);
       const clean = cleanTtsText(rawClean, voiceLang) || rawClean;
       const orb = document.getElementById('voiceOrb');
@@ -14715,7 +15027,7 @@ ${rows.join('\n')}`;
 
       if ('speechSynthesis' in window) {
         const utter = new SpeechSynthesisUtterance(clean);
-        utter.lang = speechLangMap[voiceLang] || 'en-US';
+        utter.lang = speechLangMap[voiceLang] || (document.getElementById('voiceLangSelect')?.value !== 'auto' ? document.getElementById('voiceLangSelect')?.value : '') || voiceLang || navigator.language || 'en-US';
         utter.onend = () => { orb?.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         utter.onerror = () => { orb?.classList.remove('speaking'); document.getElementById('voiceStatusText').textContent = 'Tap the mic to speak'; };
         window.speechSynthesis.speak(utter);
@@ -15032,7 +15344,12 @@ ${rows.join('\n')}`;
 
       if (!transcript) {
         liveVoiceAutoSendBusy = false;
-        setVoiceVisualState('idle', SpeechRec ? 'Didn’t catch that — tap Send/Speak' : 'Browser voice STT unavailable in this browser');
+        if (voiceCallActive) {
+          setVoiceVisualState('listening', SpeechRec ? 'Listening continuously (mic always on)...' : 'Browser voice STT unavailable');
+          setTimeout(() => { if (voiceCallActive) startLiveVoiceListening(); }, 180);
+        } else {
+          setVoiceVisualState('idle', SpeechRec ? 'Didn’t catch that — tap Send/Speak' : 'Browser voice STT unavailable in this browser');
+        }
         return;
       }
 
@@ -15065,14 +15382,13 @@ ${rows.join('\n')}`;
         stopBargeInMonitor();
         if (modal && !modal.classList.contains('hidden')) {
           liveVoiceAutoSendBusy = false;
-          if (!voiceMicMuted) {
-            setTimeout(() => {
-              if (!voiceMicMuted && !modal.classList.contains('hidden') && !liveVoiceRecorder && modal.dataset.voiceState !== 'speaking') {
-                startLiveVoiceListening();
-              }
-            }, 300);
-            return;
-          }
+          voiceMicMuted = false;
+          setTimeout(() => {
+            if (voiceCallActive && !modal.classList.contains('hidden') && !liveVoiceRecorder) {
+              startLiveVoiceListening();
+            }
+          }, 220);
+          return;
         }
       }
       liveVoiceAutoSendBusy = false;
@@ -15128,7 +15444,7 @@ ${rows.join('\n')}`;
 
           if (SpeechRec) {
             recognition = new SpeechRec();
-            recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
+            recognition.lang = getActiveRecognitionLang();
             recognition.continuous = true;
             recognition.interimResults = true;
             recognition.onresult = (event) => {
@@ -15142,6 +15458,14 @@ ${rows.join('\n')}`;
                   liveVoiceSpeechStartedAt = performance.now();
                 }
                 liveVoiceLastSpeechAt = performance.now();
+              }
+            };
+            recognition.onend = () => {
+              const modal = document.getElementById('voiceModal');
+              if (voiceCallActive && modal && !modal.classList.contains('hidden') && !liveVoiceAutoSendBusy && modal.dataset.voiceState === 'listening') {
+                setTimeout(() => {
+                  try { if (voiceCallActive && recognition) recognition.start(); } catch (e) {}
+                }, 120);
               }
             };
             try { recognition.start(); } catch (e) {}
@@ -15231,7 +15555,7 @@ ${rows.join('\n')}`;
       // Fallback if MediaRecorder unavailable: Browser SpeechRec
       if (!SpeechRec) { showToast('Speech recognition is not supported in this browser.'); return; }
       recognition = new SpeechRec();
-      recognition.lang = state.lang === 'ar' ? 'ar-EG' : state.lang === 'es' ? 'es-ES' : state.lang === 'fr' ? 'fr-FR' : 'en-US';
+      recognition.lang = getActiveRecognitionLang();
       recognition.interimResults = false;
       setVoiceVisualState('listening', 'Listening...');
       document.getElementById('voiceListenLabel').textContent = 'Listening...';
@@ -15272,34 +15596,10 @@ ${rows.join('\n')}`;
     });
 
     document.getElementById('voiceMicMuteBtn')?.addEventListener('click', () => {
-      voiceMicMuted = !voiceMicMuted;
-      syncVoiceMicMuteUI();
-      const modal = document.getElementById('voiceModal');
-      const curState = modal?.dataset.voiceState || 'idle';
-      if (voiceMicMuted) {
-        // Close ONLY the user's mic — do NOT stop the model speaking!
-        stopBargeInMonitor();
-        if (liveVoiceRecorder && liveVoiceRecorder.state !== 'inactive') {
-          liveVoiceRecorder.onstop = null;
-          try { liveVoiceRecorder.stop(); } catch (e) {}
-          liveVoiceRecorder = null;
-        }
-        stopLiveVoiceCapture();
-        if (curState === 'speaking') {
-          document.getElementById('voiceStatusText').textContent = `${state.model} is speaking (mic muted)`;
-        } else if (curState === 'listening') {
-          setVoiceVisualState('idle', 'Mic is muted — tap Mic Off to speak');
-        }
-      } else {
-        // Re-open the user's mic
-        if (curState === 'speaking' || curState === 'thinking') {
-          if (curState === 'speaking') {
-            document.getElementById('voiceStatusText').textContent = `${state.model} is speaking · speak 2s to interrupt`;
-          }
-          startBargeInMonitor();
-        } else {
-          startLiveVoiceListening();
-        }
+      voiceMicMuted = false;
+      showToast('Mic stays always on during the call. Click End to turn it off.');
+      if (voiceCallActive && (!liveVoiceRecorder || liveVoiceRecorder.state === 'inactive') && !liveVoiceAutoSendBusy) {
+        startLiveVoiceListening();
       }
     });
 
@@ -15315,8 +15615,13 @@ ${rows.join('\n')}`;
       stopLiveVoiceCapture();
       if (currentAudio) { currentAudio.pause(); currentAudio = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      document.getElementById('voiceListenLabel').textContent = 'Start';
-      setVoiceVisualState('idle', 'Tap mic to talk');
+      if (voiceCallActive && !document.getElementById('voiceModal')?.classList.contains('hidden')) {
+        setVoiceVisualState('listening', 'Listening continuously (mic always on)...');
+        setTimeout(() => { if (voiceCallActive) startLiveVoiceListening(); }, 180);
+      } else {
+        document.getElementById('voiceListenLabel').textContent = 'Start';
+        setVoiceVisualState('idle', 'Tap mic to talk');
+      }
     });
 
     // Dynamic Composer Action Button: hide Send when prompt is empty, replace with Voice Mode button
@@ -15969,11 +16274,14 @@ ${rows.join('\n')}`;
     document.getElementById('closeMemoryModalBtn').addEventListener('click', () => document.getElementById('memoryModal').classList.add('hidden'));
     document.getElementById('voiceModeBtn').addEventListener('click', openVoiceModal);
     const closeVoiceCall = () => {
+      voiceCallActive = false;
+      stopVoiceMicWatchdog();
       document.getElementById('voiceModal').classList.add('hidden');
       document.getElementById('voiceStopAudioBtn').click();
       stopVoiceCam();
       stopVoiceScreenShare();
       stopVoiceCallTimer();
+      setMascotEmotion('neutral');
     };
     document.getElementById('closeVoiceBtn').addEventListener('click', closeVoiceCall);
     document.getElementById('voiceEndCallBtn')?.addEventListener('click', closeVoiceCall);
@@ -15985,6 +16293,19 @@ ${rows.join('\n')}`;
     });
     document.getElementById('acceptIncomingCallBtn')?.addEventListener('click', acceptIncomingCall);
     document.getElementById('declineIncomingCallBtn')?.addEventListener('click', declineIncomingCall);
+    document.getElementById('voiceLangSelect')?.addEventListener('change', () => {
+      if (voiceCallActive) {
+        stopLiveVoiceCapture();
+        if (liveVoiceRecorder && liveVoiceRecorder.state !== 'inactive') {
+          liveVoiceRecorder.onstop = null;
+          try { liveVoiceRecorder.stop(); } catch (e) {}
+          liveVoiceRecorder = null;
+        }
+        setTimeout(() => { if (voiceCallActive) startLiveVoiceListening(); }, 120);
+        const sel = document.getElementById('voiceLangSelect');
+        showToast(`Voice language set to: ${sel.options[sel.selectedIndex]?.text || sel.value}`);
+      }
+    });
 
     document.querySelectorAll('.quick-prompt').forEach((btn) => btn.addEventListener('click', () => handleSend(btn.dataset.prompt)));
     document.getElementById('sendBtn').addEventListener('click', () => handleSend());
