@@ -7286,7 +7286,7 @@ requestAnimationFrame(loop);
                       </div>
                       <span class="font-medium tracking-wide text-zinc-200/90">Rendering image...</span>
                     </div>
-                    <img src="${m.image_url}" alt="Generated Image" class="hidden opacity-0 w-full h-auto object-cover" onload="this.classList.remove('hidden');requestAnimationFrame(()=>this.classList.remove('opacity-0'));if(this.previousElementSibling)this.previousElementSibling.style.display='none';" />
+                    <img src="${escapeHtml(m.image_url)}" alt="Generated Image" class="hidden opacity-0 w-full h-auto object-cover" onload="this.classList.remove('hidden');requestAnimationFrame(()=>this.classList.remove('opacity-0'));if(this.previousElementSibling)this.previousElementSibling.style.display='none';" onerror="if(this.previousElementSibling){this.previousElementSibling.innerHTML='<span class=\'px-4 text-center text-red-300\'>Could not preview image inline. <a href=\'' + this.src + '\' target=\'_blank\' rel=\'noopener\' class=\'underline text-teal-300\'>Open image</a></span>';}this.classList.add('hidden');" />
                     <div class="opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 absolute top-2.5 right-2.5 flex items-center gap-1.5">
                       <a href="${m.image_url}" target="_blank" rel="noopener" title="Open full size" class="p-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -7426,6 +7426,14 @@ requestAnimationFrame(loop);
       }
 
       container.innerHTML = html;
+
+      // Reveal cached / data-URL images immediately if onload already fired
+      container.querySelectorAll('.nx-img-result-wrap img').forEach((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          img.classList.remove('hidden', 'opacity-0');
+          if (img.previousElementSibling) img.previousElementSibling.style.display = 'none';
+        }
+      });
 
       // Hydrate Interactive 3D & Map cards
       container.querySelectorAll('.nix-3d-mount').forEach((el) => {
@@ -8106,11 +8114,6 @@ requestAnimationFrame(loop);
           const cleanPrompt = rawText.replace(/^\/image\s+/i, '').trim();
           const puterConnected = await isPuterConnected();
           if (!puterConnected) {
-            setPendingPuterImageRequest({
-              prompt: cleanPrompt,
-              attachments: [...(userMsg.attachments || [])],
-              chatId: targetChatId
-            });
             delete state.generatingChats[targetChatId];
             delete state.chatAbortControllers[targetChatId];
             const cardPayload = JSON.stringify({
@@ -8120,7 +8123,14 @@ requestAnimationFrame(loop);
               buttonLabel: 'Connect Puter & Generate',
               pendingPrompt: cleanPrompt
             });
-            await appendAssistantMessage(`[CONNECT_APP_CARD]${cardPayload}[/CONNECT_APP_CARD]`, null, targetChatId);
+            const cardMsg = await appendAssistantMessage(`[CONNECT_APP_CARD]${cardPayload}[/CONNECT_APP_CARD]`, null, targetChatId);
+            setPendingPuterImageRequest({
+              prompt: cleanPrompt,
+              attachments: [...(userMsg.attachments || [])],
+              chatId: targetChatId,
+              messageId: cardMsg?.id || null,
+              cardPayload
+            });
             return;
           }
           state.isGeneratingImage = true;
@@ -8158,7 +8168,6 @@ requestAnimationFrame(loop);
           if (result.tool === 'image') {
             const puterConnected = await isPuterConnected();
             if (!puterConnected) {
-              setPendingPuterImageRequest({ prompt: rawText, attachments: [...(userMsg.attachments || [])], chatId: targetChatId });
               const cardPayload = JSON.stringify({
                 app: 'puter',
                 title: 'Connect Puter to Generate Images (GPT Image 2)',
@@ -8166,7 +8175,14 @@ requestAnimationFrame(loop);
                 buttonLabel: 'Connect Puter & Generate',
                 pendingPrompt: rawText
               });
-              await appendAssistantMessage(`[CONNECT_APP_CARD]${cardPayload}[/CONNECT_APP_CARD]`, null, targetChatId);
+              const cardMsg = await appendAssistantMessage(`[CONNECT_APP_CARD]${cardPayload}[/CONNECT_APP_CARD]`, null, targetChatId);
+              setPendingPuterImageRequest({
+                prompt: rawText,
+                attachments: [...(userMsg.attachments || [])],
+                chatId: targetChatId,
+                messageId: cardMsg?.id || null,
+                cardPayload
+              });
             } else {
               const puterResult = await generateImageWithPuterFlow(rawText, userMsg.attachments || [], abortCtrl.signal, targetChatId);
               const replyText =
@@ -8218,7 +8234,13 @@ requestAnimationFrame(loop);
             if (genSurcharge > 0) {
               showToast(`${genLabel} generated · ${formatTokens(totalCost)} tokens used`);
             }
-            await appendAssistantMessage(cleanReply, null, targetChatId);
+            const savedReplyMsg = await appendAssistantMessage(cleanReply, result.imageUrl || null, targetChatId);
+            if (window._pendingPuterImageRequest && !window._pendingPuterImageRequest.messageId && /\[CONNECT_APP_CARD\][\s\S]*?"app"\s*:\s*"puter"/i.test(cleanReply)) {
+              const cardMatch = cleanReply.match(/\[CONNECT_APP_CARD\]([\s\S]*?)\[\/CONNECT_APP_CARD\]/i);
+              window._pendingPuterImageRequest.messageId = savedReplyMsg?.id || null;
+              window._pendingPuterImageRequest.chatId = window._pendingPuterImageRequest.chatId || targetChatId;
+              if (cardMatch && cardMatch[1]) window._pendingPuterImageRequest.cardPayload = cardMatch[1].trim();
+            }
             const explicitExportTag = (cleanReply.match(/\[EXPORT_FORMAT:(3d|glb|png|mp4|webm|zip|html|svg|code|js|py|css|ts|json|sql|http|cmd|sh)\]/i) || [])[1] || null;
             if (state.activeChatId === targetChatId) autoDetectCanvasCode(cleanReply, explicitExportTag ? explicitExportTag.toLowerCase() : null, rawText);
           }
@@ -11549,21 +11571,47 @@ ${rows.join('\n')}`;
           const pending = window._pendingPuterImageRequest;
           window._pendingPuterImageRequest = null;
           const chatId = pending.chatId || state.activeChatId;
+          const linkedCardPayload = pending.cardPayload || JSON.stringify({
+            app: 'puter',
+            title: 'Puter',
+            message: 'Connected to your Puter account.',
+            buttonLabel: 'Done',
+            pendingPrompt: pending.prompt || ''
+          });
+          const linkedCardTag = `[CONNECT_APP_CARD]${linkedCardPayload}[/CONNECT_APP_CARD]`;
           try {
             state.isGeneratingImage = true;
             setGenerationPhase(chatId, 'Processing', 'Nix Olé 5.5 is refining your prompt for GPT Image 2...');
-            renderMessages();
+            if (pending.messageId) {
+              await updateAssistantMessage(
+                pending.messageId,
+                `${linkedCardTag}\n\n*Generating your image with **GPT Image 2** via Puter...*`,
+                null,
+                chatId
+              );
+            } else {
+              renderMessages();
+            }
             const res = await generateImageWithPuterFlow(pending.prompt, pending.attachments || [], null, chatId);
             state.isGeneratingImage = false;
             const replyText =
-              `Generated with **GPT Image 2** via your connected **Puter** account (${escapeHtml(username)}).` +
+              `${linkedCardTag}\n\nGenerated with **GPT Image 2** via your connected **Puter** account (${escapeHtml(username)}).` +
               (res.usedReferenceImages ? ` (${res.usedReferenceImages} reference image(s) understood)` : '') +
               `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(res.enhancedPrompt)}</p></details>`;
-            await appendAssistantMessage(replyText, res.imageUrl, chatId);
+            if (pending.messageId) {
+              await updateAssistantMessage(pending.messageId, replyText, res.imageUrl, chatId);
+            } else {
+              await appendAssistantMessage(replyText, res.imageUrl, chatId);
+            }
           } catch (err) {
             state.isGeneratingImage = false;
-            renderMessages();
-            await appendAssistantMessage(`[ERROR_CARD]Puter GPT Image 2 generation failed.\n${err?.message || String(err)}[/ERROR_CARD]`, null, chatId);
+            const errBody = `${linkedCardTag}\n\n[ERROR_CARD]Puter GPT Image 2 generation failed.\n${err?.message || String(err)}[/ERROR_CARD]`;
+            if (pending.messageId) {
+              await updateAssistantMessage(pending.messageId, errBody, null, chatId);
+            } else {
+              renderMessages();
+              await appendAssistantMessage(errBody, null, chatId);
+            }
           }
         }
         return true;
@@ -11670,7 +11718,7 @@ ${rows.join('\n')}`;
         imgEl = await window.puter.ai.txt2img(enhancedPrompt, buildOpts('openai/gpt-image-2'));
       }
 
-      const imageUrl = (imgEl && typeof imgEl === 'object' && imgEl.src) ? imgEl.src : (typeof imgEl === 'string' ? imgEl : '');
+      const imageUrl = await extractPuterImageUrl(imgEl);
       if (!imageUrl) throw new Error('Puter GPT Image 2 did not return an image.');
 
       return {
@@ -11678,6 +11726,73 @@ ${rows.join('\n')}`;
         enhancedPrompt,
         usedReferenceImages: inputImages.length
       };
+    }
+
+    async function extractPuterImageUrl(raw, depth = 0) {
+      if (!raw || depth > 5) return '';
+      if (typeof raw === 'string') {
+        const s = raw.trim();
+        if (!s) return '';
+        if (/^(https?:|data:image\/|blob:)/i.test(s)) return s;
+        // Raw base64 payload returned without data URI prefix
+        if (s.length > 100 && /^[A-Za-z0-9+/=\r\n]+$/.test(s)) {
+          return 'data:image/png;base64,' + s.replace(/\s+/g, '');
+        }
+        return '';
+      }
+      if (typeof Blob !== 'undefined' && raw instanceof Blob) {
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+          reader.onerror = () => {
+            try { resolve(URL.createObjectURL(raw)); } catch (e) { resolve(''); }
+          };
+          reader.readAsDataURL(raw);
+        });
+      }
+      if (typeof HTMLCanvasElement !== 'undefined' && raw instanceof HTMLCanvasElement) {
+        try { return raw.toDataURL('image/png'); } catch (e) { return ''; }
+      }
+      if (typeof HTMLImageElement !== 'undefined' && raw instanceof HTMLImageElement) {
+        let imgSrc = raw.currentSrc || raw.src || raw.getAttribute('src') || raw.dataset?.src || '';
+        if (!imgSrc && !raw.complete) {
+          imgSrc = await new Promise((resolve) => {
+            const timer = setTimeout(() => resolve(raw.currentSrc || raw.src || ''), 4000);
+            raw.addEventListener('load', () => { clearTimeout(timer); resolve(raw.currentSrc || raw.src || ''); }, { once: true });
+            raw.addEventListener('error', () => { clearTimeout(timer); resolve(''); }, { once: true });
+          });
+        }
+        return await extractPuterImageUrl(imgSrc, depth + 1);
+      }
+      if (Array.isArray(raw)) {
+        for (const item of raw) {
+          const found = await extractPuterImageUrl(item, depth + 1);
+          if (found) return found;
+        }
+        return '';
+      }
+      if (typeof raw === 'object') {
+        const candidates = [
+          raw.src,
+          raw.url,
+          raw.image_url,
+          raw.imageUrl,
+          raw.b64_json,
+          raw.base64,
+          raw.image,
+          raw.data,
+          raw.output,
+          raw.result,
+          raw.response
+        ];
+        for (const c of candidates) {
+          if (c) {
+            const found = await extractPuterImageUrl(c, depth + 1);
+            if (found) return found;
+          }
+        }
+      }
+      return '';
     }
 
     // Legacy alias kept safe so nothing ever calls the old server image endpoint
@@ -12469,19 +12584,41 @@ ${rows.join('\n')}`;
       return data;
     }
 
+    function safeDbImageUrl(imageUrl) {
+      if (!imageUrl || typeof imageUrl !== 'string') return null;
+      // Avoid failing Supabase inserts with huge inline base64 data URIs
+      if (imageUrl.startsWith('data:') && imageUrl.length > 350000) return null;
+      return imageUrl;
+    }
+
     async function appendAssistantMessage(content, imageUrl = null, targetChatId = state.activeChatId) {
       const chatId = targetChatId || state.activeChatId;
       const temp = isTempChat(chatId);
       const botMsg = { id: 'bot-' + Date.now(), chat_id: chatId, role: 'assistant', content, image_url: imageUrl, is_edited: false };
       if (!temp && !state.previewMode && sb && state.user) {
-        const { data: savedBot } = await sb.from('nixoora_messages').insert({
-          chat_id: chatId,
-          user_id: state.user.id,
-          role: 'assistant',
-          content,
-          image_url: imageUrl
-        }).select().single();
-        if (savedBot) botMsg.id = savedBot.id;
+        try {
+          const { data: savedBot, error: insErr } = await sb.from('nixoora_messages').insert({
+            chat_id: chatId,
+            user_id: state.user.id,
+            role: 'assistant',
+            content,
+            image_url: safeDbImageUrl(imageUrl)
+          }).select().single();
+          if (insErr && imageUrl) {
+            const retry = await sb.from('nixoora_messages').insert({
+              chat_id: chatId,
+              user_id: state.user.id,
+              role: 'assistant',
+              content,
+              image_url: null
+            }).select().single();
+            if (retry?.data) botMsg.id = retry.data.id;
+          } else if (savedBot) {
+            botMsg.id = savedBot.id;
+          }
+        } catch (dbErr) {
+          console.warn('Supabase assistant message insert failed; keeping message in UI:', dbErr);
+        }
       }
       if (state.activeChatId === chatId) {
         state.messages.push(botMsg);
@@ -12506,8 +12643,13 @@ ${rows.join('\n')}`;
             }
           }
         }
+        renderMessages();
       } else {
         const chatObj = state.chats.find((c) => c.id === chatId);
+        if (chatObj && Array.isArray(chatObj.messages)) {
+          chatObj.messages = [...chatObj.messages, botMsg];
+          chatObj.message_count = chatObj.messages.length;
+        }
         showToast(`Answer ready in "${chatObj?.title || 'background chat'}"!`);
       }
       if (!temp && (state.previewMode || !sb || !state.user)) {
@@ -12518,6 +12660,57 @@ ${rows.join('\n')}`;
         }
         saveLocalFallback();
       }
+      return botMsg;
+    }
+
+    async function updateAssistantMessage(msgId, content, imageUrl = null, targetChatId = state.activeChatId) {
+      const chatId = targetChatId || state.activeChatId;
+      const temp = isTempChat(chatId);
+      let found = null;
+      if (state.activeChatId === chatId) {
+        found = state.messages.find((m) => String(m.id) === String(msgId));
+      }
+      if (!found) {
+        const chatObj = state.chats.find((c) => c.id === chatId);
+        if (chatObj && Array.isArray(chatObj.messages)) {
+          found = chatObj.messages.find((m) => String(m.id) === String(msgId));
+        }
+      }
+      if (!found) {
+        return await appendAssistantMessage(content, imageUrl, chatId);
+      }
+      found.content = content;
+      if (imageUrl !== null && imageUrl !== undefined) found.image_url = imageUrl;
+
+      if (!temp && !state.previewMode && sb && state.user && !String(msgId).startsWith('bot-')) {
+        try {
+          const dbImg = safeDbImageUrl(found.image_url || null);
+          const { error: updErr } = await sb.from('nixoora_messages').update({
+            content: found.content,
+            image_url: dbImg
+          }).eq('id', msgId).eq('user_id', state.user.id);
+          if (updErr && dbImg) {
+            await sb.from('nixoora_messages').update({
+              content: found.content,
+              image_url: null
+            }).eq('id', msgId).eq('user_id', state.user.id);
+          }
+        } catch (dbErr) {
+          console.warn('Supabase assistant message update failed; keeping updated message in UI:', dbErr);
+        }
+      }
+      if (!temp && (state.previewMode || !sb || !state.user)) {
+        const chat = state.chats.find((c) => c.id === chatId);
+        if (chat) {
+          chat.messages = state.activeChatId === chatId ? state.messages : (chat.messages || []);
+          chat.message_count = chat.messages.length;
+        }
+        saveLocalFallback();
+      }
+      if (state.activeChatId === chatId && typeof renderMessages === 'function') {
+        renderMessages();
+      }
+      return found;
     }
 
     async function handleSaveEdit(msgId) {
