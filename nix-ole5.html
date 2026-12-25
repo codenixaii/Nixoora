@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nixoora — Nix Olé 5.5 AI</title>
+  <title>Nixoora — Nix Olé 5.5 AI Studio</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="images/logo.png" />
@@ -2085,6 +2085,8 @@
       transform: scaleX(-1) translateX(2px);
     }
   </style>
+  <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
+  <script src="https://js.puter.com/v2/"></script>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -2141,9 +2143,12 @@
           <i id="navMenuChevron" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-200"></i>
         </button>
         <div id="navMenuDrawer" class="hidden mt-1 p-1.5 rounded-xl nix-popover space-y-0.5">
-          <button id="navImagesBtn" type="button" class="nx-nav-item" title="Switch to Image generation tool">
-            <i data-lucide="image" class="w-4 h-4 text-violet-600 dark:text-teal-300"></i>
-            <span data-i18n="images">Images</span>
+          <button id="navConnectedAppsBtn" type="button" class="nx-nav-item justify-between" title="Connect Puter (GPT Image 2), Facebook Pages & user-key apps">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="plug-zap" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
+              <span>Connected Apps</span>
+            </span>
+            <span id="connectedAppsBadge" class="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-white/[0.10] text-zinc-700 dark:text-zinc-200">0</span>
           </button>
           <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
             <i data-lucide="panels-top-left" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
@@ -2222,11 +2227,11 @@
           <div class="grid grid-cols-2 gap-x-2.5">
             <div>
               <div class="flex justify-between items-center">
-                <span data-i18n="dailyImages" class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="image" class="w-2.5 h-2.5 text-fuchsia-400"></i>Images</span>
-                <span id="imgQuotaText" class="font-semibold text-violet-700 dark:text-violet-300">0/5</span>
+                <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="plug-zap" class="w-2.5 h-2.5 text-teal-400"></i>Puter Img</span>
+                <button type="button" id="quotaPuterStatusBtn" class="font-semibold text-zinc-500 dark:text-zinc-400 hover:text-teal-400 transition text-[10px]">Connect</button>
               </div>
               <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-                <div id="imgQuotaBar" class="h-full bg-violet-400 transition-all duration-300" style="width: 0%"></div>
+                <div id="puterStatusBar" class="h-full bg-zinc-400 dark:bg-zinc-600 transition-all duration-300" style="width: 0%"></div>
               </div>
             </div>
             <div>
@@ -2402,10 +2407,10 @@
                 </span>
                 <span id="menuCanvasBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400">Off</span>
               </button>
-              <button id="menuImageBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.07] text-xs sm:text-sm font-medium text-left transition">
+              <button id="menuImageBtn" type="button" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.07] text-xs sm:text-sm font-medium text-left transition" title="Generate images with GPT Image 2 via your connected Puter account">
                 <span class="flex items-center gap-2.5">
-                  <i data-lucide="sparkles" class="w-4 h-4 text-violet-400"></i>
-                  <span data-i18n="imageTool">Image Tool</span>
+                  <i data-lucide="sparkles" class="w-4 h-4 text-teal-400"></i>
+                  <span>GPT Image 2 (Puter)</span>
                 </span>
                 <span id="menuImageBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400">Off</span>
               </button>
@@ -5968,10 +5973,7 @@ requestAnimationFrame(loop);
         else if (pct >= 75) tokBar.classList.add('bg-amber-500');
         else tokBar.classList.add('bg-teal-500');
       }
-      const imgTxt = document.getElementById('imgQuotaText');
-      const imgBar = document.getElementById('imgQuotaBar');
-      if (imgTxt) imgTxt.textContent = `${im}/${DAILY_IMG_LIMIT}`;
-      if (imgBar) imgBar.style.width = `${Math.min(100, (im / DAILY_IMG_LIMIT) * 100)}%`;
+      if (typeof updateConnectedAppsUI === 'function') updateConnectedAppsUI();
       const fqTxt = document.getElementById('fileQuotaText');
       const fqBar = document.getElementById('fileQuotaBar');
       const rstLbl = document.getElementById('quotaResetLabel');
@@ -6241,9 +6243,51 @@ requestAnimationFrame(loop);
       const mapViewBlocks = [];
       const thinkBlocks = [];
       const errorCardBlocks = [];
+      const connectAppCardBlocks = [];
       const detectedFmt = detectExportFormat(text, 'html');
 
       let working = String(text)
+        .replace(/\[CONNECT_APP_CARD\]([\s\S]*?)\[\/CONNECT_APP_CARD\]/gi, (_, rawJson) => {
+          let payload = {};
+          try { payload = JSON.parse(String(rawJson || '{}').trim()); } catch (e) {}
+          const appId = String(payload.app || 'puter').toLowerCase();
+          const appName = escapeHtml(payload.title || (appId === 'puter' ? 'Connect Puter for GPT Image 2' : `Connect ${appId}`));
+          const desc = escapeHtml(payload.message || (appId === 'puter'
+            ? 'Connect your own Puter account to generate images with GPT Image 2. No developer API key is required — once connected, Nix Olé 5.5 will refine your prompt (including any attached images) and generate the image automatically.'
+            : 'Connect your own account or API key to let Nix Olé 5.5 perform this action.'));
+          const btnLabel = escapeHtml(payload.buttonLabel || (appId === 'puter' ? 'Connect Puter & Generate' : 'Connect App'));
+          const pendingPrompt = escapeHtml(payload.pendingPrompt || '');
+          const isPuter = appId === 'puter';
+          const badge = isPuter ? 'OAuth · GPT Image 2 Only' : 'User-Owned Key';
+          const idx = connectAppCardBlocks.length;
+          connectAppCardBlocks.push(
+            `<div class="nx-connect-app-card my-2.5 p-4 rounded-2xl bg-gradient-to-br from-violet-500/10 via-zinc-900/5 to-teal-500/10 border border-teal-500/35 text-xs space-y-3 shadow-sm">` +
+              `<div class="flex items-start gap-3">` +
+                `<div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center shrink-0 text-teal-600 dark:text-teal-300">` +
+                  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>` +
+                `</div>` +
+                `<div class="min-w-0 flex-1">` +
+                  `<div class="flex items-center gap-2 flex-wrap">` +
+                    `<span class="font-bold text-sm text-zinc-900 dark:text-zinc-100">${appName}</span>` +
+                    `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">${badge}</span>` +
+                  `</div>` +
+                  `<p class="mt-1.5 text-zinc-700 dark:text-zinc-300 leading-relaxed">${desc}</p>` +
+                  (pendingPrompt ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-zinc-200/60 dark:bg-white/[0.06] text-[11px] text-zinc-600 dark:text-zinc-300"><span class="font-semibold">Queued request:</span> ${pendingPrompt}</div>` : '') +
+                `</div>` +
+              `</div>` +
+              `<div class="flex items-center gap-2 flex-wrap pt-1">` +
+                `<button type="button" data-connect-app="${escapeHtml(appId)}" data-connect-retry="${pendingPrompt ? '1' : '0'}" class="nx-fast-connect-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white font-semibold text-xs shadow-sm transition cursor-pointer">` +
+                  `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>` +
+                  `<span>${btnLabel}</span>` +
+                `</button>` +
+                `<button type="button" data-open-connected-apps="1" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-200/70 dark:bg-white/[0.08] hover:bg-zinc-300/70 dark:hover:bg-white/[0.14] text-zinc-800 dark:text-zinc-200 font-medium text-xs transition cursor-pointer">` +
+                  `<span>Manage Connected Apps</span>` +
+                `</button>` +
+              `</div>` +
+            `</div>`
+          );
+          return `@@CONNECTAPPCARD_${idx}@@`;
+        })
         .replace(/\[ERROR_CARD\]([\s\S]*?)\[\/ERROR_CARD\]/gi, (_, errText) => {
           const clean = String(errText || '').replace(/<\/?div[^>]*>/gi, '').trim();
           const lines = clean.split(/\n+/).map((l) => l.trim()).filter(Boolean);
@@ -6529,6 +6573,9 @@ requestAnimationFrame(loop);
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
 
+      connectAppCardBlocks.forEach((cHtml, idx) => {
+        out = out.replace(`@@CONNECTAPPCARD_${idx}@@`, cHtml);
+      });
       errorCardBlocks.forEach((eHtml, idx) => {
         html = html.replace(`@@ERRCARD_${idx}@@`, eHtml);
       });
@@ -7168,7 +7215,7 @@ requestAnimationFrame(loop);
                 <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-teal-500/25 flex items-center justify-center animate-pulse">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                 </div>
-                <div class="text-xs font-semibold text-teal-300 tracking-wide">${escapeHtml(activeGen?.statusDetail || 'Generating image...')}</div>
+                <div class="text-xs font-semibold text-teal-300 tracking-wide">${escapeHtml(activeGen?.statusDetail || 'Refining prompt & generating via Puter (GPT Image 2)...')}</div>
               </div>
             </div>
           </div>
@@ -7590,7 +7637,7 @@ requestAnimationFrame(loop);
       const wrap = document.getElementById('composerMetaBar');
       const chips = [];
       if (state.forcedTool === 'canvas') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/12 text-teal-700 dark:text-teal-300 border border-teal-500/25"><span>Canvas Tool Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
-      else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/12 text-purple-300 border border-violet-500/25"><span>Image Tool Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
+      else if (state.forcedTool === 'image') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-violet-500/12 text-purple-300 border border-violet-500/25"><span>GPT Image 2 · Puter Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
       else if (state.forcedTool === 'video') chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/20 text-pink-300 border border-pink-500/40"><span>Generate Video Active</span><button type="button" id="clearToolBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
       if (state.webSearchEnabled) chips.push('<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/12 text-teal-700 dark:text-teal-300 border border-teal-500/25"><span>Web Search On</span><button type="button" id="clearWebSearchBtn"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>');
 
@@ -7761,7 +7808,7 @@ requestAnimationFrame(loop);
         rawText.toLowerCase().startsWith('/image ') ||
         /^(draw|generate|create|make)\b.*\b(image|picture|photo|art|wallpaper|logo)\b/i.test(rawText)
       );
-      const limitType = autoImageIntent ? 'image' : 'tokens';
+      const limitType = 'tokens';
 
       if (isLimitReached(limitType)) {
         openLimitModal(rawText);
@@ -7901,23 +7948,45 @@ requestAnimationFrame(loop);
         ) + estimateAttachmentsTokens(userMsg.attachments);
 
         if (autoImageIntent) {
+          const cleanPrompt = rawText.replace(/^\/image\s+/i, '').trim();
+          const puterConnected = await isPuterConnected();
+          if (!puterConnected) {
+            setPendingPuterImageRequest({
+              prompt: cleanPrompt,
+              attachments: [...(userMsg.attachments || [])],
+              chatId: targetChatId
+            });
+            delete state.generatingChats[targetChatId];
+            delete state.chatAbortControllers[targetChatId];
+            const cardPayload = JSON.stringify({
+              app: 'puter',
+              title: 'Connect Puter to Generate Images (GPT Image 2)',
+              message: 'No developer API key is needed. Connect your own Puter account and Nix Olé 5.5 will write an enhanced GPT Image 2 prompt (understanding both your text and attached images), then generate and return the image right here.',
+              buttonLabel: 'Connect Puter & Generate',
+              pendingPrompt: cleanPrompt
+            });
+            await appendAssistantMessage(`[CONNECT_APP_CARD]${cardPayload}[/CONNECT_APP_CARD]`, null, targetChatId);
+            return;
+          }
           state.isGeneratingImage = true;
-          setGenerationPhase(targetChatId, 'Generating', 'Generating image...');
+          setGenerationPhase(targetChatId, 'Processing', 'Nix Olé 5.5 is refining your prompt for GPT Image 2...');
           renderMessages();
-          const cleanPrompt = rawText.replace(/^\/image\s+/i, '');
-          const imageUrl = await callImageBackend(cleanPrompt, abortCtrl.signal);
+          const puterResult = await generateImageWithPuterFlow(cleanPrompt, userMsg.attachments || [], abortCtrl.signal, targetChatId);
           setGenerationPhase(targetChatId, 'Rendering', 'Rendering final image...');
           state.isGeneratingImage = false;
-          await incrementUsage('image', 1);
-          const imgTokCost = promptInputTokens + GENERATION_TOKEN_COSTS.image;
+          const imgTokCost = promptInputTokens + (GENERATION_TOKEN_COSTS.image || 500);
           await incrementUsage('tokens', imgTokCost, {
             inputTokens: promptInputTokens,
-            outputTokens: GENERATION_TOKEN_COSTS.image
+            outputTokens: GENERATION_TOKEN_COSTS.image || 500
           });
-          showToast(`Image generated · ${formatTokens(imgTokCost)} tokens used`);
+          showToast(`GPT Image 2 generated via Puter · ${formatTokens(imgTokCost)} tokens used`);
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
-          await appendAssistantMessage(`Generated image for: **${cleanPrompt}**`, imageUrl, targetChatId);
+          const replyText =
+            `Generated with **GPT Image 2** via your connected **Puter** account.` +
+            (puterResult.usedReferenceImages ? ` (${puterResult.usedReferenceImages} reference image(s) understood)` : '') +
+            `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(puterResult.enhancedPrompt)}</p></details>`;
+          await appendAssistantMessage(replyText, puterResult.imageUrl, targetChatId);
         } else {
           if (forceVideoMode || /\b(video|mp4|animate|animation|motion|loop|scene|clip)\b/i.test(rawText) || state.canvasMode === 'motion') {
             startNix5LoadingOverlay();
@@ -7931,15 +8000,25 @@ requestAnimationFrame(loop);
           delete state.generatingChats[targetChatId];
           delete state.chatAbortControllers[targetChatId];
 
-          if (result.tool === 'image' && result.imageUrl) {
-            if ((state.usage.images_used || 0) < DAILY_IMG_LIMIT) await incrementUsage('image', 1);
-            const imgTokCost = promptInputTokens + GENERATION_TOKEN_COSTS.image;
-            await incrementUsage('tokens', imgTokCost, {
-              inputTokens: promptInputTokens,
-              outputTokens: GENERATION_TOKEN_COSTS.image
-            });
-            showToast(`Image generated · ${formatTokens(imgTokCost)} tokens used`);
-            await appendAssistantMessage(result.reply, result.imageUrl, targetChatId);
+          if (result.tool === 'image') {
+            const puterConnected = await isPuterConnected();
+            if (!puterConnected) {
+              setPendingPuterImageRequest({ prompt: rawText, attachments: [...(userMsg.attachments || [])], chatId: targetChatId });
+              const cardPayload = JSON.stringify({
+                app: 'puter',
+                title: 'Connect Puter to Generate Images (GPT Image 2)',
+                message: 'Image generation now runs exclusively through your connected Puter account using GPT Image 2.',
+                buttonLabel: 'Connect Puter & Generate',
+                pendingPrompt: rawText
+              });
+              await appendAssistantMessage(`[CONNECT_APP_CARD]${cardPayload}[/CONNECT_APP_CARD]`, null, targetChatId);
+            } else {
+              const puterResult = await generateImageWithPuterFlow(rawText, userMsg.attachments || [], abortCtrl.signal, targetChatId);
+              const replyText =
+                `Generated with **GPT Image 2** via your connected **Puter** account.` +
+                `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(puterResult.enhancedPrompt)}</p></details>`;
+              await appendAssistantMessage(replyText, puterResult.imageUrl, targetChatId);
+            }
           } else {
             let cleanReply = String(result.reply || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*$/gi, '').trim();
             const titleMatch = cleanReply.match(/\[CHAT_TITLE:([^\]]+)\]/i);
@@ -11126,22 +11205,462 @@ ${rows.join('\n')}`;
       }
     }
 
-    async function callImageBackend(cleanPrompt, abortSignal = null) {
-      const headers = await getAuthHeaders();
-      const res = await fetch('/api/nixoora', {
-        method: 'POST',
-        headers,
-        signal: abortSignal || undefined,
-        body: JSON.stringify({ action: 'image', prompt: cleanPrompt })
-      });
-      const rawText = await res.text();
-      if (/^<!doctype\s+html|^<html/i.test(rawText.trim())) {
-        throw new Error(diagnoseHtmlOrBadResponse(res.status, rawText, '/api/nixoora'));
+    // =========================================================================
+    // CONNECTED APPS ENGINE (OAuth / User-Owned Keys — zero developer API keys)
+    // =========================================================================
+    const CONNECTED_APPS_STORAGE_KEY = 'nixoora_connected_apps_v1';
+    window._pendingPuterImageRequest = null;
+
+    const CONNECTED_APP_DEFS = [
+      {
+        id: 'puter',
+        name: 'Puter',
+        category: 'OAuth Popup · AI Images',
+        badge: 'GPT Image 2 Only',
+        accent: 'teal',
+        authType: 'oauth_popup',
+        description: 'Generate images using OpenAI GPT Image 2 through your own Puter account. Understands both text prompts and attached reference images. Zero developer API key required.',
+        scopes: ['gpt-image-2', 'text-to-image', 'image-to-image'],
+        docsUrl: 'https://developer.puter.com/ai/openai/gpt-image-2/',
+        fields: []
+      },
+      {
+        id: 'facebook_pages',
+        name: 'Facebook Pages',
+        category: 'User Token · Social Publishing',
+        badge: 'Graph API',
+        accent: 'blue',
+        authType: 'token',
+        description: 'Publish posts and links to your Facebook Page, analyze Page details (followers, likes, category, about), read recent posts, and fetch Page insights using your own Page Access Token.',
+        scopes: ['pages_show_list', 'pages_read_engagement', 'pages_manage_posts', 'read_insights'],
+        docsUrl: 'https://developers.facebook.com/documentation/pages-api',
+        fields: [
+          { key: 'pageId', label: 'Facebook Page ID', placeholder: 'e.g. 123456789012345', type: 'text' },
+          { key: 'accessToken', label: 'Page Access Token', placeholder: 'EAAGm0PX4ZCps...', type: 'password' }
+        ]
+      },
+      {
+        id: 'huggingface',
+        name: 'Hugging Face',
+        category: 'User Token · Open Models',
+        badge: 'BYO Token',
+        accent: 'amber',
+        authType: 'token',
+        description: 'Connect your personal Hugging Face Access Token to query your profile, private models, datasets, and serverless inference endpoints without any developer key.',
+        scopes: ['whoami', 'read:models', 'inference'],
+        docsUrl: 'https://huggingface.co/settings/tokens',
+        fields: [
+          { key: 'accessToken', label: 'Hugging Face Access Token', placeholder: 'hf_...', type: 'password' }
+        ]
+      },
+      {
+        id: 'github',
+        name: 'GitHub (Personal)',
+        category: 'User Token · Code & Repos',
+        badge: 'BYO PAT',
+        accent: 'zinc',
+        authType: 'token',
+        description: 'Connect a fine-grained Personal Access Token so Nix Olé 5.5 can list your repositories, inspect issues, and read account metadata directly from the browser.',
+        scopes: ['metadata:read', 'contents:read', 'issues:read'],
+        docsUrl: 'https://github.com/settings/tokens',
+        fields: [
+          { key: 'accessToken', label: 'GitHub Personal Access Token', placeholder: 'github_pat_... or ghp_...', type: 'password' }
+        ]
+      },
+      {
+        id: 'notion',
+        name: 'Notion',
+        category: 'User Token · Workspace Docs',
+        badge: 'Integration Token',
+        accent: 'zinc',
+        authType: 'token',
+        description: 'Store your own Notion Internal Integration Token locally for workspace integrations. (Note: direct browser calls may be blocked by Notion CORS unless routed via your own proxy.)',
+        scopes: ['read_content', 'search_pages'],
+        docsUrl: 'https://www.notion.so/my-integrations',
+        fields: [
+          { key: 'accessToken', label: 'Notion Integration Token', placeholder: 'ntn_... or secret_...', type: 'password' }
+        ]
+      },
+      {
+        id: 'openrouter',
+        name: 'OpenRouter (BYOK)',
+        category: 'User API Key · Model Gateway',
+        badge: 'BYOK',
+        accent: 'violet',
+        authType: 'token',
+        description: 'Bring your own OpenRouter API key to check credit balance, browse live model pricing, or verify key connectivity directly from your browser.',
+        scopes: ['models:read', 'key:info'],
+        docsUrl: 'https://openrouter.ai/keys',
+        fields: [
+          { key: 'apiKey', label: 'OpenRouter API Key', placeholder: 'sk-or-v1-...', type: 'password' }
+        ]
       }
-      const data = JSON.parse(rawText);
-      if (!res.ok) throw new Error(data.error || `Image API error (HTTP ${res.status})`);
-      if (!data.imageUrl) throw new Error('Image API did not return an imageUrl.');
-      return data.imageUrl;
+    ];
+
+    let connectedAppsState = {
+      puter: { connected: false, username: '', email: '' },
+      facebook_pages: { connected: false, pageId: '', accessToken: '', pageName: '', followers: null },
+      huggingface: { connected: false, accessToken: '', username: '' },
+      github: { connected: false, accessToken: '', username: '' },
+      notion: { connected: false, accessToken: '' },
+      openrouter: { connected: false, apiKey: '', label: '' }
+    };
+
+    function loadConnectedAppsState() {
+      try {
+        const raw = localStorage.getItem(CONNECTED_APPS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (const def of CONNECTED_APP_DEFS) {
+              if (def.id === 'puter') continue; // Puter auth is checked live via puter.auth
+              if (parsed[def.id] && typeof parsed[def.id] === 'object') {
+                connectedAppsState[def.id] = { ...connectedAppsState[def.id], ...parsed[def.id] };
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveConnectedAppsState() {
+      try {
+        const toSave = { ...connectedAppsState };
+        delete toSave.puter; // Never store fake Puter auth token; live SDK manages OAuth session
+        localStorage.setItem(CONNECTED_APPS_STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function setPendingPuterImageRequest(req) {
+      window._pendingPuterImageRequest = req || null;
+    }
+
+    function getConnectedAppsCount() {
+      return CONNECTED_APP_DEFS.filter((d) => Boolean(connectedAppsState[d.id]?.connected)).length;
+    }
+
+    async function isPuterConnected() {
+      try {
+        if (typeof window.puter === 'undefined' || !window.puter.auth) return false;
+        const signedIn = await window.puter.auth.isSignedIn();
+        connectedAppsState.puter.connected = Boolean(signedIn);
+        if (signedIn && !connectedAppsState.puter.username) {
+          try {
+            const u = await window.puter.auth.getUser();
+            connectedAppsState.puter.username = u?.username || u?.name || 'Puter User';
+            connectedAppsState.puter.email = u?.email || '';
+          } catch (e) {}
+        }
+        updateConnectedAppsUI();
+        return Boolean(signedIn);
+      } catch (e) {
+        connectedAppsState.puter.connected = false;
+        updateConnectedAppsUI();
+        return false;
+      }
+    }
+
+    async function connectPuterAccount(retryPending = false) {
+      if (typeof window.puter === 'undefined' || !window.puter.auth) {
+        showToast('Puter SDK failed to load. Check your internet connection or ad blocker.');
+        return false;
+      }
+      try {
+        // Must be called directly inside a user click handler so the OAuth popup isn't blocked
+        await window.puter.auth.signIn();
+        const signedIn = await window.puter.auth.isSignedIn();
+        if (!signedIn) {
+          showToast('Puter sign-in was cancelled.');
+          return false;
+        }
+        let username = 'Puter User';
+        try {
+          const u = await window.puter.auth.getUser();
+          username = u?.username || u?.name || username;
+          connectedAppsState.puter.email = u?.email || '';
+        } catch (e) {}
+        connectedAppsState.puter.connected = true;
+        connectedAppsState.puter.username = username;
+        updateConnectedAppsUI();
+        renderConnectedAppsModal();
+        showToast(`Puter connected (${username}) · GPT Image 2 ready!`);
+
+        if (retryPending && window._pendingPuterImageRequest) {
+          const pending = window._pendingPuterImageRequest;
+          window._pendingPuterImageRequest = null;
+          const chatId = pending.chatId || state.activeChatId;
+          try {
+            state.isGeneratingImage = true;
+            setGenerationPhase(chatId, 'Processing', 'Nix Olé 5.5 is refining your prompt for GPT Image 2...');
+            renderMessages();
+            const res = await generateImageWithPuterFlow(pending.prompt, pending.attachments || [], null, chatId);
+            state.isGeneratingImage = false;
+            const replyText =
+              `Generated with **GPT Image 2** via your connected **Puter** account (${escapeHtml(username)}).` +
+              (res.usedReferenceImages ? ` (${res.usedReferenceImages} reference image(s) understood)` : '') +
+              `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(res.enhancedPrompt)}</p></details>`;
+            await appendAssistantMessage(replyText, res.imageUrl, chatId);
+          } catch (err) {
+            state.isGeneratingImage = false;
+            renderMessages();
+            await appendAssistantMessage(`[ERROR_CARD]Puter GPT Image 2 generation failed.\n${err?.message || String(err)}[/ERROR_CARD]`, null, chatId);
+          }
+        }
+        return true;
+      } catch (err) {
+        showToast(`Puter sign-in failed: ${err?.message || err}`);
+        return false;
+      }
+    }
+
+    async function disconnectPuterAccount() {
+      try {
+        if (window.puter?.auth?.signOut) await window.puter.auth.signOut();
+      } catch (e) {}
+      connectedAppsState.puter = { connected: false, username: '', email: '' };
+      updateConnectedAppsUI();
+      renderConnectedAppsModal();
+      showToast('Puter disconnected.');
+    }
+
+    async function refinePromptWithModel(userPrompt, attachments = [], abortSignal = null) {
+      const imageAtts = (attachments || []).filter((a) => a && isImageAttachment(a) && a.dataUrl);
+      const enhancerInstruction =
+        'You are an expert visual prompt engineer for OpenAI GPT Image 2. ' +
+        'Rewrite the user\'s request into ONE rich, vivid, crystal-clear image generation prompt (subject, composition, lighting, style, textures, mood, color palette, camera/framing, aspect ratio cue). ' +
+        (imageAtts.length
+          ? 'Carefully inspect the attached reference image(s) and incorporate exact visual details, subjects, colors, layout, or requested edits faithfully into the prompt. '
+          : '') +
+        'Return ONLY the final prompt text — no quotes, no markdown fences, no commentary, no follow-up suggestions.';
+      try {
+        const headers = await getAuthHeaders();
+        const compressedAtts = await Promise.all(imageAtts.slice(0, 4).map(async (a) => {
+          const small = await compressImageDataUrl(a.dataUrl, 1024, 0.78);
+          return {
+            name: a.name || 'reference.jpg',
+            isImage: true,
+            mimeType: small.startsWith('data:image/jpeg') ? 'image/jpeg' : (a.mimeType || 'image/jpeg'),
+            dataUrl: small
+          };
+        }));
+        const res = await fetch('/api/nixoora', {
+          method: 'POST',
+          headers,
+          signal: abortSignal || undefined,
+          body: JSON.stringify({
+            action: 'chat',
+            model: state.model || 'Nix Olé 5.5',
+            messages: [
+              { role: 'system', content: enhancerInstruction },
+              { role: 'user', content: userPrompt || 'Create a stunning high-detail image inspired by the attached reference.' }
+            ],
+            attachments: compressedAtts,
+            availableTools: []
+          })
+        });
+        if (!res.ok) return userPrompt;
+        const data = await res.json();
+        let refined = String(data?.reply || '')
+          .replace(/<think>[\s\S]*?<\/think>/gi, '')
+          .replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '')
+          .replace(/\[CHAT_TITLE:[^\]]+\]/gi, '')
+          .replace(/^```[a-z]*\s*|\s*```$/gi, '')
+          .trim();
+        return refined.length >= 12 ? refined : userPrompt;
+      } catch (e) {
+        return userPrompt;
+      }
+    }
+
+    async function generateImageWithPuterFlow(userPrompt, attachments = [], abortSignal = null, targetChatId = null) {
+      const signedIn = await isPuterConnected();
+      if (!signedIn) {
+        throw new Error('Puter is not connected. Open Connected Apps to sign in with your Puter account.');
+      }
+      const imageAtts = (attachments || []).filter((a) => a && isImageAttachment(a) && a.dataUrl);
+      // Step 1: Model writes a better prompt understanding user input + attached images
+      if (targetChatId) setGenerationPhase(targetChatId, 'Processing', 'Nix Olé 5.5 is writing an enhanced GPT Image 2 prompt...');
+      const enhancedPrompt = await refinePromptWithModel(userPrompt, imageAtts, abortSignal);
+
+      // Step 2: Generate with Puter GPT Image 2 ONLY
+      if (targetChatId) setGenerationPhase(targetChatId, 'Generating', 'Generating image via Puter (GPT Image 2)...');
+      const inputImages = [];
+      for (const att of imageAtts.slice(0, 4)) {
+        try {
+          const compressed = await compressImageDataUrl(att.dataUrl, 1280, 0.85);
+          inputImages.push(compressed);
+        } catch (e) {
+          inputImages.push(att.dataUrl);
+        }
+      }
+
+      const buildOpts = (modelName) => {
+        const opts = { model: modelName, quality: 'auto' };
+        if (inputImages.length === 1) opts.input_image = inputImages[0];
+        else if (inputImages.length > 1) opts.input_images = inputImages;
+        return opts;
+      };
+
+      let imgEl;
+      try {
+        imgEl = await window.puter.ai.txt2img(enhancedPrompt, buildOpts('gpt-image-2'));
+      } catch (primaryErr) {
+        // Fallback between documented model aliases
+        imgEl = await window.puter.ai.txt2img(enhancedPrompt, buildOpts('openai/gpt-image-2'));
+      }
+
+      const imageUrl = (imgEl && typeof imgEl === 'object' && imgEl.src) ? imgEl.src : (typeof imgEl === 'string' ? imgEl : '');
+      if (!imageUrl) throw new Error('Puter GPT Image 2 did not return an image.');
+
+      return {
+        imageUrl,
+        enhancedPrompt,
+        usedReferenceImages: inputImages.length
+      };
+    }
+
+    // Legacy alias kept safe so nothing ever calls the old server image endpoint
+    async function callImageBackend(cleanPrompt, abortSignal = null) {
+      const res = await generateImageWithPuterFlow(cleanPrompt, [], abortSignal, state.activeChatId);
+      return res.imageUrl;
+    }
+
+    // Build Connected Apps status summary for the model (NEVER sends raw tokens to backend)
+    function buildConnectedAppsContext() {
+      const lines = CONNECTED_APP_DEFS.map((def) => {
+        const st = connectedAppsState[def.id] || {};
+        if (def.id === 'puter') {
+          return `- puter (GPT Image 2 ONLY — text + reference image generation): ${st.connected ? `CONNECTED (${st.username || 'signed in'})` : 'NOT CONNECTED'}`;
+        }
+        if (def.id === 'facebook_pages') {
+          return `- facebook_pages (publish posts, analyze page details, read recent posts & insights): ${st.connected ? `CONNECTED (Page ID: ${st.pageId}${st.pageName ? ', Name: ' + st.pageName : ''})` : 'NOT CONNECTED'}`;
+        }
+        return `- ${def.id} (${def.name}): ${st.connected ? 'CONNECTED' : 'NOT CONNECTED'}`;
+      });
+      return (
+        '[CONNECTED_APPS — USER-OWNED OAUTH / KEYS]\n' +
+        lines.join('\n') +
+        '\nRULE: Never say you cannot access a CONNECTED app above. Image generation MUST use Puter GPT Image 2 only. ' +
+        'If the user asks to perform an action on any Connected App (generate an image with Puter, publish/analyze Facebook Page, list GitHub repos, check Hugging Face/OpenRouter), respond ONLY with:\n' +
+        '[CALL_APPS][{"app":"<app_id>","action":"<action>","params":{...}}][/CALL_APPS]\n' +
+        'Supported actions: puter.generate_image ({prompt}), facebook_pages.analyze ({}), facebook_pages.recent_posts ({limit}), facebook_pages.insights ({metric}), facebook_pages.publish ({message, link?}), github.list_repos ({}), huggingface.whoami ({}), openrouter.key_info ({}). ' +
+        'If the needed app is NOT CONNECTED, still emit [CALL_APPS] so the UI displays a fast Connect button card.'
+      );
+    }
+
+    async function executeConnectedAppCall(call, attachments = [], chatId = null) {
+      const app = String(call?.app || '').toLowerCase().trim();
+      const action = String(call?.action || '').toLowerCase().trim();
+      const params = call?.params && typeof call.params === 'object' ? call.params : {};
+
+      if (app === 'puter') {
+        const connected = await isPuterConnected();
+        if (!connected) {
+          const prompt = String(params.prompt || '').trim();
+          setPendingPuterImageRequest({ prompt, attachments: [...attachments], chatId });
+          return {
+            needsConnect: true,
+            app: 'puter',
+            title: 'Connect Puter to Generate Images (GPT Image 2)',
+            message: 'No developer API key required. Connect your own Puter account and Nix Olé 5.5 will refine your prompt and generate the image using GPT Image 2.',
+            buttonLabel: 'Connect Puter & Generate',
+            pendingPrompt: prompt
+          };
+        }
+        const imgRes = await generateImageWithPuterFlow(String(params.prompt || ''), attachments, null, chatId);
+        return { ok: true, app: 'puter', action: 'generate_image', ...imgRes };
+      }
+
+      if (app === 'facebook_pages') {
+        const fb = connectedAppsState.facebook_pages;
+        if (!fb?.connected || !fb.pageId || !fb.accessToken) {
+          return {
+            needsConnect: true,
+            app: 'facebook_pages',
+            title: 'Connect Your Facebook Page',
+            message: 'Add your own Facebook Page ID and Page Access Token in Connected Apps so Nix Olé 5.5 can publish content and analyze your Page details.',
+            buttonLabel: 'Connect Facebook Page'
+          };
+        }
+        const base = `https://graph.facebook.com/${encodeURIComponent(fb.pageId)}`;
+        const tok = encodeURIComponent(fb.accessToken);
+
+        if (action === 'analyze' || action === 'info' || action === 'details') {
+          const r = await fetch(`${base}?fields=id,name,about,description,category,fan_count,followers_count,link,website&access_token=${tok}`);
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d?.error?.message || `Facebook API error (${r.status})`);
+          connectedAppsState.facebook_pages.pageName = d.name || fb.pageName;
+          connectedAppsState.facebook_pages.followers = d.followers_count ?? d.fan_count ?? null;
+          saveConnectedAppsState();
+          return { ok: true, app: 'facebook_pages', action: 'analyze', data: d };
+        }
+        if (action === 'recent_posts' || action === 'posts') {
+          const limit = Math.min(25, Math.max(1, Number(params.limit) || 10));
+          const r = await fetch(`${base}/posts?fields=id,message,created_time,permalink_url,shares&limit=${limit}&access_token=${tok}`);
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d?.error?.message || `Facebook API error (${r.status})`);
+          return { ok: true, app: 'facebook_pages', action: 'recent_posts', data: d.data || [] };
+        }
+        if (action === 'insights') {
+          const metric = encodeURIComponent(params.metric || 'page_impressions,page_post_engagements,page_fans');
+          const r = await fetch(`${base}/insights?metric=${metric}&period=day&access_token=${tok}`);
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d?.error?.message || `Facebook Insights error (requires read_insights permission and 100+ likes)`);
+          return { ok: true, app: 'facebook_pages', action: 'insights', data: d.data || [] };
+        }
+        if (action === 'publish' || action === 'post') {
+          const body = new URLSearchParams();
+          if (params.message) body.set('message', String(params.message));
+          if (params.link) body.set('link', String(params.link));
+          body.set('access_token', fb.accessToken);
+          const r = await fetch(`${base}/feed`, { method: 'POST', body });
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d?.error?.message || `Facebook Publish error (${r.status})`);
+          return { ok: true, app: 'facebook_pages', action: 'publish', data: d };
+        }
+        throw new Error(`Unsupported Facebook Pages action: ${action}`);
+      }
+
+      if (app === 'github') {
+        const gh = connectedAppsState.github;
+        if (!gh?.connected || !gh.accessToken) {
+          return { needsConnect: true, app: 'github', title: 'Connect GitHub', message: 'Add your GitHub Personal Access Token in Connected Apps to inspect your repos.', buttonLabel: 'Connect GitHub' };
+        }
+        const r = await fetch('https://api.github.com/user/repos?sort=updated&per_page=15', {
+          headers: { Authorization: `Bearer ${gh.accessToken}`, Accept: 'application/vnd.github+json' }
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d?.message || `GitHub API error (${r.status})`);
+        return { ok: true, app: 'github', action: 'list_repos', data: (d || []).map((repo) => ({ name: repo.full_name, private: repo.private, stars: repo.stargazers_count, language: repo.language, url: repo.html_url, updated: repo.updated_at })) };
+      }
+
+      if (app === 'huggingface') {
+        const hf = connectedAppsState.huggingface;
+        if (!hf?.connected || !hf.accessToken) {
+          return { needsConnect: true, app: 'huggingface', title: 'Connect Hugging Face', message: 'Add your Hugging Face Access Token in Connected Apps.', buttonLabel: 'Connect Hugging Face' };
+        }
+        const r = await fetch('https://huggingface.co/api/whoami-v2', {
+          headers: { Authorization: `Bearer ${hf.accessToken}` }
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d?.error || `Hugging Face API error (${r.status})`);
+        return { ok: true, app: 'huggingface', action: 'whoami', data: d };
+      }
+
+      if (app === 'openrouter') {
+        const or = connectedAppsState.openrouter;
+        if (!or?.connected || !or.apiKey) {
+          return { needsConnect: true, app: 'openrouter', title: 'Connect OpenRouter (BYOK)', message: 'Add your OpenRouter API key in Connected Apps.', buttonLabel: 'Connect OpenRouter' };
+        }
+        const r = await fetch('https://openrouter.ai/api/v1/auth/key', {
+          headers: { Authorization: `Bearer ${or.apiKey}` }
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d?.error?.message || `OpenRouter error (${r.status})`);
+        return { ok: true, app: 'openrouter', action: 'key_info', data: d };
+      }
+
+      throw new Error(`Unknown Connected App: ${app}`);
     }
 
     async function callChatBackend(msgs, attachments = [], abortSignal = null) {
@@ -11573,7 +12092,8 @@ ${rows.join('\n')}`;
         }
         const toolsHint = buildToolsHint(canCallTools);
         if (toolsHint) extras.push(toolsHint);
-        extras.push('[FOLLOW_UP_SUGGESTIONS_RULE]\nUnless you are responding ONLY with [CALL_TOOLS]...[/CALL_TOOLS], ALWAYS end your final answer with 3 concise, useful, context-relevant follow-up response suggestions in the SAME language as the user, formatted EXACTLY as:\n[SUGGESTIONS]["Suggestion 1", "Suggestion 2", "Suggestion 3"][/SUGGESTIONS]');
+        if (typeof buildConnectedAppsContext === 'function') extras.push(buildConnectedAppsContext());
+        extras.push('[FOLLOW_UP_SUGGESTIONS_RULE]\nUnless you are responding ONLY with [CALL_TOOLS]...[/CALL_TOOLS] or [CALL_APPS]...[/CALL_APPS], ALWAYS end your final answer with 3 concise, useful, context-relevant follow-up response suggestions in the SAME language as the user, formatted EXACTLY as:\n[SUGGESTIONS]["Suggestion 1", "Suggestion 2", "Suggestion 3"][/SUGGESTIONS]');
         if (extras.length > 0) {
           next[lastIdx] = {
             ...next[lastIdx],
@@ -11623,6 +12143,61 @@ ${rows.join('\n')}`;
           // Ensure raw [CALL_TOOLS] tags are never shown to the user
           if (data && typeof data.reply === 'string') {
             data.reply = data.reply.replace(/\[CALL_TOOLS\][\s\S]*?\[\/CALL_TOOLS\]/gi, '').trim();
+          }
+        }
+      }
+
+      // Agentic Connected Apps execution loop ([CALL_APPS]...[/CALL_APPS])
+      if (data && typeof data.reply === 'string') {
+        const callAppsMatch = data.reply.match(/\[CALL_APPS\]([\s\S]*?)\[\/CALL_APPS\]/i);
+        if (callAppsMatch) {
+          let requestedApps = [];
+          try {
+            const parsedApps = JSON.parse(callAppsMatch[1].trim());
+            requestedApps = Array.isArray(parsedApps) ? parsedApps : (parsedApps ? [parsedApps] : []);
+          } catch (e) {}
+          const resultsForModel = [];
+          const connectCards = [];
+          let directImageResult = null;
+          for (const call of requestedApps.slice(0, 3)) {
+            try {
+              const out = await executeConnectedAppCall(call, attachments, activeId);
+              if (out?.needsConnect) {
+                connectCards.push(`[CONNECT_APP_CARD]${JSON.stringify(out)}[/CONNECT_APP_CARD]`);
+              } else if (out?.app === 'puter' && out?.imageUrl) {
+                directImageResult = out;
+              } else {
+                resultsForModel.push({ app: call.app, action: call.action, result: out });
+              }
+            } catch (err) {
+              resultsForModel.push({ app: call.app, action: call.action, error: err?.message || String(err) });
+            }
+          }
+          if (directImageResult) {
+            return {
+              reply:
+                `Generated with **GPT Image 2** via your connected **Puter** account.` +
+                (directImageResult.usedReferenceImages ? ` (${directImageResult.usedReferenceImages} reference image(s) understood)` : '') +
+                `\n\n<details class="mt-2 rounded-xl border border-zinc-300/60 dark:border-white/[0.10] bg-zinc-100/60 dark:bg-white/[0.03] px-3 py-2 text-xs"><summary class="cursor-pointer font-semibold text-zinc-700 dark:text-zinc-200">Enhanced prompt written by Nix Olé 5.5</summary><p class="mt-1.5 text-zinc-600 dark:text-zinc-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(directImageResult.enhancedPrompt)}</p></details>`,
+              imageUrl: directImageResult.imageUrl,
+              tool: 'puter_image'
+            };
+          }
+          if (connectCards.length && resultsForModel.length === 0) {
+            data.reply = connectCards.join('\n\n');
+          } else if (resultsForModel.length > 0) {
+            liveParts.push(`[CONNECTED_APP_RESULTS]\n${JSON.stringify(resultsForModel, null, 2)}`);
+            const followUpMessages = [...formattedMessages];
+            if (followUpMessages.length > 0 && baseUserContent) {
+              followUpMessages[followUpMessages.length - 1] = { ...followUpMessages[followUpMessages.length - 1], content: baseUserContent };
+            }
+            data = await sendBackendRequest(applyLiveAndToolContext(followUpMessages, false));
+            if (connectCards.length && data && typeof data.reply === 'string') {
+              data.reply = connectCards.join('\n\n') + '\n\n' + data.reply;
+            }
+          }
+          if (data && typeof data.reply === 'string') {
+            data.reply = data.reply.replace(/\[CALL_APPS\][\s\S]*?\[\/CALL_APPS\]/gi, '').trim();
           }
         }
       }
@@ -13894,7 +14469,7 @@ ${rows.join('\n')}`;
       closeMobileSidebar();
       renderAll();
     });
-    document.getElementById('navImagesBtn').addEventListener('click', () => { state.forcedTool = 'image'; updatePlusBadges(); renderComposerMeta(); document.getElementById('promptInput').focus(); closeMobileSidebar(); showToast('Image Tool active.'); });
+    document.getElementById('navConnectedAppsBtn')?.addEventListener('click', () => { openConnectedAppsModal(); closeMobileSidebar(); });
     document.getElementById('navCanvasBtn').addEventListener('click', () => { openCanvasWithCode(state.canvasCode, state.canvasLang, state.canvasExportFormat); closeMobileSidebar(); });
     document.getElementById('canvasCloseBtn').addEventListener('click', () => { toggleCanvasFullscreen(false); document.getElementById('canvasPanel').classList.add('hidden'); });
 
@@ -16006,5 +16581,240 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     </div>
   </div>
 
+
+  <!-- Connected Apps Modal (Agent OAuth & User-Owned Keys — Zero Developer API Keys) -->
+  <div id="connectedAppsModal" class="hidden fixed inset-0 z-[75] bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#13141c] border border-zinc-200 dark:border-white/[0.10] shadow-2xl overflow-hidden text-zinc-900 dark:text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-zinc-50/80 dark:bg-[#171923]">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-600 dark:text-teal-300 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+            </span>
+            <div>
+              <h2 class="text-base font-bold leading-tight">Connected Apps</h2>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400">OAuth &amp; user-owned keys — zero API keys required from the app owner. Stored locally in your browser.</p>
+            </div>
+          </div>
+        </div>
+        <button id="closeConnectedAppsBtn" type="button" aria-label="Close Connected Apps" class="p-2 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-white/[0.10] transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="connectedAppsGrid" class="flex-1 overflow-y-auto p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 gap-3.5 bg-zinc-50/40 dark:bg-[#0e0f15]"></div>
+      <div class="px-5 py-3 border-t border-zinc-200 dark:border-white/[0.08] bg-zinc-50/80 dark:bg-[#171923] flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0">
+        <span>Tokens stay in <code class="px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-white/[0.08]">localStorage</code> and are never sent to the Nixoora backend.</span>
+        <span id="connectedAppsSummaryText" class="font-semibold text-teal-600 dark:text-teal-300">0 connected</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateConnectedAppsUI() {
+      const count = getConnectedAppsCount();
+      const badge = document.getElementById('connectedAppsBadge');
+      if (badge) {
+        badge.textContent = String(count);
+        badge.className = count > 0
+          ? 'text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30'
+          : 'text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-white/[0.10] text-zinc-700 dark:text-zinc-200';
+      }
+      const summary = document.getElementById('connectedAppsSummaryText');
+      if (summary) summary.textContent = `${count} of ${CONNECTED_APP_DEFS.length} connected`;
+      const qBtn = document.getElementById('quotaPuterStatusBtn');
+      const qBar = document.getElementById('puterStatusBar');
+      const puterOn = Boolean(connectedAppsState.puter?.connected);
+      if (qBtn) {
+        qBtn.textContent = puterOn ? 'Ready' : 'Connect';
+        qBtn.className = puterOn
+          ? 'font-semibold text-teal-600 dark:text-teal-300 hover:underline transition text-[10px]'
+          : 'font-semibold text-amber-600 dark:text-amber-300 hover:underline transition text-[10px]';
+      }
+      if (qBar) {
+        qBar.style.width = puterOn ? '100%' : '0%';
+        qBar.className = puterOn ? 'h-full bg-teal-500 transition-all duration-300' : 'h-full bg-zinc-400 dark:bg-zinc-600 transition-all duration-300';
+      }
+    }
+
+    function openConnectedAppsModal() {
+      const modal = document.getElementById('connectedAppsModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderConnectedAppsModal();
+      isPuterConnected().then(() => renderConnectedAppsModal());
+    }
+
+    function closeConnectedAppsModal() {
+      document.getElementById('connectedAppsModal')?.classList.add('hidden');
+    }
+
+    function renderConnectedAppsModal() {
+      const grid = document.getElementById('connectedAppsGrid');
+      if (!grid) return;
+      grid.innerHTML = CONNECTED_APP_DEFS.map((def) => {
+        const st = connectedAppsState[def.id] || {};
+        const isConn = Boolean(st.connected);
+        const statusPill = isConn
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30"><span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>Connected</span>`
+          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-200/80 dark:bg-white/[0.08] text-zinc-600 dark:text-zinc-400">Not connected</span>`;
+
+        const scopePills = (def.scopes || []).map((s) => `<span class="px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-white/[0.06] text-[10px] font-mono text-zinc-600 dark:text-zinc-300">${escapeHtml(s)}</span>`).join('');
+
+        let metaHtml = '';
+        if (def.id === 'puter' && isConn) {
+          metaHtml = `<div class="text-[11px] text-teal-700 dark:text-teal-300 font-medium">Signed in as <strong>${escapeHtml(st.username || 'Puter User')}</strong></div>`;
+        } else if (def.id === 'facebook_pages' && isConn && st.pageName) {
+          metaHtml = `<div class="text-[11px] text-teal-700 dark:text-teal-300 font-medium">Page: <strong>${escapeHtml(st.pageName)}</strong>${st.followers != null ? ` · ${Number(st.followers).toLocaleString()} followers` : ''}</div>`;
+        }
+
+        const fieldsHtml = (def.fields || []).map((f) => {
+          const val = st[f.key] || '';
+          return `
+            <label class="block space-y-1">
+              <span class="text-[10.5px] font-semibold text-zinc-600 dark:text-zinc-300">${escapeHtml(f.label)}</span>
+              <input data-app-field="${def.id}:${f.key}" type="${f.type}" value="${escapeHtml(val)}" placeholder="${escapeHtml(f.placeholder)}" autocomplete="off"
+                class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-zinc-100 dark:bg-[#0d0e14] border border-zinc-300 dark:border-white/[0.12] focus:outline-none focus:border-teal-500 transition" />
+            </label>
+          `;
+        }).join('');
+
+        let actionsHtml = '';
+        if (def.id === 'puter') {
+          actionsHtml = isConn
+            ? `<button type="button" data-disconnect-app="puter" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition">Disconnect</button>`
+            : `<button type="button" data-connect-app="puter" class="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition">Connect Puter (OAuth)</button>`;
+        } else {
+          actionsHtml = `
+            <button type="button" data-save-app="${def.id}" class="flex-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition">${isConn ? 'Update & Test' : 'Save & Connect'}</button>
+            ${isConn ? `<button type="button" data-disconnect-app="${def.id}" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition">Remove</button>` : ''}
+          `;
+        }
+
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#161822] border ${isConn ? 'border-teal-500/35' : 'border-zinc-200 dark:border-white/[0.08]'} flex flex-col gap-3 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-sm">${escapeHtml(def.name)}</h3>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-600 dark:text-violet-300">${escapeHtml(def.badge)}</span>
+                </div>
+                <div class="text-[10.5px] text-zinc-500 dark:text-zinc-400 mt-0.5">${escapeHtml(def.category)}</div>
+              </div>
+              ${statusPill}
+            </div>
+            <p class="text-[11.5px] leading-relaxed text-zinc-600 dark:text-zinc-300">${escapeHtml(def.description)}</p>
+            <div class="flex flex-wrap gap-1">${scopePills}</div>
+            ${metaHtml}
+            ${fieldsHtml ? `<div class="space-y-2 pt-1">${fieldsHtml}</div>` : ''}
+            <div class="flex items-center gap-2 mt-auto pt-1">
+              ${actionsHtml}
+              <a href="${def.docsUrl}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.07] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-[11px] font-medium transition">Docs</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+      updateConnectedAppsUI();
+    }
+
+    async function saveAndVerifyTokenApp(appId) {
+      const def = CONNECTED_APP_DEFS.find((d) => d.id === appId);
+      if (!def) return;
+      const values = {};
+      for (const f of def.fields) {
+        const el = document.querySelector(`[data-app-field="${appId}:${f.key}"]`);
+        values[f.key] = (el?.value || '').trim();
+        if (!values[f.key]) {
+          showToast(`Please enter ${f.label}.`);
+          return;
+        }
+      }
+      connectedAppsState[appId] = { ...connectedAppsState[appId], ...values, connected: true };
+      saveConnectedAppsState();
+
+      // Lightweight live check for apps that support CORS
+      try {
+        if (appId === 'facebook_pages') {
+          const r = await fetch(`https://graph.facebook.com/${encodeURIComponent(values.pageId)}?fields=id,name,followers_count,fan_count&access_token=${encodeURIComponent(values.accessToken)}`);
+          const d = await r.json();
+          if (!r.ok || d.error) throw new Error(d?.error?.message || `HTTP ${r.status}`);
+          connectedAppsState.facebook_pages.pageName = d.name || '';
+          connectedAppsState.facebook_pages.followers = d.followers_count ?? d.fan_count ?? null;
+          saveConnectedAppsState();
+          showToast(`Facebook Page connected: ${d.name || values.pageId}`);
+        } else if (appId === 'github') {
+          const r = await fetch('https://api.github.com/user', { headers: { Authorization: `Bearer ${values.accessToken}` } });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d?.message || `HTTP ${r.status}`);
+          connectedAppsState.github.username = d.login || '';
+          saveConnectedAppsState();
+          showToast(`GitHub connected: @${d.login}`);
+        } else if (appId === 'huggingface') {
+          const r = await fetch('https://huggingface.co/api/whoami-v2', { headers: { Authorization: `Bearer ${values.accessToken}` } });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d?.error || `HTTP ${r.status}`);
+          connectedAppsState.huggingface.username = d.name || '';
+          saveConnectedAppsState();
+          showToast(`Hugging Face connected: ${d.name || 'verified'}`);
+        } else if (appId === 'openrouter') {
+          const r = await fetch('https://openrouter.ai/api/v1/auth/key', { headers: { Authorization: `Bearer ${values.apiKey}` } });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d?.error?.message || `HTTP ${r.status}`);
+          saveConnectedAppsState();
+          showToast('OpenRouter API key verified & connected!');
+        } else {
+          showToast(`${def.name} token saved locally.`);
+        }
+      } catch (err) {
+        showToast(`${def.name} saved, check warning: ${err?.message || err}`);
+      }
+      renderConnectedAppsModal();
+    }
+
+    function disconnectTokenApp(appId) {
+      if (appId === 'puter') return disconnectPuterAccount();
+      if (appId === 'facebook_pages') connectedAppsState.facebook_pages = { connected: false, pageId: '', accessToken: '', pageName: '', followers: null };
+      else if (appId === 'huggingface') connectedAppsState.huggingface = { connected: false, accessToken: '', username: '' };
+      else if (appId === 'github') connectedAppsState.github = { connected: false, accessToken: '', username: '' };
+      else if (appId === 'notion') connectedAppsState.notion = { connected: false, accessToken: '' };
+      else if (appId === 'openrouter') connectedAppsState.openrouter = { connected: false, apiKey: '', label: '' };
+      saveConnectedAppsState();
+      renderConnectedAppsModal();
+      showToast('App disconnected.');
+    }
+
+    document.addEventListener('click', (e) => {
+      const fastConnect = e.target.closest('[data-connect-app]');
+      if (fastConnect) {
+        const appId = fastConnect.getAttribute('data-connect-app');
+        const shouldRetry = fastConnect.getAttribute('data-connect-retry') === '1';
+        if (appId === 'puter') connectPuterAccount(shouldRetry);
+        else openConnectedAppsModal();
+        return;
+      }
+      if (e.target.closest('[data-open-connected-apps]') || e.target.closest('#quotaPuterStatusBtn')) {
+        openConnectedAppsModal();
+        return;
+      }
+      const saveBtn = e.target.closest('[data-save-app]');
+      if (saveBtn) {
+        saveAndVerifyTokenApp(saveBtn.getAttribute('data-save-app'));
+        return;
+      }
+      const discBtn = e.target.closest('[data-disconnect-app]');
+      if (discBtn) {
+        disconnectTokenApp(discBtn.getAttribute('data-disconnect-app'));
+        return;
+      }
+      if (e.target.id === 'connectedAppsModal' || e.target.closest('#closeConnectedAppsBtn')) {
+        closeConnectedAppsModal();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadConnectedAppsState();
+      updateConnectedAppsUI();
+      setTimeout(() => isPuterConnected(), 600);
+    });
+  </script>
 </body>
 </html>
