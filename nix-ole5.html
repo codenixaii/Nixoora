@@ -2084,6 +2084,122 @@
     .smart-suggest-btn[dir="rtl"]:hover .smart-suggest-arrow {
       transform: scaleX(-1) translateX(2px);
     }
+
+    /* Viewport & Workspace Tools Overflow Containment */
+    html, body {
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden !important;
+    }
+    #sidebar {
+      height: 100%;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+    #navMenuDrawer {
+      max-height: 42dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+    #chatList {
+      min-height: 0;
+    }
+
+    /* Compact Connect App Card (Unified with Connected Apps modal) */
+    .nx-connect-app-card {
+      transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .nx-connect-app-card.is-linked {
+      border-color: rgba(20, 184, 166, 0.45);
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.09), rgba(16, 185, 129, 0.04));
+    }
+    .nx-connect-app-card .nx-connect-logo > span {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+    }
+    .nx-connect-app-card .nx-connect-logo svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+    @keyframes nxDonePop {
+      0% { transform: scale(0.65); opacity: 0; }
+      65% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes nxDoneDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    .nx-connect-done-svg {
+      animation: nxDonePop 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .nx-connect-done-svg .nx-done-check {
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      animation: nxDoneDraw 0.36s ease-out 0.1s forwards;
+    }
+
+    /* Upgraded Generating Image Studio Card */
+    .nx-img-gen-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 22% 24%, rgba(124, 58, 237, 0.24), transparent 52%),
+        radial-gradient(circle at 80% 78%, rgba(20, 184, 166, 0.22), transparent 52%),
+        linear-gradient(145deg, #101118 0%, #171528 50%, #0d1f23 100%);
+    }
+    .nx-img-gen-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.05) 38%,
+        rgba(45, 212, 191, 0.11) 50%,
+        rgba(167, 139, 250, 0.08) 58%,
+        transparent 80%
+      );
+      transform: translateX(-100%);
+      animation: nxImgShimmer 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes nxImgShimmer {
+      100% { transform: translateX(100%); }
+    }
+    .nx-img-gen-ring {
+      animation: nxImgSpin 3.6s linear infinite;
+    }
+    @keyframes nxImgSpin {
+      to { transform: rotate(360deg); }
+    }
+    .nx-img-gen-progress {
+      position: relative;
+      overflow: hidden;
+    }
+    .nx-img-gen-progress::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, transparent, #8b5cf6, #2dd4bf, transparent);
+      animation: nxImgBarSlide 1.55s ease-in-out infinite;
+    }
+    @keyframes nxImgBarSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(240%); }
+    }
+    .nx-vf-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(45, 212, 191, 0.45);
+      pointer-events: none;
+    }
+    .nx-img-result-wrap img {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
   </style>
   <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
   <script src="https://js.puter.com/v2/"></script>
@@ -2102,7 +2218,7 @@
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
   <!-- Left Sidebar (Collapsible on both Mobile and PC) -->
-  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[268px] bg-[#f3f4f6] dark:bg-[#101116] border-r border-zinc-200/80 dark:border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 sidebar-transition shrink-0">
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[268px] h-full max-h-[100dvh] overflow-hidden bg-[#f3f4f6] dark:bg-[#101116] border-r border-zinc-200/80 dark:border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 sidebar-transition shrink-0">
     <!-- Brand Header -->
     <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-200/70 dark:border-white/[0.06] shrink-0">
       <div class="flex items-center gap-2.5">
@@ -2125,7 +2241,7 @@
     </div>
 
     <!-- Primary Actions & Navigation -->
-    <nav class="p-3 space-y-1" aria-label="Primary navigation">
+    <nav class="p-3 space-y-1 shrink-0 overflow-hidden" aria-label="Primary navigation">
       <button id="newChatBtn" type="button" title="Start a new chat (Ctrl+Shift+N)" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium text-sm shadow-sm transition active:scale-[0.99]">
         <span class="flex items-center gap-2.5">
           <i data-lucide="square-pen" class="w-4 h-4"></i>
@@ -2142,7 +2258,7 @@
           </span>
           <i id="navMenuChevron" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-200"></i>
         </button>
-        <div id="navMenuDrawer" class="hidden mt-1 p-1.5 rounded-xl nix-popover space-y-0.5">
+        <div id="navMenuDrawer" class="hidden mt-1 p-1.5 rounded-xl nix-popover space-y-0.5 max-h-[42dvh] overflow-y-auto overflow-x-hidden">
           <button id="navConnectedAppsBtn" type="button" class="nx-nav-item justify-between" title="Connect Puter (GPT Image 2), Facebook Pages & user-key apps">
             <span class="flex items-center gap-2.5">
               <i data-lucide="plug-zap" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
@@ -2153,10 +2269,6 @@
           <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
             <i data-lucide="panels-top-left" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
             <span data-i18n="canvasStudio">Canvas Studio</span>
-          </button>
-          <button id="navVideoStudioBtn" type="button" onclick="if (typeof handleSend === 'function') handleSend('Edit my uploaded video right here in chat into a layered 9:16 Reel with animated subtitles, icons, image overlays, and active-speaker cuts.');" class="nx-nav-item" title="Edit videos inline in chat">
-            <i data-lucide="clapperboard" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
-            <span>Edit Video in Chat</span>
           </button>
           <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
             <span class="flex items-center gap-2.5">
@@ -2186,7 +2298,7 @@
     </nav>
 
     <!-- Projects & Recent Chats -->
-    <div class="px-3 pt-2 pb-1.5 space-y-2.5 border-t border-zinc-200/70 dark:border-white/[0.06]">
+    <div class="px-3 pt-2 pb-1.5 space-y-2.5 border-t border-zinc-200/70 dark:border-white/[0.06] shrink-0">
       <div class="relative">
         <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white dark:bg-[#16161c] border border-zinc-200/90 dark:border-white/[0.08] text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:border-violet-500 transition" />
@@ -2205,10 +2317,10 @@
         <span data-i18n="unlimited" class="text-[10px] text-violet-500 dark:text-teal-300">Unlimited</span>
       </div>
     </div>
-    <div id="chatList" class="flex-1 overflow-y-auto px-2 space-y-1 pb-3"></div>
+    <div id="chatList" class="flex-1 min-h-0 overflow-y-auto px-2 space-y-1 pb-3"></div>
 
     <!-- Compact Daily Quota & Profile Footer -->
-    <div class="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-[#0e0e13] space-y-2">
+    <div class="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-[#0e0e13] space-y-2 shrink-0">
       <div class="rounded-xl bg-zinc-100/80 dark:bg-[#16161d] border border-zinc-200/80 dark:border-white/[0.07] p-2.5 space-y-1.5 text-[11px]">
         <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           <span class="inline-flex items-center gap-1"><i data-lucide="gauge" class="w-3 h-3 text-violet-600 dark:text-teal-300"></i>Usage</span>
@@ -6251,39 +6363,48 @@ requestAnimationFrame(loop);
           let payload = {};
           try { payload = JSON.parse(String(rawJson || '{}').trim()); } catch (e) {}
           const appId = String(payload.app || 'puter').toLowerCase();
-          const appName = escapeHtml(payload.title || (appId === 'puter' ? 'Connect Puter for GPT Image 2' : `Connect ${appId}`));
-          const desc = escapeHtml(payload.message || (appId === 'puter'
-            ? 'Connect your own Puter account to generate images with GPT Image 2. No developer API key is required — once connected, Nix Olé 5.5 will refine your prompt (including any attached images) and generate the image automatically.'
-            : 'Connect your own account or API key to let Nix Olé 5.5 perform this action.'));
-          const btnLabel = escapeHtml(payload.buttonLabel || (appId === 'puter' ? 'Connect Puter & Generate' : 'Connect App'));
-          const pendingPrompt = escapeHtml(payload.pendingPrompt || '');
+          const def = (typeof CONNECTED_APP_DEFS !== 'undefined' && Array.isArray(CONNECTED_APP_DEFS))
+            ? CONNECTED_APP_DEFS.find((d) => d.id === appId)
+            : null;
+          const st = (typeof connectedAppsState !== 'undefined' && connectedAppsState) ? (connectedAppsState[appId] || {}) : {};
+          const isLinked = Boolean(st.connected);
           const isPuter = appId === 'puter';
-          const badge = isPuter ? 'OAuth · GPT Image 2 Only' : 'User-Owned Key';
+          const shortTitle = escapeHtml(def?.name || payload.title || (isPuter ? 'Puter' : appId));
+          const linkedLabel = (typeof getAppStatusSubtitle === 'function' && def && isLinked)
+            ? escapeHtml(getAppStatusSubtitle(def, st))
+            : (isLinked ? 'Connected' : escapeHtml(isPuter ? 'OAuth · GPT Image 2' : (def?.category || 'Account required')));
+          const pendingPrompt = escapeHtml(payload.pendingPrompt || '');
+          const logoHtml = (typeof CONNECTED_APP_LOGOS !== 'undefined' && CONNECTED_APP_LOGOS[appId])
+            ? CONNECTED_APP_LOGOS[appId]
+            : `<span class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center shrink-0 text-teal-600 dark:text-teal-300"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></span>`;
+          const actionBtnLabel = escapeHtml(payload.buttonLabel && payload.buttonLabel.length <= 18 ? payload.buttonLabel : 'Connect');
+          const doneSvg = `<svg class="nx-connect-done-svg w-4 h-4 shrink-0 text-teal-600 dark:text-teal-300" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/><path class="nx-done-check" d="m8 12.2 2.6 2.6L16.2 9.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
           const idx = connectAppCardBlocks.length;
           connectAppCardBlocks.push(
-            `<div class="nx-connect-app-card my-2.5 p-4 rounded-2xl bg-gradient-to-br from-violet-500/10 via-zinc-900/5 to-teal-500/10 border border-teal-500/35 text-xs space-y-3 shadow-sm">` +
-              `<div class="flex items-start gap-3">` +
-                `<div class="w-9 h-9 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center shrink-0 text-teal-600 dark:text-teal-300">` +
-                  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>` +
-                `</div>` +
-                `<div class="min-w-0 flex-1">` +
-                  `<div class="flex items-center gap-2 flex-wrap">` +
-                    `<span class="font-bold text-sm text-zinc-900 dark:text-zinc-100">${appName}</span>` +
-                    `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25">${badge}</span>` +
+            `<div data-connect-card-app="${escapeHtml(appId)}" class="nx-connect-app-card ${isLinked ? 'is-linked' : 'bg-white dark:bg-[#161822] border-zinc-200 dark:border-white/[0.10]'} my-2 max-w-md p-2.5 sm:p-3 rounded-2xl border shadow-xs">` +
+              `<div class="flex items-center justify-between gap-2.5">` +
+                `<div class="flex items-center gap-2.5 min-w-0">` +
+                  `<div class="relative shrink-0 nx-connect-logo">${logoHtml}` +
+                    (isLinked ? `<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-teal-500 border-2 border-white dark:border-[#161822]"></span>` : '') +
                   `</div>` +
-                  `<p class="mt-1.5 text-zinc-700 dark:text-zinc-300 leading-relaxed">${desc}</p>` +
-                  (pendingPrompt ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-zinc-200/60 dark:bg-white/[0.06] text-[11px] text-zinc-600 dark:text-zinc-300"><span class="font-semibold">Queued request:</span> ${pendingPrompt}</div>` : '') +
+                  `<div class="min-w-0">` +
+                    `<div class="flex items-center gap-1.5 min-w-0">` +
+                      `<span class="font-semibold text-[13px] text-zinc-900 dark:text-zinc-100 truncate">${shortTitle}</span>` +
+                      (isLinked
+                        ? `<span class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/25 shrink-0">${doneSvg}<span>Linked</span></span>`
+                        : `<span class="text-[9.5px] font-medium px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-white/[0.07] text-zinc-500 dark:text-zinc-400 shrink-0">Link</span>`) +
+                    `</div>` +
+                    `<div class="text-[11px] ${isLinked ? 'text-teal-600 dark:text-teal-300 font-medium' : 'text-zinc-500 dark:text-zinc-400'} truncate">${linkedLabel}</div>` +
+                  `</div>` +
+                `</div>` +
+                `<div class="flex items-center gap-1.5 shrink-0">` +
+                  (isLinked
+                    ? `<button type="button" data-open-connected-apps="1" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-700 dark:text-teal-200 border border-teal-500/30 text-[11px] font-semibold transition cursor-pointer" title="Manage connected apps">${doneSvg}<span>Done</span></button>`
+                    : `<button type="button" data-connect-app="${escapeHtml(appId)}" data-connect-retry="${pendingPrompt ? '1' : '0'}" class="nx-fast-connect-btn px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white font-semibold text-xs shadow-sm transition cursor-pointer">${actionBtnLabel}</button>` +
+                      `<button type="button" data-open-connected-apps="1" class="p-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.07] hover:bg-zinc-200 dark:hover:bg-white/[0.13] text-zinc-500 dark:text-zinc-300 transition cursor-pointer" title="Manage Connected Apps" aria-label="Manage Connected Apps"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></button>`) +
                 `</div>` +
               `</div>` +
-              `<div class="flex items-center gap-2 flex-wrap pt-1">` +
-                `<button type="button" data-connect-app="${escapeHtml(appId)}" data-connect-retry="${pendingPrompt ? '1' : '0'}" class="nx-fast-connect-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white font-semibold text-xs shadow-sm transition cursor-pointer">` +
-                  `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>` +
-                  `<span>${btnLabel}</span>` +
-                `</button>` +
-                `<button type="button" data-open-connected-apps="1" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-200/70 dark:bg-white/[0.08] hover:bg-zinc-300/70 dark:hover:bg-white/[0.14] text-zinc-800 dark:text-zinc-200 font-medium text-xs transition cursor-pointer">` +
-                  `<span>Manage Connected Apps</span>` +
-                `</button>` +
-              `</div>` +
+              (pendingPrompt && !isLinked ? `<div class="mt-2 px-2 py-1 rounded-lg bg-zinc-100/90 dark:bg-white/[0.05] text-[10.5px] text-zinc-500 dark:text-zinc-400 truncate"><span class="font-semibold text-zinc-700 dark:text-zinc-300">Queued:</span> ${pendingPrompt}</div>` : '') +
             `</div>`
           );
           return `@@CONNECTAPPCARD_${idx}@@`;
@@ -7153,12 +7274,27 @@ requestAnimationFrame(loop);
             <div class="flex-1 min-w-0">
               <div class="prose-nix py-0.5">
                 ${m.image_url ? `
-                  <div class="relative mb-3 max-w-full sm:max-w-md rounded-2xl overflow-hidden border border-violet-500/25 bg-[#0d0e13] shadow-lg">
-                    <div class="img-template-loader h-52 w-full bg-gradient-to-br from-zinc-800/80 via-zinc-900 to-zinc-800/80 animate-pulse flex flex-col items-center justify-center gap-2 text-xs text-teal-600 dark:text-teal-300">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-                      <span>Loading generated image...</span>
+                  <div class="nx-img-result-wrap relative group/img mb-3 max-w-full sm:max-w-md rounded-2xl overflow-hidden border border-teal-500/25 bg-[#0d0e13] shadow-lg">
+                    <div class="img-template-loader nx-img-gen-stage h-56 w-full flex flex-col items-center justify-center gap-2.5 text-xs text-teal-300">
+                      <span class="nx-vf-corner top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-md"></span>
+                      <span class="nx-vf-corner top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-md"></span>
+                      <span class="nx-vf-corner bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-md"></span>
+                      <span class="nx-vf-corner bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-md"></span>
+                      <div class="relative w-11 h-11 flex items-center justify-center">
+                        <span class="nx-img-gen-ring absolute inset-0 rounded-full border-2 border-teal-400/20 border-t-teal-400 border-r-violet-400"></span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                      </div>
+                      <span class="font-medium tracking-wide text-zinc-200/90">Rendering image...</span>
                     </div>
-                    <img src="${m.image_url}" alt="Generated Image" class="hidden w-full h-auto object-cover" onload="this.classList.remove('hidden');if(this.previousElementSibling)this.previousElementSibling.style.display='none';" />
+                    <img src="${m.image_url}" alt="Generated Image" class="hidden opacity-0 w-full h-auto object-cover" onload="this.classList.remove('hidden');requestAnimationFrame(()=>this.classList.remove('opacity-0'));if(this.previousElementSibling)this.previousElementSibling.style.display='none';" />
+                    <div class="opacity-0 group-hover/img:opacity-100 transition-opacity duration-200 absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                      <a href="${m.image_url}" target="_blank" rel="noopener" title="Open full size" class="p-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                      </a>
+                      <a href="${m.image_url}" download="nixoora-image.png" title="Download image" class="p-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-white hover:bg-black/80 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                      </a>
+                    </div>
                   </div>
                 ` : ''}
                 <div>${formatMarkdown(m.content, m.id)}</div>
@@ -7201,21 +7337,40 @@ requestAnimationFrame(loop);
       };
       if (state.isGeneratingImage) {
         const imgPhase = activeGen?.phase || 'Generating';
+        const imgDetail = activeGen?.statusDetail || 'Refining prompt & generating via Puter (GPT Image 2)...';
         html += `
-          <div class="flex items-start gap-3">
+          <div class="flex items-start gap-3 msg-animate-in">
             <img src="images/logo.png" alt="Nix Olé 5.5" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25 shrink-0 mt-0.5 animate-pulse"
               onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-            <div style="display:none" class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-violet-600 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
-            <div class="w-72 sm:w-96 rounded-3xl rounded-tl-md p-3.5 bg-[#fafafa] dark:bg-[#16171d] border border-teal-500/25 space-y-2.5 shadow-xl">
+            <div style="display:none" class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-600 to-teal-500 items-center justify-center text-white text-xs font-bold shrink-0 mt-0.5 animate-pulse">N</div>
+            <div class="nx-img-gen-card w-full max-w-[340px] sm:max-w-[380px] rounded-2xl p-3 bg-white dark:bg-[#13141c] border border-teal-500/30 space-y-2.5 shadow-xl">
               <div class="flex items-center justify-between gap-2">
-                ${buildPhaseBar(imgPhase)}
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse shrink-0"></span>
+                  <span class="text-[11.5px] font-semibold text-zinc-900 dark:text-zinc-100 truncate">Creating image</span>
+                  <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-violet-500/12 text-violet-600 dark:text-teal-300 border border-violet-500/20 shrink-0">${escapeHtml(imgPhase)}</span>
+                </div>
                 <button type="button" data-cancel-chat="${escapeHtml(state.activeChatId)}" class="cancel-gen-inline-btn px-2 py-0.5 rounded-lg text-[10.5px] font-semibold text-zinc-500 hover:text-red-500 hover:bg-red-500/10 transition shrink-0">Cancel</button>
               </div>
-              <div class="relative h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#16171d] via-[#1f1b33] to-[#0f292c] border border-violet-500/20 flex flex-col items-center justify-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-violet-500/15 border border-teal-500/25 flex items-center justify-center animate-pulse">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <div class="nx-img-gen-stage h-56 rounded-xl overflow-hidden border border-white/[0.08] flex flex-col items-center justify-center gap-3 px-4 text-center">
+                <span class="nx-vf-corner top-2.5 left-2.5 border-t-2 border-l-2 rounded-tl-md"></span>
+                <span class="nx-vf-corner top-2.5 right-2.5 border-t-2 border-r-2 rounded-tr-md"></span>
+                <span class="nx-vf-corner bottom-2.5 left-2.5 border-b-2 border-l-2 rounded-bl-md"></span>
+                <span class="nx-vf-corner bottom-2.5 right-2.5 border-b-2 border-r-2 rounded-br-md"></span>
+                <div class="relative w-14 h-14 flex items-center justify-center">
+                  <span class="nx-img-gen-ring absolute inset-0 rounded-full border-2 border-teal-400/15 border-t-teal-400 border-r-violet-400"></span>
+                  <div class="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] backdrop-blur-sm flex items-center justify-center text-teal-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  </div>
                 </div>
-                <div class="text-xs font-semibold text-teal-300 tracking-wide">${escapeHtml(activeGen?.statusDetail || 'Refining prompt & generating via Puter (GPT Image 2)...')}</div>
+                <div class="space-y-1 max-w-[260px]">
+                  <div class="text-xs font-semibold text-white/95">GPT Image 2 Studio</div>
+                  <div class="text-[11px] text-teal-200/80 leading-snug line-clamp-2">${escapeHtml(imgDetail)}</div>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="nx-img-gen-progress h-1.5 w-full rounded-full bg-zinc-200/80 dark:bg-white/[0.08]"></div>
+                ${buildPhaseBar(imgPhase)}
               </div>
             </div>
           </div>
@@ -11387,6 +11542,7 @@ ${rows.join('\n')}`;
         connectedAppsState.puter.username = username;
         updateConnectedAppsUI();
         renderConnectedAppsModal();
+        if (typeof renderMessages === 'function') renderMessages();
         showToast(`Puter connected (${username}) · GPT Image 2 ready!`);
 
         if (retryPending && window._pendingPuterImageRequest) {
@@ -11424,6 +11580,7 @@ ${rows.join('\n')}`;
       connectedAppsState.puter = { connected: false, username: '', email: '' };
       updateConnectedAppsUI();
       renderConnectedAppsModal();
+      if (typeof renderMessages === 'function') renderMessages();
       showToast('Puter disconnected.');
     }
 
@@ -16638,7 +16795,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
 
   <!-- Connected Apps Modal (Simple Logo List & User-Owned Connections — Zero Developer API Keys) -->
-  <div id="connectedAppsModal" class="hidden fixed inset-0 z-[75] bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+  <div id="connectedAppsModal" class="hidden fixed inset-0 z-[75] max-w-[100vw] overflow-hidden bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
     <div class="w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-[#13141c] border border-zinc-200 dark:border-white/[0.10] shadow-2xl overflow-hidden text-zinc-900 dark:text-zinc-100">
       <div class="px-5 py-4 border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-zinc-50/80 dark:bg-[#171923]">
         <div class="min-w-0">
@@ -16871,6 +17028,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       }
       _expandedAppConfigId = null;
       renderConnectedAppsModal();
+      if (typeof renderMessages === 'function') renderMessages();
     }
 
     function disconnectTokenApp(appId) {
@@ -16883,6 +17041,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       if (_expandedAppConfigId === appId) _expandedAppConfigId = null;
       saveConnectedAppsState();
       renderConnectedAppsModal();
+      if (typeof renderMessages === 'function') renderMessages();
       showToast('App disconnected.');
     }
 
