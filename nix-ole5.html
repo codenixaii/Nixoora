@@ -18,6 +18,7 @@
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js" defer></script>
@@ -1746,6 +1747,14 @@
     .nx-doc-page tr:nth-child(even) td { background: #f8fafc; }
     .nx-doc-callout { margin: 0.9rem 0; padding: 12px 14px; border-left: 4px solid #7c3aed; background: #f5f3ff; border-radius: 6px; font-size: 0.88rem; color: #3b0764; }
     .nx-doc-pagebreak { page-break-before: always; break-before: page; height: 1px; margin: 1.5rem 0; border-top: 1px dashed #cbd5e1; }
+    .nx-doc-page.is-ats-cv { max-width: 800px; padding: 34px 40px; font-family: Arial, Helvetica, "Cairo", sans-serif; color: #111827; line-height: 1.48; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+    .nx-doc-page.is-ats-cv h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: 0.01em; margin: 0 0 0.25rem; color: #000000; border: none; }
+    .nx-doc-page.is-ats-cv h2 { font-size: 0.96rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin: 1.1rem 0 0.4rem; padding-bottom: 0.18rem; border-bottom: 1.5px solid #111827; color: #000000; }
+    .nx-doc-page.is-ats-cv h3 { font-size: 0.92rem; font-weight: 700; margin: 0.65rem 0 0.15rem; color: #111827; }
+    .nx-doc-page.is-ats-cv p { font-size: 0.86rem; margin: 0 0 0.42rem; color: #1f2937; }
+    .nx-doc-page.is-ats-cv ul { margin: 0 0 0.55rem 1.15rem; font-size: 0.85rem; }
+    .nx-doc-page.is-ats-cv li { margin-bottom: 0.18rem; }
+    .nx-doc-page.is-ats-cv .nx-ats-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; margin-bottom: 0.6rem; }
     .nx-slide-stage {
       aspect-ratio: 16 / 9;
       max-width: 900px;
@@ -7066,10 +7075,40 @@ requestAnimationFrame(loop);
       const thinkBlocks = [];
       const errorCardBlocks = [];
       const connectAppCardBlocks = [];
+      const expoCardBlocks = [];
       const enhancedPromptBlocks = [];
       const detectedFmt = detectExportFormat(text, 'html');
 
       let working = String(text)
+        .replace(/\[EXPO_PROJECT_CARD\]([\s\S]*?)\[\/EXPO_PROJECT_CARD\]/gi, (_, rawJson) => {
+          let payload = {};
+          try { payload = JSON.parse(String(rawJson || "{}").trim()); } catch (e) {}
+          const projectIdKey = String(payload.key || "");
+          const filesList = (window._expoGeneratedProjects && window._expoGeneratedProjects[projectIdKey]) || [];
+          const count = Number(payload.count || filesList.length || 0);
+          const exp = (typeof connectedAppsState !== "undefined" && connectedAppsState?.expo) ? connectedAppsState.expo : {};
+          const cliCmd = "EXPO_TOKEN=YOUR_TOKEN eas init --force --non-interactive && EXPO_TOKEN=YOUR_TOKEN eas build --platform android --profile preview";
+          const zipBtn = `<button type="button" data-expo-download-zip="${escapeHtml(projectIdKey)}" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition cursor-pointer">Download Expo ZIP (${count} files)</button>`;
+          const buildBtn = exp.connected
+            ? `<button type="button" data-expo-trigger-build="${escapeHtml(projectIdKey)}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold hover:brightness-110 transition cursor-pointer">Trigger EAS Build (APK)</button>`
+            : `<button type="button" data-connect-app="expo" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold hover:brightness-110 transition cursor-pointer">Connect Expo to Build APK</button>`;
+          const statusBtn = exp.connected && exp.lastWorkflowRunId
+            ? `<button type="button" data-expo-check-build="${escapeHtml(exp.lastWorkflowRunId)}" class="px-3 py-1.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-700 dark:text-indigo-200 text-xs font-semibold hover:bg-indigo-500/20 transition cursor-pointer">Check Build / Get APK</button>`
+            : "";
+          const idx = expoCardBlocks.length;
+          expoCardBlocks.push(
+            `<div class="mt-3 p-3.5 rounded-2xl border border-indigo-500/35 bg-indigo-500/5 dark:bg-indigo-500/10 space-y-2.5">` +
+              `<div class="flex flex-wrap items-center justify-between gap-2">` +
+                `<div class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Expo Android Project Ready · ${count} file(s)</div>` +
+                `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">Target: APK</span>` +
+              `</div>` +
+              `<div class="flex flex-wrap items-center gap-2">${zipBtn}${buildBtn}${statusBtn}</div>` +
+              `<div class="text-[11px] font-mono bg-zinc-900/95 text-zinc-100 rounded-lg px-2.5 py-2 overflow-x-auto select-all">${escapeHtml(cliCmd)}</div>` +
+              `<div class="text-[10.5px] text-zinc-600 dark:text-zinc-400 leading-relaxed">A pure browser cannot compile a native Android <code>.apk</code> binary locally without a cloud runner (EAS Build or GitHub Actions). Your <code>eas.json</code> preview profile is configured with <code>"buildType": "apk"</code> — run the CLI command above with your <code>EXPO_TOKEN</code> or trigger EAS Build directly to generate an installable APK link.</div>` +
+            `</div>`
+          );
+          return `@@EXPOCARD_${idx}@@`;
+        })
         .replace(/\[CONNECT_APP_CARD\]([\s\S]*?)\[\/CONNECT_APP_CARD\]/gi, (_, rawJson) => {
           let payload = {};
           try { payload = JSON.parse(String(rawJson || '{}').trim()); } catch (e) {}
@@ -7425,6 +7464,9 @@ requestAnimationFrame(loop);
         html = html.replace(`@@THINK_${idx}@@`, thinkHtml);
       });
 
+      expoCardBlocks.forEach((xHtml, idx) => {
+        html = html.replace(`@@EXPOCARD_${idx}@@`, xHtml);
+      });
       connectAppCardBlocks.forEach((cHtml, idx) => {
         html = html.replace(`@@CONNECTAPPCARD_${idx}@@`, cHtml);
       });
@@ -8142,7 +8184,7 @@ requestAnimationFrame(loop);
         const stepsHtml = (activeGen.steps || []).map((st, idx, arr) => `
           <div class="flex items-center gap-2 text-[11px] ${idx === arr.length - 1 ? 'text-violet-700 dark:text-teal-300 font-semibold' : 'text-zinc-500 dark:text-zinc-400'}">
             <span>${idx === arr.length - 1 ? '<span class="inline-block w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>' : '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="inline-block"><path d="M20 6 9 17l-5-5"/></svg>'}</span>
-            <span>${escapeHtml(st)}</span>
+            <span${idx === arr.length - 1 ? ' id="nxLiveStatusDetail"' : ''}>${escapeHtml(st)}</span>
           </div>
         `).join('');
         html += `
@@ -8947,7 +8989,8 @@ requestAnimationFrame(loop);
                 setGenerationPhase(
                   targetChatId,
                   `Chunk ${chunkIndex}/${EXPO_MAX_CHUNKS}`,
-                  `Expo Android code · ${formatChunkClock(elapsed)} / 03:00 (auto-continues every 3m to avoid timeout)`
+                  `Expo Android code · ${formatChunkClock(elapsed)} / 03:00 (auto-continues every 3m to avoid timeout)`,
+                  { replaceLastStep: true, skipRender: true }
                 );
               }, 1000);
 
@@ -9041,8 +9084,57 @@ requestAnimationFrame(loop);
               break;
             }
           } else {
-            setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix Olé 5.5...' : 'Generating response with Nix Olé 5.5...');
-            result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
+            const _targetPages = (typeof detectRequestedPageCount === "function") ? detectRequestedPageCount(rawText) : 0;
+            const _targetFileType = (typeof detectRequestedFileType === "function") ? detectRequestedFileType(rawText) : null;
+            const _isMultiPageFile = Boolean(_targetFileType && ["pdf", "docx", "md", "txt"].includes(_targetFileType) && _targetPages >= 8);
+            if (_isMultiPageFile) {
+              const MAX_DOC_CHUNKS = Math.min(14, Math.max(2, Math.ceil(_targetPages / 8)));
+              let docBodyParts = [];
+              let fileMetaAttrs = { type: _targetFileType, name: deriveFileBaseName(rawText, "document") + "." + _targetFileType, title: deriveFileBaseName(rawText, "Document").replace(/_/g, " ") };
+              let lastMeta = null;
+              for (let dChunk = 1; dChunk <= MAX_DOC_CHUNKS; dChunk++) {
+                if (abortCtrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
+                setGenerationPhase(targetChatId, `Generating`, `Writing long ${_targetFileType.toUpperCase()} part ${dChunk}/${MAX_DOC_CHUNKS} (target ~${_targetPages} pages)...`, { replaceLastStep: dChunk > 1 });
+                const prevTail = docBodyParts.length ? docBodyParts[docBodyParts.length - 1].slice(-1200) : "";
+                const chunkMsgs = dChunk === 1
+                  ? chatMsgsSnapshot
+                  : [
+                      ...chatMsgsSnapshot,
+                      { role: "assistant", content: prevTail },
+                      { role: "user", content: `Continue writing Part ${dChunk} of ${MAX_DOC_CHUNKS} for the ${_targetPages}-page ${_targetFileType.toUpperCase()} document. Do NOT repeat earlier sections or add greetings. Continue seamlessly with rich, complete content and [PAGE_BREAK] between major sections. End with [FILE_CONTINUE_NEEDED] if more sections remain, or [FILE_COMPLETE] when finished.` }
+                    ];
+                const chunkRes = await callChatBackend(chunkMsgs, dChunk === 1 ? userMsg.attachments : [], abortCtrl.signal);
+                lastMeta = chunkRes;
+                let cText = String(chunkRes?.reply || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+                const wantsMore = /\[FILE_CONTINUE_NEEDED\]/i.test(cText);
+                const isDone = /\[FILE_COMPLETE\]/i.test(cText);
+                cText = cText.replace(/\[FILE_CONTINUE_NEEDED\]|\[FILE_COMPLETE\]/gi, "").trim();
+                const fMatch = cText.match(/\[FILE([^\]]*)\]([\s\S]*?)\[\/FILE\]/i);
+                if (fMatch) {
+                  const attrStr = fMatch[1] || "";
+                  const nM = attrStr.match(/name="([^"]+)"/i);
+                  const tM = attrStr.match(/title="([^"]+)"/i);
+                  if (dChunk === 1) {
+                    if (nM) fileMetaAttrs.name = nM[1];
+                    if (tM) fileMetaAttrs.title = tM[1];
+                  }
+                  docBodyParts.push(fMatch[2].trim());
+                } else if (cText) {
+                  docBodyParts.push(cText);
+                }
+                if (isDone || (!wantsMore && dChunk >= Math.min(MAX_DOC_CHUNKS, 2))) break;
+              }
+              const mergedBody = docBodyParts.join("\n\n[PAGE_BREAK]\n\n");
+              const totalWords = mergedBody.split(/\s+/).filter(Boolean).length;
+              const estPages = Math.max(1, Math.ceil(totalWords / 320));
+              result = {
+                ...(lastMeta || {}),
+                reply: `I've generated your complete **${fileMetaAttrs.type.toUpperCase()}** file (\`${fileMetaAttrs.name}\` · ~${estPages} pages · ${totalWords.toLocaleString()} words). Click **Preview** to inspect it or **Download ${fileMetaAttrs.type.toUpperCase()}** for a fast, non-blocking export.\n\n[FILE type="${fileMetaAttrs.type}" name="${fileMetaAttrs.name}" title="${fileMetaAttrs.title}"]\n${mergedBody}\n[/FILE]`
+              };
+            } else {
+              setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix Olé 5.5...' : 'Generating response with Nix Olé 5.5...');
+              result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
+            }
           }
           setGenerationPhase(targetChatId, 'Rendering', 'Formatting output...');
           stopNix5LoadingOverlay();
@@ -10546,6 +10638,22 @@ ${rows.join('\n')}`;
       return null;
     }
 
+    function detectRequestedPageCount(promptText = '') {
+      const p = String(promptText || '').toLowerCase();
+      const m = p.match(/\b(\d{1,3})\s*(?:-\s*)?(?:pages?|pgs?|صفح[ةه]|صفحات)\b/i);
+      if (m && m[1]) {
+        const n = parseInt(m[1], 10);
+        if (n >= 1) return Math.min(100, n);
+      }
+      if (/\b(100\s*pages?|hundred\s+pages?|book|novel|thesis|dissertation|full\s+manual)\b|مئ[ةه]\s*صفح[ةه]/i.test(p)) return 100;
+      return 0;
+    }
+
+    function detectAtsCvIntent(promptText = '') {
+      const p = String(promptText || '').toLowerCase();
+      return /\b(ats|cv|resume|curriculum\s+vitae)\b|سير[ةه]\s*ذاتي[ةه]|سي\s*في/i.test(p);
+    }
+
     function deriveFileBaseName(promptText = '', fallback = 'document') {
       const clean = String(promptText || '')
         .replace(/\b(please|can you|could you|create|generate|make|build|export|give me|a|an|the|pdf|excel|xlsx|word|docx|pptx|powerpoint|presentation|slides|file|document|about|for|of|in|on|to|with|download|long|detailed|complete)\b/gi, ' ')
@@ -10628,8 +10736,9 @@ ${rows.join('\n')}`;
       return rows;
     }
 
-    function structuredDocToHtml(rawContent, title = 'Document') {
+    function structuredDocToHtml(rawContent, title = 'Document', isAtsCv = false) {
       const trimmed = String(rawContent || '').trim();
+      const atsMode = Boolean(isAtsCv) || detectAtsCvIntent(title) || (/\b(professional summary|work experience|core competencies|curriculum vitae)\b/i.test(trimmed) && /\b(education|skills)\b/i.test(trimmed));
       if (/^<!doctype|^<html|^<div|^<section|^<h1|^<article/i.test(trimmed)) {
         return typeof DOMPurify !== 'undefined' ? DOMPurify.sanitize(trimmed) : trimmed;
       }
@@ -10637,7 +10746,8 @@ ${rows.join('\n')}`;
         const obj = JSON.parse(trimmed);
         if (obj && (Array.isArray(obj.sections) || obj.title)) {
           const dir = /[\u0600-\u06FF]/.test(trimmed) ? 'rtl' : 'ltr';
-          let out = `<div class="nx-doc-page" dir="${dir}">`;
+          let out = `<div class="nx-doc-page${atsMode ? ' is-ats-cv' : ''}" dir="${dir}">`;
+          if (atsMode) out += `<span class="nx-ats-badge">ATS-Friendly Single-Column Format</span>`;
           if (obj.title) out += `<h1>${escapeHtml(obj.title)}</h1>`;
           if (obj.subtitle) out += `<p style="color:#475569;font-size:1.02rem;margin-bottom:0.4rem;">${escapeHtml(obj.subtitle)}</p>`;
           if (obj.author || obj.date) {
@@ -10674,7 +10784,8 @@ ${rows.join('\n')}`;
       // Markdown fallback -> rich styled document page
       const dir = /[\u0600-\u06FF]/.test(trimmed) ? 'rtl' : 'ltr';
       const lines = trimmed.split('\n');
-      let out = `<div class="nx-doc-page" dir="${dir}">`;
+      let out = `<div class="nx-doc-page${atsMode ? ' is-ats-cv' : ''}" dir="${dir}">`;
+      if (atsMode) out += `<span class="nx-ats-badge">ATS-Friendly Single-Column Format</span>`;
       if (!lines[0]?.trim().startsWith('#')) out += `<h1>${escapeHtml(title)}</h1>`;
       let inList = false;
       let tableBuf = [];
@@ -10797,30 +10908,188 @@ ${rows.join('\n')}`;
 
       try {
         if (f.type === 'pdf') {
-          const docHtml = structuredDocToHtml(f.content, f.title);
-          if (typeof html2pdf !== 'undefined') {
-            showToast('Generating PDF...');
-            const holder = document.createElement('div');
-            holder.style.position = 'fixed';
-            holder.style.left = '-9999px';
-            holder.style.top = '0';
-            holder.style.width = '794px';
-            holder.innerHTML = docHtml;
-            document.body.appendChild(holder);
-            await html2pdf().set({
-              margin: [10, 10, 10, 10],
-              filename: filename.endsWith('.pdf') ? filename : filename + '.pdf',
-              image: { type: 'jpeg', quality: 0.96 },
-              html2canvas: { scale: 2, useCORS: true, logging: false },
-              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-              pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
-            }).from(holder.firstElementChild || holder).save();
-            holder.remove();
-            showToast(`Downloaded ${filename}`);
+          const rawText = String(f.content || '').trim();
+          const hasArabic = /[\u0600-\u06FF]/.test(rawText);
+          const isAts = detectAtsCvIntent(f.title) || (/\b(professional summary|work experience|curriculum vitae)\b/i.test(rawText) && /\b(education|skills)\b/i.test(rawText));
+          const pdfName = filename.endsWith('.pdf') ? filename : filename + '.pdf';
+
+          // For Arabic/RTL documents, standard Helvetica in jsPDF lacks Arabic glyphs.
+          // Open a crisp printable view using Cairo/Amiri fonts instead of freezing with html2canvas.
+          if (hasArabic) {
+            const docHtml = structuredDocToHtml(f.content, f.title, isAts);
+            const printHtml = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${escapeHtml(f.title)}</title>` +
+              `<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">` +
+              `<style>body{font-family:'Cairo',Arial,sans-serif;margin:0;padding:20px;background:#fff;color:#111;}` +
+              `.nx-doc-page{max-width:794px;margin:0 auto;padding:24px 30px;line-height:1.65;}` +
+              `.nx-doc-page h1{font-size:1.5rem;margin:0 0 0.5rem;}.nx-doc-page h2{font-size:1.15rem;border-bottom:1.5px solid #cbd5e1;padding-bottom:4px;margin-top:1.2rem;}` +
+              `.nx-doc-page table{width:100%;border-collapse:collapse;margin:12px 0;}.nx-doc-page th,.nx-doc-page td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right;}` +
+              `.nx-doc-pagebreak{page-break-before:always;break-before:page;}@media print{.no-print{display:none!important;}}</style></head>` +
+              `<body><div class="no-print" style="text-align:center;margin-bottom:16px;"><button onclick="window.print()" style="padding:8px 18px;border-radius:8px;border:none;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer;">Save / Print as PDF</button></div>${docHtml}<script>setTimeout(()=>window.print(),350)<\/script></body></html>`;
+            const blob = new Blob([printHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, '_blank');
+            if (!win) triggerDownload(url, pdfName.replace(/\.pdf$/i, '') + '_print.html');
+            showToast('Opened Arabic-ready Print/Save PDF view (non-blocking).');
             return;
           }
+
+          // Dynamically ensure jsPDF is available
+          if (!(window.jspdf && window.jspdf.jsPDF)) {
+            showToast('Loading fast PDF engine...');
+            await new Promise((resolve) => {
+              const s = document.createElement('script');
+              s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+              s.onload = resolve;
+              s.onerror = resolve;
+              document.head.appendChild(s);
+            });
+          }
+
+          if (window.jspdf && window.jspdf.jsPDF) {
+            showToast('Generating fast vector PDF...');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const marginX = isAts ? 14 : 16;
+            const marginTop = isAts ? 14 : 16;
+            const marginBottom = 16;
+            const maxW = pageW - marginX * 2;
+            let y = marginTop;
+            let pageCount = 1;
+            const yieldUi = () => new Promise((r) => setTimeout(r, 0));
+
+            const ensureSpace = async (neededMm) => {
+              if (y + neededMm > pageH - marginBottom) {
+                doc.addPage();
+                pageCount += 1;
+                y = marginTop;
+                if (pageCount % 4 === 0) await yieldUi();
+                if (pageCount % 15 === 0) showToast(`Building PDF… page ${pageCount}`);
+              }
+            };
+
+            const stripMd = (s) => String(s || '')
+              .replace(/\*\*([^*]+)\*\*/g, '$1')
+              .replace(/\*([^*]+)\*/g, '$1')
+              .replace(/`([^`]+)`/g, '$1')
+              .replace(/\u2014|\u2013/g, '-')
+              .replace(/[\u2018\u2019]/g, "'")
+              .replace(/[\u201C\u201D]/g, '"')
+              .trim();
+
+            const writeWrapped = async (text, opts = {}) => {
+              const fontSize = opts.size || (isAts ? 10 : 10.5);
+              const lineH = opts.lineH || (fontSize * 0.44);
+              const style = opts.style || 'normal';
+              const color = opts.color || [24, 24, 27];
+              const indent = opts.indent || 0;
+              doc.setFont('helvetica', style);
+              doc.setFontSize(fontSize);
+              doc.setTextColor(color[0], color[1], color[2]);
+              const clean = stripMd(text);
+              if (!clean) { y += lineH * 0.6; return; }
+              const wrapped = doc.splitTextToSize(clean, Math.max(20, maxW - indent));
+              for (let i = 0; i < wrapped.length; i++) {
+                await ensureSpace(lineH + 1);
+                doc.text(wrapped[i], marginX + indent, y);
+                y += lineH;
+              }
+              if (opts.after) y += opts.after;
+            };
+
+            let parsed = null;
+            try { parsed = JSON.parse(rawText); } catch (e) {}
+
+            if (parsed && Array.isArray(parsed.sections)) {
+              if (parsed.title) await writeWrapped(parsed.title, { size: isAts ? 17 : 20, style: 'bold', color: [15, 23, 42], after: 2 });
+              if (parsed.subtitle) await writeWrapped(parsed.subtitle, { size: 11, color: [71, 85, 105], after: 3 });
+              for (const sec of parsed.sections) {
+                if (sec.pageBreak) { doc.addPage(); pageCount += 1; y = marginTop; await yieldUi(); }
+                if (sec.heading) {
+                  await ensureSpace(10);
+                  if (isAts) y += 2;
+                  await writeWrapped(isAts ? String(sec.heading).toUpperCase() : sec.heading, { size: isAts ? 11 : 13.5, style: 'bold', color: [15, 23, 42], after: 1 });
+                  doc.setDrawColor(isAts ? 17 : 203, isAts ? 24 : 213, isAts ? 39 : 225);
+                  doc.setLineWidth(isAts ? 0.35 : 0.25);
+                  doc.line(marginX, y, pageW - marginX, y);
+                  y += 2.5;
+                }
+                if (sec.subheading) await writeWrapped(sec.subheading, { size: 10.5, style: 'bold', color: [30, 41, 59], after: 1 });
+                if (sec.body) {
+                  const paras = String(sec.body).split(/\n{2,}/);
+                  for (const p of paras) await writeWrapped(p.replace(/\n/g, ' '), { after: 2 });
+                }
+                if (Array.isArray(sec.bullets)) {
+                  for (const b of sec.bullets) await writeWrapped(`• ${b}`, { indent: 3, after: 1.2 });
+                }
+                if (sec.callout) await writeWrapped(sec.callout, { indent: 4, color: [67, 56, 202], after: 2 });
+              }
+            } else {
+              const lines = rawText.split('\n');
+              if (!lines[0]?.trim().startsWith('#') && f.title) {
+                await writeWrapped(f.title, { size: isAts ? 17 : 20, style: 'bold', color: [15, 23, 42], after: 3 });
+              }
+              for (let li = 0; li < lines.length; li++) {
+                const t = lines[li].trim();
+                if (li > 0 && li % 180 === 0) await yieldUi();
+                if (!t) { y += isAts ? 1.8 : 2.4; continue; }
+                if (t === '[PAGE_BREAK]' || t === '---') {
+                  doc.addPage();
+                  pageCount += 1;
+                  y = marginTop;
+                  await yieldUi();
+                  continue;
+                }
+                if (t.startsWith('# ')) {
+                  await ensureSpace(12);
+                  await writeWrapped(t.slice(2), { size: isAts ? 17 : 19, style: 'bold', color: [15, 23, 42], after: 2.5 });
+                } else if (t.startsWith('## ')) {
+                  await ensureSpace(10);
+                  y += isAts ? 2 : 3;
+                  await writeWrapped(isAts ? t.slice(3).toUpperCase() : t.slice(3), { size: isAts ? 11 : 13.5, style: 'bold', color: [15, 23, 42], after: 1 });
+                  doc.setDrawColor(isAts ? 17 : 203, isAts ? 24 : 213, isAts ? 39 : 225);
+                  doc.setLineWidth(isAts ? 0.35 : 0.25);
+                  doc.line(marginX, y, pageW - marginX, y);
+                  y += 2.5;
+                } else if (t.startsWith('### ')) {
+                  await ensureSpace(8);
+                  await writeWrapped(t.slice(4), { size: isAts ? 10.2 : 11.5, style: 'bold', color: [30, 41, 59], after: 1.2 });
+                } else if (/^[-*•]\s+/.test(t)) {
+                  await writeWrapped(`• ${t.replace(/^[-*•]\s+/, '')}`, { indent: 3.5, after: isAts ? 0.9 : 1.3 });
+                } else if (/^\d+\.\s+/.test(t)) {
+                  await writeWrapped(t, { indent: 2.5, after: 1.2 });
+                } else if (t.startsWith('|') && t.endsWith('|')) {
+                  if (!/^\|[\s:|-]+\|$/.test(t)) {
+                    const rowTxt = t.slice(1, -1).split('|').map((c) => stripMd(c)).join('   |   ');
+                    await writeWrapped(rowTxt, { size: 9, color: [39, 39, 42], after: 0.8 });
+                  }
+                } else {
+                  await writeWrapped(t, { after: isAts ? 1.4 : 2.1 });
+                }
+              }
+            }
+
+            // Stamp subtle page numbers when > 1 page
+            const totalPages = doc.internal.getNumberOfPages();
+            if (totalPages > 1) {
+              for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(8.5);
+                doc.setTextColor(120, 120, 130);
+                doc.text(`Page ${p} of ${totalPages}`, pageW / 2, pageH - 8, { align: 'center' });
+              }
+            }
+            doc.save(pdfName);
+            showToast(`Downloaded ${pdfName} (${totalPages} page${totalPages === 1 ? '' : 's'})`);
+            return;
+          }
+
+          // Final fallback if CDN is blocked
+          const docHtml = structuredDocToHtml(f.content, f.title, isAts);
           const blob = new Blob([`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(f.title)}</title></head><body>${docHtml}<script>window.print()<\/script></body></html>`], { type: 'text/html' });
-          triggerDownload(URL.createObjectURL(blob), filename.replace(/\.pdf$/i, '') + '.html');
+          triggerDownload(URL.createObjectURL(blob), pdfName.replace(/\.pdf$/i, '') + '.html');
           showToast('PDF library unavailable — downloaded printable HTML.');
           return;
         }
@@ -12007,15 +12276,26 @@ ${rows.join('\n')}`;
       }
     });
 
-    function setGenerationPhase(chatId, phase, detail = '') {
+    function setGenerationPhase(chatId, phase, detail = '', opts = {}) {
       const g = state.generatingChats?.[chatId];
       if (!g) return;
       g.phase = phase;
       if (detail) g.statusDetail = detail;
-      if (detail && (!g.steps || g.steps[g.steps.length - 1] !== detail)) {
-        g.steps = [...(g.steps || []), detail];
+      if (detail) {
+        if (opts.replaceLastStep && Array.isArray(g.steps) && g.steps.length > 0) {
+          g.steps[g.steps.length - 1] = detail;
+        } else if (!g.steps || g.steps[g.steps.length - 1] !== detail) {
+          g.steps = [...(g.steps || []), detail];
+        }
       }
-      if (state.activeChatId === chatId) renderMessages();
+      if (state.activeChatId === chatId) {
+        if (opts.skipRender) {
+          const liveEl = document.getElementById('nxLiveStatusDetail');
+          if (liveEl && detail) liveEl.textContent = detail;
+        } else {
+          renderMessages();
+        }
+      }
     }
 
     function abortChatGeneration(chatId) {
@@ -12894,7 +13174,7 @@ ${rows.join('\n')}`;
         `\n\nOUTPUT RULES:\n` +
         `1. Emit every file strictly in this format so the client can bundle a downloadable ZIP:\n` +
         `[FILE:path/to/file.ext]\n\`\`\`ext\n...complete file content...\n\`\`\`\n` +
-        `2. On Chunk 1, include at least: package.json, app.json (with android.package and extra.eas.projectId placeholder if unset), eas.json (preview APK + production AAB profiles), .eas/workflows/build-android.yml, and App.js.\n` +
+        `2. On Chunk 1, include at least: package.json, app.json (with android.package and extra.eas.projectId placeholder if unset), eas.json (with preview profile EXPLICITLY set to "android": { "buildType": "apk" } so EAS builds an installable .apk file, plus production AAB profile), .eas/workflows/build-android.yml, and App.js.\n` +
         `3. On later chunks, emit complete screens/, components/, hooks/, utils/, and README.md with exact EAS Build CLI commands (EXPO_TOKEN=... eas build --platform android --profile preview).\n` +
         `4. If more files or refinements remain after this chunk, end with:\n` +
         `[CONTINUE_NEEDED]\n[REMAINING_FILES]["path/a.js","path/b.js"][/REMAINING_FILES]\n` +
@@ -12925,19 +13205,8 @@ ${rows.join('\n')}`;
     }
 
     function buildExpoCompletionFooter(projectIdKey, filesList) {
-      const exp = connectedAppsState.expo || {};
-      const count = filesList.length;
-      const zipBtn = `<button type="button" data-expo-download-zip="${escapeHtml(projectIdKey)}" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition">Download Expo ZIP (${count} files)</button>`;
-      const buildBtn = exp.connected
-        ? `<button type="button" data-expo-trigger-build="${escapeHtml(projectIdKey)}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold hover:brightness-110 transition">Trigger EAS Build</button>`
-        : `<button type="button" data-connect-app="expo" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold hover:brightness-110 transition">Connect Expo to Build</button>`;
-      const cliNote = `EXPO_TOKEN=YOUR_TOKEN eas init --force --non-interactive && EXPO_TOKEN=YOUR_TOKEN eas build --platform android --profile preview`;
-      return `\n\n<div class="mt-3 p-3 rounded-2xl border border-indigo-500/30 bg-indigo-500/5 dark:bg-indigo-500/10 space-y-2">` +
-        `<div class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Expo Android Project Ready · ${count} file(s)</div>` +
-        `<div class="flex flex-wrap items-center gap-2">${zipBtn}${buildBtn}</div>` +
-        `<div class="text-[11px] font-mono bg-zinc-900/90 text-zinc-100 rounded-lg px-2.5 py-1.5 overflow-x-auto">${escapeHtml(cliNote)}</div>` +
-        `<div class="text-[10.5px] text-zinc-500 dark:text-zinc-400">Note: Direct browser calls to api.expo.dev may be restricted by CORS depending on endpoint; the CLI command above works anywhere with your EXPO_TOKEN.</div>` +
-        `</div>`;
+      const count = Array.isArray(filesList) ? filesList.length : 0;
+      return `\n\n[EXPO_PROJECT_CARD]${JSON.stringify({ key: projectIdKey, count })}[/EXPO_PROJECT_CARD]`;
     }
 
     // Build Connected Apps status summary for the model (NEVER sends raw tokens to backend)
@@ -13633,6 +13902,8 @@ ${rows.join('\n')}`;
       const formattedMessages = buildMessagesWithFileContext(recentMsgs, attachments);
       const baseUserContent = formattedMessages.length > 0 ? formattedMessages[formattedMessages.length - 1].content : '';
       const _reqFileType = detectRequestedFileType(lastUserText);
+      const _reqPages = detectRequestedPageCount(lastUserText);
+      const _isAtsCv = detectAtsCvIntent(lastUserText);
       if (_reqFileType && formattedMessages.length > 0) {
         const lastIdx = formattedMessages.length - 1;
         const formatHint = _reqFileType === 'xlsx'
@@ -13640,9 +13911,21 @@ ${rows.join('\n')}`;
           : _reqFileType === 'pptx'
             ? 'Return structured JSON {"title":"...","theme":"dark","slides":[{"title":"...","subtitle":"...","bullets":[...],"notes":"..."}]} inside [FILE type="pptx" name="deck.pptx" title="..."]...[/FILE].'
             : `Return complete, detailed, well-structured Markdown content (headings, lists, tables, and [PAGE_BREAK] between major sections if long) inside [FILE type="${_reqFileType}" name="file.${_reqFileType}" title="..."]...[/FILE].`;
+        const pageHint = _reqPages > 1
+          ? ` Target length: approximately ${_reqPages} page(s) (~${Math.min(35000, _reqPages * 320)} words total, up to 100 pages supported via automatic multi-part continuation). Use [PAGE_BREAK] between chapters/major sections. If you reach the output length limit before finishing, end with [FILE_CONTINUE_NEEDED] so the client automatically requests the next part; otherwise end with [FILE_COMPLETE].`
+          : '';
+        const atsHint = _isAtsCv
+          ? ' [ATS CV RULES: Format strictly as an ATS-friendly single-column CV/Resume. Use standard section headings (Contact Information, Professional Summary, Work Experience, Education, Skills, Certifications, Projects). Use reverse-chronological order, quantified action-verb bullets, and role-relevant keywords. Do NOT use multi-column layouts, tables for layout, emojis, icons, skill bars, or decorative graphics.]'
+          : '';
         formattedMessages[lastIdx] = {
           ...formattedMessages[lastIdx],
-          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_FILE_OUTPUT_HINT: The user asked for a downloadable ${_reqFileType.toUpperCase()} file. ${formatHint} Write the ENTIRE, COMPLETE, exhaustive, publication-ready file inside [FILE]...[/FILE] — include every section, full paragraphs, rich data rows, and real details. NEVER write summaries, outlines, "..." placeholders, or truncate early. Do NOT put raw HTML tags outside [FILE].]`
+          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_FILE_OUTPUT_HINT: The user asked for a downloadable ${_reqFileType.toUpperCase()} file. ${formatHint}${pageHint}${atsHint} Write the ENTIRE, COMPLETE, exhaustive, publication-ready file inside [FILE]...[/FILE] — include every section, full paragraphs, rich data rows, and real details. NEVER write summaries, outlines, "..." placeholders, or truncate early. Do NOT put raw HTML tags outside [FILE].]`
+        };
+      } else if (_isAtsCv && formattedMessages.length > 0) {
+        const lastIdx = formattedMessages.length - 1;
+        formattedMessages[lastIdx] = {
+          ...formattedMessages[lastIdx],
+          content: `${formattedMessages[lastIdx].content}\n\n[SYSTEM_ATS_CV_HINT: Format strictly as an ATS-friendly single-column CV/Resume with standard headings (Contact Information, Professional Summary, Work Experience, Education, Skills, Certifications, Projects), reverse-chronological order, quantified action-verb bullets, and zero tables/columns/icons/emojis.]`
         };
       }
       if (detectVideoEditIntent(lastUserText) && formattedMessages.length > 0) {
@@ -13940,7 +14223,7 @@ ${rows.join('\n')}`;
       if (state.activeChatId === chatId) {
         state.messages.push(botMsg);
         // Auto-open Canvas panel whenever the assistant returns code (HTML/CSS/JS/Python/etc.)
-        if (content && !/\[FILE[^\]]*\]/i.test(content)) {
+        if (content && !/\[FILE[^\]]*\]/i.test(content) && !/\[EXPO_PROJECT_CARD\]/i.test(content) && !/\*\*Expo Android · Chunk/i.test(content)) {
           const codeMatch = String(content).match(/```([a-z0-9_+-]*)\s*\n([\s\S]*?)```/i);
           if (codeMatch && codeMatch[2] && codeMatch[2].trim().length > 20) {
             const lang = (codeMatch[1] || 'html').toLowerCase();
@@ -19397,6 +19680,29 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           .finally(() => {
             expoBuildBtn.disabled = false;
             expoBuildBtn.textContent = prevTxt;
+          });
+        return;
+      }
+      const expoStatusBtn = e.target.closest('[data-expo-check-build]');
+      if (expoStatusBtn) {
+        const runId = expoStatusBtn.getAttribute('data-expo-check-build') || '';
+        expoStatusBtn.disabled = true;
+        const prevTxt = expoStatusBtn.textContent;
+        expoStatusBtn.textContent = 'Checking...';
+        executeConnectedAppCall({ app: 'expo', action: 'workflow_status', params: { workflowRunId: runId } })
+          .then((res) => {
+            const data = res?.data || {};
+            const status = data.status || data.state || 'unknown';
+            const url = data.url || data.artifactUrl || '';
+            showToast(url ? `EAS Build status: ${status} — opening link...` : `EAS Build status: ${status}`);
+            if (url) window.open(url, '_blank', 'noopener');
+          })
+          .catch((err) => {
+            showToast(`Status check failed: ${err?.message || err}`);
+          })
+          .finally(() => {
+            expoStatusBtn.disabled = false;
+            expoStatusBtn.textContent = prevTxt;
           });
         return;
       }
