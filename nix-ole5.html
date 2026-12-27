@@ -2771,19 +2771,12 @@
     @keyframes nxRingExpand { 0% { transform: scale(0.72); opacity: 0.85; } 100% { transform: scale(1.75); opacity: 0; } }
 
 
-    /* AI Virtual Computer Tab Styling */
-    .nx-comp-tab { color: #a1a1aa; border: 1px solid transparent; }
-    .nx-comp-tab:hover { color: #f4f4f5; background: rgba(255,255,255,0.05); }
-    .nx-comp-tab.is-active {
-      color: #ecfdf5;
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(52, 211, 153, 0.30);
-    }
+    
 
 
 /* =========================================================================
    NIXOORA 5.5 UPGRADE SUITE — CSS LAYER
-   Floating Glass Sidebar & Composer, Real OS, Code IDE, Soft Voice Mascot,
+   Merged Soft Studio Surface, Code IDE, Soft Voice Mascot,
    WhatsApp Agent Group Chat, Lightbox, Branch/Lock UI, SVG File Icons
    ========================================================================= */
 
@@ -2944,149 +2937,6 @@
   50% { transform: translateY(-5px) rotate(4deg); }
 }
 
-/* NixOS Real OS Desktop Overlay */
-.nxos-desktop {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 18% 22%, rgba(99, 102, 241, 0.34), transparent 46%),
-    radial-gradient(circle at 82% 76%, rgba(20, 184, 166, 0.30), transparent 48%),
-    linear-gradient(135deg, #0b1020 0%, #0f172a 55%, #09131c 100%);
-  user-select: none;
-}
-.nxos-desktop-icons {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  display: grid;
-  grid-template-columns: repeat(2, 74px);
-  gap: 10px;
-  z-index: 2;
-}
-.nxos-icon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 4px;
-  border-radius: 12px;
-  color: #f1f5f9;
-  font-size: 11px;
-  font-weight: 500;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.65);
-  cursor: pointer;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-.nxos-icon:hover {
-  background: rgba(255,255,255,0.12);
-  transform: translateY(-1px);
-}
-.nxos-icon-glyph {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 20px -8px rgba(0,0,0,0.55);
-}
-.nxos-window {
-  position: absolute;
-  background: rgba(15, 20, 32, 0.94);
-  backdrop-filter: blur(18px);
-  border: 1px solid rgba(255,255,255,0.14);
-  border-radius: 14px;
-  box-shadow: 0 24px 60px -16px rgba(0,0,0,0.75);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-width: 280px;
-  min-height: 190px;
-  z-index: 10;
-}
-.nxos-window.is-maximized {
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: calc(100% - 48px) !important;
-  border-radius: 0 !important;
-}
-.nxos-win-titlebar {
-  height: 36px;
-  padding: 0 10px;
-  background: rgba(255,255,255,0.05);
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: move;
-  flex-shrink: 0;
-}
-.nxos-taskbar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 48px;
-  background: rgba(10, 14, 24, 0.84);
-  backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255,255,255,0.10);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px;
-  z-index: 40;
-}
-.nxos-start-menu {
-  position: absolute;
-  bottom: 56px;
-  left: 10px;
-  width: 280px;
-  border-radius: 16px;
-  background: rgba(15, 20, 32, 0.96);
-  backdrop-filter: blur(22px);
-  border: 1px solid rgba(255,255,255,0.14);
-  box-shadow: 0 24px 60px rgba(0,0,0,0.7);
-  padding: 12px;
-  z-index: 50;
-}
-#nxOsVirtualCursor {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  pointer-events: none;
-  z-index: 100;
-  transition: left 0.45s cubic-bezier(.22,1,.36,1), top 0.45s cubic-bezier(.22,1,.36,1);
-  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.65));
-}
-.nxos-click-ripple {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  border: 2px solid #5eead4;
-  transform: translate(-50%, -50%) scale(0.3);
-  animation: nxOsRipple 0.5s ease-out forwards;
-  pointer-events: none;
-  z-index: 99;
-}
-@keyframes nxOsRipple {
-  to { transform: translate(-50%, -50%) scale(1.8); opacity: 0; }
-}
-
-/* Embedded Computer Tab Card in Chat */
-.nx-embed-computer-card {
-  margin-top: 10px;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(16, 185, 129, 0.30);
-  background: #0c101b;
-  color: #f1f5f9;
-  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.45);
-}
-
 /* Canvas Code IDE Sidebar & Tabs */
 .nx-ide-shell {
   display: flex;
@@ -3165,6 +3015,207 @@
 }
 #nxImageLightbox.hidden { display: none !important; }
 
+/* =========================================================================
+   NIXOORA 5.6 — SOFT MERGED STUDIO UI & CLEAN SIDEBAR
+   ========================================================================= */
+:root {
+  --nx-surface-app: #f4f5f7;
+  --nx-surface-sidebar: #eef0f4;
+  --nx-surface-card: #ffffff;
+  --nx-hairline: rgba(15, 23, 42, 0.06);
+  --nx-hairline-strong: rgba(15, 23, 42, 0.10);
+}
+.dark {
+  --nx-surface-app: #0c0d12;
+  --nx-surface-sidebar: #101218;
+  --nx-surface-card: #151821;
+  --nx-hairline: rgba(255, 255, 255, 0.055);
+  --nx-hairline-strong: rgba(255, 255, 255, 0.10);
+}
+
+/* Unified merged workspace canvas */
+body {
+  background: var(--nx-surface-app) !important;
+}
+
+aside#sidebar {
+  background: var(--nx-surface-sidebar) !important;
+  border-right: 1px solid var(--nx-hairline) !important;
+  box-shadow: none !important;
+}
+@media (min-width: 1024px) {
+  aside#sidebar {
+    margin: 0 !important;
+    height: 100dvh !important;
+    border-radius: 0 !important;
+    background: var(--nx-surface-sidebar) !important;
+    backdrop-filter: blur(18px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    border: none !important;
+    border-right: 1px solid var(--nx-hairline) !important;
+    box-shadow: none !important;
+  }
+  .dark aside#sidebar {
+    background: var(--nx-surface-sidebar) !important;
+    border: none !important;
+    border-right: 1px solid var(--nx-hairline) !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Seamless top header merged into chat surface */
+header.h-14 {
+  background: rgba(244, 245, 247, 0.78) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border-bottom: 1px solid var(--nx-hairline) !important;
+}
+.dark header.h-14 {
+  background: rgba(12, 13, 18, 0.76) !important;
+  border-bottom: 1px solid var(--nx-hairline) !important;
+}
+
+/* Soft sidebar navigation items */
+.nx-nav-item {
+  border-radius: 12px !important;
+  padding: 0.5rem 0.7rem !important;
+  font-size: 0.8125rem !important;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease !important;
+}
+.nx-nav-item:hover {
+  background: rgba(15, 23, 42, 0.05) !important;
+}
+.dark .nx-nav-item:hover {
+  background: rgba(255, 255, 255, 0.055) !important;
+}
+.nx-soft-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: #52525b;
+}
+.dark .nx-soft-badge {
+  background: rgba(255, 255, 255, 0.08);
+  color: #d4d4d8;
+}
+
+/* Softer, merged composer shell */
+#composerWrap {
+  padding-bottom: 14px !important;
+  background: linear-gradient(to top, var(--nx-surface-app) 68%, transparent) !important;
+  border-top: none !important;
+}
+#composerWrap .composer-shell {
+  border-radius: 22px !important;
+  background: rgba(255, 255, 255, 0.90) !important;
+  backdrop-filter: blur(20px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+  border: 1px solid var(--nx-hairline-strong) !important;
+  box-shadow: 0 8px 30px -16px rgba(15, 23, 42, 0.14) !important;
+}
+.dark #composerWrap .composer-shell {
+  background: rgba(21, 24, 33, 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  box-shadow: 0 10px 36px -18px rgba(0, 0, 0, 0.55) !important;
+}
+#composerWrap .composer-shell:focus-within {
+  border-color: rgba(20, 184, 166, 0.42) !important;
+  box-shadow: 0 10px 34px -16px rgba(20, 184, 166, 0.16), 0 0 0 3px rgba(20, 184, 166, 0.08) !important;
+}
+
+/* Softer chat cards, artifacts & 3D export strips */
+.nix5-artifact-card {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.45) !important;
+  border-radius: 18px !important;
+}
+.nx-3d-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #12151f;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.nx-3d-exp-pill {
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  transition: all 0.15s ease;
+}
+.nx-3d-exp-pill:hover {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(45, 212, 191, 0.42);
+  color: #5eead4;
+}
+.nx-3d-exp-pill.primary {
+  background: rgba(45, 212, 191, 0.16);
+  border-color: rgba(45, 212, 191, 0.42);
+  color: #5eead4;
+}
+
+/* Soft collapsible sidebar tokens section */
+#sidebarUsageCard {
+  border: 1px solid var(--nx-hairline) !important;
+  background: rgba(255, 255, 255, 0.65) !important;
+  box-shadow: none !important;
+}
+.dark #sidebarUsageCard {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--nx-hairline) !important;
+}
+.nx-wa-bubble-agent {
+  max-width: 86%;
+  align-self: flex-start;
+  background: #1f2c33;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px 14px 14px 4px;
+  padding: 9px 12px;
+  color: #e9edef;
+}
+.nx-wa-bubble-user {
+  max-width: 82%;
+  align-self: flex-end;
+  margin-left: auto;
+  background: #005c4b;
+  border-radius: 14px 14px 4px 14px;
+  padding: 9px 12px;
+  color: #e9edef;
+}
+#gcMessages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nx-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+.nx-typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #94a3b8;
+  animation: nxDotBounce 1.2s infinite ease-in-out;
+}
+.nx-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+.nx-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes nxDotBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
   </style>
   <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
   <script src="https://js.puter.com/v2/"></script>
@@ -3183,185 +3234,183 @@
   <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
 
   <!-- Left Sidebar (Collapsible on both Mobile and PC) -->
-  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[268px] h-full max-h-[100dvh] overflow-hidden bg-[#f3f4f6] dark:bg-[#101116] border-r border-zinc-200/80 dark:border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 sidebar-transition shrink-0">
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[264px] h-full max-h-[100dvh] overflow-hidden flex flex-col transform -translate-x-full lg:translate-x-0 sidebar-transition shrink-0">
     <!-- Brand Header -->
-    <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-200/70 dark:border-white/[0.06] shrink-0">
-      <div class="flex items-center gap-2.5">
-        <img src="images/logo.png" alt="Nixoora" class="w-8 h-8 rounded-xl object-cover border border-violet-500/25"
+    <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-200/50 dark:border-white/[0.05] shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="images/logo.png" alt="Nixoora" class="w-7 h-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10"
           onerror="this.style.display='none';document.getElementById('sidebarLogoFallback').style.display='flex';" />
-        <div id="sidebarLogoFallback" style="display:none" class="w-8 h-8 rounded-xl bg-zinc-900 dark:bg-violet-600 items-center justify-center text-white font-bold text-sm shadow-md">N</div>
-        <div>
-          <span class="font-bold text-base tracking-tight">Nixoora</span>
-          <span id="sidebarBrandBadge" class="ml-1.5 text-[10px] font-semibold px-2 py-0.5 rounded-full nx-ole-badge">Olé 5.5</span>
+        <div id="sidebarLogoFallback" style="display:none" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 items-center justify-center text-white font-bold text-xs">N</div>
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="font-semibold text-[15px] tracking-tight text-zinc-900 dark:text-zinc-100">Nixoora</span>
+          <span id="sidebarBrandBadge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full nx-ole-badge">Olé 5.5</span>
         </div>
       </div>
-      <div class="flex items-center gap-1">
-        <button id="desktopSidebarCollapseBtn" type="button" class="hidden lg:inline-flex p-1.5 rounded-lg hover:bg-zinc-200/60 dark:hover:bg-white/[0.07]" title="Collapse sidebar">
+      <div class="flex items-center gap-0.5">
+        <button id="desktopSidebarCollapseBtn" type="button" class="hidden lg:inline-flex p-1.5 rounded-lg text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition" title="Collapse sidebar">
           <i data-lucide="panel-left-close" class="w-4 h-4"></i>
         </button>
-        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg hover:bg-zinc-200/60 dark:hover:bg-white/[0.07]" aria-label="Close sidebar">
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-zinc-500 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]" aria-label="Close sidebar">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
     </div>
 
     <!-- Primary Actions & Navigation -->
-    <nav class="p-3 space-y-1 shrink-0 overflow-hidden" aria-label="Primary navigation">
-      <button id="newChatBtn" type="button" title="Start a new chat (Ctrl+Shift+N)" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium text-sm shadow-sm transition active:scale-[0.99]">
-        <span class="flex items-center gap-2.5">
+    <nav class="px-3 pt-3 pb-2 space-y-1 shrink-0" aria-label="Primary navigation">
+      <button id="newChatBtn" type="button" title="Start a new chat (Ctrl+Shift+N)" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium text-[13px] transition active:scale-[0.99]">
+        <span class="flex items-center gap-2">
           <i data-lucide="square-pen" class="w-4 h-4"></i>
           <span data-i18n="newChat">New Chat</span>
         </span>
-        <span class="hidden sm:inline text-[10px] font-mono opacity-60">Ctrl+Shift+N</span>
+        <span class="hidden sm:inline text-[10px] font-mono opacity-55">⌘⇧N</span>
       </button>
 
-      <div class="pt-1">
-        <button id="navMenuToggleBtn" type="button" aria-expanded="false" class="nx-nav-item justify-between">
-          <span class="flex items-center gap-2.5">
-            <i data-lucide="layout-grid" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-            <span>Workspace Tools</span>
-          </span>
-          <i id="navMenuChevron" data-lucide="chevron-down" class="w-4 h-4 text-zinc-400 transition-transform duration-200"></i>
-        </button>
-        <div id="navMenuDrawer" class="hidden mt-1 p-1.5 rounded-xl nix-popover space-y-0.5 max-h-[42dvh] overflow-y-auto overflow-x-hidden">
-          <button id="navConnectedAppsBtn" type="button" class="nx-nav-item justify-between" title="Connect Puter (GPT Image 2), Facebook Pages & user-key apps">
+      <div class="pt-1.5 space-y-0.5">
+        <div class="flex items-center gap-1">
+          <button id="openAgentBuilderBtn" type="button" title="Build custom AI agents & open team chat" class="flex-1 nx-nav-item justify-between">
             <span class="flex items-center gap-2.5">
-              <i data-lucide="plug-zap" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
-              <span>Connected Apps</span>
+              <i data-lucide="bot" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+              <span>Agent Studio</span>
             </span>
-            <span id="connectedAppsBadge" class="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-white/[0.10] text-zinc-700 dark:text-zinc-200">0</span>
+            <span id="agentCountBadge" class="nx-soft-badge">3</span>
           </button>
-          <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
-            <i data-lucide="panels-top-left" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
-            <span data-i18n="canvasStudio">Canvas Studio</span>
-          </button>
-          <button id="navComputerBtn" type="button" class="nx-nav-item justify-between" title="Open AI Computer Workspace">
-            <span class="flex items-center gap-2.5">
-              <i data-lucide="terminal" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-              <span>AI Computer</span>
-            </span>
-            <span id="navComputerBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">Ready</span>
-          </button>
-          <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
-            <span class="flex items-center gap-2.5">
-              <i data-lucide="brain" class="w-4 h-4 text-violet-600 dark:text-teal-300"></i>
-              <span data-i18n="memoryVault">Memory Vault</span>
-            </span>
-            <span id="memoryCountBadge" class="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-zinc-200/80 dark:bg-white/[0.10] text-zinc-700 dark:text-zinc-200">0</span>
-          </button>
-          <button id="navYearOverviewBtn" type="button" class="nx-nav-item" title="View your Year Story">
-            <i data-lucide="sparkles" class="w-4 h-4 text-violet-600 dark:text-teal-300"></i>
-            <span>Year Overview</span>
-          </button>
-          <button id="navShortcutsBtn" type="button" class="nx-nav-item justify-between" title="Keyboard shortcuts & gestures">
-            <span class="flex items-center gap-2.5">
-              <i data-lucide="keyboard" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-              <span>Shortcuts</span>
-            </span>
-            <span class="kbd-cap">Ctrl+/</span>
-          </button>
-          <div class="my-1 border-t border-zinc-200/70 dark:border-white/[0.06]"></div>
-          <button id="installAppBtn" type="button" class="nx-nav-item" title="Install Nixoora as an app">
-            <i data-lucide="download" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
-            <span>Install App</span>
+          <button id="openAgentGroupChatQuickBtn" type="button" title="Open Agent Group Chat" class="p-2 rounded-xl text-zinc-500 hover:text-teal-600 dark:text-zinc-400 dark:hover:text-teal-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition shrink-0">
+            <i data-lucide="messages-square" class="w-4 h-4"></i>
           </button>
         </div>
-      </div>
 
-      <div class="pt-1 flex items-center gap-1.5">
-        <button id="openAgentBuilderBtn" type="button" title="Build custom AI agents with personal names & launch group chat" class="flex-1 nx-nav-item justify-between border border-emerald-500/25 bg-emerald-500/[0.07] hover:bg-emerald-500/[0.14]">
-          <span class="flex items-center gap-2">
-            <i data-lucide="bot" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-            <span class="font-medium">Agent Builder</span>
+        <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
+          <i data-lucide="panels-top-left" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+          <span data-i18n="canvasStudio">Canvas Studio</span>
+        </button>
+
+        <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="brain" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+            <span data-i18n="memoryVault">Memory Vault</span>
           </span>
-          <span id="agentCountBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">3</span>
+          <span id="memoryCountBadge" class="nx-soft-badge">0</span>
         </button>
-        <button id="openAgentGroupChatQuickBtn" type="button" title="WhatsApp-style Agent Group Chat" class="px-2.5 py-2 rounded-xl border border-teal-500/25 bg-teal-500/[0.08] hover:bg-teal-500/[0.18] text-teal-600 dark:text-teal-300 transition shrink-0">
-          <i data-lucide="messages-square" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="pt-0.5 flex items-center gap-1.5">
-        <button id="openImageTo3DBtn" type="button" title="Convert any image to 3D & export to Blender" class="flex-1 nx-nav-item justify-between border border-violet-500/20 bg-violet-500/[0.06] hover:bg-violet-500/[0.12]">
-          <span class="flex items-center gap-2">
-            <i data-lucide="box" class="w-4 h-4 text-violet-600 dark:text-violet-400"></i>
-            <span>Image to 3D</span>
+
+        <button id="navConnectedAppsBtn" type="button" class="nx-nav-item justify-between" title="Connect Puter (GPT Image 2) & external apps">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="plug-zap" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+            <span>Connected Apps</span>
           </span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-semibold">Blender</span>
+          <span id="connectedAppsBadge" class="nx-soft-badge">0</span>
         </button>
-        <button id="quickVaultLockBtn" type="button" title="Hidden Vault & Locked Messages" class="px-2.5 py-2 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] hover:bg-amber-500/[0.18] text-amber-600 dark:text-amber-300 transition shrink-0">
-          <i data-lucide="lock" class="w-4 h-4"></i>
-        </button>
+
+        <div>
+          <button id="navMenuToggleBtn" type="button" aria-expanded="false" class="nx-nav-item justify-between text-zinc-600 dark:text-zinc-400">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="more-horizontal" class="w-4 h-4"></i>
+              <span>More Tools</span>
+            </span>
+            <i id="navMenuChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60 transition-transform duration-200"></i>
+          </button>
+          <div id="navMenuDrawer" class="hidden mt-0.5 pl-2 space-y-0.5">
+            <button id="quickVaultLockBtn" type="button" class="nx-nav-item" title="Hidden Vault & Locked Messages">
+              <i data-lucide="lock" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+              <span>Hidden Vault</span>
+            </button>
+            <button id="navYearOverviewBtn" type="button" class="nx-nav-item" title="View your Year Story">
+              <i data-lucide="sparkles" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+              <span>Year Overview</span>
+            </button>
+            <button id="navShortcutsBtn" type="button" class="nx-nav-item justify-between" title="Keyboard shortcuts & gestures">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="keyboard" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+                <span>Shortcuts</span>
+              </span>
+              <span class="kbd-cap">Ctrl+/</span>
+            </button>
+            <button id="installAppBtn" type="button" class="nx-nav-item" title="Install Nixoora as an app">
+              <i data-lucide="download" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+              <span>Install App</span>
+            </button>
+          </div>
+        </div>
       </div>
     </nav>
 
-    <!-- Projects & Recent Chats -->
-    <div class="px-3 pt-2 pb-1.5 space-y-2.5 border-t border-zinc-200/70 dark:border-white/[0.06] shrink-0">
+    <!-- Search, Projects & Recent Chats -->
+    <div class="px-3 pt-2.5 pb-1.5 space-y-2.5 border-t border-zinc-200/50 dark:border-white/[0.05] shrink-0">
       <div class="relative">
-        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white dark:bg-[#16161c] border border-zinc-200/90 dark:border-white/[0.08] text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:border-violet-500 transition" />
+        <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="chatSearchInput" type="text" placeholder="Search chats..." autocomplete="off" class="w-full pl-8 pr-2.5 py-1.5 rounded-xl bg-white/80 dark:bg-white/[0.04] border border-zinc-200/70 dark:border-white/[0.07] text-xs text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:border-teal-500/60 transition" />
       </div>
       <div class="space-y-1">
         <div class="px-1 flex items-center justify-between">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Projects</span>
-          <button id="newProjectBtn" type="button" class="p-0.5 rounded-md hover:bg-zinc-200/60 dark:hover:bg-white/[0.08] text-violet-600 dark:text-teal-300 transition" title="Create Project">
+          <span class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Projects</span>
+          <button id="newProjectBtn" type="button" class="p-0.5 rounded-md hover:bg-black/[0.05] dark:hover:bg-white/[0.07] text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100 transition" title="Create Project">
             <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
           </button>
         </div>
         <div id="projectList" class="flex flex-wrap gap-1 px-0.5"></div>
       </div>
       <div class="px-1 pt-0.5 flex items-center justify-between">
-        <span data-i18n="recents" class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Recents</span>
-        <span data-i18n="unlimited" class="text-[10px] text-violet-500 dark:text-teal-300">Unlimited</span>
+        <span data-i18n="recents" class="text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Recents</span>
+        <span data-i18n="unlimited" class="text-[10px] text-zinc-400 dark:text-zinc-500">Unlimited</span>
       </div>
     </div>
-    <div id="chatList" class="flex-1 min-h-0 overflow-y-auto px-2 space-y-1 pb-3"></div>
+    <div id="chatList" class="flex-1 min-h-0 overflow-y-auto px-2 space-y-0.5 pb-2"></div>
 
-    <!-- Compact Daily Quota & Profile Footer -->
-    <div class="p-2.5 border-t border-zinc-200/80 dark:border-white/[0.06] bg-white/60 dark:bg-[#0e0e13] space-y-2 shrink-0">
-      <div id="sidebarUsageCard" class="rounded-xl bg-zinc-100/80 dark:bg-[#16161d] border border-zinc-200/80 dark:border-white/[0.07] p-2.5 space-y-1.5 text-[11px]">
-        <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-          <span class="inline-flex items-center gap-1"><i data-lucide="gauge" class="w-3 h-3 text-violet-600 dark:text-teal-300"></i>Usage</span>
-          <span id="quotaResetLabel" class="font-mono text-[10px] text-slate-400">Resets in 24h</span>
+    <!-- Toggleable Daily Tokens / Usage & Profile Footer -->
+    <div class="p-2.5 border-t border-zinc-200/50 dark:border-white/[0.05] space-y-2 shrink-0">
+      <div class="flex items-center justify-between px-1">
+        <button id="toggleTokensSectionBtn" type="button" aria-expanded="true" class="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 transition" title="Show or hide tokens & usage">
+          <i data-lucide="gauge" class="w-3 h-3 text-teal-600 dark:text-teal-400"></i>
+          <span>Tokens &amp; Usage</span>
+          <i id="toggleTokensChevron" data-lucide="chevron-down" class="w-3 h-3 opacity-60 transition-transform duration-200"></i>
+        </button>
+        <button id="hideTokensEyeBtn" type="button" class="text-[10px] font-medium text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition px-1.5 py-0.5 rounded-md hover:bg-black/[0.04] dark:hover:bg-white/[0.06]" title="Toggle visibility">Hide</button>
+      </div>
+
+      <div id="sidebarUsageCard" class="rounded-xl p-2.5 space-y-2 text-[11px] transition-all">
+        <div class="flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400">
+          <span class="inline-flex items-center gap-1 font-medium"><i data-lucide="cpu" class="w-3 h-3 text-teal-600 dark:text-teal-400"></i>Daily Tokens</span>
+          <span id="quotaResetLabel" class="font-mono text-[9.5px] opacity-75">Resets in 24h</span>
         </div>
         <div class="space-y-1.5">
           <div>
-            <div class="flex justify-between items-center">
-              <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="cpu" class="w-2.5 h-2.5 text-teal-600 dark:text-teal-300"></i>Tokens</span>
-              <span id="tokenQuotaText" class="font-semibold text-teal-600 dark:text-teal-300 font-mono text-[10.5px]">0 / 50k</span>
+            <div class="flex justify-between items-center text-[10.5px]">
+              <span class="text-zinc-500 dark:text-zinc-400">Used today</span>
+              <span id="tokenQuotaText" class="font-semibold text-teal-600 dark:text-teal-300 font-mono">0 / 50k</span>
             </div>
-            <div class="h-1.5 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-              <div id="tokenQuotaBar" class="h-full bg-teal-500 transition-all duration-300" style="width: 0%"></div>
+            <div class="h-1.5 mt-1 rounded-full bg-zinc-200/80 dark:bg-white/[0.07] overflow-hidden">
+              <div id="tokenQuotaBar" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
           <div>
-            <div class="flex justify-between items-center">
-              <span class="text-zinc-600 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-2.5 h-2.5 text-cyan-400"></i>Files</span>
-              <span id="fileQuotaText" class="font-semibold text-cyan-600 dark:text-teal-300">20 left</span>
+            <div class="flex justify-between items-center text-[10.5px]">
+              <span class="text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1"><i data-lucide="paperclip" class="w-2.5 h-2.5"></i>Files</span>
+              <span id="fileQuotaText" class="font-semibold text-zinc-600 dark:text-zinc-300">20 left</span>
             </div>
-            <div class="h-1 mt-0.5 rounded-full bg-zinc-200/70 dark:bg-white/[0.08] overflow-hidden">
-              <div id="fileQuotaBar" class="h-full bg-teal-400 transition-all duration-300" style="width: 0%"></div>
+            <div class="h-1 mt-1 rounded-full bg-zinc-200/80 dark:bg-white/[0.07] overflow-hidden">
+              <div id="fileQuotaBar" class="h-full bg-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-1 border-t border-zinc-200/70 dark:border-white/[0.06]">
+      <div class="flex items-center justify-between pt-1.5 border-t border-zinc-200/50 dark:border-white/[0.05]">
         <div class="flex items-center gap-2 min-w-0">
-          <div id="userAvatar" class="w-8 h-8 rounded-full bg-zinc-900 dark:bg-violet-600 flex items-center justify-center text-white text-xs font-bold shrink-0">N</div>
+          <div id="userAvatar" class="w-7 h-7 rounded-full bg-zinc-900 dark:bg-teal-600 flex items-center justify-center text-white text-[11px] font-bold shrink-0">N</div>
           <div class="min-w-0">
-            <div id="userEmailLabel" class="text-xs font-medium truncate">Guest</div>
-            <div id="sidebarModelLabel" class="text-[10px] text-violet-600 dark:text-teal-300">Nix Olé 5.5 · Studio</div>
+            <div id="userEmailLabel" class="text-xs font-medium truncate text-zinc-800 dark:text-zinc-100">Guest</div>
+            <div id="sidebarModelLabel" class="text-[10px] text-zinc-500 dark:text-zinc-400">Nix Olé 5.5 · Studio</div>
           </div>
         </div>
-        <div class="flex items-center gap-1">
-          <button id="themeToggleBtn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.07] transition" title="Toggle Dark/Light Theme">
-            <i data-lucide="sun-moon" class="w-4 h-4"></i>
+        <div class="flex items-center gap-0.5">
+          <button id="themeToggleBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition" title="Toggle Dark/Light Theme">
+            <i data-lucide="sun-moon" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="profileSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/[0.07] text-violet-600 dark:text-teal-300 transition" title="Settings">
-            <i data-lucide="settings" class="w-4 h-4"></i>
+          <button id="profileSettingsBtn" type="button" class="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition" title="Settings">
+            <i data-lucide="settings" class="w-3.5 h-3.5"></i>
           </button>
-          <button id="signOutBtn" type="button" class="p-1.5 rounded-lg hover:bg-red-500/15 text-slate-500 hover:text-red-400 transition" title="Sign Out">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
+          <button id="signOutBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition" title="Sign Out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </div>
@@ -3392,10 +3441,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="headerComputerBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition" title="Open AI Computer">
-          <i data-lucide="terminal" class="w-3.5 h-3.5 text-emerald-500"></i>
-          <span class="hidden sm:inline">Computer</span>
-        </button>
         <button id="tempChatBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition" title="Start a Temporary Chat (not saved)">
           <i data-lucide="ghost" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
           <span class="hidden sm:inline">Temporary</span>
@@ -3998,110 +4043,7 @@
 
   <!-- Settings Modal -->
 
-  <!-- AI Virtual Computer Workspace Modal -->
-  <div id="nixComputerModal" class="hidden fixed inset-0 z-[72] bg-black/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="w-full max-w-5xl h-[86dvh] rounded-2xl overflow-hidden bg-[#0c0d12] border border-white/[0.12] shadow-2xl flex flex-col text-zinc-100">
-      <!-- Title Bar -->
-      <div class="h-12 px-4 border-b border-white/[0.08] bg-[#11131a] flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/85"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/85"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/85"></span>
-          </div>
-          <span class="text-white/15">|</span>
-          <i data-lucide="monitor-cog" class="w-4 h-4 text-emerald-400 shrink-0"></i>
-          <span class="text-xs font-semibold tracking-tight text-white/95 truncate">NixOS Virtual Computer</span>
-          <span id="nxCompStatusPill" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Idle</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="nxCompClearLogBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-400 hover:text-white hover:bg-white/[0.07] transition">Clear</button>
-          <button id="closeNixComputerBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition" title="Close Computer">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
 
-      <!-- Tab Bar + Body -->
-      <div class="flex-1 flex flex-col sm:flex-row min-h-0">
-        <!-- Sidebar Tabs -->
-        <div class="flex sm:flex-col gap-1 p-2 sm:w-44 border-b sm:border-b-0 sm:border-r border-white/[0.07] bg-[#0f1117] shrink-0 overflow-x-auto">
-          <button type="button" data-comp-tab="terminal" class="nx-comp-tab is-active flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-left transition whitespace-nowrap">
-            <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
-            <span>Terminal</span>
-          </button>
-          <button type="button" data-comp-tab="files" class="nx-comp-tab flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-left transition whitespace-nowrap">
-            <i data-lucide="folder-code" class="w-3.5 h-3.5"></i>
-            <span>Files</span>
-            <span id="nxCompFileCount" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-300">0</span>
-          </button>
-          <button type="button" data-comp-tab="browser" class="nx-comp-tab flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-left transition whitespace-nowrap">
-            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-            <span>Preview</span>
-          </button>
-          <button type="button" data-comp-tab="activity" class="nx-comp-tab flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-left transition whitespace-nowrap">
-            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-            <span>Activity</span>
-            <span id="nxCompLogCount" class="ml-auto text-[10px] px-1.5 py-0.5 rounded-full bg-white/[0.08] text-zinc-300">0</span>
-          </button>
-        </div>
-
-        <!-- Active View -->
-        <div class="flex-1 flex flex-col min-w-0 min-h-0 bg-[#0a0b0f]">
-          <!-- Terminal View -->
-          <div id="nxCompViewTerminal" class="flex-1 flex flex-col min-h-0">
-            <div id="nxCompTermOutput" class="flex-1 overflow-y-auto p-4 font-mono text-xs leading-relaxed space-y-1.5 text-zinc-200 select-text"></div>
-            <form id="nxCompTermForm" class="p-3 border-t border-white/[0.07] bg-[#0e1016] flex items-center gap-2 shrink-0">
-              <span class="font-mono text-xs text-emerald-400 shrink-0">nix@vm:~$</span>
-              <input id="nxCompTermInput" type="text" autocomplete="off" spellcheck="false" placeholder="Type a command (help, ls, cat README.md, js 2+2, open welcome.html)..." class="flex-1 bg-transparent font-mono text-xs text-white placeholder:text-zinc-500 focus:outline-none" />
-              <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">Run</button>
-            </form>
-          </div>
-
-          <!-- Files View -->
-          <div id="nxCompViewFiles" class="hidden flex-1 flex flex-col md:flex-row min-h-0">
-            <div class="md:w-64 border-b md:border-b-0 md:border-r border-white/[0.07] flex flex-col min-h-[140px] max-h-[240px] md:max-h-none bg-[#0d0f15]">
-              <div class="p-2.5 border-b border-white/[0.07] flex items-center gap-1.5">
-                <input id="nxCompNewFileName" type="text" placeholder="new-file.html" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.09] text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-400" />
-                <button id="nxCompCreateFileBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-semibold transition">+</button>
-              </div>
-              <div id="nxCompFileList" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
-            </div>
-            <div class="flex-1 flex flex-col min-w-0 min-h-0">
-              <div class="px-3 py-2 border-b border-white/[0.07] bg-[#0e1016] flex flex-wrap items-center justify-between gap-2">
-                <span id="nxCompActiveFilePath" class="font-mono text-xs text-zinc-300 truncate">No file selected</span>
-                <div class="flex items-center gap-1.5">
-                  <button id="nxCompSaveFileBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">Save</button>
-                  <button id="nxCompPreviewFileBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-[11px] font-medium transition">Preview</button>
-                  <button id="nxCompSendCanvasBtn" type="button" class="px-2.5 py-1 rounded-lg bg-violet-600/80 hover:bg-violet-500 text-white text-[11px] font-medium transition">Canvas</button>
-                  <button id="nxCompDownloadFileBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200 text-[11px] font-medium transition">Download</button>
-                  <button id="nxCompDeleteFileBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 text-rose-300 text-[11px] font-medium transition">Delete</button>
-                </div>
-              </div>
-              <textarea id="nxCompFileEditor" spellcheck="false" placeholder="Select or create a file to edit..." class="flex-1 w-full p-3.5 bg-[#090a0e] font-mono text-xs text-zinc-100 leading-relaxed resize-none focus:outline-none"></textarea>
-            </div>
-          </div>
-
-          <!-- Preview / Browser View -->
-          <div id="nxCompViewBrowser" class="hidden flex-1 flex flex-col min-h-0">
-            <div class="px-3 py-2 border-b border-white/[0.07] bg-[#0e1016] flex items-center gap-2 shrink-0">
-              <div class="flex-1 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.08] font-mono text-xs text-zinc-300">
-                <i data-lucide="lock" class="w-3 h-3 text-emerald-400 shrink-0"></i>
-                <input id="nxCompBrowserUrl" type="text" value="vm://welcome.html" class="flex-1 bg-transparent text-xs text-zinc-200 focus:outline-none" />
-              </div>
-              <button id="nxCompBrowserGoBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/[0.09] hover:bg-white/[0.16] text-xs font-medium text-white transition">Load</button>
-            </div>
-            <iframe id="nxCompBrowserFrame" sandbox="allow-scripts allow-forms allow-modals" class="flex-1 w-full bg-white border-0"></iframe>
-          </div>
-
-          <!-- Activity Log View -->
-          <div id="nxCompViewActivity" class="hidden flex-1 overflow-y-auto p-4 space-y-2">
-            <div id="nxCompActivityList" class="space-y-2 text-xs"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-[#16171d] border border-zinc-200 dark:border-white/[0.10] rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
@@ -6842,6 +6784,20 @@ requestAnimationFrame(loop);
         }
       }
 
+      if (['3d', 'glb', 'obj', 'stl', 'blender_py'].includes(fmt)) {
+        const targetFrame = iframeEl || document.getElementById('canvasPreviewFrame');
+        if (targetFrame && targetFrame.contentWindow) {
+          const targetFmt = fmt === '3d' ? 'glb' : (fmt === 'blender_py' ? 'py' : fmt);
+          targetFrame.contentWindow.postMessage({ type: 'nx-3d-export', format: targetFmt }, '*');
+          showToast(`Exporting 3D model as .${targetFmt.toUpperCase()}...`);
+          return;
+        }
+        const blob = new Blob([rawCode], { type: 'text/html' });
+        triggerDownload(URL.createObjectURL(blob), `nixoora-3d-${Date.now()}.html`);
+        showToast('Opened 3D export fallback (.HTML)');
+        return;
+      }
+
       if (fmt === 'png') {
         await exportIframeAsPng(iframeEl, `nix5-artifact-${Date.now()}.png`);
       } else if (fmt === 'mp4') {
@@ -8467,7 +8423,7 @@ requestAnimationFrame(loop);
         }
 
         const studioHtml3d = isCode3d ? wrapThreeCodeToStudioHtml(decoded, 'Nixoora 3D Model') : '';
-        state.artifactStore[artifactId] = { code: isCode3d ? studioHtml3d : resolved, rawCode: decoded, lang: isCode3d ? 'html' : normLang, exportFormat: isCode3d ? 'html' : exportFmt, compiledFn: compiled };
+        state.artifactStore[artifactId] = { code: isCode3d ? studioHtml3d : resolved, rawCode: isCode3d ? studioHtml3d : decoded, sourceCode: decoded, lang: isCode3d ? 'html' : normLang, exportFormat: isCode3d ? 'glb' : exportFmt, is3d: isCode3d, compiledFn: compiled };
         const isHtmlArtifact = ['html', 'svg'].includes(lowerLang);
         const langMeta = getCodeLangMeta(lowerLang);
         const badgeLabel = langMeta.label;
@@ -8480,9 +8436,11 @@ requestAnimationFrame(loop);
         const renderedLinesHtml = visibleLines.map((ln, li) =>
           `<div class="nx-code-line"><span class="nx-code-num" style="min-width:${gutterMinW}px">${li + 1}</span><span class="nx-code-tx">${highlightCodeLine(ln, lowerLang)}</span></div>`
         ).join('');
-        const exportBtnTxt = exportFmt === 'code'
-          ? `Export ${extForLang(lowerLang).split('.').pop().toUpperCase()}`
-          : `Export ${exportFmt.toUpperCase()}`;
+        const exportBtnTxt = isCode3d
+          ? 'Export .GLB'
+          : (exportFmt === 'code'
+            ? `Export ${extForLang(lowerLang).split('.').pop().toUpperCase()}`
+            : `Export ${exportFmt.toUpperCase()}`);
 
         const blockHtml = `
           <div class="nix5-artifact-card my-3.5 rounded-2xl overflow-hidden border border-white/[0.10] bg-[#0d0f16] shadow-2xl">
@@ -8515,6 +8473,17 @@ requestAnimationFrame(loop);
             ${isCode3d ? `
               <div class="bg-[#0e0f14] border-b border-white/[0.07]">
                 <iframe id="frame-${artifactId}" class="w-full h-80 border-0" sandbox="allow-scripts allow-modals allow-forms allow-same-origin" referrerpolicy="no-referrer" srcdoc="${escapeHtml(wrapIsolatedPreviewHtml(studioHtml3d, true, artifactId))}"></iframe>
+                <div class="nx-3d-export-bar">
+                  <span class="text-[10.5px] text-zinc-400">Export 3D file directly:</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" class="nx-3d-direct-exp nx-3d-exp-pill primary" data-art-id="${artifactId}" data-fmt="glb">.GLB</button>
+                    <button type="button" class="nx-3d-direct-exp nx-3d-exp-pill" data-art-id="${artifactId}" data-fmt="obj">.OBJ</button>
+                    <button type="button" class="nx-3d-direct-exp nx-3d-exp-pill" data-art-id="${artifactId}" data-fmt="stl">.STL</button>
+                    <button type="button" class="nx-3d-direct-exp nx-3d-exp-pill" data-art-id="${artifactId}" data-fmt="py">Blender .PY</button>
+                    <button type="button" class="nx-3d-direct-exp nx-3d-exp-pill" data-art-id="${artifactId}" data-fmt="png">.PNG</button>
+                    <button type="button" class="nx-3d-direct-exp nx-3d-exp-pill" data-art-id="${artifactId}" data-fmt="html">.HTML</button>
+                  </div>
+                </div>
               </div>
             ` : isJsMotion && compiled ? `
               <div class="bg-[#0D0B14] border-b border-white/[0.07] flex items-center justify-center p-2">
@@ -8957,6 +8926,29 @@ requestAnimationFrame(loop);
           const art = state.artifactStore[btn.dataset.artId];
           const frame = document.getElementById(`frame-${btn.dataset.artId}`);
           if (art) runSmartExport(art.exportFormat, frame || document.getElementById('canvasPreviewFrame'), art.rawCode || art.code, art.lang, art.compiledFn);
+        });
+      });
+
+      container.querySelectorAll('.nx-3d-direct-exp').forEach((btn) => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const artId = btn.dataset.artId;
+          const fmt = btn.dataset.fmt || 'glb';
+          const art = state.artifactStore[artId];
+          const frame = document.getElementById(`frame-${artId}`);
+          if (!art) return;
+          if (fmt === 'html') {
+            const blob = new Blob([art.code || art.rawCode || ''], { type: 'text/html' });
+            triggerDownload(URL.createObjectURL(blob), `nixoora-3d-${Date.now()}.html`);
+            showToast('Exported standalone 3D viewer (.HTML)');
+            return;
+          }
+          if (frame && frame.contentWindow) {
+            frame.contentWindow.postMessage({ type: 'nx-3d-export', format: fmt }, '*');
+            showToast(`Exporting 3D file as .${fmt.toUpperCase()}...`);
+          } else {
+            runSmartExport(fmt, document.getElementById('canvasPreviewFrame'), art.code || art.rawCode, 'html', null);
+          }
         });
       });
 
@@ -14177,7 +14169,7 @@ ${rows.join('\n')}`;
         const lastIdxCap = formattedMessages.length - 1;
         formattedMessages[lastIdxCap] = {
           ...formattedMessages[lastIdxCap],
-          content: `${formattedMessages[lastIdxCap].content}\n\n[SYSTEM_CAPABILITIES_HINT: You can understand and respond fluently in ANY language the user writes or speaks—always reply in the exact language and script the user used. You have FIVE built-in interactive capabilities:\n1) REAL VIDEO CALL: When the user asks you to call them, ring them, or make a voice/video call with them (e.g. "call me", "make a call with me", "make a video call with me", "اتصل بي", "اعمل معايا مكالمة"), include the exact tag [TRIGGER_CALL] in your reply so the app immediately rings the user with a real incoming call UI and ringtone.\n2) MASCOT EMOTIONS: During voice/video calls, express emotion on your mascot by adding one optional tag: [EMOTION:happy], [EMOTION:angry], [EMOTION:sad], [EMOTION:surprised], [EMOTION:thinking], [EMOTION:excited], or [EMOTION:neutral]. Get [EMOTION:angry] if the user keeps repeating the same word more than 3 times or is rude/annoying.\n3) SCHEDULED MESSAGES: When the user asks you to schedule a message or remind them after a delay (e.g. "remind me in 2 minutes", "send me a message in 30 seconds", "ذكرني بعد دقيقة"), include [SCHEDULE_MSG]{"delaySec":120,"label":"Reminder","text":"Your scheduled message text"}[/SCHEDULE_MSG] with valid JSON so the app schedules and delivers it automatically.\n4) FULL WEBSITE CONTROL: Whenever the user asks you (by chat or voice) to control or change this website UI, include one or more [SITE_ACTION]{"action":"...","value":"..."}[/SITE_ACTION] JSON tags. Supported actions: set_theme (value: "dark"|"light"|"toggle"), set_accent (value: "mono"|"blue"|"purple"|"teal"|"emerald"|"rose"|"amber"), set_language (value: "auto"|"en"|"ar"|"es"|"fr"), new_chat, toggle_temp_chat, open_sidebar, close_sidebar, toggle_sidebar, open_canvas, close_canvas, open_computer, close_computer, computer_tab (value: "terminal"|"files"|"browser"|"activity"), open_settings, close_settings, open_memory, close_memory, open_connected_apps, close_connected_apps, open_shortcuts, open_year_overview, open_feedback, open_video_studio, search_chats (value: "query"), toggle_web_search, start_voice, end_voice, toggle_transcript, toggle_camera, toggle_screen, toggle_auto_send, toggle_noise_filter, toggle_hmm, scroll_top, scroll_bottom, close_all_modals.\n5) AI VIRTUAL COMPUTER: You have a built-in virtual computer (NixOS Virtual Computer) with a Terminal, persistent Filesystem, sandboxed Preview Browser, and Activity Log. When the user asks you to create/edit/read/delete files, run commands, evaluate JavaScript/math, preview HTML, or use the computer, emit [COMPUTER_ACTION]{"type":"write_file","path":"demo.html","content":"<h1>Hello</h1>"}[/COMPUTER_ACTION] (or an array of actions). Supported types: open_computer, close_computer, terminal ({command}), write_file ({path, content}), read_file ({path}), delete_file ({path}), list_files ({}), open_file ({path}), run_js ({code}), open_preview ({path?, html?}). Always tell the user briefly what you executed on the computer.]`
+          content: `${formattedMessages[lastIdxCap].content}\n\n[SYSTEM_CAPABILITIES_HINT: You can understand and respond fluently in ANY language the user writes or speaks—always reply in the exact language and script the user used. You have FIVE built-in interactive capabilities:\n1) REAL VIDEO CALL: When the user asks you to call them, ring them, or make a voice/video call with them (e.g. "call me", "make a call with me", "make a video call with me", "اتصل بي", "اعمل معايا مكالمة"), include the exact tag [TRIGGER_CALL] in your reply so the app immediately rings the user with a real incoming call UI and ringtone.\n2) MASCOT EMOTIONS: During voice/video calls, express emotion on your mascot by adding one optional tag: [EMOTION:happy], [EMOTION:angry], [EMOTION:sad], [EMOTION:surprised], [EMOTION:thinking], [EMOTION:excited], or [EMOTION:neutral]. Get [EMOTION:angry] if the user keeps repeating the same word more than 3 times or is rude/annoying.\n3) SCHEDULED MESSAGES: When the user asks you to schedule a message or remind them after a delay (e.g. "remind me in 2 minutes", "send me a message in 30 seconds", "ذكرني بعد دقيقة"), include [SCHEDULE_MSG]{"delaySec":120,"label":"Reminder","text":"Your scheduled message text"}[/SCHEDULE_MSG] with valid JSON so the app schedules and delivers it automatically.\n4) FULL WEBSITE CONTROL: Whenever the user asks you (by chat or voice) to control or change this website UI, include one or more [SITE_ACTION]{"action":"...","value":"..."}[/SITE_ACTION] JSON tags. Supported actions: set_theme (value: "dark"|"light"|"toggle"), set_accent (value: "mono"|"blue"|"purple"|"teal"|"emerald"|"rose"|"amber"), set_language (value: "auto"|"en"|"ar"|"es"|"fr"), new_chat, toggle_temp_chat, open_sidebar, close_sidebar, toggle_sidebar, open_canvas, close_canvas, open_settings, close_settings, open_memory, close_memory, open_connected_apps, close_connected_apps, open_shortcuts, open_year_overview, open_feedback, open_video_studio, search_chats (value: "query"), toggle_web_search, start_voice, end_voice, toggle_transcript, toggle_camera, toggle_screen, toggle_auto_send, toggle_noise_filter, toggle_hmm, scroll_top, scroll_bottom, close_all_modals.\n5) PROFESSIONAL IN-CHAT 3D GENERATION (replaces any standalone Image-to-3D tool): Whenever the user asks to generate a 3D model, scene, character, object, architecture, product mockup, or to convert an attached image into 3D, generate a polished, detailed procedural Three.js script directly in chat inside a fenced javascript code block (\`\`\`javascript) prefixed with [EXPORT_FORMAT:3d] (or a rich [3D_SCENE:{...}] JSON block for simple geometric assemblies). Add meshes directly to the existing group variable (group.add(mesh)), use PBR MeshStandardMaterial (realistic metalness/roughness/emissive), proper naming (mesh.name = "..."), smooth segments, and layered sub-parts so the built-in studio immediately renders it and lets the user export real .GLB, .OBJ, .STL, Blender .PY, .PNG, or .HTML files.]`
         };
       }
 
@@ -14628,7 +14620,7 @@ ${rows.join('\n')}`;
       if (scene3dMatch) {
         try {
           const cfg3d = JSON.parse(scene3dMatch[1].trim());
-          openCanvasWithCode(generateStandaloneThreeHtml(cfg3d), 'html', 'html', { prompt: userPrompt });
+          openCanvasWithCode(generateStandaloneThreeHtml(cfg3d), 'html', 'glb', { prompt: userPrompt });
           return;
         } catch (e) {}
       }
@@ -14677,7 +14669,7 @@ ${rows.join('\n')}`;
         && ['javascript', 'threejs', 'text'].includes(primary.lang);
       if (is3dTag) {
         const studio3dHtml = wrapThreeCodeToStudioHtml(primary.code, 'Nixoora 3D Model');
-        openCanvasWithCode(studio3dHtml, 'html', 'html', { prompt: userPrompt });
+        openCanvasWithCode(studio3dHtml, 'html', 'glb', { prompt: userPrompt });
         return;
       }
 
@@ -17362,7 +17354,7 @@ ${rows.join('\n')}`;
       const isHidden = navMenuDrawer.classList.toggle('hidden');
       navMenuToggleBtn.setAttribute('aria-expanded', String(!isHidden));
       if (navMenuChevron) navMenuChevron.classList.toggle('rotate-180', !isHidden);
-      if (sidebarUsageCard) sidebarUsageCard.classList.toggle('hidden', !isHidden);
+      // Tokens card visibility is controlled independently by the user toggle.
     });
 
     document.getElementById('newChatBtn').addEventListener('click', () => {
@@ -19233,6 +19225,7 @@ Return exact JSON schema:
     <button class="hud-btn accent" id="eGlb">.GLB</button>
     <button class="hud-btn" id="eObj">.OBJ</button>
     <button class="hud-btn" id="eStl">.STL</button>
+    <button class="hud-btn" id="ePy">Blender .PY</button>
     <button class="hud-btn" id="ePng">.PNG</button>
   </div>
 </div>
@@ -19262,7 +19255,38 @@ bReset.onclick=()=>{camera.position.set(4.2,3.2,5.0);controls.reset();};
 ePng.onclick=()=>dl(renderer.domElement.toDataURL('image/png'),'nixoora-3d.png');
 eObj.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.OBJExporter().parse(group)],{type:'text/plain'})),'nixoora-3d.obj');
 eStl.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.STLExporter().parse(group)],{type:'application/octet-stream'})),'nixoora-3d.stl');
+const buildBlenderPy=(root,name)=>{
+  const lines=['# Generated by Nixoora 3D Studio for Blender 3.x/4.x','import bpy, math','bpy.ops.wm.read_factory_settings(use_empty=True)','col = bpy.data.collections.new("NixooraModel")','bpy.context.scene.collection.children.link(col)'];
+  let idx=0;
+  root.updateMatrixWorld(true);
+  root.traverse(obj=>{
+    if(!obj.isMesh||!obj.geometry)return;
+    const g=obj.geometry.clone();g.applyMatrix4(obj.matrixWorld);
+    const pos=g.attributes.position;if(!pos)return;
+    const verts=[];for(let i=0;i<pos.count;i++)verts.push('('+pos.getX(i).toFixed(4)+','+(-pos.getZ(i)).toFixed(4)+','+pos.getY(i).toFixed(4)+')');
+    const faces=[];
+    if(g.index){const arr=g.index.array;for(let i=0;i<arr.length;i+=3)faces.push('('+arr[i]+','+arr[i+1]+','+arr[i+2]+')');}
+    else{for(let i=0;i<pos.count;i+=3)faces.push('('+i+','+(i+1)+','+(i+2)+')');}
+    const hex=(obj.material&&obj.material.color)?obj.material.color.getHex():0x2dd4bf;
+    const r=((hex>>16)&255)/255,gr=((hex>>8)&255)/255,bl=(hex&255)/255;
+    const mname=(obj.name||'Mesh_'+idx).replace(/[^a-zA-Z0-9_]/g,'_');idx++;
+    lines.push('mesh_'+idx+' = bpy.data.meshes.new("'+mname+'")');
+    lines.push('mesh_'+idx+'.from_pydata(['+verts.join(',')+'],[],['+faces.join(',')+'])');
+    lines.push('mesh_'+idx+'.update()');
+    lines.push('obj_'+idx+' = bpy.data.objects.new("'+mname+'", mesh_'+idx+')');
+    lines.push('col.objects.link(obj_'+idx+')');
+    lines.push('mat_'+idx+' = bpy.data.materials.new("Mat_'+mname+'")');
+    lines.push('mat_'+idx+'.use_nodes = True');
+    lines.push('bsdf_'+idx+' = mat_'+idx+'.node_tree.nodes.get("Principled BSDF")');
+    lines.push('if bsdf_'+idx+': bsdf_'+idx+'.inputs["Base Color"].default_value=('+r.toFixed(3)+','+gr.toFixed(3)+','+bl.toFixed(3)+',1.0)');
+    lines.push('obj_'+idx+'.data.materials.append(mat_'+idx+')');
+  });
+  lines.push('print("Imported '+name+' from Nixoora!")');
+  return lines.join('\n');
+};
+ePy.onclick=()=>dl(URL.createObjectURL(new Blob([buildBlenderPy(group,'Nixoora3D')],{type:'text/x-python'})),'nixoora-3d-blender.py');
 eGlb.onclick=()=>new THREE.GLTFExporter().parse(group,res=>{const b=res instanceof ArrayBuffer?new Blob([res],{type:'model/gltf-binary'}):new Blob([JSON.stringify(res)],{type:'model/gltf+json'});dl(URL.createObjectURL(b),'nixoora-3d'+(res instanceof ArrayBuffer?'.glb':'.gltf'));},{binary:true});
+addEventListener('message',(ev)=>{if(ev&&ev.data&&ev.data.type==='nx-3d-export'){const f=String(ev.data.format||'glb').toLowerCase();if(f==='glb'||f==='3d')eGlb.click();else if(f==='obj')eObj.click();else if(f==='stl')eStl.click();else if(f==='py'||f==='blender_py')ePy.click();else if(f==='png')ePng.click();}});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 const t0=performance.now();
 (function loop(now){requestAnimationFrame(loop);const elapsed=(now-t0)/1000;if(typeof onFrame==='function'){try{onFrame(elapsed);}catch(e){}}controls.update();renderer.render(scene,camera);})(t0);
@@ -19295,6 +19319,7 @@ const t0=performance.now();
     <button class="hud-btn accent" id="eGlb">.GLB</button>
     <button class="hud-btn" id="eObj">.OBJ</button>
     <button class="hud-btn" id="eStl">.STL</button>
+    <button class="hud-btn" id="ePy">Blender .PY</button>
     <button class="hud-btn" id="ePng">.PNG</button>
   </div>
 </div>
@@ -19334,7 +19359,29 @@ bReset.onclick=()=>{c.position.set(3.8,2.8,4.5);ctrl.reset();};
 ePng.onclick=()=>dl(r.domElement.toDataURL('image/png'),base+'.png');
 eObj.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.OBJExporter().parse(grp)],{type:'text/plain'})),base+'.obj');
 eStl.onclick=()=>dl(URL.createObjectURL(new Blob([new THREE.STLExporter().parse(grp)],{type:'application/octet-stream'})),base+'.stl');
+const buildPy=(root,name)=>{
+  const lines=['# Generated by Nixoora 3D Studio for Blender 3.x/4.x','import bpy','bpy.ops.wm.read_factory_settings(use_empty=True)','col = bpy.data.collections.new("NixooraModel")','bpy.context.scene.collection.children.link(col)'];
+  let idx=0;root.updateMatrixWorld(true);
+  root.traverse(obj=>{
+    if(!obj.isMesh||!obj.geometry)return;
+    const g=obj.geometry.clone();g.applyMatrix4(obj.matrixWorld);
+    const pos=g.attributes.position;if(!pos)return;
+    const verts=[];for(let i=0;i<pos.count;i++)verts.push('('+pos.getX(i).toFixed(4)+','+(-pos.getZ(i)).toFixed(4)+','+pos.getY(i).toFixed(4)+')');
+    const faces=[];if(g.index){const a=g.index.array;for(let i=0;i<a.length;i+=3)faces.push('('+a[i]+','+a[i+1]+','+a[i+2]+')');}else{for(let i=0;i<pos.count;i+=3)faces.push('('+i+','+(i+1)+','+(i+2)+')');}
+    const hex=(obj.material&&obj.material.color)?obj.material.color.getHex():0x2dd4bf;
+    const mname=(obj.name||'Mesh_'+idx).replace(/[^a-zA-Z0-9_]/g,'_');idx++;
+    lines.push('m_'+idx+'=bpy.data.meshes.new("'+mname+'")');
+    lines.push('m_'+idx+'.from_pydata(['+verts.join(',')+'],[],['+faces.join(',')+'])');
+    lines.push('m_'+idx+'.update()');
+    lines.push('o_'+idx+'=bpy.data.objects.new("'+mname+'",m_'+idx+')');
+    lines.push('col.objects.link(o_'+idx+')');
+  });
+  lines.push('print("Imported '+name+'")');
+  return lines.join('\n');
+};
+ePy.onclick=()=>dl(URL.createObjectURL(new Blob([buildPy(grp,base)],{type:'text/x-python'})),base+'-blender.py');
 eGlb.onclick=()=>new THREE.GLTFExporter().parse(grp,res=>{const b=res instanceof ArrayBuffer?new Blob([res],{type:'model/gltf-binary'}):new Blob([JSON.stringify(res)],{type:'model/gltf+json'});dl(URL.createObjectURL(b),base+(res instanceof ArrayBuffer?'.glb':'.gltf'));},{binary:true});
+addEventListener('message',(ev)=>{if(ev&&ev.data&&ev.data.type==='nx-3d-export'){const f=String(ev.data.format||'glb').toLowerCase();if(f==='glb'||f==='3d')eGlb.click();else if(f==='obj')eObj.click();else if(f==='stl')eStl.click();else if(f==='py'||f==='blender_py')ePy.click();else if(f==='png')ePng.click();}});
 addEventListener('resize',()=>{c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
 (function loop(){requestAnimationFrame(loop);ctrl.update();r.render(s,c);})();
 <\/script></body></html>`;
@@ -19962,754 +20009,132 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
   <script>
     // =========================================================================
-    // NIXOORA AI VIRTUAL COMPUTER & UNIFIED WEBSITE CONTROL ENGINE
+    // NIXOORA UNIFIED SITE ACTION CONTROLLER (Computer section removed)
     // =========================================================================
     (function () {
-      const COMP_FS_KEY = 'nixoora_computer_fs_v1';
-      const DEFAULT_COMP_FILES = {
-        'README.md': '# NixOS Virtual Computer\n\nThis workspace is shared between you and Nix Olé 5.5.\n\nTry terminal commands:\n- `ls` — list files\n- `cat README.md` — read a file\n- `touch notes.txt` — create a file\n- `write hello.html <h1>Hi</h1>` — write file contents\n- `open welcome.html` — open in Preview browser\n- `js 2 + 2 * 10` — evaluate JavaScript\n- `site theme light` — control the Nixoora UI\n',
-        'welcome.html': '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#09090b,#111827);color:#f4f4f5}main{text-align:center;padding:2.5rem;border:1px solid rgba(255,255,255,.12);border-radius:1.25rem;background:rgba(255,255,255,.04);max-width:460px}h1{margin:0 0 .75rem;font-size:1.75rem;letter-spacing:-.02em}p{margin:0;color:#a1a1aa;line-height:1.6;font-size:.95rem}.pill{display:inline-block;margin-bottom:1rem;padding:.25rem .75rem;border-radius:999px;font-size:.75rem;background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}</style></head><body><main><span class="pill">NixOS Virtual Computer</span><h1>Ready to build.</h1><p>Ask Nix Olé 5.5 in chat or voice to create files, run commands, preview apps, or control the entire Nixoora website.</p></main></body></html>'
-      };
-
-      let compFiles = {};
-      let compActiveFile = 'README.md';
-      let compActiveTab = 'terminal';
-      let compHistory = [];
-      let compHistoryIdx = -1;
-      let compActivityLog = [];
-
-      function loadCompFs() {
-        try {
-          const raw = localStorage.getItem(COMP_FS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length) {
-              compFiles = parsed;
-              return;
-            }
-          }
-        } catch (e) {}
-        compFiles = { ...DEFAULT_COMP_FILES };
+      function safeClick(id) {
+        const el = document.getElementById(id);
+        if (el) { el.click(); return true; }
+        return false;
       }
 
-      function saveCompFs() {
-        try { localStorage.setItem(COMP_FS_KEY, JSON.stringify(compFiles)); } catch (e) {}
-        updateCompBadges();
-      }
-
-      function updateCompBadges() {
-        const fc = document.getElementById('nxCompFileCount');
-        const lc = document.getElementById('nxCompLogCount');
-        if (fc) fc.textContent = String(Object.keys(compFiles).length);
-        if (lc) lc.textContent = String(compActivityLog.length);
-      }
-
-      function setCompStatus(label, isBusy = false) {
-        const pill = document.getElementById('nxCompStatusPill');
-        const navBadge = document.getElementById('navComputerBadge');
-        if (pill) {
-          pill.textContent = label;
-          pill.className = isBusy
-            ? 'text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25'
-            : 'text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25';
-        }
-        if (navBadge) navBadge.textContent = label;
-      }
-
-      function escapeCompHtml(s) {
-        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      function logActivity(source, type, summary, ok = true) {
-        compActivityLog.unshift({
-          ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-          source,
-          type,
-          summary: String(summary || ''),
-          ok
-        });
-        if (compActivityLog.length > 80) compActivityLog.length = 80;
-        updateCompBadges();
-        renderCompActivity();
-      }
-
-      function appendTermLine(text, cls = 'text-zinc-200') {
-        const out = document.getElementById('nxCompTermOutput');
-        if (!out) return;
-        const div = document.createElement('div');
-        div.className = cls + ' whitespace-pre-wrap break-words';
-        div.innerHTML = escapeCompHtml(text);
-        out.appendChild(div);
-        out.scrollTop = out.scrollHeight;
-      }
-
-      function renderCompFiles() {
-        const listEl = document.getElementById('nxCompFileList');
-        const pathEl = document.getElementById('nxCompActiveFilePath');
-        const editorEl = document.getElementById('nxCompFileEditor');
-        if (!listEl) return;
-        const names = Object.keys(compFiles).sort();
-        if (compActiveFile && !(compActiveFile in compFiles)) compActiveFile = names[0] || '';
-        listEl.innerHTML = names.map((name) => {
-          const active = name === compActiveFile;
-          return `<button type="button" data-comp-file="${escapeCompHtml(name)}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs font-mono text-left transition ${active ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-400/30' : 'text-zinc-300 hover:bg-white/[0.06] border border-transparent'}"><span class="truncate">${escapeCompHtml(name)}</span><span class="text-[10px] text-zinc-500 shrink-0">${(compFiles[name] || '').length}B</span></button>`;
-        }).join('') || '<div class="p-3 text-xs text-zinc-500">No files yet.</div>';
-        if (pathEl) pathEl.textContent = compActiveFile || 'No file selected';
-        if (editorEl) editorEl.value = compActiveFile ? (compFiles[compActiveFile] || '') : '';
-        updateCompBadges();
-      }
-
-      function renderCompActivity() {
-        const el = document.getElementById('nxCompActivityList');
-        if (!el) return;
-        if (!compActivityLog.length) {
-          el.innerHTML = '<div class="text-zinc-500 text-xs p-2">No activity yet. Ask the model to run commands, create files, or control the website.</div>';
-          return;
-        }
-        el.innerHTML = compActivityLog.map((item) => (
-          `<div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-start justify-between gap-3">` +
-            `<div class="min-w-0">` +
-              `<div class="flex items-center gap-2 mb-0.5">` +
-                `<span class="text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded ${item.source === 'AI' ? 'bg-violet-500/20 text-violet-300' : 'bg-teal-500/15 text-teal-300'}">${escapeCompHtml(item.source)}</span>` +
-                `<span class="font-mono text-[11px] text-zinc-300">${escapeCompHtml(item.type)}</span>` +
-              `</div>` +
-              `<div class="text-xs text-zinc-400 break-words">${escapeCompHtml(item.summary)}</div>` +
-            `</div>` +
-            `<span class="text-[10px] font-mono text-zinc-500 shrink-0">${escapeCompHtml(item.ts)}</span>` +
-          `</div>`
-        )).join('');
-      }
-
-      function previewInCompBrowser(pathOrHtml, isRawHtml = false) {
-        const frame = document.getElementById('nxCompBrowserFrame');
-        const urlInput = document.getElementById('nxCompBrowserUrl');
-        if (!frame) return;
-        if (isRawHtml) {
-          if (urlInput) urlInput.value = 'vm://live-preview.html';
-          frame.srcdoc = String(pathOrHtml || '');
-          return;
-        }
-        const clean = String(pathOrHtml || 'welcome.html').replace(/^vm:\/\//i, '').trim();
-        if (clean in compFiles) {
-          if (urlInput) urlInput.value = `vm://${clean}`;
-          const content = compFiles[clean] || '';
-          if (/\.html?$/i.test(clean) || /<!doctype|<html/i.test(content)) {
-            frame.srcdoc = content;
-          } else {
-            frame.srcdoc = `<!DOCTYPE html><html><body style="margin:0;padding:1.25rem;background:#0c0d12;color:#e4e4e7;font-family:ui-monospace,monospace;white-space:pre-wrap;font-size:13px">${escapeCompHtml(content)}</body></html>`;
-          }
-        } else {
-          if (urlInput) urlInput.value = `vm://${clean}`;
-          frame.srcdoc = `<!DOCTYPE html><html><body style="margin:0;padding:2rem;background:#0c0d12;color:#f87171;font-family:system-ui,sans-serif">File not found: ${escapeCompHtml(clean)}</body></html>`;
-        }
-      }
-
-      function setCompTab(tab) {
-        compActiveTab = ['terminal', 'files', 'browser', 'activity'].includes(tab) ? tab : 'terminal';
-        document.querySelectorAll('[data-comp-tab]').forEach((btn) => {
-          btn.classList.toggle('is-active', btn.getAttribute('data-comp-tab') === compActiveTab);
-        });
-        ['terminal', 'files', 'browser', 'activity'].forEach((name) => {
-          const v = document.getElementById('nxCompView' + name.charAt(0).toUpperCase() + name.slice(1));
-          if (v) v.classList.toggle('hidden', name !== compActiveTab);
-        });
-        if (compActiveTab === 'files') renderCompFiles();
-        if (compActiveTab === 'activity') renderCompActivity();
-        if (compActiveTab === 'browser') {
-          const urlVal = document.getElementById('nxCompBrowserUrl')?.value || 'vm://welcome.html';
-          if (!document.getElementById('nxCompBrowserFrame')?.srcdoc) previewInCompBrowser(urlVal);
-        }
-      }
-
-      function openNixComputer(tab = null) {
-        const modal = document.getElementById('nixComputerModal');
-        if (!modal) return;
-        modal.classList.remove('hidden');
-        if (tab) setCompTab(tab);
-        else { renderCompFiles(); renderCompActivity(); }
-        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
-      }
-
-      function closeNixComputer() {
-        document.getElementById('nixComputerModal')?.classList.add('hidden');
-      }
-
-      function runCompCommand(rawCmd, source = 'User') {
-        const cmdLine = String(rawCmd || '').trim();
-        if (!cmdLine) return '';
-        appendTermLine(`nix@vm:~$ ${cmdLine}`, 'text-emerald-400 font-semibold');
-        setCompStatus('Running', true);
-
-        const parts = cmdLine.split(/\s+/);
-        const cmd = (parts[0] || '').toLowerCase();
-        const rest = cmdLine.slice(parts[0].length).trim();
-        let output = '';
-
-        try {
-          if (cmd === 'help') {
-            output = 'Commands: help, ls, pwd, whoami, date, uname, cat <file>, touch <file>, write <file> <text>, rm <file>, echo <text>, js <expr>, open <file>, canvas <file>, site <action> [value], clear';
-          } else if (cmd === 'pwd') {
-            output = '/home/nix/workspace';
-          } else if (cmd === 'whoami') {
-            output = 'nix (Nix Olé 5.5 Virtual Computer)';
-          } else if (cmd === 'uname') {
-            output = 'NixOS-WebVM 1.0 (browser-sandbox)';
-          } else if (cmd === 'date') {
-            output = new Date().toString();
-          } else if (cmd === 'ls') {
-            output = Object.keys(compFiles).sort().join('  ') || '(empty)';
-          } else if (cmd === 'echo') {
-            output = rest;
-          } else if (cmd === 'clear') {
-            const out = document.getElementById('nxCompTermOutput');
-            if (out) out.innerHTML = '';
-            setCompStatus('Ready', false);
-            return '';
-          } else if (cmd === 'cat') {
-            const name = rest.trim();
-            if (!name) output = 'Usage: cat <filename>';
-            else if (!(name in compFiles)) output = `cat: ${name}: No such file`;
-            else output = compFiles[name];
-          } else if (cmd === 'touch') {
-            const name = rest.trim();
-            if (!name) output = 'Usage: touch <filename>';
-            else {
-              if (!(name in compFiles)) compFiles[name] = '';
-              compActiveFile = name;
-              saveCompFs();
-              renderCompFiles();
-              output = `Created ${name}`;
-            }
-          } else if (cmd === 'write') {
-            const m = rest.match(/^(\S+)\s+([\s\S]+)$/);
-            if (!m) output = 'Usage: write <filename> <content>';
-            else {
-              compFiles[m[1]] = m[2];
-              compActiveFile = m[1];
-              saveCompFs();
-              renderCompFiles();
-              output = `Wrote ${m[2].length} bytes to ${m[1]}`;
-            }
-          } else if (cmd === 'rm') {
-            const name = rest.trim();
-            if (!name || !(name in compFiles)) output = `rm: ${name || '(missing)'}: No such file`;
-            else {
-              delete compFiles[name];
-              if (compActiveFile === name) compActiveFile = Object.keys(compFiles)[0] || '';
-              saveCompFs();
-              renderCompFiles();
-              output = `Removed ${name}`;
-            }
-          } else if (cmd === 'js' || cmd === 'eval' || cmd === 'calc') {
-            if (!rest) output = 'Usage: js <expression>';
-            else {
-              const val = Function('"use strict"; return (' + rest + ')')();
-              output = typeof val === 'object' ? JSON.stringify(val, null, 2) : String(val);
-            }
-          } else if (cmd === 'open' || cmd === 'preview') {
-            const name = rest.trim() || compActiveFile || 'welcome.html';
-            previewInCompBrowser(name);
-            setCompTab('browser');
-            output = `Opened ${name} in Preview`;
-          } else if (cmd === 'canvas') {
-            const name = rest.trim() || compActiveFile;
-            if (name && name in compFiles && typeof openCanvasWithCode === 'function') {
-              const ext = (name.split('.').pop() || 'html').toLowerCase();
-              openCanvasWithCode(compFiles[name], ext, ext === 'html' ? 'html' : 'code');
-              output = `Sent ${name} to Canvas Studio`;
-            } else output = `canvas: file not found (${name})`;
-          } else if (cmd === 'site') {
-            const sp = rest.split(/\s+/);
-            const ok = executeSiteAction({ action: sp[0], value: sp.slice(1).join(' ') });
-            output = ok ? `Executed site action: ${rest}` : `Unknown site action: ${rest}`;
-          } else {
-            output = `Command not found: ${cmd}. Type "help" for available commands.`;
-          }
-        } catch (err) {
-          output = `Error: ${err?.message || err}`;
-          appendTermLine(output, 'text-rose-400');
-          logActivity(source, 'terminal', `${cmdLine} -> ${output}`, false);
-          setCompStatus('Ready', false);
-          return output;
-        }
-
-        if (output) appendTermLine(output, 'text-zinc-300');
-        logActivity(source, 'terminal', cmdLine, true);
-        setTimeout(() => setCompStatus('Ready', false), 350);
-        return output;
-      }
-
-      // Unified Website Control Dispatcher
       function executeSiteAction(spec) {
         if (!spec || typeof spec !== 'object') return false;
-        const action = String(spec.action || spec.type || '').toLowerCase().trim();
-        const val = String(spec.value ?? spec.arg ?? '').trim();
+        const action = String(spec.action || spec.type || '').trim().toLowerCase();
+        const val = String(spec.value ?? '').trim();
         const valLower = val.toLowerCase();
 
-        const clickId = (id) => {
-          const el = document.getElementById(id);
-          if (el) { el.click(); return true; }
+        try {
+          switch (action) {
+            case 'set_theme': {
+              const root = document.documentElement;
+              const isDark = root.classList.contains('dark');
+              const wantDark = valLower === 'dark' ? true : (valLower === 'light' ? false : !isDark);
+              root.classList.toggle('dark', wantDark);
+              try { localStorage.setItem('theme', wantDark ? 'dark' : 'light'); } catch (e) {}
+              if (typeof showToast === 'function') showToast(wantDark ? 'Switched to Dark theme' : 'Switched to Light theme');
+              return true;
+            }
+            case 'set_accent':
+              if (typeof applyThemeAccent === 'function' && valLower) { applyThemeAccent(valLower); return true; }
+              return false;
+            case 'set_language':
+              if (typeof setLanguage === 'function' && valLower) { setLanguage(valLower); return true; }
+              return false;
+            case 'new_chat': return safeClick('newChatBtn');
+            case 'toggle_temp_chat': return safeClick('tempChatBtn');
+            case 'open_sidebar': return safeClick('openSidebarBtn') || safeClick('desktopSidebarOpenBtn');
+            case 'close_sidebar': return safeClick('closeSidebarBtn') || safeClick('desktopSidebarCollapseBtn');
+            case 'toggle_sidebar': {
+              const sb = document.getElementById('sidebar');
+              if (sb && sb.classList.contains('-translate-x-full')) return safeClick('openSidebarBtn');
+              return safeClick('closeSidebarBtn') || safeClick('desktopSidebarCollapseBtn');
+            }
+            case 'open_canvas': return safeClick('navCanvasBtn');
+            case 'close_canvas': return safeClick('closeCanvasBtn');
+            case 'open_settings': return safeClick('profileSettingsBtn');
+            case 'close_settings': return safeClick('closeSettingsModalBtn');
+            case 'open_memory': return safeClick('navMemoryBtn');
+            case 'close_memory': return safeClick('closeMemoryModalBtn');
+            case 'open_connected_apps': return safeClick('navConnectedAppsBtn');
+            case 'close_connected_apps': return safeClick('closeConnectedAppsBtn');
+            case 'open_shortcuts': return safeClick('navShortcutsBtn');
+            case 'open_year_overview': return safeClick('navYearOverviewBtn');
+            case 'open_feedback': return safeClick('openFeedbackBtn');
+            case 'open_video_studio': return safeClick('openVideoStudioBtn');
+            case 'open_agents': return safeClick('openAgentBuilderBtn');
+            case 'open_group_chat': return safeClick('openAgentGroupChatQuickBtn');
+            case 'toggle_tokens': return safeClick('toggleTokensSectionBtn');
+            case 'search_chats': {
+              const inp = document.getElementById('chatSearchInput');
+              if (inp) { inp.value = val; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); return true; }
+              return false;
+            }
+            case 'toggle_web_search': return safeClick('webSearchToggleBtn');
+            case 'start_voice': return safeClick('voiceModeBtn');
+            case 'end_voice': return safeClick('voiceCloseBtn') || safeClick('endVoiceCallBtn');
+            case 'scroll_top': {
+              const sc = document.getElementById('messagesScroll') || document.getElementById('chatScrollContainer');
+              if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+              return true;
+            }
+            case 'scroll_bottom': {
+              const sc = document.getElementById('messagesScroll') || document.getElementById('chatScrollContainer');
+              if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
+              return true;
+            }
+            case 'close_all_modals':
+              document.querySelectorAll('.fixed.inset-0:not(.hidden)').forEach((m) => {
+                if (m.id && m.id !== 'sidebar' && /modal|overlay/i.test(m.id)) m.classList.add('hidden');
+              });
+              return true;
+            default:
+              return false;
+          }
+        } catch (e) {
           return false;
-        };
-        const showModal = (id, show) => {
-          const el = document.getElementById(id);
-          if (!el) return false;
-          el.classList.toggle('hidden', !show);
-          return true;
-        };
-
-        let handled = true;
-        switch (action) {
-          case 'set_theme': {
-            const isDark = document.documentElement.classList.contains('dark');
-            const wantDark = valLower === 'dark' || (valLower === 'toggle' && !isDark);
-            if (wantDark !== isDark) clickId('themeToggleBtn');
-            if (typeof showToast === 'function') showToast(`Theme switched to ${wantDark ? 'Dark' : 'Light'} mode`);
-            break;
-          }
-          case 'set_accent': {
-            if (typeof setAccentTheme === 'function' && valLower) {
-              setAccentTheme(valLower);
-              if (typeof showToast === 'function') showToast(`Accent set to ${valLower}`);
-            } else handled = false;
-            break;
-          }
-          case 'set_language': {
-            if (typeof applyLanguage === 'function' && valLower) {
-              applyLanguage(valLower);
-              if (typeof showToast === 'function') showToast(`Language set to ${valLower}`);
-            } else handled = false;
-            break;
-          }
-          case 'new_chat': {
-            if (typeof createNewChat === 'function') createNewChat();
-            else clickId('newChatBtn');
-            break;
-          }
-          case 'toggle_temp_chat': handled = clickId('tempChatBtn'); break;
-          case 'open_sidebar': {
-            const sb = document.getElementById('sidebar');
-            if (sb && sb.classList.contains('-translate-x-full')) clickId('openSidebarBtn');
-            else clickId('desktopSidebarOpenBtn');
-            break;
-          }
-          case 'close_sidebar': handled = clickId('desktopSidebarCollapseBtn') || clickId('closeSidebarBtn'); break;
-          case 'toggle_sidebar': handled = clickId('desktopSidebarCollapseBtn') || clickId('desktopSidebarOpenBtn') || clickId('openSidebarBtn'); break;
-          case 'open_canvas': handled = showModal('canvasPanel', true); break;
-          case 'close_canvas': handled = clickId('canvasCloseBtn') || showModal('canvasPanel', false); break;
-          case 'open_computer': openNixComputer(valLower || null); break;
-          case 'close_computer': closeNixComputer(); break;
-          case 'computer_tab': openNixComputer(valLower || 'terminal'); break;
-          case 'open_settings': handled = clickId('profileSettingsBtn') || showModal('settingsModal', true); break;
-          case 'close_settings': handled = clickId('closeSettingsModalBtn') || showModal('settingsModal', false); break;
-          case 'open_memory': handled = clickId('navMemoryBtn') || showModal('memoryModal', true); break;
-          case 'close_memory': handled = clickId('closeMemoryModalBtn') || showModal('memoryModal', false); break;
-          case 'open_connected_apps': {
-            if (typeof openConnectedAppsModal === 'function') openConnectedAppsModal();
-            else handled = clickId('navConnectedAppsBtn');
-            break;
-          }
-          case 'close_connected_apps': handled = clickId('closeConnectedAppsBtn') || showModal('connectedAppsModal', false); break;
-          case 'open_shortcuts': handled = clickId('navShortcutsBtn') || showModal('shortcutsModal', true); break;
-          case 'open_year_overview': handled = clickId('navYearOverviewBtn') || showModal('yearOverviewModal', true); break;
-          case 'open_feedback': handled = showModal('feedbackModal', true) || clickId('settingsFeedbackBtn'); break;
-          case 'open_video_studio': handled = showModal('nxVideoStudioModal', true); break;
-          case 'search_chats': {
-            const inp = document.getElementById('chatSearchInput');
-            if (inp) {
-              inp.value = val;
-              inp.focus();
-              inp.dispatchEvent(new Event('input', { bubbles: true }));
-            } else handled = false;
-            break;
-          }
-          case 'toggle_web_search': handled = clickId('menuWebSearchBtn'); break;
-          case 'start_voice': {
-            if (typeof openVoiceModal === 'function') openVoiceModal();
-            else handled = false;
-            break;
-          }
-          case 'end_voice': handled = clickId('voiceEndCallBtn'); break;
-          case 'toggle_transcript': handled = clickId('voiceTranscriptToggleBtn'); break;
-          case 'toggle_camera': handled = clickId('voiceCamToggleBtn'); break;
-          case 'toggle_screen': handled = clickId('voiceScreenToggleBtn'); break;
-          case 'toggle_auto_send': handled = clickId('voiceAutoSendToggle'); break;
-          case 'toggle_noise_filter': handled = clickId('voiceNoiseToggle'); break;
-          case 'toggle_hmm': handled = clickId('voiceHmmToggle'); break;
-          case 'scroll_top': {
-            const sc = document.getElementById('chatScroll');
-            if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
-            break;
-          }
-          case 'scroll_bottom': {
-            const sc = document.getElementById('chatScroll');
-            if (sc) sc.scrollTo({ top: sc.scrollHeight, behavior: 'smooth' });
-            break;
-          }
-          case 'close_all_modals': {
-            ['nixComputerModal', 'settingsModal', 'memoryModal', 'connectedAppsModal', 'shortcutsModal', 'yearOverviewModal', 'nxVideoStudioModal'].forEach((id) => showModal(id, false));
-            clickId('canvasCloseBtn');
-            break;
-          }
-          default:
-            handled = false;
         }
-        if (handled) logActivity('AI', 'site_action', `${action}${val ? ' (' + val + ')' : ''}`, true);
-        return handled;
       }
 
       function executeSiteActionsFromReply(replyText) {
         const matches = [...String(replyText || '').matchAll(/\[SITE_ACTION\]([\s\S]*?)\[\/SITE_ACTION\]/gi)];
-        for (const m of matches) {
+        matches.forEach((m) => {
           try {
             const parsed = JSON.parse(m[1].trim());
             const list = Array.isArray(parsed) ? parsed : [parsed];
             list.forEach((item) => executeSiteAction(item));
           } catch (e) {}
-        }
+        });
       }
 
-      function executeComputerActionsFromReply(replyText) {
-        const matches = [...String(replyText || '').matchAll(/\[COMPUTER_ACTION\]([\s\S]*?)\[\/COMPUTER_ACTION\]/gi)];
-        if (!matches.length) return;
-        for (const m of matches) {
-          try {
-            const parsed = JSON.parse(m[1].trim());
-            const list = Array.isArray(parsed) ? parsed : [parsed];
-            for (const act of list) {
-              if (!act || typeof act !== 'object') continue;
-              const t = String(act.type || act.action || '').toLowerCase();
-              if (t === 'open_computer') {
-                openNixComputer(act.tab || null);
-                logActivity('AI', 'open_computer', 'Opened virtual computer', true);
-              } else if (t === 'close_computer') {
-                closeNixComputer();
-                logActivity('AI', 'close_computer', 'Closed virtual computer', true);
-              } else if (t === 'terminal' || t === 'exec' || t === 'command') {
-                openNixComputer('terminal');
-                runCompCommand(act.command || act.cmd || '', 'AI');
-              } else if (t === 'write_file') {
-                const path = String(act.path || act.filename || 'untitled.txt').trim();
-                compFiles[path] = String(act.content ?? '');
-                compActiveFile = path;
-                saveCompFs();
-                openNixComputer('files');
-                renderCompFiles();
-                logActivity('AI', 'write_file', `Wrote ${path} (${compFiles[path].length} bytes)`, true);
-              } else if (t === 'read_file') {
-                const path = String(act.path || '').trim();
-                if (path in compFiles) {
-                  compActiveFile = path;
-                  openNixComputer('files');
-                  renderCompFiles();
-                  logActivity('AI', 'read_file', `Read ${path}`, true);
-                }
-              } else if (t === 'delete_file') {
-                const path = String(act.path || '').trim();
-                if (path in compFiles) {
-                  delete compFiles[path];
-                  if (compActiveFile === path) compActiveFile = Object.keys(compFiles)[0] || '';
-                  saveCompFs();
-                  renderCompFiles();
-                  logActivity('AI', 'delete_file', `Deleted ${path}`, true);
-                }
-              } else if (t === 'list_files') {
-                openNixComputer('files');
-                renderCompFiles();
-                logActivity('AI', 'list_files', `${Object.keys(compFiles).length} file(s)`, true);
-              } else if (t === 'open_file' || t === 'open_preview') {
-                openNixComputer('browser');
-                if (act.html) previewInCompBrowser(act.html, true);
-                else previewInCompBrowser(act.path || compActiveFile || 'welcome.html', false);
-                logActivity('AI', 'open_preview', act.path || 'live-preview.html', true);
-              } else if (t === 'run_js') {
-                openNixComputer('terminal');
-                runCompCommand('js ' + String(act.code || ''), 'AI');
-              }
-            }
-          } catch (e) {}
-        }
-      }
-
-      // Fast direct natural-language controller (works instantaneously from both chat & voice!)
       function detectAndRunDirectSiteCommand(rawText) {
-        const t = String(rawText || '').trim().toLowerCase();
-        if (!t) return false;
-        if (/(open|show|launch)\s+(the\s+)?(ai\s+)?computer|افتح\s+(ال)?كمبيوتر/i.test(t)) return executeSiteAction({ action: 'open_computer' });
-        if (/(close|hide)\s+(the\s+)?(ai\s+)?computer|اقفل\s+(ال)?كمبيوتر|اغلق\s+(ال)?كمبيوتر/i.test(t)) return executeSiteAction({ action: 'close_computer' });
-        if (/(switch|change|set|turn)\s+.*\b(light|white)\s*(mode|theme)|الوضع\s+الفاتح/i.test(t)) return executeSiteAction({ action: 'set_theme', value: 'light' });
-        if (/(switch|change|set|turn)\s+.*\b(dark|night)\s*(mode|theme)|الوضع\s+(الداكن|الليلي)/i.test(t)) return executeSiteAction({ action: 'set_theme', value: 'dark' });
-        if (/(open|show)\s+(the\s+)?canvas|افتح\s+(ال)?كانفاس/i.test(t)) return executeSiteAction({ action: 'open_canvas' });
-        if (/(close|hide)\s+(the\s+)?canvas|اقفل\s+(ال)?كانفاس/i.test(t)) return executeSiteAction({ action: 'close_canvas' });
-        if (/(open|show)\s+(the\s+)?settings|افتح\s+(ال)?إعدادات|افتح\s+(ال)?اعدادات/i.test(t)) return executeSiteAction({ action: 'open_settings' });
-        if (/(close|hide)\s+(the\s+)?settings|اقفل\s+(ال)?إعدادات/i.test(t)) return executeSiteAction({ action: 'close_settings' });
-        if (/(open|show)\s+(the\s+)?memory|افتح\s+(ال)?ذاكرة/i.test(t)) return executeSiteAction({ action: 'open_memory' });
-        if (/(open|show)\s+(the\s+)?connected\s+apps/i.test(t)) return executeSiteAction({ action: 'open_connected_apps' });
-        if (/(start|create|open)\s+(a\s+)?new\s+chat|محادثة\s+جديدة|شات\s+جديد/i.test(t)) return executeSiteAction({ action: 'new_chat' });
-        if (/(close|dismiss)\s+(all\s+)?(modals|popups|windows)/i.test(t)) return executeSiteAction({ action: 'close_all_modals' });
-        if (/(open|launch|show)\s+(the\s+)?paint(\s+app)?|افتح\s+(ال)?رسام|افتح\s+باينت/i.test(t)) {
-          if (typeof window.openNixOsApp === 'function') { window.openNixOsDesktop(); window.openNixOsApp('paint'); return true; }
-        }
-        if (/(open|launch|show)\s+(the\s+)?(agent\s+builder|agents)/i.test(t)) {
-          if (typeof window.openAgentBuilderModal === 'function') { window.openAgentBuilderModal(); return true; }
-        }
-        if (/(open|launch|show)\s+(the\s+)?(group\s+chat|agent\s+chat|whatsapp)/i.test(t)) {
-          if (typeof window.openAgentGroupChatModal === 'function') { window.openAgentGroupChatModal(); return true; }
-        }
-        if (/(open|launch|show)\s+(the\s+)?(image\s+to\s+3d|3d\s+converter)/i.test(t)) {
-          if (typeof window.openImageTo3DModal === 'function') { window.openImageTo3DModal(); return true; }
-        }
-        const writeMatch = String(rawText || '').match(/(?:write|type|put)\s+(?:in\s+(?:the\s+)?chat|in\s+composer)?[:\s]+(.+)/i);
-        if (writeMatch && writeMatch[1]) {
-          const inp = document.getElementById('promptInput');
-          if (inp) { inp.value = writeMatch[1].trim(); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); if (typeof showToast === 'function') showToast('Typed into chat composer'); return true; }
-        }
-
+        const t = String(rawText || '').trim();
+        if (!t || t.length > 90) return false;
+        if (/^(dark mode|enable dark|switch to dark|الوضع الداكن|ليلي)$/i.test(t)) return executeSiteAction({ action: 'set_theme', value: 'dark' });
+        if (/^(light mode|enable light|switch to light|الوضع الفاتح|نهاري)$/i.test(t)) return executeSiteAction({ action: 'set_theme', value: 'light' });
+        if (/^(open|show)\s+(agent\s+)?(group\s*chat|team\s*chat)|افتح\s+جروب\s+الايجنت/i.test(t)) return executeSiteAction({ action: 'open_group_chat' });
+        if (/^(open|show)\s+(agent\s*builder|agents)|افتح\s+الوكلاء/i.test(t)) return executeSiteAction({ action: 'open_agents' });
+        if (/^(open|show)\s+settings|افتح\s+الاعدادات/i.test(t)) return executeSiteAction({ action: 'open_settings' });
+        if (/^(open|show)\s+canvas|افتح\s+كانفاس/i.test(t)) return executeSiteAction({ action: 'open_canvas' });
+        if (/^(new chat|start new chat|محادثة جديدة)$/i.test(t)) return executeSiteAction({ action: 'new_chat' });
+        if (/^(toggle|hide|show)\s+(tokens|usage)|اخفاء\s+التوكن|اظهار\s+التوكن/i.test(t)) return executeSiteAction({ action: 'toggle_tokens' });
         return false;
       }
 
-      // Wire DOM Events
-      function initNixComputer() {
-        loadCompFs();
-        updateCompBadges();
-        renderCompFiles();
-        renderCompActivity();
-        appendTermLine('NixOS Virtual Computer ready. Type "help" for commands.', 'text-zinc-400');
-
-        document.getElementById('navComputerBtn')?.addEventListener('click', () => openNixComputer());
-        document.getElementById('headerComputerBtn')?.addEventListener('click', () => openNixComputer());
-        document.getElementById('closeNixComputerBtn')?.addEventListener('click', closeNixComputer);
-        document.getElementById('nxCompClearLogBtn')?.addEventListener('click', () => {
-          if (compActiveTab === 'terminal') {
-            const out = document.getElementById('nxCompTermOutput');
-            if (out) out.innerHTML = '';
-          } else if (compActiveTab === 'activity') {
-            compActivityLog = [];
-            renderCompActivity();
-            updateCompBadges();
-          }
-        });
-
-        document.querySelectorAll('[data-comp-tab]').forEach((btn) => {
-          btn.addEventListener('click', () => setCompTab(btn.getAttribute('data-comp-tab')));
-        });
-
-        const termForm = document.getElementById('nxCompTermForm');
-        const termInput = document.getElementById('nxCompTermInput');
-        termForm?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const val = (termInput?.value || '').trim();
-          if (!val) return;
-          compHistory.unshift(val);
-          compHistoryIdx = -1;
-          if (termInput) termInput.value = '';
-          runCompCommand(val, 'User');
-        });
-        termInput?.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowUp' && compHistory.length) {
-            e.preventDefault();
-            compHistoryIdx = Math.min(compHistory.length - 1, compHistoryIdx + 1);
-            termInput.value = compHistory[compHistoryIdx] || '';
-          } else if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            compHistoryIdx = Math.max(-1, compHistoryIdx - 1);
-            termInput.value = compHistoryIdx >= 0 ? compHistory[compHistoryIdx] : '';
-          }
-        });
-
-        document.getElementById('nxCompFileList')?.addEventListener('click', (e) => {
-          const btn = e.target.closest('[data-comp-file]');
-          if (!btn) return;
-          compActiveFile = btn.getAttribute('data-comp-file');
-          renderCompFiles();
-        });
-
-        document.getElementById('nxCompCreateFileBtn')?.addEventListener('click', () => {
-          const inp = document.getElementById('nxCompNewFileName');
-          const name = (inp?.value || '').trim();
-          if (!name) return;
-          if (!(name in compFiles)) compFiles[name] = '';
-          compActiveFile = name;
-          if (inp) inp.value = '';
-          saveCompFs();
-          renderCompFiles();
-          logActivity('User', 'create_file', `Created ${name}`, true);
-        });
-
-        document.getElementById('nxCompSaveFileBtn')?.addEventListener('click', () => {
-          if (!compActiveFile) return;
-          const ed = document.getElementById('nxCompFileEditor');
-          compFiles[compActiveFile] = ed ? ed.value : '';
-          saveCompFs();
-          renderCompFiles();
-          logActivity('User', 'save_file', `Saved ${compActiveFile}`, true);
-          if (typeof showToast === 'function') showToast(`Saved ${compActiveFile}`);
-        });
-
-        document.getElementById('nxCompPreviewFileBtn')?.addEventListener('click', () => {
-          if (!compActiveFile) return;
-          previewInCompBrowser(compActiveFile, false);
-          setCompTab('browser');
-        });
-
-        document.getElementById('nxCompSendCanvasBtn')?.addEventListener('click', () => {
-          if (!compActiveFile || typeof openCanvasWithCode !== 'function') return;
-          const ext = (compActiveFile.split('.').pop() || 'html').toLowerCase();
-          openCanvasWithCode(compFiles[compActiveFile] || '', ext, ext === 'html' ? 'html' : 'code');
-          closeNixComputer();
-        });
-
-        document.getElementById('nxCompDownloadFileBtn')?.addEventListener('click', () => {
-          if (!compActiveFile) return;
-          const blob = new Blob([compFiles[compActiveFile] || ''], { type: 'text/plain;charset=utf-8' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = compActiveFile;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        });
-
-        document.getElementById('nxCompDeleteFileBtn')?.addEventListener('click', () => {
-          if (!compActiveFile) return;
-          const removed = compActiveFile;
-          delete compFiles[removed];
-          compActiveFile = Object.keys(compFiles)[0] || '';
-          saveCompFs();
-          renderCompFiles();
-          logActivity('User', 'delete_file', `Deleted ${removed}`, true);
-        });
-
-        document.getElementById('nxCompBrowserGoBtn')?.addEventListener('click', () => {
-          const val = document.getElementById('nxCompBrowserUrl')?.value || 'vm://welcome.html';
-          previewInCompBrowser(val, false);
-        });
-      }
-
-      // Expose globally
-      window.openNixComputer = openNixComputer;
-      window.closeNixComputer = closeNixComputer;
       window.executeSiteAction = executeSiteAction;
       window.executeSiteActionsFromReply = executeSiteActionsFromReply;
-      window.executeComputerActionsFromReply = executeComputerActionsFromReply;
+      window.executeComputerActionsFromReply = function () {};
       window.detectAndRunDirectSiteCommand = detectAndRunDirectSiteCommand;
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initNixComputer);
-      } else {
-        initNixComputer();
-      }
     })();
   </script>
 
 
   <!-- =======================================================================
        NIXOORA 5.5 UPGRADE SUITE — MODALS
-       1. NixOS Real OS Desktop Modal (replaces/enhances AI Computer seamlessly)
-       2. Agent Builder Modal (strict human-only naming)
-       3. WhatsApp-Style Agent Group Chat Modal
-       4. Image-to-3D Converter (Three.js + Blender Export)
-       5. Image Lightbox Modal
+       1. Agent Builder Modal (strict human-only naming)
+       2. Agent Group Chat Modal (live multi-agent chat with token tracking)
+       3. Image Lightbox Modal
        ======================================================================= -->
-
-  <!-- 1. NixOS Real OS Desktop Modal -->
-  <div id="nixOsDesktopModal" class="hidden fixed inset-0 z-[80] bg-black/75 backdrop-blur-md flex items-center justify-center p-1 sm:p-3">
-    <div class="w-full max-w-6xl h-[92dvh] rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex flex-col bg-[#090d16] text-zinc-100">
-      <!-- OS Top Window Frame -->
-      <div class="h-10 px-3 bg-[#0f1422] border-b border-white/10 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          <span class="text-white/20 mx-1">|</span>
-          <span class="text-xs font-semibold tracking-tight">NixOS Desktop Environment</span>
-          <span id="nxOsStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Live OS</span>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="nxOsSnapBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 transition">📸 Capture</button>
-          <button id="nxOsCloseBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition" title="Close NixOS">✕</button>
-        </div>
-      </div>
-
-      <!-- Desktop Surface -->
-      <div id="nxOsDesktopSurface" class="nxos-desktop">
-        <!-- Desktop Icons -->
-        <div class="nxos-desktop-icons">
-          <div class="nxos-icon" data-nxos-launch="terminal">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-emerald-500 to-teal-700 text-lg">⌘</div>
-            <span>Terminal</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="browser">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-sky-500 to-indigo-700 text-lg">🦆</div>
-            <span>DuckDuckGo</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="paint">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-pink-500 to-violet-700 text-lg">🎨</div>
-            <span>Paint</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="files">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-amber-500 to-orange-700 text-lg">📁</div>
-            <span>Files</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="camera">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-cyan-500 to-blue-700 text-lg">📷</div>
-            <span>Camera</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="videogen">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-fuchsia-500 to-purple-800 text-lg">🎬</div>
-            <span>Raphael Video</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="voicegen">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-teal-400 to-emerald-700 text-lg">🎙️</div>
-            <span>Voice Gen</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="notes">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-yellow-400 to-amber-600 text-lg">📝</div>
-            <span>Notes</span>
-          </div>
-          <div class="nxos-icon" data-nxos-launch="calc">
-            <div class="nxos-icon-glyph bg-gradient-to-br from-zinc-500 to-slate-800 text-lg">🧮</div>
-            <span>Calc</span>
-          </div>
-        </div>
-
-        <!-- Windows Container -->
-        <div id="nxOsWindowsLayer" class="absolute inset-0 pointer-events-none"></div>
-
-        <!-- AI Virtual Cursor -->
-        <svg id="nxOsVirtualCursor" viewBox="0 0 24 24" style="left: 140px; top: 120px; display:none;">
-          <path d="M5 3l14 9-6.2 1.2L15.5 20l-2.6 1.1-2.8-6.7L5 19V3z" fill="#5eead4" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-
-        <!-- Start Menu -->
-        <div id="nxOsStartMenu" class="nxos-start-menu hidden">
-          <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold mb-2">NixOS Applications</div>
-          <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-            <button type="button" data-nxos-launch="terminal" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>⌘</span><span>Terminal</span></button>
-            <button type="button" data-nxos-launch="browser" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>🦆</span><span>Browser</span></button>
-            <button type="button" data-nxos-launch="paint" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>🎨</span><span>Paint</span></button>
-            <button type="button" data-nxos-launch="files" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>📁</span><span>Files</span></button>
-            <button type="button" data-nxos-launch="camera" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>📷</span><span>Photos</span></button>
-            <button type="button" data-nxos-launch="videogen" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>🎬</span><span>Video Gen</span></button>
-            <button type="button" data-nxos-launch="voicegen" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>🎙️</span><span>Voice Gen</span></button>
-            <button type="button" data-nxos-launch="notes" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>📝</span><span>Notes</span></button>
-            <button type="button" data-nxos-launch="calc" class="p-2 rounded-xl hover:bg-white/10 flex flex-col items-center gap-1"><span>🧮</span><span>Calc</span></button>
-          </div>
-        </div>
-
-        <!-- Taskbar -->
-        <div class="nxos-taskbar">
-          <div class="flex items-center gap-2 min-w-0">
-            <button id="nxOsStartBtn" type="button" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-500 text-white text-xs font-bold shadow">NixOS</button>
-            <div id="nxOsTaskbarApps" class="flex items-center gap-1 overflow-x-auto"></div>
-          </div>
-          <div class="flex items-center gap-3 text-[11px] font-mono text-zinc-300 shrink-0">
-            <span class="hidden sm:inline text-emerald-400">● Keyboard &amp; Mouse Ready</span>
-            <span id="nxOsClock">12:00</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- 2. Agent Builder Modal (Outside Workspace Tools, blocks AI company names) -->
   <div id="agentBuilderModal" class="hidden fixed inset-0 z-[85] bg-black/65 backdrop-blur-md flex items-center justify-center p-3">
@@ -20766,74 +20191,35 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
   <!-- 3. WhatsApp-Style Agent Group Chat Modal -->
   <div id="agentGroupChatModal" class="hidden fixed inset-0 z-[86] bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
     <div class="w-full max-w-2xl h-[86dvh] rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex flex-col bg-[#111b21] text-[#e9edef]">
-      <!-- WhatsApp-style Header -->
-      <div class="px-4 py-3 bg-[#202c33] border-b border-white/10 flex items-center justify-between shrink-0">
+      <!-- Header -->
+      <div class="px-4 py-3 bg-[#1a242b] border-b border-white/[0.08] flex items-center justify-between shrink-0 gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#00a884] to-teal-700 flex items-center justify-center font-bold text-sm">HQ</div>
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#00a884] to-teal-700 flex items-center justify-center font-bold text-sm shrink-0">HQ</div>
           <div class="min-w-0">
             <div class="text-sm font-semibold truncate">Project Team Group</div>
             <div id="gcMembersSubtitle" class="text-[11px] text-[#8696a0] truncate">Ahmed, John, Dear</div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="gcTokenCounter" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-500/15 text-teal-300 font-mono text-[10.5px]" title="Session tokens used by agent chat">0 tok</span>
+          <button id="gcStopBtn" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 transition">Stop</button>
           <button id="gcClearBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-white/5 hover:bg-white/10 transition">Clear</button>
           <button id="gcCloseBtn" type="button" class="p-1.5 rounded-lg text-[#aebac1] hover:text-white hover:bg-white/10">✕</button>
         </div>
       </div>
 
       <!-- Messages Thread -->
-      <div id="gcMessages" class="flex-1 overflow-y-auto p-4 space-y-2.5 nx-wa-bg"></div>
+      <div id="gcMessages" class="flex-1 overflow-y-auto p-4 nx-wa-bg"></div>
 
       <!-- Composer -->
-      <div class="p-2.5 bg-[#202c33] border-t border-white/10 flex items-center gap-2 shrink-0">
-        <input id="gcInput" type="text" placeholder="Assign a complex project to the team..." class="flex-1 px-4 py-2 rounded-full bg-[#2a3942] text-sm text-[#e9edef] placeholder-[#8696a0] focus:outline-none" />
-        <button id="gcSendBtn" type="button" class="px-4 py-2 rounded-full bg-[#00a884] hover:bg-[#02906f] text-white text-xs font-semibold transition">Send</button>
+      <div class="p-2.5 bg-[#1a242b] border-t border-white/[0.08] flex items-center gap-2 shrink-0">
+        <input id="gcInput" type="text" placeholder="Message the team or @mention an agent (e.g. @John)..." class="flex-1 px-4 py-2 rounded-full bg-[#24323b] text-sm text-[#e9edef] placeholder-[#8696a0] focus:outline-none focus:ring-1 focus:ring-teal-500/50" />
+        <button id="gcSendBtn" type="button" class="px-4 py-2 rounded-full bg-[#00a884] hover:bg-[#02906f] disabled:opacity-50 text-white text-xs font-semibold transition">Send</button>
       </div>
     </div>
   </div>
 
-  <!-- 4. Image-to-3D Converter & Blender Exporter Modal -->
-  <div id="imageTo3DModal" class="hidden fixed inset-0 z-[87] bg-black/75 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-    <div class="w-full max-w-4xl h-[86dvh] rounded-2xl overflow-hidden bg-zinc-950 border border-white/15 shadow-2xl flex flex-col text-zinc-100">
-      <div class="px-4 py-3 border-b border-white/10 bg-zinc-900/80 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="text-base">🧊</span>
-          <span class="text-sm font-semibold">Image to 3D Studio · Blender Ready</span>
-        </div>
-        <button id="i3dCloseBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10">✕</button>
-      </div>
-      <div class="flex-1 flex flex-col md:flex-row min-h-0">
-        <div class="w-full md:w-72 p-4 border-b md:border-b-0 md:border-r border-white/10 space-y-3 overflow-y-auto shrink-0">
-          <label class="block text-xs font-semibold text-violet-300">1. Upload Image</label>
-          <input id="i3dFileInput" type="file" accept="image/*" class="w-full text-[11px] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-violet-600 file:text-white file:text-xs" />
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Relief Depth: <span id="i3dDepthVal">1.8</span></label>
-            <input id="i3dDepthSlider" type="range" min="0.2" max="5" step="0.1" value="1.8" class="w-full" />
-          </div>
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Mesh Resolution: <span id="i3dResVal">64</span></label>
-            <input id="i3dResSlider" type="range" min="24" max="112" step="8" value="64" class="w-full" />
-          </div>
-          <label class="flex items-center gap-2 text-xs text-zinc-300">
-            <input id="i3dInvertCheck" type="checkbox" />
-            Invert Heightmap
-          </label>
-          <div class="pt-2 space-y-2 border-t border-white/10">
-            <div class="text-[11px] font-semibold text-zinc-300">Export to Blender</div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button id="i3dExportGlbBtn" type="button" class="py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold">.GLB</button>
-              <button id="i3dExportObjBtn" type="button" class="py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-semibold">.OBJ</button>
-              <button id="i3dExportStlBtn" type="button" class="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold">.STL</button>
-              <button id="i3dExportPyBtn" type="button" class="py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold">Blender .PY</button>
-            </div>
-          </div>
-        </div>
-        <div id="i3dCanvasHost" class="flex-1 relative bg-gradient-to-br from-[#0b0f1c] to-[#161a2e] min-h-[260px]">
-          <div id="i3dEmptyHint" class="absolute inset-0 flex items-center justify-center text-xs text-zinc-400 pointer-events-none">Upload any image to generate a 3D mesh</div>
-        </div>
-      </div>
-    </div>
-  </div>
+
 
   <!-- 5. Image Lightbox -->
   <div id="nxImageLightbox" class="hidden" onclick="this.classList.add('hidden')">
@@ -21095,321 +20481,6 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     });
 
     // -----------------------------------------------------------------------
-    // F. NIXOS REAL OS VIRTUAL COMPUTER + EMBEDDED CHAT COMPUTER TAB
-    // -----------------------------------------------------------------------
-    let nxOsZ = 20;
-    const nxOsWindows = {};
-    const nxOsFiles = {
-      'welcome.txt': 'Welcome to NixOS Desktop!\\nAll apps (DuckDuckGo, Paint, Camera, Video Gen, Voice Gen) are ready.',
-      'notes.md': '# Project Notes\\n- Built with Nixoora 5.5\\n- Export 3D scenes to Blender (.GLB / .OBJ / .STL / .PY)'
-    };
-
-    function updateClock() {
-      const el = document.getElementById('nxOsClock');
-      if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    window.openNixOsDesktop = function () {
-      const modal = document.getElementById('nixOsDesktopModal');
-      if (modal) modal.classList.remove('hidden');
-      updateClock();
-    };
-    window.closeNixOsDesktop = function () {
-      document.getElementById('nixOsDesktopModal')?.classList.add('hidden');
-    };
-
-    // Route header & sidebar AI Computer buttons to upgraded NixOS Desktop
-    document.getElementById('headerComputerBtn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.openNixOsDesktop(); }, true);
-    document.getElementById('navComputerBtn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.openNixOsDesktop(); }, true);
-    document.getElementById('nxOsCloseBtn')?.addEventListener('click', window.closeNixOsDesktop);
-    document.getElementById('nxOsStartBtn')?.addEventListener('click', () => document.getElementById('nxOsStartMenu')?.classList.toggle('hidden'));
-
-    document.addEventListener('click', (e) => {
-      const launcher = e.target.closest('[data-nxos-launch]');
-      if (launcher) {
-        document.getElementById('nxOsStartMenu')?.classList.add('hidden');
-        window.openNixOsApp(launcher.dataset.nxosLaunch);
-      }
-    });
-
-    function makeDraggable(win, handle) {
-      let dragging = false, ox = 0, oy = 0;
-      handle.addEventListener('mousedown', (e) => {
-        if (e.target.closest('button')) return;
-        dragging = true;
-        win.style.zIndex = ++nxOsZ;
-        ox = e.clientX - win.offsetLeft;
-        oy = e.clientY - win.offsetTop;
-      });
-      document.addEventListener('mousemove', (e) => {
-        if (!dragging || win.classList.contains('is-maximized')) return;
-        win.style.left = Math.max(0, e.clientX - ox) + 'px';
-        win.style.top = Math.max(0, e.clientY - oy) + 'px';
-      });
-      document.addEventListener('mouseup', () => { dragging = false; });
-    }
-
-    function syncTaskbar() {
-      const bar = document.getElementById('nxOsTaskbarApps');
-      if (!bar) return;
-      bar.innerHTML = Object.entries(nxOsWindows).map(([id, w]) => `
-        <button type="button" data-tb-win="${id}" class="px-2.5 py-1 rounded-lg text-[11px] bg-white/10 hover:bg-white/20 text-zinc-100 truncate max-w-[120px] transition">${w.title}</button>
-      `).join('');
-      bar.querySelectorAll('[data-tb-win]').forEach((b) => {
-        b.addEventListener('click', () => {
-          const w = nxOsWindows[b.dataset.tbWin]?.el;
-          if (w) { w.classList.remove('hidden'); w.style.zIndex = ++nxOsZ; }
-        });
-      });
-    }
-
-    window.openNixOsApp = function (appId, opts = {}) {
-      window.openNixOsDesktop();
-      if (nxOsWindows[appId]) {
-        nxOsWindows[appId].el.classList.remove('hidden');
-        nxOsWindows[appId].el.style.zIndex = ++nxOsZ;
-        return nxOsWindows[appId].el;
-      }
-      const layer = document.getElementById('nxOsWindowsLayer');
-      if (!layer) return null;
-
-      const meta = {
-        terminal: { title: 'Terminal — NixOS', w: 560, h: 360, x: 190, y: 40 },
-        browser: { title: 'DuckDuckGo Browser', w: 720, h: 460, x: 140, y: 30 },
-        paint: { title: 'NixOS Paint Studio', w: 620, h: 420, x: 200, y: 50 },
-        files: { title: 'Files Explorer', w: 520, h: 360, x: 220, y: 65 },
-        camera: { title: 'Camera & Photos', w: 500, h: 390, x: 240, y: 55 },
-        videogen: { title: 'Raphael AI Video Generator', w: 760, h: 490, x: 120, y: 24 },
-        voicegen: { title: 'Free Voice Generator (No Sign-in)', w: 640, h: 430, x: 170, y: 48 },
-        notes: { title: 'Notes', w: 420, h: 320, x: 260, y: 80 },
-        calc: { title: 'Calculator', w: 290, h: 360, x: 300, y: 70 }
-      }[appId] || { title: appId, w: 480, h: 340, x: 200, y: 60 };
-
-      const win = document.createElement('div');
-      win.className = 'nxos-window pointer-events-auto';
-      win.style.cssText = `width:${meta.w}px;height:${meta.h}px;left:${meta.x}px;top:${meta.y}px;z-index:${++nxOsZ}`;
-      win.innerHTML = `
-        <div class="nxos-win-titlebar">
-          <span class="text-xs font-semibold truncate">${meta.title}</span>
-          <div class="flex items-center gap-1">
-            <button type="button" data-win-min class="w-6 h-6 rounded hover:bg-white/10 text-xs">_</button>
-            <button type="button" data-win-max class="w-6 h-6 rounded hover:bg-white/10 text-xs">□</button>
-            <button type="button" data-win-close class="w-6 h-6 rounded hover:bg-rose-500/80 text-xs">✕</button>
-          </div>
-        </div>
-        <div class="nxos-win-body flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0c111e]"></div>
-      `;
-      const body = win.querySelector('.nxos-win-body');
-
-      // Populate app UI
-      if (appId === 'terminal') {
-        body.innerHTML = `
-          <div class="nxos-term-out flex-1 p-3 font-mono text-[11px] text-emerald-300 overflow-y-auto whitespace-pre-wrap">NixOS v5.5 Shell Ready.\nType 'help', 'ls', 'search <query>', 'news', 'open paint', 'date', or 'clear'.\n</div>
-          <div class="p-2 border-t border-white/10 flex gap-2 bg-black/30">
-            <span class="font-mono text-xs text-teal-400 self-center">$</span>
-            <input type="text" class="nxos-term-in flex-1 bg-transparent font-mono text-xs text-white focus:outline-none" placeholder="Enter command..." />
-          </div>`;
-        const out = body.querySelector('.nxos-term-out');
-        const inp = body.querySelector('.nxos-term-in');
-        inp.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          const cmd = inp.value.trim();
-          inp.value = '';
-          out.textContent += `\n$ ${cmd}\n`;
-          if (cmd === 'help') out.textContent += 'Commands: help, ls, date, news, search <q>, open paint, open browser, clear';
-          else if (cmd === 'ls') out.textContent += Object.keys(nxOsFiles).join('  ');
-          else if (cmd === 'date') out.textContent += new Date().toString();
-          else if (cmd === 'clear') out.textContent = '';
-          else if (cmd.startsWith('search ')) { window.openNixOsApp('browser'); const bi = document.querySelector('#nxOsWindowsLayer .nxos-ddg-q'); if (bi) { bi.value = cmd.slice(7); bi.form?.dispatchEvent(new Event('submit')); } out.textContent += 'Opened DuckDuckGo search.'; }
-          else if (cmd === 'news') { window.openNixOsApp('browser'); out.textContent += 'Opened DuckDuckGo News.'; }
-          else if (cmd === 'open paint') { window.openNixOsApp('paint'); out.textContent += 'Launched Paint Studio.'; }
-          else out.textContent += `Executed: ${cmd}`;
-          out.scrollTop = out.scrollHeight;
-        });
-      } else if (appId === 'browser') {
-        body.innerHTML = `
-          <form class="p-2 border-b border-white/10 flex items-center gap-1.5 bg-[#121828]">
-            <input type="text" class="nxos-ddg-q flex-1 px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs focus:outline-none focus:border-sky-400" placeholder="Search with DuckDuckGo or paste URL..." value="${opts.query || ''}" />
-            <button type="submit" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold">Go</button>
-            <a class="nxos-ddg-ext px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px]" href="https://duckduckgo.com/" target="_blank" rel="noopener">↗</a>
-          </form>
-          <div class="px-2 py-1 border-b border-white/10 flex gap-1.5 text-[10px] bg-black/20">
-            <button type="button" data-bm="https://duckduckgo.com/?q=latest+tech+news&iar=news" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20">News</button>
-            <button type="button" data-bm="https://raphael.app/ai-video-generator" class="px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-200 hover:bg-fuchsia-500/30">Raphael Video</button>
-            <button type="button" data-bm="https://ttsmaker.com/" class="px-2 py-0.5 rounded bg-teal-500/20 text-teal-200 hover:bg-teal-500/30">TTSMaker Voice</button>
-          </div>
-          <iframe class="nxos-ddg-frame flex-1 w-full bg-white" src="https://duckduckgo.com/?q=${encodeURIComponent(opts.query || 'AI news')}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
-        const form = body.querySelector('form');
-        const q = body.querySelector('.nxos-ddg-q');
-        const frame = body.querySelector('.nxos-ddg-frame');
-        const ext = body.querySelector('.nxos-ddg-ext');
-        const nav = (val) => {
-          const url = /^https?:\/\//i.test(val) ? val : `https://duckduckgo.com/?q=${encodeURIComponent(val)}`;
-          frame.src = url;
-          ext.href = url;
-        };
-        form.addEventListener('submit', (e) => { e.preventDefault(); nav(q.value.trim()); });
-        body.querySelectorAll('[data-bm]').forEach((b) => b.addEventListener('click', () => { q.value = b.dataset.bm; nav(b.dataset.bm); }));
-      } else if (appId === 'paint') {
-        body.innerHTML = `
-          <div class="p-2 border-b border-white/10 flex items-center gap-2 bg-[#121828] text-xs">
-            <input type="color" class="nxos-p-col w-7 h-7 rounded cursor-pointer" value="#5eead4" />
-            <input type="range" class="nxos-p-size w-20" min="1" max="28" value="4" />
-            <button type="button" class="nxos-p-erase px-2 py-1 rounded bg-white/10 hover:bg-white/20">Eraser</button>
-            <button type="button" class="nxos-p-clear px-2 py-1 rounded bg-white/10 hover:bg-white/20">Clear</button>
-            <button type="button" class="nxos-p-save ml-auto px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 font-semibold">Save PNG</button>
-          </div>
-          <canvas class="nxos-p-canvas flex-1 w-full bg-[#0f172a] cursor-crosshair"></canvas>`;
-        const canvas = body.querySelector('.nxos-p-canvas');
-        const ctx = canvas.getContext('2d');
-        setTimeout(() => { canvas.width = canvas.clientWidth || 580; canvas.height = canvas.clientHeight || 340; ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height); }, 20);
-        let drawing = false, erasing = false;
-        const pos = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-        canvas.addEventListener('mousedown', (e) => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
-        canvas.addEventListener('mousemove', (e) => {
-          if (!drawing) return;
-          const p = pos(e);
-          ctx.strokeStyle = erasing ? '#0f172a' : body.querySelector('.nxos-p-col').value;
-          ctx.lineWidth = Number(body.querySelector('.nxos-p-size').value);
-          ctx.lineCap = 'round';
-          ctx.lineTo(p.x, p.y);
-          ctx.stroke();
-        });
-        document.addEventListener('mouseup', () => { drawing = false; });
-        body.querySelector('.nxos-p-erase').addEventListener('click', (e) => { erasing = !erasing; e.target.classList.toggle('bg-violet-600', erasing); });
-        body.querySelector('.nxos-p-clear').addEventListener('click', () => { ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height); });
-        body.querySelector('.nxos-p-save').addEventListener('click', () => {
-          const url = canvas.toDataURL('image/png');
-          nxOsFiles[`paint_${Date.now()}.png`] = url;
-          const a = document.createElement('a'); a.href = url; a.download = 'nixos-paint.png'; a.click();
-        });
-      } else if (appId === 'videogen') {
-        body.innerHTML = `
-          <div class="p-2 border-b border-white/10 flex items-center justify-between text-xs bg-[#161224]">
-            <span>🎬 Raphael AI Video Generator</span>
-            <a href="https://raphael.app/ai-video-generator" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-semibold">Open in New Tab ↗</a>
-          </div>
-          <iframe class="flex-1 w-full bg-black" src="https://raphael.app/ai-video-generator" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
-      } else if (appId === 'voicegen') {
-        body.innerHTML = `
-          <div class="p-3 border-b border-white/10 bg-[#101c1c] space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-teal-300">🎙️ Instant Offline Voice (No Sign-in)</span>
-              <a href="https://ttsmaker.com/" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-[11px] font-semibold">Open TTSMaker ↗</a>
-            </div>
-            <div class="flex gap-2">
-              <input type="text" class="nxos-tts-in flex-1 px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs" placeholder="Type text to speak aloud..." value="Hello! NixOS Voice Generator is ready." />
-              <button type="button" class="nxos-tts-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Speak</button>
-            </div>
-          </div>
-          <iframe class="flex-1 w-full bg-white" src="https://ttsmaker.com/" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>`;
-        body.querySelector('.nxos-tts-btn').addEventListener('click', () => {
-          const text = body.querySelector('.nxos-tts-in').value.trim();
-          if (text && 'speechSynthesis' in window) {
-            speechSynthesis.cancel();
-            speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-          }
-        });
-      } else if (appId === 'camera') {
-        body.innerHTML = `
-          <div class="p-2 border-b border-white/10 flex items-center justify-between text-xs bg-[#121828]">
-            <span>Camera / Snapshot Studio</span>
-            <button type="button" class="nxos-cam-snap px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 font-semibold">Take Photo</button>
-          </div>
-          <div class="flex-1 flex items-center justify-center bg-black relative">
-            <video class="nxos-cam-vid max-w-full max-h-full" autoplay playsinline></video>
-            <div class="nxos-cam-msg text-xs text-zinc-400">Allow camera permission or click Take Photo for a virtual snapshot.</div>
-          </div>`;
-        const vid = body.querySelector('.nxos-cam-vid');
-        const msg = body.querySelector('.nxos-cam-msg');
-        if (navigator.mediaDevices?.getUserMedia) {
-          navigator.mediaDevices.getUserMedia({ video: true }).then((s) => { vid.srcObject = s; msg.style.display = 'none'; }).catch(() => {});
-        }
-        body.querySelector('.nxos-cam-snap').addEventListener('click', () => {
-          const c = document.createElement('canvas'); c.width = 480; c.height = 300;
-          const x = c.getContext('2d');
-          if (vid.srcObject) x.drawImage(vid, 0, 0, 480, 300);
-          else { x.fillStyle = '#0f172a'; x.fillRect(0, 0, 480, 300); x.fillStyle = '#5eead4'; x.font = 'bold 20px sans-serif'; x.fillText('NixOS Snapshot ' + new Date().toLocaleTimeString(), 40, 155); }
-          const url = c.toDataURL('image/png');
-          nxOsFiles[`photo_${Date.now()}.png`] = url;
-          const a = document.createElement('a'); a.href = url; a.download = 'nixos-photo.png'; a.click();
-        });
-      } else if (appId === 'files') {
-        const listHtml = Object.keys(nxOsFiles).map((fn) => `<div class="flex items-center gap-2 p-2 rounded-lg bg-white/5 hover:bg-white/10 text-xs">${window.getFileTypeSvgIcon ? window.getFileTypeSvgIcon(fn) : '📄'}<span class="truncate">${fn}</span></div>`).join('');
-        body.innerHTML = `<div class="p-3 space-y-1.5 overflow-y-auto flex-1">${listHtml || '<div class="text-xs text-zinc-400">No files yet.</div>'}</div>`;
-      } else if (appId === 'notes') {
-        body.innerHTML = `<textarea class="flex-1 w-full p-3 bg-[#0c111e] text-xs font-mono text-zinc-100 focus:outline-none resize-none" placeholder="Write your OS notes here...">${nxOsFiles['notes.md'] || ''}</textarea>`;
-      } else if (appId === 'calc') {
-        body.innerHTML = `
-          <div class="p-3 flex flex-col h-full gap-2">
-            <input type="text" class="nxos-calc-disp w-full px-3 py-2 rounded-xl bg-black/50 text-right font-mono text-lg" value="0" />
-            <div class="grid grid-cols-4 gap-1.5 flex-1">
-              ${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map((k) => `<button type="button" data-ck="${k}" class="rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold">${k}</button>`).join('')}
-            </div>
-          </div>`;
-        const disp = body.querySelector('.nxos-calc-disp');
-        body.querySelectorAll('[data-ck]').forEach((b) => b.addEventListener('click', () => {
-          const k = b.dataset.ck;
-          if (k === '=') { try { disp.value = String(Function('"use strict";return(' + disp.value.replace(/[^0-9+\-*/().]/g, '') + ')')()); } catch { disp.value = 'Err'; } }
-          else disp.value = disp.value === '0' ? k : disp.value + k;
-        }));
-      }
-
-      makeDraggable(win, win.querySelector('.nxos-win-titlebar'));
-      win.querySelector('[data-win-min]').addEventListener('click', () => win.classList.add('hidden'));
-      win.querySelector('[data-win-max]').addEventListener('click', () => win.classList.toggle('is-maximized'));
-      win.querySelector('[data-win-close]').addEventListener('click', () => { win.remove(); delete nxOsWindows[appId]; syncTaskbar(); });
-      win.addEventListener('mousedown', () => { win.style.zIndex = ++nxOsZ; });
-
-      layer.appendChild(win);
-      nxOsWindows[appId] = { title: meta.title, el: win };
-      syncTaskbar();
-      return win;
-    };
-
-    // AI Mouse/Keyboard control helper
-    window.nxOsControl = {
-      moveCursor: (x, y, click = false) => {
-        const cur = document.getElementById('nxOsVirtualCursor');
-        const desk = document.getElementById('nxOsDesktopSurface');
-        if (!cur || !desk) return;
-        cur.style.display = 'block';
-        cur.style.left = x + 'px';
-        cur.style.top = y + 'px';
-        if (click) {
-          setTimeout(() => {
-            const r = document.createElement('div');
-            r.className = 'nxos-click-ripple';
-            r.style.left = x + 'px';
-            r.style.top = y + 'px';
-            desk.appendChild(r);
-            setTimeout(() => r.remove(), 550);
-          }, 420);
-        }
-      },
-      embedComputerTabInChat: (summaryText, appId = 'browser') => {
-        const mc = document.getElementById('messagesContainer');
-        if (!mc) return;
-        const card = document.createElement('div');
-        card.className = 'nx-embed-computer-card p-3 max-w-xl';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">🖥️ NixOS Computer Activity</span>
-            <button type="button" onclick="window.openNixOsApp('${appId}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold">Open Full OS</button>
-          </div>
-          <div class="text-[11px] text-zinc-300 font-mono bg-black/40 rounded-lg p-2">${String(summaryText || 'Action completed on NixOS Virtual Computer.')}</div>`;
-        mc.appendChild(card);
-      }
-    };
-
-    document.getElementById('nxOsSnapBtn')?.addEventListener('click', () => {
-      window.nxOsControl.embedComputerTabInChat('Captured live NixOS desktop state & saved snapshot.', 'camera');
-      if (typeof showToast === 'function') showToast('Embedded computer tab in chat');
-    });
-
-    // -----------------------------------------------------------------------
     // G. AGENT BUILDER (Blocks AI company/model names!) + WHATSAPP GROUP CHAT
     // -----------------------------------------------------------------------
     const AGENTS_KEY = 'nixoora_custom_agents_v1';
@@ -21463,27 +20534,93 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       document.getElementById('agentBuilderModal')?.classList.remove('hidden');
       renderAgentsList();
     };
+    const GC_HISTORY_KEY = 'nixoora_group_chat_history_v1';
+    let gcHistory = [];
+    let gcAbortController = null;
+    let gcSessionTokens = 0;
+
+    function loadGcHistory() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(GC_HISTORY_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+    function saveGcHistory() {
+      try { localStorage.setItem(GC_HISTORY_KEY, JSON.stringify(gcHistory.slice(-80))); } catch {}
+    }
+    function updateGcTokenBadge() {
+      const el = document.getElementById('gcTokenCounter');
+      if (el) el.textContent = `${gcSessionTokens.toLocaleString()} tok`;
+    }
+    function renderGcMessages() {
+      const box = document.getElementById('gcMessages');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!gcHistory.length) {
+        const agents = loadAgents();
+        agents.forEach((a) => {
+          const row = document.createElement('div');
+          row.className = 'nx-wa-bubble-agent';
+          row.innerHTML = `<div class="text-[11px] font-bold mb-0.5" style="color:${a.color}">${escapeHtml(a.name)} · ${escapeHtml(a.role)}</div><div class="text-xs text-zinc-200">Hey! Ready to collaborate whenever you need. You can also @mention me directly.</div>`;
+          box.appendChild(row);
+        });
+        return;
+      }
+      gcHistory.forEach((m) => {
+        const row = document.createElement('div');
+        if (m.role === 'user') {
+          row.className = 'nx-wa-bubble-user text-xs leading-relaxed whitespace-pre-wrap';
+          row.textContent = m.content;
+        } else {
+          row.className = 'nx-wa-bubble-agent';
+          const tokTag = m.tokens ? ` · ${m.tokens.toLocaleString()} tok` : '';
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-[11px] font-bold" style="color:${m.color || '#2dd4bf'}">${escapeHtml(m.name || 'Agent')} · ${escapeHtml(m.agentRole || 'Specialist')}</span>
+            </div>
+            <div class="text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">${escapeHtml(m.content || '')}</div>
+            <div class="text-[9.5px] text-[#8696a0] text-right mt-1 font-mono">${escapeHtml(m.time || '')}${tokTag} ✓✓</div>
+          `;
+        }
+        box.appendChild(row);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setGcBusy(busy) {
+      const sendBtn = document.getElementById('gcSendBtn');
+      const stopBtn = document.getElementById('gcStopBtn');
+      if (sendBtn) sendBtn.disabled = busy;
+      if (stopBtn) stopBtn.classList.toggle('hidden', !busy);
+    }
+
     window.openAgentGroupChatModal = function () {
       document.getElementById('agentGroupChatModal')?.classList.remove('hidden');
       updateAgentBadge();
-      const box = document.getElementById('gcMessages');
-      if (box && box.children.length === 0) {
-        const agents = loadAgents();
-        agents.forEach((a, i) => {
-          const row = document.createElement('div');
-          row.className = 'nx-wa-bubble-agent';
-          row.innerHTML = `<div class="text-[11px] font-bold mb-0.5" style="color:${a.color}">${a.name} · ${a.role}</div><div class="text-xs">Hey! Ready to collaborate on your next project whenever you are.</div>`;
-          box.appendChild(row);
-        });
-      }
+      gcHistory = loadGcHistory();
+      renderGcMessages();
+      updateGcTokenBadge();
     };
 
     document.getElementById('openAgentBuilderBtn')?.addEventListener('click', window.openAgentBuilderModal);
     document.getElementById('openAgentGroupChatQuickBtn')?.addEventListener('click', window.openAgentGroupChatModal);
     document.getElementById('abOpenGroupBtn')?.addEventListener('click', () => { document.getElementById('agentBuilderModal')?.classList.add('hidden'); window.openAgentGroupChatModal(); });
     document.getElementById('abCloseBtn')?.addEventListener('click', () => document.getElementById('agentBuilderModal')?.classList.add('hidden'));
-    document.getElementById('gcCloseBtn')?.addEventListener('click', () => document.getElementById('agentGroupChatModal')?.classList.add('hidden'));
-    document.getElementById('gcClearBtn')?.addEventListener('click', () => { const b = document.getElementById('gcMessages'); if (b) b.innerHTML = ''; });
+    document.getElementById('gcCloseBtn')?.addEventListener('click', () => {
+      if (gcAbortController) { try { gcAbortController.abort(); } catch {} }
+      document.getElementById('agentGroupChatModal')?.classList.add('hidden');
+    });
+    document.getElementById('gcStopBtn')?.addEventListener('click', () => {
+      if (gcAbortController) { try { gcAbortController.abort(); } catch {} }
+      setGcBusy(false);
+    });
+    document.getElementById('gcClearBtn')?.addEventListener('click', () => {
+      gcHistory = [];
+      gcSessionTokens = 0;
+      saveGcHistory();
+      updateGcTokenBadge();
+      renderGcMessages();
+    });
 
     document.getElementById('abSaveBtn')?.addEventListener('click', () => {
       const name = document.getElementById('abNameInput')?.value.trim() || '';
@@ -21510,149 +20647,196 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       if (typeof showToast === 'function') showToast(`Added agent ${name}!`);
     });
 
-    function sendGroupMessage() {
+    async function callAgentBackend(agent, team, userText, historySlice, signal) {
+      const roster = team.map((t) => `${t.name} (${t.role})`).join(', ');
+      const transcript = historySlice
+        .map((m) => m.role === 'user' ? `User: ${m.content}` : `${m.name} (${m.agentRole}): ${m.content}`)
+        .join('\n');
+
+      const systemPrompt =
+        `You are ${agent.name}, the ${agent.role} on a collaborative project team with: ${roster}. ` +
+        `Your specialty & style: ${agent.prompt} ` +
+        `Respond concisely, practically, and directly in character (1–2 short paragraphs or crisp bullets). ` +
+        `Build on what teammates already said without repeating them. Match the user's language.`;
+
+      const userPrompt = transcript
+        ? `Group chat context:\n${transcript}\n\nLatest user message:\n${userText}\n\nWrite only ${agent.name}'s reply.`
+        : `User message:\n${userText}\n\nWrite only ${agent.name}'s reply.`;
+
+      const inputTokens = typeof estimateTokens === 'function'
+        ? estimateTokens(systemPrompt) + estimateTokens(userPrompt)
+        : Math.ceil((systemPrompt.length + userPrompt.length) / 4);
+
+      const authHeaders = typeof getAuthHeaders === 'function' ? await getAuthHeaders() : {};
+      const resp = await fetch('/api/nixoora', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        signal,
+        body: JSON.stringify({
+          model: 'Nix Olé 5.5',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          stream: false,
+          temperature: 0.7
+        })
+      });
+
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        throw new Error(`HTTP ${resp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
+      }
+
+      const ct = resp.headers.get('content-type') || '';
+      let replyText = '';
+      if (ct.includes('application/json')) {
+        const data = await resp.json();
+        replyText =
+          data?.reply ||
+          data?.content ||
+          data?.message?.content ||
+          data?.choices?.[0]?.message?.content ||
+          data?.text ||
+          '';
+      } else {
+        const raw = await resp.text();
+        if (raw.includes('data:')) {
+          raw.split('\n').forEach((line) => {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) return;
+            const payload = trimmed.slice(5).trim();
+            if (!payload || payload === '[DONE]') return;
+            try {
+              const j = JSON.parse(payload);
+              replyText += j?.choices?.[0]?.delta?.content || j?.delta || j?.token || '';
+            } catch {}
+          });
+        } else {
+          replyText = raw;
+        }
+      }
+
+      replyText = String(replyText || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      if (!replyText) replyText = `I'm ready to help with "${userText}" from the ${agent.role} perspective.`;
+
+      const outputTokens = typeof estimateTokens === 'function'
+        ? estimateTokens(replyText)
+        : Math.ceil(replyText.length / 4);
+      const totalTokens = inputTokens + outputTokens;
+
+      if (typeof incrementUsage === 'function') {
+        try {
+          await incrementUsage('tokens', totalTokens, { inputTokens, outputTokens });
+        } catch (e) {}
+      }
+
+      return { replyText, inputTokens, outputTokens, totalTokens };
+    }
+
+    async function sendGroupMessage() {
       const inp = document.getElementById('gcInput');
       const box = document.getElementById('gcMessages');
-      if (!inp || !box) return;
+      if (!inp || !box || gcAbortController) return;
       const text = inp.value.trim();
       if (!text) return;
-      inp.value = '';
-      const uRow = document.createElement('div');
-      uRow.className = 'nx-wa-bubble-user text-xs';
-      uRow.textContent = text;
-      box.appendChild(uRow);
-      box.scrollTop = box.scrollHeight;
 
-      const agents = loadAgents();
-      agents.forEach((a, idx) => {
-        setTimeout(() => {
-          const reply = document.createElement('div');
-          reply.className = 'nx-wa-bubble-agent';
-          const angle = idx === 0
-            ? `I'll break "${text}" into concrete steps and assign priorities.`
-            : idx === 1
-              ? `On the technical side for "${text}", I can draft the modular code & linked IDE files right away.`
-              : `I'll refine the presentation, tone, and user flow for "${text}" so everything feels effortless.`;
-          reply.innerHTML = `<div class="text-[11px] font-bold mb-0.5" style="color:${a.color}">${a.name} · ${a.role}</div><div class="text-xs leading-relaxed">${angle}</div><div class="text-[9.5px] text-[#8696a0] text-right mt-1">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ✓✓</div>`;
-          box.appendChild(reply);
+      if (typeof isLimitReached === 'function' && isLimitReached('tokens')) {
+        if (typeof showToast === 'function') showToast('Daily token limit reached. Please wait for reset.');
+        return;
+      }
+
+      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      inp.value = '';
+      gcHistory.push({ role: 'user', content: text, time: nowTime });
+      saveGcHistory();
+      renderGcMessages();
+
+      const allAgents = loadAgents();
+      const mentioned = allAgents.filter((a) => new RegExp('@' + a.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\b', 'i').test(text));
+      const respondingAgents = mentioned.length ? mentioned : allAgents;
+
+      gcAbortController = new AbortController();
+      setGcBusy(true);
+
+      try {
+        for (const agent of respondingAgents) {
+          if (gcAbortController.signal.aborted) break;
+          if (typeof isLimitReached === 'function' && isLimitReached('tokens')) {
+            if (typeof showToast === 'function') showToast('Daily token limit reached.');
+            break;
+          }
+
+          const typingEl = document.createElement('div');
+          typingEl.className = 'nx-wa-bubble-agent';
+          typingEl.innerHTML = `<div class="text-[11px] font-bold mb-1" style="color:${agent.color}">${escapeHtml(agent.name)} · <span class="font-normal text-[#8696a0]">typing…</span></div><div class="nx-typing-dots"><span></span><span></span><span></span></div>`;
+          box.appendChild(typingEl);
           box.scrollTop = box.scrollHeight;
-        }, 480 * (idx + 1));
-      });
+
+          try {
+            const historySlice = gcHistory.slice(-12);
+            const result = await callAgentBackend(agent, allAgents, text, historySlice, gcAbortController.signal);
+            typingEl.remove();
+
+            gcSessionTokens += result.totalTokens;
+            updateGcTokenBadge();
+            gcHistory.push({
+              role: 'agent',
+              name: agent.name,
+              agentRole: agent.role,
+              color: agent.color,
+              content: result.replyText,
+              tokens: result.totalTokens,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            saveGcHistory();
+            renderGcMessages();
+          } catch (err) {
+            typingEl.remove();
+            if (err && err.name === 'AbortError') break;
+            const errRow = document.createElement('div');
+            errRow.className = 'nx-wa-bubble-agent border border-rose-500/30';
+            errRow.innerHTML = `<div class="text-[11px] font-bold mb-0.5 text-rose-300">${escapeHtml(agent.name)} · Connection Error</div><div class="text-xs text-rose-200/90">Could not reach /api/nixoora (${escapeHtml(err?.message || 'offline')}).</div>`;
+            box.appendChild(errRow);
+            box.scrollTop = box.scrollHeight;
+          }
+        }
+      } finally {
+        gcAbortController = null;
+        setGcBusy(false);
+      }
     }
     document.getElementById('gcSendBtn')?.addEventListener('click', sendGroupMessage);
-    document.getElementById('gcInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendGroupMessage(); });
+    document.getElementById('gcInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendGroupMessage();
+      }
+    });
 
     // -----------------------------------------------------------------------
-    // H. IMAGE-TO-3D CONVERTER (THREE.JS + BLENDER EXPORT)
+    // H. TOGGLEABLE TOKENS / USAGE SECTION (PERSISTED IN LOCALSTORAGE)
     // -----------------------------------------------------------------------
-    let i3dScene, i3dCamera, i3dRenderer, i3dMesh, i3dControls, i3dImgObj = null;
-
-    function initI3DScene() {
-      const host = document.getElementById('i3dCanvasHost');
-      if (!host || i3dRenderer || typeof THREE === 'undefined') return;
-      i3dScene = new THREE.Scene();
-      i3dScene.background = new THREE.Color(0x0b0f1c);
-      i3dCamera = new THREE.PerspectiveCamera(45, (host.clientWidth || 600) / (host.clientHeight || 400), 0.1, 100);
-      i3dCamera.position.set(0, 3.8, 5.2);
-      i3dRenderer = new THREE.WebGLRenderer({ antialias: true });
-      i3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      i3dRenderer.setSize(host.clientWidth || 600, host.clientHeight || 400);
-      if (THREE.ACESFilmicToneMapping) i3dRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-      host.appendChild(i3dRenderer.domElement);
-
-      i3dScene.add(new THREE.HemisphereLight(0xc7d2fe, 0x0f172a, 0.9));
-      const dir = new THREE.DirectionalLight(0xffffff, 1.25);
-      dir.position.set(5, 8, 6);
-      i3dScene.add(dir);
-      const rim = new THREE.DirectionalLight(0x5eead4, 0.55);
-      rim.position.set(-5, 3, -5);
-      i3dScene.add(rim);
-
-      if (THREE.OrbitControls) {
-        i3dControls = new THREE.OrbitControls(i3dCamera, i3dRenderer.domElement);
-        i3dControls.enableDamping = true;
-      }
-      const tick = () => {
-        requestAnimationFrame(tick);
-        if (i3dMesh && !i3dControls) i3dMesh.rotation.y += 0.004;
-        if (i3dControls) i3dControls.update();
-        i3dRenderer.render(i3dScene, i3dCamera);
-      };
-      tick();
+    const TOKENS_VIS_KEY = 'nixoora_show_tokens';
+    function applyTokensVisibility(show) {
+      const card = document.getElementById('sidebarUsageCard');
+      const eyeBtn = document.getElementById('hideTokensEyeBtn');
+      const chev = document.getElementById('toggleTokensChevron');
+      const toggleBtn = document.getElementById('toggleTokensSectionBtn');
+      if (card) card.classList.toggle('hidden', !show);
+      if (eyeBtn) eyeBtn.textContent = show ? 'Hide' : 'Show';
+      if (chev) chev.style.transform = show ? 'rotate(0deg)' : 'rotate(-90deg)';
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(show));
     }
-
-    function rebuildI3DMesh() {
-      if (!i3dImgObj || !i3dScene) return;
-      document.getElementById('i3dEmptyHint')?.classList.add('hidden');
-      const res = Number(document.getElementById('i3dResSlider')?.value || 64);
-      const depth = Number(document.getElementById('i3dDepthSlider')?.value || 1.8);
-      const invert = Boolean(document.getElementById('i3dInvertCheck')?.checked);
-      document.getElementById('i3dDepthVal').textContent = depth.toFixed(1);
-      document.getElementById('i3dResVal').textContent = String(res);
-
-      const c = document.createElement('canvas');
-      c.width = res; c.height = res;
-      const ctx = c.getContext('2d');
-      ctx.drawImage(i3dImgObj, 0, 0, res, res);
-      const data = ctx.getImageData(0, 0, res, res).data;
-
-      if (i3dMesh) { i3dScene.remove(i3dMesh); i3dMesh.geometry.dispose(); }
-      const geom = new THREE.PlaneGeometry(4.2, 4.2, res - 1, res - 1);
-      geom.rotateX(-Math.PI / 2);
-      const pos = geom.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const px = i * 4;
-        const lum = (0.299 * data[px] + 0.587 * data[px + 1] + 0.114 * data[px + 2]) / 255;
-        const h = (invert ? 1 - lum : lum) * depth;
-        pos.setY(i, h);
-      }
-      geom.computeVertexNormals();
-      const tex = new THREE.CanvasTexture(i3dImgObj);
-      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.42, metalness: 0.18, side: THREE.DoubleSide });
-      i3dMesh = new THREE.Mesh(geom, mat);
-      i3dScene.add(i3dMesh);
+    function toggleTokensSection() {
+      const current = localStorage.getItem(TOKENS_VIS_KEY) !== 'false';
+      const next = !current;
+      localStorage.setItem(TOKENS_VIS_KEY, String(next));
+      applyTokensVisibility(next);
     }
-
-    window.openImageTo3DModal = function () {
-      document.getElementById('imageTo3DModal')?.classList.remove('hidden');
-      setTimeout(initI3DScene, 40);
-    };
-    document.getElementById('openImageTo3DBtn')?.addEventListener('click', window.openImageTo3DModal);
-    document.getElementById('i3dCloseBtn')?.addEventListener('click', () => document.getElementById('imageTo3DModal')?.classList.add('hidden'));
-    document.getElementById('i3dDepthSlider')?.addEventListener('input', rebuildI3DMesh);
-    document.getElementById('i3dResSlider')?.addEventListener('input', rebuildI3DMesh);
-    document.getElementById('i3dInvertCheck')?.addEventListener('change', rebuildI3DMesh);
-    document.getElementById('i3dFileInput')?.addEventListener('change', (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        const img = new Image();
-        img.onload = () => { i3dImgObj = img; initI3DScene(); rebuildI3DMesh(); };
-        img.src = r.result;
-      };
-      r.readAsDataURL(f);
-    });
-
-    function dlBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
-    document.getElementById('i3dExportObjBtn')?.addEventListener('click', () => {
-      if (!i3dMesh || !THREE.OBJExporter) return alert('Upload an image first');
-      dlBlob(new Blob([new THREE.OBJExporter().parse(i3dMesh)], { type: 'text/plain' }), 'nixoora_img2_3d.obj');
-    });
-    document.getElementById('i3dExportStlBtn')?.addEventListener('click', () => {
-      if (!i3dMesh || !THREE.STLExporter) return alert('Upload an image first');
-      dlBlob(new Blob([new THREE.STLExporter().parse(i3dMesh)], { type: 'application/octet-stream' }), 'nixoora_img2_3d.stl');
-    });
-    document.getElementById('i3dExportGlbBtn')?.addEventListener('click', () => {
-      if (!i3dMesh || !THREE.GLTFExporter) return alert('Upload an image first');
-      new THREE.GLTFExporter().parse(i3dMesh, (res) => {
-        dlBlob(res instanceof ArrayBuffer ? new Blob([res], { type: 'model/gltf-binary' }) : new Blob([JSON.stringify(res)], { type: 'model/gltf+json' }), 'nixoora_img2_3d.glb');
-      }, { binary: true });
-    });
-    document.getElementById('i3dExportPyBtn')?.addEventListener('click', () => {
-      const py = '# Blender Python script for Nixoora Image-to-3D\\nimport bpy\\n# Import the exported .OBJ or .GLB via:\\n# bpy.ops.import_scene.gltf(filepath="nixoora_img2_3d.glb")\\nprint("Ready to import nixoora_img2_3d.glb into Blender!")\\n';
-      dlBlob(new Blob([py], { type: 'text/x-python' }), 'nixoora_img2_3d_blender.py');
-    });
+    document.getElementById('toggleTokensSectionBtn')?.addEventListener('click', toggleTokensSection);
+    document.getElementById('hideTokensEyeBtn')?.addEventListener('click', toggleTokensSection);
+    applyTokensVisibility(localStorage.getItem(TOKENS_VIS_KEY) !== 'false');
 
     // Quick Vault lock button in sidebar
     document.getElementById('quickVaultLockBtn')?.addEventListener('click', () => {
