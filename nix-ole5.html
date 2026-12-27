@@ -8917,8 +8917,133 @@ requestAnimationFrame(loop);
           }
           setGenerationPhase(targetChatId, 'Processing', userMsg.attachments.length ? `Analyzing ${userMsg.attachments.length} attachment(s) & context...` : 'Processing prompt context...');
           await new Promise((r) => setTimeout(r, 30));
-          setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix Olé 5.5...' : 'Generating response with Nix Olé 5.5...');
-          const result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
+          const useChunkedExpo = (typeof isAndroidExpoRequest === 'function') && isAndroidExpoRequest(rawText);
+          let result = null;
+          if (useChunkedExpo) {
+            const mergedFilesMap = {};
+            let completedPaths = [];
+            let remainingFiles = [];
+            let chunkIndex = 1;
+            let totalChunkOutput = '';
+            let lastResultMeta = null;
+            const projectIdKey = 'expo_' + Date.now();
+
+            while (chunkIndex <= EXPO_MAX_CHUNKS) {
+              if (abortCtrl.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+              const chunkStartMs = Date.now();
+              const chunkAbort = new AbortController();
+              const onParentAbort = () => chunkAbort.abort();
+              abortCtrl.signal.addEventListener('abort', onParentAbort, { once: true });
+
+              let chunkTimedOut = false;
+              const watchdogTimer = setTimeout(() => {
+                chunkTimedOut = true;
+                chunkAbort.abort();
+              }, EXPO_CHUNK_INTERVAL_MS);
+
+              const phaseTicker = setInterval(() => {
+                if (abortCtrl.signal.aborted) return;
+                const elapsed = Date.now() - chunkStartMs;
+                setGenerationPhase(
+                  targetChatId,
+                  `Chunk ${chunkIndex}/${EXPO_MAX_CHUNKS}`,
+                  `Expo Android code · ${formatChunkClock(elapsed)} / 03:00 (auto-continues every 3m to avoid timeout)`
+                );
+              }, 1000);
+
+              setGenerationPhase(
+                targetChatId,
+                `Chunk ${chunkIndex}/${EXPO_MAX_CHUNKS}`,
+                `Expo Android code · 00:00 / 03:00 (auto-continues every 3m to avoid timeout)`
+              );
+
+              const expoHint = buildExpoAndroidSystemHint(chunkIndex, EXPO_MAX_CHUNKS, completedPaths, remainingFiles);
+              const chunkMsgs = chunkIndex === 1
+                ? [
+                    ...chatMsgsSnapshot.slice(0, -1),
+                    { ...chatMsgsSnapshot[chatMsgsSnapshot.length - 1], content: `${chatMsgsSnapshot[chatMsgsSnapshot.length - 1].content}\n\n${expoHint}` }
+                  ]
+                : [
+                    ...chatMsgsSnapshot,
+                    { role: 'assistant', content: totalChunkOutput.slice(-6000) },
+                    { role: 'user', content: `Continue generating the remaining Expo Android app files (Chunk ${chunkIndex}).\n\n${expoHint}` }
+                  ];
+
+              let chunkRes = null;
+              try {
+                chunkRes = await callChatBackend(chunkMsgs, chunkIndex === 1 ? userMsg.attachments : [], chunkAbort.signal);
+              } catch (chunkErr) {
+                if (abortCtrl.signal.aborted) {
+                  clearTimeout(watchdogTimer);
+                  clearInterval(phaseTicker);
+                  abortCtrl.signal.removeEventListener('abort', onParentAbort);
+                  throw chunkErr;
+                }
+                if (chunkTimedOut) {
+                  chunkRes = {
+                    reply: `*[Chunk ${chunkIndex} hit the 3-minute safety timer before completion — automatically continuing to Chunk ${chunkIndex + 1} to avoid timeout errors.]*\n\n[CONTINUE_NEEDED]`
+                  };
+                } else {
+                  clearTimeout(watchdogTimer);
+                  clearInterval(phaseTicker);
+                  abortCtrl.signal.removeEventListener('abort', onParentAbort);
+                  throw chunkErr;
+                }
+              } finally {
+                clearTimeout(watchdogTimer);
+                clearInterval(phaseTicker);
+                abortCtrl.signal.removeEventListener('abort', onParentAbort);
+              }
+
+              lastResultMeta = chunkRes;
+              let rawChunkReply = String(chunkRes?.reply || '')
+                .replace(/<think>[\s\S]*?<\/think>/gi, '')
+                .replace(/<think>[\s\S]*$/gi, '')
+                .trim();
+
+              const wantsContinue = /\[CONTINUE_NEEDED\]/i.test(rawChunkReply) || chunkTimedOut;
+              const isBuildReady = /\[ANDROID_BUILD_READY\]/i.test(rawChunkReply);
+              const parsedRemaining = parseRemainingFilesTag(rawChunkReply);
+              if (parsedRemaining.length) remainingFiles = parsedRemaining;
+              else if (isBuildReady) remainingFiles = [];
+
+              const chunkFiles = parseMultiFileBlocks(rawChunkReply);
+              mergeExpoFilesMap(mergedFilesMap, chunkFiles);
+              completedPaths = Object.keys(mergedFilesMap);
+              remainingFiles = remainingFiles.filter((p) => !completedPaths.includes(p.replace(/^\/+/, '')));
+
+              const cleanedChunkText = rawChunkReply
+                .replace(/\[CONTINUE_NEEDED\]/gi, '')
+                .replace(/\[REMAINING_FILES\][\s\S]*?\[\/REMAINING_FILES\]/gi, '')
+                .replace(/\[ANDROID_BUILD_READY\]/gi, '')
+                .replace(/\[SUGGESTIONS\][\s\S]*?\[\/SUGGESTIONS\]/gi, '')
+                .trim();
+
+              totalChunkOutput += `\n\n${cleanedChunkText}`;
+              window._expoGeneratedProjects[projectIdKey] = Object.values(mergedFilesMap);
+
+              const hasMore = (wantsContinue || (!isBuildReady && remainingFiles.length > 0)) && chunkIndex < EXPO_MAX_CHUNKS;
+              if (hasMore) {
+                const chunkBanner = `**Expo Android · Chunk ${chunkIndex} sent** (${chunkFiles.length} file(s) in this chunk · ${completedPaths.length} total) — automatically continuing in next 3-minute window...` +
+                  (remainingFiles.length ? `\n\nRemaining: ${remainingFiles.map((f) => '\`' + f + '\`').join(', ')}` : '');
+                await appendAssistantMessage(`${chunkBanner}\n\n${cleanedChunkText}`, null, targetChatId);
+                chunkIndex += 1;
+                await new Promise((r) => setTimeout(r, 800));
+                continue;
+              }
+
+              const finalFiles = Object.values(mergedFilesMap);
+              const footerHtml = finalFiles.length ? buildExpoCompletionFooter(projectIdKey, finalFiles) : '';
+              result = {
+                ...(lastResultMeta || {}),
+                reply: `${chunkIndex > 1 ? `**Expo Android · Chunk ${chunkIndex} (Final)** (${completedPaths.length} total file(s))\n\n` : ''}${cleanedChunkText}${footerHtml}`
+              };
+              break;
+            }
+          } else {
+            setGenerationPhase(targetChatId, 'Generating', state.webSearchEnabled ? 'Searching web & generating with Nix Olé 5.5...' : 'Generating response with Nix Olé 5.5...');
+            result = await callChatBackend(chatMsgsSnapshot, userMsg.attachments, abortCtrl.signal);
+          }
           setGenerationPhase(targetChatId, 'Rendering', 'Formatting output...');
           stopNix5LoadingOverlay();
           delete state.generatingChats[targetChatId];
@@ -12262,6 +12387,40 @@ ${rows.join('\n')}`;
           { key: 'botToken', label: 'Bot Token (from @BotFather)', placeholder: '123456789:AAH...', type: 'password' },
           { key: 'chatId', label: 'Chat ID (optional — auto-detected)', placeholder: 'e.g. 987654321 or @channel', type: 'text', optional: true }
         ]
+      },
+      {
+        id: 'expo',
+        name: 'Expo (EAS Build)',
+        category: 'User Token · Android Apps & Builds',
+        badge: '3m Auto-Continue',
+        accent: 'indigo',
+        authType: 'token',
+        description: 'Generate complete React Native / Expo Android apps in automatic 3-minute chunks (avoiding timeouts), export the full ZIP project, and trigger/monitor EAS Build workflows or simulator sessions using your own Expo Access Token (EXPO_TOKEN).',
+        scopes: ['workflows:dispatch', 'workflows:read', 'device-run-sessions', 'android-build'],
+        docsUrl: 'https://docs.expo.dev/eas/workflows/rest-api/',
+        fields: [
+          { key: 'accessToken', label: 'Expo Access Token (EXPO_TOKEN)', placeholder: 'expo_... (Personal or Robot token)', type: 'password' },
+          { key: 'projectId', label: 'EAS Project ID (optional — extra.eas.projectId)', placeholder: 'e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx', type: 'text', optional: true },
+          { key: 'accountSlug', label: 'Expo Account / Owner Slug (optional)', placeholder: 'e.g. my-expo-username', type: 'text', optional: true },
+          { key: 'workflowFile', label: 'EAS Workflow File (optional)', placeholder: '.eas/workflows/build-android.yml', type: 'text', optional: true },
+          { key: 'gitRef', label: 'Git Ref / Branch (optional)', placeholder: 'main', type: 'text', optional: true }
+        ]
+      },
+      {
+        id: 'seige',
+        name: 'Seige',
+        category: 'Zero-Key OAuth · Backend & AI',
+        badge: '@seige_sdk/sdk',
+        accent: 'emerald',
+        authType: 'seige_oauth',
+        description: 'Browser-native, zero-API-key backend SDK (@seige_sdk/sdk v0.7.2) with per-user OAuth popup, synced database (seige.from), file storage (seige.files), and user-scoped AI (seige.ai.generate). Requires IndexedDB, WebCrypto, Web Locks, and no Cross-Origin-Opener-Policy: same-origin.',
+        scopes: ['auth', 'database:32MiB', 'files', 'ai:generate'],
+        docsUrl: 'https://seige.ai/developers/',
+        fields: [
+          { key: 'appName', label: 'App Name (optional, max 80 chars)', placeholder: 'Nixoora', type: 'text', optional: true },
+          { key: 'issuer', label: 'OAuth Issuer URL (optional)', placeholder: 'https://account.seige.ai/oauth', type: 'text', optional: true },
+          { key: 'clientId', label: 'Client ID (optional)', placeholder: 'Leave blank for origin-based identity', type: 'text', optional: true }
+        ]
       }
     ];
 
@@ -12271,7 +12430,28 @@ ${rows.join('\n')}`;
       huggingface: { connected: false, accessToken: '', username: '' },
       github: { connected: false, accessToken: '', username: '' },
       notion: { connected: false, accessToken: '' },
-      telegram: { connected: false, botToken: '', chatId: '', username: '', botName: '' }
+      telegram: { connected: false, botToken: '', chatId: '', username: '', botName: '' },
+      expo: {
+        connected: false,
+        accessToken: '',
+        projectId: '',
+        accountSlug: '',
+        workflowFile: '.eas/workflows/build-android.yml',
+        gitRef: 'main',
+        lastWorkflowRunId: '',
+        lastWorkflowUrl: '',
+        lastDeviceSessionId: ''
+      },
+      seige: {
+        connected: false,
+        appName: 'Nixoora',
+        issuer: 'https://account.seige.ai/oauth',
+        clientId: '',
+        userId: '',
+        email: '',
+        syncStatus: '',
+        lastError: ''
+      }
     };
 
     function loadConnectedAppsState() {
@@ -12588,6 +12768,178 @@ ${rows.join('\n')}`;
       return res.imageUrl;
     }
 
+    // =========================================================================
+    // SEIGE SDK (@seige_sdk/sdk v0.7.2) BROWSER-NATIVE ZERO-KEY INTEGRATION
+    // =========================================================================
+    window._seigeClient = null;
+    window._seigeProjectFiles = window._seigeProjectFiles || {};
+    const EXPO_CHUNK_INTERVAL_MS = 180000; // 3 minutes per chunk to avoid timeout errors
+    const EXPO_MAX_CHUNKS = 8; // Up to 24 minutes total across chunks
+    window._expoGeneratedProjects = window._expoGeneratedProjects || {};
+
+    async function loadSeigeClient() {
+      if (window._seigeClient) return window._seigeClient;
+      const cfg = connectedAppsState.seige || {};
+      const mod = await import('https://esm.sh/@seige_sdk/sdk@0.7.2');
+      const factory = mod?.createSeige || mod?.default?.createSeige || mod?.default;
+      if (typeof factory !== 'function') {
+        throw new Error('Could not load createSeige from @seige_sdk/sdk@0.7.2');
+      }
+      const opts = {
+        appName: (cfg.appName || 'Nixoora').slice(0, 80)
+      };
+      if (cfg.issuer && cfg.issuer.trim()) opts.issuer = cfg.issuer.trim();
+      if (cfg.clientId && cfg.clientId.trim()) opts.clientId = cfg.clientId.trim();
+      window._seigeClient = factory(opts);
+      return window._seigeClient;
+    }
+
+    async function connectSeigeAccount() {
+      try {
+        showToast('Opening Seige OAuth popup...');
+        const seige = await loadSeigeClient();
+        let currentUser = null;
+        try {
+          const uRes = await seige.auth.user();
+          currentUser = uRes?.data || null;
+        } catch (e) {}
+        if (!currentUser) {
+          const sRes = await seige.auth.signIn({ email: true });
+          if (sRes?.error) {
+            throw new Error(sRes.error.message || sRes.error.code || 'Seige sign-in failed');
+          }
+          currentUser = sRes?.data?.user || sRes?.data || null;
+        }
+        const syncStat = (typeof seige.sync?.status === 'function') ? seige.sync.status() : 'synced';
+        connectedAppsState.seige = {
+          ...connectedAppsState.seige,
+          connected: true,
+          userId: currentUser?.id || currentUser?.sub || 'connected',
+          email: currentUser?.email || '',
+          syncStatus: syncStat || 'synced',
+          lastError: ''
+        };
+        saveConnectedAppsState();
+        renderConnectedAppsModal();
+        if (typeof renderMessages === 'function') renderMessages();
+        showToast(`Seige connected${currentUser?.email ? ': ' + currentUser.email : '!'}`);
+        return { ok: true, user: currentUser, syncStatus: syncStat };
+      } catch (err) {
+        const msg = err?.message || String(err);
+        connectedAppsState.seige = {
+          ...connectedAppsState.seige,
+          lastError: msg
+        };
+        saveConnectedAppsState();
+        renderConnectedAppsModal();
+        showToast(`Seige connection warning: ${msg}`);
+        return { ok: false, error: msg };
+      }
+    }
+
+    async function disconnectSeigeAccount() {
+      try {
+        if (window._seigeClient?.auth?.signOut) {
+          await window._seigeClient.auth.signOut();
+        }
+        if (window._seigeClient?.close) {
+          window._seigeClient.close();
+        }
+      } catch (e) {}
+      window._seigeClient = null;
+      connectedAppsState.seige = {
+        ...connectedAppsState.seige,
+        connected: false,
+        userId: '',
+        email: '',
+        syncStatus: '',
+        lastError: ''
+      };
+      saveConnectedAppsState();
+      renderConnectedAppsModal();
+      if (typeof renderMessages === 'function') renderMessages();
+      showToast('Seige disconnected.');
+    }
+
+    function isAndroidExpoRequest(text) {
+      const t = String(text || '').toLowerCase();
+      if (!t.trim()) return false;
+      const hasAndroidOrExpo = /\b(android|expo|eas\s+build|react\s+native|apk|aab|mobile\s+app)\b/i.test(t);
+      const hasBuildIntent = /\b(build|create|generate|make|code|develop|write|scaffold|app|project|continue|ابني|اصنع|انشئ|أنشئ|تطبيق|أندرويد|اندرويد)\b/i.test(t);
+      return hasAndroidOrExpo && hasBuildIntent;
+    }
+
+    function formatChunkClock(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const ss = String(totalSec % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function buildExpoAndroidSystemHint(chunkIndex, totalMaxChunks, completedPaths, remainingFiles) {
+      const exp = connectedAppsState.expo || {};
+      const completedBlock = completedPaths.length
+        ? `ALREADY GENERATED FILES (do NOT repeat unless updating):\n${completedPaths.map((p) => `- ${p}`).join('\n')}`
+        : 'No files generated yet — start with the core Expo project scaffold.';
+      const remainingBlock = remainingFiles.length
+        ? `REMAINING FILES TO GENERATE NEXT:\n${remainingFiles.map((p) => `- ${p}`).join('\n')}`
+        : '';
+      return (
+        `[SYSTEM_ANDROID_EXPO_HINT]\n` +
+        `You are generating a production-ready Expo (React Native) Android application in CHUNK ${chunkIndex} of up to ${totalMaxChunks}.\n` +
+        `To avoid timeout errors, the client sends each chunk every 3 minutes (180s) and automatically continues until complete.\n` +
+        `Expo connection status: ${exp.connected ? 'CONNECTED' : 'NOT CONNECTED'}` +
+        (exp.projectId ? ` (projectId: ${exp.projectId})` : '') +
+        (exp.workflowFile ? ` (workflow: ${exp.workflowFile})` : '') +
+        `\n\nOUTPUT RULES:\n` +
+        `1. Emit every file strictly in this format so the client can bundle a downloadable ZIP:\n` +
+        `[FILE:path/to/file.ext]\n\`\`\`ext\n...complete file content...\n\`\`\`\n` +
+        `2. On Chunk 1, include at least: package.json, app.json (with android.package and extra.eas.projectId placeholder if unset), eas.json (preview APK + production AAB profiles), .eas/workflows/build-android.yml, and App.js.\n` +
+        `3. On later chunks, emit complete screens/, components/, hooks/, utils/, and README.md with exact EAS Build CLI commands (EXPO_TOKEN=... eas build --platform android --profile preview).\n` +
+        `4. If more files or refinements remain after this chunk, end with:\n` +
+        `[CONTINUE_NEEDED]\n[REMAINING_FILES]["path/a.js","path/b.js"][/REMAINING_FILES]\n` +
+        `5. When the entire Android/Expo app is complete and runnable, end with:\n` +
+        `[ANDROID_BUILD_READY]\n\n` +
+        `${completedBlock}${remainingBlock ? '\n\n' + remainingBlock : ''}`
+      );
+    }
+
+    function mergeExpoFilesMap(mapObj, filesArr) {
+      for (const f of (filesArr || [])) {
+        if (!f || !f.path) continue;
+        const cleanPath = String(f.path).trim().replace(/^\/+/, '');
+        if (!cleanPath) continue;
+        mapObj[cleanPath] = { path: cleanPath, lang: f.lang || (cleanPath.split('.').pop() || 'txt'), content: f.content || '' };
+      }
+      return mapObj;
+    }
+
+    function parseRemainingFilesTag(text) {
+      const m = String(text || '').match(/\[REMAINING_FILES\]([\s\S]*?)\[\/REMAINING_FILES\]/i);
+      if (!m || !m[1]) return [];
+      try {
+        const parsed = JSON.parse(m[1].trim());
+        if (Array.isArray(parsed)) return parsed.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 20);
+      } catch (e) {}
+      return [];
+    }
+
+    function buildExpoCompletionFooter(projectIdKey, filesList) {
+      const exp = connectedAppsState.expo || {};
+      const count = filesList.length;
+      const zipBtn = `<button type="button" data-expo-download-zip="${escapeHtml(projectIdKey)}" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition">Download Expo ZIP (${count} files)</button>`;
+      const buildBtn = exp.connected
+        ? `<button type="button" data-expo-trigger-build="${escapeHtml(projectIdKey)}" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold hover:brightness-110 transition">Trigger EAS Build</button>`
+        : `<button type="button" data-connect-app="expo" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-teal-600 text-white text-xs font-semibold hover:brightness-110 transition">Connect Expo to Build</button>`;
+      const cliNote = `EXPO_TOKEN=YOUR_TOKEN eas init --force --non-interactive && EXPO_TOKEN=YOUR_TOKEN eas build --platform android --profile preview`;
+      return `\n\n<div class="mt-3 p-3 rounded-2xl border border-indigo-500/30 bg-indigo-500/5 dark:bg-indigo-500/10 space-y-2">` +
+        `<div class="text-xs font-semibold text-indigo-700 dark:text-indigo-300">Expo Android Project Ready · ${count} file(s)</div>` +
+        `<div class="flex flex-wrap items-center gap-2">${zipBtn}${buildBtn}</div>` +
+        `<div class="text-[11px] font-mono bg-zinc-900/90 text-zinc-100 rounded-lg px-2.5 py-1.5 overflow-x-auto">${escapeHtml(cliNote)}</div>` +
+        `<div class="text-[10.5px] text-zinc-500 dark:text-zinc-400">Note: Direct browser calls to api.expo.dev may be restricted by CORS depending on endpoint; the CLI command above works anywhere with your EXPO_TOKEN.</div>` +
+        `</div>`;
+    }
+
     // Build Connected Apps status summary for the model (NEVER sends raw tokens to backend)
     function buildConnectedAppsContext() {
       const lines = CONNECTED_APP_DEFS.map((def) => {
@@ -12601,15 +12953,21 @@ ${rows.join('\n')}`;
         if (def.id === 'telegram') {
           return `- telegram (send messages & check recent updates via user Bot Token): ${st.connected ? `CONNECTED (${st.username ? '@' + st.username : (st.botName || 'bot')}${st.chatId ? ', Chat ID: ' + st.chatId : ''})` : 'NOT CONNECTED'}`;
         }
+        if (def.id === 'expo') {
+          return `- expo (generate React Native/Expo Android apps in 3-minute auto-continue chunks, dispatch EAS workflows, manage device simulator sessions): ${st.connected ? `CONNECTED (${st.projectId ? 'projectId: ' + st.projectId : 'token saved'}${st.accountSlug ? ', @' + st.accountSlug : ''})` : 'NOT CONNECTED'}`;
+        }
+        if (def.id === 'seige') {
+          return `- seige (zero-API-key browser backend via @seige_sdk/sdk v0.7.2: auth, synced DB, files, user-scoped AI): ${st.connected ? `CONNECTED (${st.email || st.userId || 'signed in'}, sync: ${st.syncStatus || 'synced'})` : 'NOT CONNECTED'}`;
+        }
         return `- ${def.id} (${def.name}): ${st.connected ? 'CONNECTED' : 'NOT CONNECTED'}`;
       });
       return (
         '[CONNECTED_APPS — USER-OWNED OAUTH / KEYS]\n' +
         lines.join('\n') +
         '\nRULE: Never say you cannot access a CONNECTED app above. Image generation MUST use Puter GPT Image 2 only. ' +
-        'If the user asks to perform an action on any Connected App (generate an image with Puter, publish/analyze Facebook Page, list GitHub repos, check Hugging Face, send/read Telegram messages), respond ONLY with:\n' +
+        'If the user asks to perform an action on any Connected App (generate an image with Puter, publish/analyze Facebook Page, list GitHub repos, check Hugging Face, send/read Telegram messages, trigger/check Expo EAS Android builds or simulator sessions, or use Seige database/files/AI), respond ONLY with:\n' +
         '[CALL_APPS][{"app":"<app_id>","action":"<action>","params":{...}}][/CALL_APPS]\n' +
-        'Supported actions: puter.generate_image ({prompt}), facebook_pages.analyze ({}), facebook_pages.recent_posts ({limit}), facebook_pages.insights ({metric}), facebook_pages.publish ({message, link?}), github.list_repos ({}), huggingface.whoami ({}), telegram.get_me ({}), telegram.get_updates ({}), telegram.send_message ({text, chat_id?}). ' +
+        'Supported actions: puter.generate_image ({prompt}), facebook_pages.analyze ({}), facebook_pages.recent_posts ({limit}), facebook_pages.insights ({metric}), facebook_pages.publish ({message, link?}), github.list_repos ({}), huggingface.whoami ({}), telegram.get_me ({}), telegram.get_updates ({}), telegram.send_message ({text, chat_id?}), expo.config_status ({}), expo.dispatch_workflow ({projectId?, workflowFile?, ref?, inputs?}), expo.workflow_status ({workflowRunId}), expo.create_simulator ({appId?, platform?}), expo.simulator_status ({deviceRunSessionId}), expo.stop_simulator ({deviceRunSessionId}), seige.status ({}), seige.connect ({}), seige.db_query ({table, limit?}), seige.files_list ({prefix?}), seige.ai_generate ({prompt, input?, maxOutputTokens?}), seige.disconnect ({}). ' +
         'If the needed app is NOT CONNECTED, still emit [CALL_APPS] so the UI displays a fast Connect button card.'
       );
     }
@@ -12769,6 +13127,170 @@ ${rows.join('\n')}`;
           return { ok: true, app: 'telegram', action: 'send_message', data: d.result };
         }
         throw new Error(`Unsupported Telegram action: ${action}`);
+      }
+
+      if (app === 'expo') {
+        const exp = connectedAppsState.expo || {};
+        if (action === 'config_status' || action === 'status') {
+          return {
+            ok: true,
+            app: 'expo',
+            action: 'config_status',
+            data: {
+              connected: Boolean(exp.connected && exp.accessToken),
+              projectId: exp.projectId || '',
+              accountSlug: exp.accountSlug || '',
+              workflowFile: exp.workflowFile || '.eas/workflows/build-android.yml',
+              gitRef: exp.gitRef || 'main',
+              lastWorkflowRunId: exp.lastWorkflowRunId || '',
+              lastWorkflowUrl: exp.lastWorkflowUrl || '',
+              chunkIntervalSeconds: 180
+            }
+          };
+        }
+        if (!exp.connected || !exp.accessToken) {
+          return {
+            needsConnect: true,
+            app: 'expo',
+            title: 'Connect Expo (EAS Build) for Android Apps',
+            message: 'Add your Expo Access Token (EXPO_TOKEN) and optional EAS Project ID in Connected Apps to dispatch Android builds and manage simulator sessions.',
+            buttonLabel: 'Connect Expo'
+          };
+        }
+        const headers = {
+          Authorization: `Bearer ${exp.accessToken}`,
+          'Content-Type': 'application/json'
+        };
+        if (action === 'dispatch_workflow' || action === 'build' || action === 'trigger_build') {
+          const projectId = String(params.projectId || params.appId || exp.projectId || '').trim();
+          const workflow = String(params.workflowFile || params.workflow || exp.workflowFile || '.eas/workflows/build-android.yml').trim();
+          const ref = String(params.ref || params.gitRef || exp.gitRef || 'main').trim();
+          if (!projectId) {
+            throw new Error('EAS Project ID (extra.eas.projectId) is required to dispatch a workflow. Add it in Connected Apps > Expo.');
+          }
+          const payload = { appId: projectId, workflow, ref };
+          if (params.inputs && typeof params.inputs === 'object') payload.inputs = params.inputs;
+          try {
+            const r = await fetch('https://api.expo.dev/v2/workflows/dispatch', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(payload)
+            });
+            const d = await r.json();
+            if (!r.ok || d.errors) {
+              throw new Error(d?.errors?.[0]?.message || d?.message || `Expo Workflows API error (${r.status})`);
+            }
+            const runId = d?.data?.id || '';
+            const runUrl = d?.data?.url || '';
+            if (runId) {
+              connectedAppsState.expo.lastWorkflowRunId = runId;
+              connectedAppsState.expo.lastWorkflowUrl = runUrl;
+              saveConnectedAppsState();
+            }
+            return { ok: true, app: 'expo', action: 'dispatch_workflow', data: d?.data || d };
+          } catch (err) {
+            throw new Error(`${err?.message || err} (If blocked by browser CORS, run locally: EXPO_TOKEN=YOUR_TOKEN eas build --platform android --profile preview)`);
+          }
+        }
+        if (action === 'workflow_status' || action === 'run_status') {
+          const runId = String(params.workflowRunId || params.id || exp.lastWorkflowRunId || '').trim();
+          if (!runId) throw new Error('workflowRunId is required to check workflow status.');
+          const r = await fetch(`https://api.expo.dev/v2/workflows/runs/${encodeURIComponent(runId)}`, { headers });
+          const d = await r.json();
+          if (!r.ok || d.errors) throw new Error(d?.errors?.[0]?.message || d?.message || `Expo Workflow status error (${r.status})`);
+          return { ok: true, app: 'expo', action: 'workflow_status', data: d?.data || d };
+        }
+        if (action === 'create_simulator' || action === 'start_simulator') {
+          const appId = String(params.appId || params.projectId || exp.projectId || '').trim();
+          const body = { ...(params || {}) };
+          if (appId && !body.appId) body.appId = appId;
+          const r = await fetch('https://api.expo.dev/v2/device-run-sessions', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(body)
+          });
+          const d = await r.json();
+          if (!r.ok || d.errors) throw new Error(d?.errors?.[0]?.message || d?.message || `Expo Simulator API error (${r.status})`);
+          const sid = d?.data?.id || '';
+          if (sid) {
+            connectedAppsState.expo.lastDeviceSessionId = sid;
+            saveConnectedAppsState();
+          }
+          return { ok: true, app: 'expo', action: 'create_simulator', data: d?.data || d };
+        }
+        if (action === 'simulator_status') {
+          const sid = String(params.deviceRunSessionId || params.id || exp.lastDeviceSessionId || '').trim();
+          const url = sid
+            ? `https://api.expo.dev/v2/device-run-sessions/${encodeURIComponent(sid)}`
+            : `https://api.expo.dev/v2/device-run-sessions?appId=${encodeURIComponent(params.appId || exp.projectId || '')}`;
+          const r = await fetch(url, { headers });
+          const d = await r.json();
+          if (!r.ok || d.errors) throw new Error(d?.errors?.[0]?.message || d?.message || `Expo Simulator status error (${r.status})`);
+          return { ok: true, app: 'expo', action: 'simulator_status', data: d?.data || d };
+        }
+        if (action === 'stop_simulator') {
+          const sid = String(params.deviceRunSessionId || params.id || exp.lastDeviceSessionId || '').trim();
+          if (!sid) throw new Error('deviceRunSessionId is required to stop a simulator session.');
+          const r = await fetch(`https://api.expo.dev/v2/device-run-sessions/${encodeURIComponent(sid)}/stop`, {
+            method: 'POST',
+            headers
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || d.errors) throw new Error(d?.errors?.[0]?.message || d?.message || `Expo Simulator stop error (${r.status})`);
+          return { ok: true, app: 'expo', action: 'stop_simulator', data: d?.data || d };
+        }
+        throw new Error(`Unsupported Expo action: ${action}`);
+      }
+
+      if (app === 'seige') {
+        if (action === 'connect') {
+          const res = await connectSeigeAccount();
+          if (!res.ok) throw new Error(res.error || 'Seige sign-in failed');
+          return { ok: true, app: 'seige', action: 'connect', data: res };
+        }
+        if (action === 'disconnect') {
+          await disconnectSeigeAccount();
+          return { ok: true, app: 'seige', action: 'disconnect', data: { disconnected: true } };
+        }
+        if (action === 'status') {
+          const sg = connectedAppsState.seige || {};
+          return { ok: true, app: 'seige', action: 'status', data: { connected: Boolean(sg.connected), appName: sg.appName, issuer: sg.issuer, email: sg.email, syncStatus: sg.syncStatus } };
+        }
+        if (!connectedAppsState.seige?.connected) {
+          return {
+            needsConnect: true,
+            app: 'seige',
+            title: 'Connect Seige (Zero-Key Backend)',
+            message: 'Sign in with your own Seige account via OAuth popup (@seige_sdk/sdk v0.7.2). Zero developer API keys required.',
+            buttonLabel: 'Connect Seige'
+          };
+        }
+        const seige = await loadSeigeClient();
+        if (action === 'db_query' || action === 'query') {
+          const table = String(params.table || '').trim();
+          if (!table) throw new Error('table name is required for seige.db_query.');
+          const limit = Math.min(100, Math.max(1, Number(params.limit) || 20));
+          const res = await seige.from(table).select('*').limit(limit);
+          if (res?.error) throw new Error(res.error.message || res.error.code || 'Seige DB query error');
+          return { ok: true, app: 'seige', action: 'db_query', data: res?.data || [] };
+        }
+        if (action === 'files_list' || action === 'list_files') {
+          const prefix = String(params.prefix || '');
+          const res = await seige.files.list(prefix);
+          if (res?.error) throw new Error(res.error.message || res.error.code || 'Seige files.list error');
+          return { ok: true, app: 'seige', action: 'files_list', data: res?.data || [] };
+        }
+        if (action === 'ai_generate') {
+          const prompt = String(params.prompt || '').trim();
+          if (!prompt) throw new Error('prompt is required for seige.ai_generate.');
+          const req = { prompt };
+          if (params.input !== undefined) req.input = params.input;
+          if (params.maxOutputTokens) req.maxOutputTokens = Math.min(4096, Math.max(1, Number(params.maxOutputTokens)));
+          const res = await seige.ai.generate(req);
+          if (res?.error) throw new Error(res.error.message || res.error.code || 'Seige AI error');
+          return { ok: true, app: 'seige', action: 'ai_generate', data: res?.data || res };
+        }
+        throw new Error(`Unsupported Seige action: ${action}`);
       }
 
       throw new Error(`Unknown Connected App: ${app}`);
@@ -18608,7 +19130,9 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       telegram: `<span class="w-10 h-10 rounded-xl bg-[#229ED9] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M21.93 4.34 18.87 19.3c-.23 1.02-.84 1.27-1.7.79l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.53-.59-.19L6.95 13.17l-4.63-1.45c-1.01-.31-1.03-1.01.21-1.49L20.6 3.16c.84-.3 1.57.2 1.33 1.18Z"/></svg></span>`,
       huggingface: `<span class="w-10 h-10 rounded-xl bg-[#FFD21E] flex items-center justify-center text-[#1a1a1a] shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm-4.2-5.6a.9.9 0 0 1 1.24.28 3.6 3.6 0 0 0 5.92 0 .9.9 0 1 1 1.5.98 5.4 5.4 0 0 1-8.92 0 .9.9 0 0 1 .26-1.26Z"/></svg></span>`,
       github: `<span class="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-800 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></span>`,
-      notion: `<span class="w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-900 shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4.5 4.2 14.9 3c.9-.1 1.4.2 2 .7l2.9 2.1c.5.4.7.5.7 1V19c0 1-.4 1.5-1.5 1.6L7.4 21.3c-.9.1-1.3-.1-1.8-.6l-2.4-3.1c-.4-.5-.6-.9-.6-1.5V5.9c0-.8.4-1.5 1.9-1.7Zm1.6 3.5v10.2l11.2-.7V7l-1.9.1v6.8L10.3 7.3l-4.2.4Zm2.2 1.2 4.6 6.3 1.4-.1V8.5l-1.3.1v4.4L9.2 8.8l-.9.1Z"/></svg></span>`
+      notion: `<span class="w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-900 shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4.5 4.2 14.9 3c.9-.1 1.4.2 2 .7l2.9 2.1c.5.4.7.5.7 1V19c0 1-.4 1.5-1.5 1.6L7.4 21.3c-.9.1-1.3-.1-1.8-.6l-2.4-3.1c-.4-.5-.6-.9-.6-1.5V5.9c0-.8.4-1.5 1.9-1.7Zm1.6 3.5v10.2l11.2-.7V7l-1.9.1v6.8L10.3 7.3l-4.2.4Zm2.2 1.2 4.6 6.3 1.4-.1V8.5l-1.3.1v4.4L9.2 8.8l-.9.1Z"/></svg></span>`,
+      expo: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-slate-900 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 4.2c-.6 0-1.1.3-1.4.9L3.2 18.6c-.3.6.1 1.3.8 1.3h1.8c.4 0 .8-.2 1-.6l4.7-8.4c.2-.4.8-.4 1 0l4.7 8.4c.2.4.6.6 1 .6H20c.7 0 1.1-.7.8-1.3L13.4 5.1c-.3-.6-.8-.9-1.4-.9Z"/></svg></span>`,
+      seige: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 5 3.5 7.5 8 8 4.5-.5 8-3 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>`
     };
     let _expandedAppConfigId = null;
 
@@ -18619,6 +19143,8 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       if (def.id === 'telegram') return st.username ? `Connected · @${st.username}` : (st.botName ? `Connected · ${st.botName}` : 'Connected');
       if (def.id === 'github') return st.username ? `Connected · @${st.username}` : 'Connected';
       if (def.id === 'huggingface') return st.username ? `Connected · ${st.username}` : 'Connected';
+      if (def.id === 'expo') return st.projectId ? `Connected · ${st.projectId.slice(0, 12)}…` : (st.accountSlug ? `Connected · @${st.accountSlug}` : 'Connected · Ready for EAS Build');
+      if (def.id === 'seige') return st.email ? `Connected · ${st.email}` : (st.syncStatus ? `Connected · ${st.syncStatus}` : 'Connected · Seige OAuth');
       return 'Connected';
     }
 
@@ -18648,7 +19174,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       grid.innerHTML = CONNECTED_APP_DEFS.map((def) => {
         const st = connectedAppsState[def.id] || {};
         const isConn = Boolean(st.connected);
-        const isExpanded = _expandedAppConfigId === def.id && def.authType === 'token';
+        const isExpanded = _expandedAppConfigId === def.id && (def.authType === 'token' || def.authType === 'seige_oauth');
         const logoHtml = CONNECTED_APP_LOGOS[def.id] || '';
         const subtitle = getAppStatusSubtitle(def, st);
 
@@ -18668,6 +19194,16 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           rowActions = isConn
             ? `<button type="button" data-disconnect-app="puter" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition shrink-0">Disconnect</button>`
             : `<button type="button" data-connect-app="puter" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition shrink-0">Connect</button>`;
+        } else if (def.id === 'seige') {
+          rowActions = isConn
+            ? `
+              <button type="button" data-toggle-app="seige" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.07] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-[11px] font-medium transition shrink-0">${isExpanded ? 'Hide' : 'Config'}</button>
+              <button type="button" data-disconnect-app="seige" class="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 border border-red-500/25 text-xs font-semibold transition shrink-0">Disconnect</button>
+            `
+            : `
+              <button type="button" data-toggle-app="seige" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-white/[0.07] hover:bg-zinc-200 dark:hover:bg-white/[0.12] text-[11px] font-medium transition shrink-0">${isExpanded ? 'Hide' : 'Config'}</button>
+              <button type="button" data-connect-app="seige" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white text-xs font-semibold shadow-sm transition shrink-0">Connect</button>
+            `;
         } else {
           rowActions = isConn
             ? `
@@ -18768,6 +19304,19 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
           connectedAppsState.huggingface.username = d.name || '';
           saveConnectedAppsState();
           showToast(`Hugging Face connected: ${d.name || 'verified'}`);
+        } else if (appId === 'expo') {
+          connectedAppsState.expo.workflowFile = values.workflowFile || '.eas/workflows/build-android.yml';
+          connectedAppsState.expo.gitRef = values.gitRef || 'main';
+          saveConnectedAppsState();
+          showToast('Expo token saved locally. Ready for 3-minute chunked Android generation & EAS Build.');
+        } else if (appId === 'seige') {
+          connectedAppsState.seige.appName = values.appName || 'Nixoora';
+          connectedAppsState.seige.issuer = values.issuer || 'https://account.seige.ai/oauth';
+          connectedAppsState.seige.clientId = values.clientId || '';
+          connectedAppsState.seige.connected = false;
+          window._seigeClient = null;
+          saveConnectedAppsState();
+          await connectSeigeAccount();
         } else {
           showToast(`${def.name} token saved locally.`);
         }
@@ -18781,11 +19330,13 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
     function disconnectTokenApp(appId) {
       if (appId === 'puter') return disconnectPuterAccount();
+      if (appId === 'seige') return disconnectSeigeAccount();
       if (appId === 'facebook_pages') connectedAppsState.facebook_pages = { connected: false, pageId: '', accessToken: '', pageName: '', followers: null };
       else if (appId === 'huggingface') connectedAppsState.huggingface = { connected: false, accessToken: '', username: '' };
       else if (appId === 'github') connectedAppsState.github = { connected: false, accessToken: '', username: '' };
       else if (appId === 'notion') connectedAppsState.notion = { connected: false, accessToken: '' };
       else if (appId === 'telegram') connectedAppsState.telegram = { connected: false, botToken: '', chatId: '', username: '', botName: '' };
+      else if (appId === 'expo') connectedAppsState.expo = { connected: false, accessToken: '', projectId: '', accountSlug: '', workflowFile: '.eas/workflows/build-android.yml', gitRef: 'main', lastWorkflowRunId: '', lastWorkflowUrl: '', lastDeviceSessionId: '' };
       if (_expandedAppConfigId === appId) _expandedAppConfigId = null;
       saveConnectedAppsState();
       renderConnectedAppsModal();
@@ -18806,10 +19357,47 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         const appId = fastConnect.getAttribute('data-connect-app');
         const shouldRetry = fastConnect.getAttribute('data-connect-retry') === '1';
         if (appId === 'puter') connectPuterAccount(shouldRetry);
+        else if (appId === 'seige') connectSeigeAccount();
         else {
           _expandedAppConfigId = appId;
           openConnectedAppsModal();
         }
+        return;
+      }
+      const expoZipBtn = e.target.closest('[data-expo-download-zip]');
+      if (expoZipBtn) {
+        const key = expoZipBtn.getAttribute('data-expo-download-zip');
+        const filesList = (window._expoGeneratedProjects && window._expoGeneratedProjects[key]) || null;
+        if (filesList && filesList.length) {
+          exportFullProjectZip('', 'js', filesList);
+        } else {
+          showToast('No Expo project files found to export.');
+        }
+        return;
+      }
+      const expoBuildBtn = e.target.closest('[data-expo-trigger-build]');
+      if (expoBuildBtn) {
+        expoBuildBtn.disabled = true;
+        const prevTxt = expoBuildBtn.textContent;
+        expoBuildBtn.textContent = 'Dispatching...';
+        executeConnectedAppCall({ app: 'expo', action: 'dispatch_workflow', params: {} })
+          .then((res) => {
+            if (res?.needsConnect) {
+              _expandedAppConfigId = 'expo';
+              openConnectedAppsModal();
+              return;
+            }
+            const url = res?.data?.url || '';
+            showToast(url ? `EAS workflow dispatched! Opening run URL...` : 'EAS workflow dispatched!');
+            if (url) window.open(url, '_blank', 'noopener');
+          })
+          .catch((err) => {
+            showToast(`EAS Build dispatch failed: ${err?.message || err}`);
+          })
+          .finally(() => {
+            expoBuildBtn.disabled = false;
+            expoBuildBtn.textContent = prevTxt;
+          });
         return;
       }
       const epCopyBtn = e.target.closest('.nx-ep-copy-btn');
