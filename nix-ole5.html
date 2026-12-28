@@ -4342,11 +4342,6 @@ header.h-14 {
     .nx-gif-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
   </style>
 
-
-  <style id="nixoora-turn9-clean">
-    [data-open-react] { display: none !important; }
-    .nx-msg-extra-actions { display: none !important; }
-  </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -6469,7 +6464,7 @@ header.h-14 {
       }
     };
 
-    const state = window.state = {
+    const state = {
       user: null,
       previewMode: false,
       chats: [],
@@ -9658,9 +9653,6 @@ requestAnimationFrame(loop);
     }
 
     function renderMessages() {
-      if (!window.state) window.state = state;
-      if (!window.renderMessages) window.renderMessages = renderMessages;
-      if (typeof sb !== 'undefined' && !window.sb) window.sb = sb;
       const hero = document.getElementById('heroState');
       const container = document.getElementById('messagesContainer');
       const count = state.messages.length;
@@ -9685,7 +9677,6 @@ requestAnimationFrame(loop);
 
       if (chatMainEl) chatMainEl.classList.remove('is-empty');
       hero.classList.add('hidden');
-      window.state = state;
       container.classList.remove('hidden');
 
       let html = state.messages.map((m) => {
@@ -15675,8 +15666,7 @@ You have these native rich UI tags (use them cleanly whenever relevant):
 5. Show an interactive Exam with timer & grading: [EXAM]{"title":"Exam Title","subject":"Topic","durationMin":5,"passingScore":70,"questions":[{"q":"Question text?","options":["A","B","C","D"],"answer":0,"explanation":"Why A is right."}]}[/EXAM]
 6. Control the website via virtual mouse: [SITE_ACTION]{"action":"new_chat|open_canvas|open_settings|open_memory|open_connected_apps|open_streak|open_schedule|write_prompt|send_prompt|set_theme|toggle_sidebar","value":"optional text"}[/SITE_ACTION]
 7. Respond in MORE than one chat bubble when natural (e.g., quick reaction first, then main answer): separate bubbles with [NEXT_MSG].
-8. Send a voice note bubble when appropriate: [VOICE_NOTE]Your spoken message here[/VOICE_NOTE].
-9. Send an animated GIF when fun or expressive: [GIF:thumbs_up|applause|thinking|mind_blown|celebrate|laugh|love|lets_go|coffee|fire|coding|wave|clap|shock|ok|party|dance|sleepy|rocket|cool].`);
+8. Send a voice note bubble when appropriate: [VOICE_NOTE]Your spoken message here[/VOICE_NOTE].`);
         // Include user's recent SVG reactions in context so the model sees them
         if (typeof window.nxGetReactionsContext === 'function') {
           const rCtx = window.nxGetReactionsContext();
@@ -22215,7 +22205,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         card.classList.remove('is-holding');
         if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
         openReactionPicker(card, mid);
-      }, 2000);
+      }, 420);
     }
     function cancelHold() {
       clearTimeout(_holdTimer);
@@ -23327,7 +23317,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
       // Abort the old in-flight answer cleanly so the model reads ALL sent messages together
       try {
-        const stopBtn = document.getElementById('stopGenBtn') || document.getElementById('stopBtn') || document.querySelector('[data-stop-gen]');
+        const stopBtn = document.getElementById('stopBtn') || document.querySelector('[data-stop-gen]');
         if (stopBtn && !stopBtn.classList.contains('hidden')) stopBtn.click();
         if (cid && window.state?.abortControllers?.[cid]) {
           window.state.abortControllers[cid].abort();
@@ -23718,410 +23708,5 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
   })();
   </script>
 
-
-  <script id="nixoora-turn8-core-fix">
-  (function() {
-    'use strict';
-
-    // 1. Hide duplicate extra mic button — unify Voice Mode + Voice Note into #voiceModeBtn
-    const styleFix = document.createElement('style');
-    styleFix.textContent = '#nxRecordVnBtn { display: none !important; }';
-    document.head.appendChild(styleFix);
-
-    // Smart #voiceModeBtn: Tap (<380ms) = Live Voice Mode | Hold (>=380ms) = Record WhatsApp Voice Note
-    let _vmHoldTimer = null;
-    let _vmDidRecord = false;
-    function attachUnifiedVoiceButton() {
-      const btn = document.getElementById('voiceModeBtn');
-      if (!btn || btn.dataset.nxUnified === '1') return;
-      btn.dataset.nxUnified = '1';
-      btn.title = 'Tap: Live Voice Mode · Hold: Record Voice Note';
-
-      const onDown = () => {
-        _vmDidRecord = false;
-        _vmHoldTimer = setTimeout(() => {
-          _vmDidRecord = true;
-          if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
-          // Trigger existing MediaRecorder bar cleanly
-          const hiddenRec = document.getElementById('nxRecordVnBtn');
-          if (hiddenRec) {
-            hiddenRec.style.display = 'inline-flex';
-            hiddenRec.click();
-            hiddenRec.style.display = 'none';
-          }
-        }, 380);
-      };
-      const onUp = () => { clearTimeout(_vmHoldTimer); };
-      btn.addEventListener('touchstart', onDown, { passive: true });
-      btn.addEventListener('mousedown', onDown);
-      btn.addEventListener('touchend', onUp);
-      btn.addEventListener('mouseup', onUp);
-      btn.addEventListener('mouseleave', onUp);
-      btn.addEventListener('click', (e) => {
-        if (_vmDidRecord) {
-          e.preventDefault();
-          e.stopPropagation();
-          _vmDidRecord = false;
-        }
-      }, true);
-    }
-
-    // 2. Expanded 20-GIF Library with Instant 1-Click Send + Model [GIF:...] Hydration
-    const GIF_MAP = {
-      thumbs_up: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif',
-      applause: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif',
-      thinking: 'https://media.giphy.com/media/a5viI92PAF89q/giphy.gif',
-      mind_blown: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif',
-      celebrate: 'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif',
-      laugh: 'https://media.giphy.com/media/ZqlvCTNHpqrio/giphy.gif',
-      love: 'https://media.giphy.com/media/M90mJvfWfd5mbUuULX/giphy.gif',
-      lets_go: 'https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif',
-      coffee: 'https://media.giphy.com/media/3oriO04qxVReM5rJEA/giphy.gif',
-      fire: 'https://media.giphy.com/media/nrXif9YExO9EI/giphy.gif',
-      coding: 'https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif',
-      wave: 'https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif',
-      clap: 'https://media.giphy.com/media/ytTYwIlbD1FBu/giphy.gif',
-      shock: 'https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif',
-      ok: 'https://media.giphy.com/media/11ISwbgCxEzMyY/giphy.gif',
-      party: 'https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif',
-      dance: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
-      sleepy: 'https://media.giphy.com/media/l2JhtKtDWYNKdRpoA/giphy.gif',
-      rocket: 'https://media.giphy.com/media/utz68KlKM5LGBVF6HZ/giphy.gif',
-      cool: 'https://media.giphy.com/media/SVH9y2LQUVVCRcqD7o/giphy.gif'
-    };
-
-    const GIF_LIST = Object.entries(GIF_MAP).map(([key, url]) => ({
-      key,
-      label: key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-      url
-    }));
-
-    function upgradeGifPicker() {
-      const grid = document.getElementById('nxGifGrid');
-      const search = document.getElementById('nxGifSearchInput');
-      const pop = document.getElementById('nxGifPopover');
-      if (!grid) return;
-
-      function fill(q = '') {
-        const ql = q.trim().toLowerCase();
-        const items = ql ? GIF_LIST.filter((g) => g.label.toLowerCase().includes(ql) || g.key.includes(ql)) : GIF_LIST;
-        grid.innerHTML = items.map((g) =>
-          `<button type="button" class="nx-gif-tile" data-instant-gif="${g.url}" data-gif-label="${g.label}" title="Click to send ${g.label}">
-            <img src="${g.url}" alt="${g.label}" loading="lazy"/>
-          </button>`
-        ).join('') || '<div class="col-span-2 text-center text-xs opacity-60 py-4">No matching GIFs</div>';
-      }
-      fill('');
-      search?.addEventListener('input', (e) => fill(e.target.value));
-      grid.addEventListener('click', (e) => {
-        const tile = e.target.closest('[data-instant-gif]');
-        if (!tile) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const url = tile.dataset.instantGif;
-        const label = tile.dataset.gifLabel || 'GIF';
-        pop?.classList.add('hidden');
-        // Send immediately into the chat & ask Nixoora to react!
-        if (window.state && Array.isArray(window.state.messages)) {
-          window.state.messages.push({
-            id: 'gif_' + Date.now(),
-            role: 'user',
-            content: `[GIF_IMG:${url}|${label}]`,
-            createdAt: new Date().toISOString()
-          });
-          if (typeof window.renderMessages === 'function') window.renderMessages();
-          setTimeout(hydrateGifsAndReactions, 60);
-          if (typeof showToast === 'function') showToast(`${label} GIF sent`);
-        }
-      }, true);
-    }
-
-    // 3. Hydrate [GIF:key], [GIF_URL:url], and [GIF_IMG:url|label] in BOTH user & model bubbles
-    function hydrateGifsAndReactions() {
-      const mc = document.getElementById('messagesContainer');
-      if (!mc || !window.state || !Array.isArray(window.state.messages)) return;
-      const cards = mc.querySelectorAll('.msg-animate-in');
-      cards.forEach((card, idx) => {
-        const msg = window.state.messages[idx];
-        if (!msg) return;
-        // Guarantee data-nx-mid is ALWAYS set so long-hold reactions NEVER fail!
-        if (!card.dataset.nxMid) card.dataset.nxMid = msg.id || `m_${idx}`;
-
-        if (card.dataset.nxGifDone === '1') return;
-        const raw = String(msg.content || '');
-        let gifUrl = null, gifLabel = 'GIF';
-        const mImg = raw.match(/\[GIF_IMG:([^|\]]+)(?:\|([^\]]*))?\]/i);
-        const mKey = raw.match(/\[GIF:([a-z0-9_ -]+)\]/i);
-        const mUrl = raw.match(/\[GIF_URL:(https?:\/\/[^\]]+)\]/i);
-        if (mImg) { gifUrl = mImg[1]; gifLabel = mImg[2] || 'GIF'; }
-        else if (mUrl) { gifUrl = mUrl[1]; }
-        else if (mKey) {
-          const k = mKey[1].trim().toLowerCase().replace(/\s+/g, '_');
-          gifUrl = GIF_MAP[k] || GIF_MAP.thumbs_up;
-          gifLabel = k.replace(/_/g, ' ');
-        }
-        if (gifUrl) {
-          card.dataset.nxGifDone = '1';
-          const img = document.createElement('img');
-          img.src = gifUrl;
-          img.alt = gifLabel;
-          img.loading = 'lazy';
-          img.style.cssText = 'max-width:240px;width:100%;border-radius:16px;margin-top:6px;display:block;box-shadow:0 6px 20px rgba(0,0,0,0.14);';
-          const target = mImg ? (card.querySelector('.user-bubble') || card) : card;
-          if (mImg) target.innerHTML = '';
-          target.appendChild(img);
-        }
-      });
-    }
-
-    // 4. Bulletproof Long-Hold Fallback (ensures reactions ALWAYS open on any message card!)
-    let _pHold = null;
-    document.addEventListener('pointerdown', (e) => {
-      const card = e.target.closest('#messagesContainer .msg-animate-in');
-      if (!card || e.target.closest('button, a, input, textarea, select, .nx-chess-card, .nx-exam-card')) return;
-      clearTimeout(_pHold);
-      _pHold = setTimeout(() => {
-        const cards = [...document.querySelectorAll('#messagesContainer .msg-animate-in')];
-        const idx = cards.indexOf(card);
-        const msg = window.state?.messages?.[idx];
-        const mid = card.dataset.nxMid || msg?.id || `m_${idx}`;
-        card.dataset.nxMid = mid;
-        const openBtn = card.querySelector('[data-open-react]');
-        if (openBtn) openBtn.click();
-      }, 2000);
-    });
-    document.addEventListener('pointerup', () => clearTimeout(_pHold));
-    document.addEventListener('pointercancel', () => clearTimeout(_pHold));
-
-    const mc = document.getElementById('messagesContainer');
-    if (mc) {
-      const obs = new MutationObserver(() => {
-        clearTimeout(window._nxT8T);
-        window._nxT8T = setTimeout(hydrateGifsAndReactions, 70);
-      });
-      obs.observe(mc, { childList: true });
-    }
-
-    setTimeout(() => {
-      attachUnifiedVoiceButton();
-      upgradeGifPicker();
-      hydrateGifsAndReactions();
-    }, 350);
-  })();
-  </script>
-
-
-  <script id="nixoora-turn9-gif-and-hold">
-  (function() {
-    'use strict';
-
-    const GIF_MAP = {
-      thumbs_up: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif',
-      applause: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif',
-      thinking: 'https://media.giphy.com/media/a5viI92PAF89q/giphy.gif',
-      mind_blown: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif',
-      celebrate: 'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif',
-      laugh: 'https://media.giphy.com/media/ZqlvCTNHpqrio/giphy.gif',
-      love: 'https://media.giphy.com/media/M90mJvfWfd5mbUuULX/giphy.gif',
-      lets_go: 'https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif',
-      coffee: 'https://media.giphy.com/media/3oriO04qxVReM5rJEA/giphy.gif',
-      fire: 'https://media.giphy.com/media/nrXif9YExO9EI/giphy.gif',
-      coding: 'https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif',
-      wave: 'https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif',
-      clap: 'https://media.giphy.com/media/ytTYwIlbD1FBu/giphy.gif',
-      shock: 'https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif',
-      ok: 'https://media.giphy.com/media/11ISwbgCxEzMyY/giphy.gif',
-      party: 'https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif',
-      dance: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
-      sleepy: 'https://media.giphy.com/media/l2JhtKtDWYNKdRpoA/giphy.gif',
-      rocket: 'https://media.giphy.com/media/utz68KlKM5LGBVF6HZ/giphy.gif',
-      cool: 'https://media.giphy.com/media/SVH9y2LQUVVCRcqD7o/giphy.gif'
-    };
-
-    function cleanAndRenderGifs() {
-      const mc = document.getElementById('messagesContainer');
-      if (!mc) return;
-      mc.querySelectorAll('.msg-animate-in').forEach((card, idx) => {
-        // Remove any [data-open-react] button if injected earlier
-        card.querySelectorAll('[data-open-react]').forEach((b) => b.remove());
-
-        // Replace raw [GIF:...], [GIF_IMG:...], [GIF_URL:...] tags inside text/html nodes directly with <img>
-        const body = card.querySelector('.user-bubble, .assistant-content, .prose') || card;
-        if (!body || body.dataset.nxGifCleaned === '1') return;
-        const h = body.innerHTML || '';
-        if (!/\[GIF(?:_IMG|_URL)?:/i.test(h) && !/\[REACT:[a-z]+\]/i.test(h)) return;
-
-        let next = h
-          .replace(/\[REACT:[a-z]+\]/gi, '')
-          .replace(/\[GIF_IMG:([^|\]]+)(?:\|([^\]]*))?\]/gi, (_, url, label) =>
-            `<img src="${url.trim()}" alt="${(label || 'GIF').trim()}" loading="lazy" style="max-width:240px;width:100%;border-radius:16px;margin:6px 0;display:block;box-shadow:0 6px 20px rgba(0,0,0,0.14);" />`
-          )
-          .replace(/\[GIF_URL:(https?:\/\/[^\]]+)\]/gi, (_, url) =>
-            `<img src="${url.trim()}" alt="GIF" loading="lazy" style="max-width:240px;width:100%;border-radius:16px;margin:6px 0;display:block;box-shadow:0 6px 20px rgba(0,0,0,0.14);" />`
-          )
-          .replace(/\[GIF:([a-z0-9_ -]+)\]/gi, (_, key) => {
-            const k = key.trim().toLowerCase().replace(/\s+/g, '_');
-            const u = GIF_MAP[k] || GIF_MAP.thumbs_up;
-            return `<img src="${u}" alt="${k.replace(/_/g, ' ')}" loading="lazy" style="max-width:240px;width:100%;border-radius:16px;margin:6px 0;display:block;box-shadow:0 6px 20px rgba(0,0,0,0.14);" />`;
-          });
-        if (next !== h) {
-          body.innerHTML = next;
-          body.dataset.nxGifCleaned = '1';
-        }
-      });
-    }
-
-    // Also ensure 2-second hold opens reaction picker even with button removed
-    let _hold2s = null;
-    document.addEventListener('pointerdown', (e) => {
-      const card = e.target.closest('#messagesContainer .msg-animate-in');
-      if (!card || e.target.closest('button, a, input, textarea, select, .nx-chess-card, .nx-exam-card')) return;
-      clearTimeout(_hold2s);
-      _hold2s = setTimeout(() => {
-        const cards = [...document.querySelectorAll('#messagesContainer .msg-animate-in')];
-        const idx = cards.indexOf(card);
-        const msg = window.state?.messages?.[idx];
-        const mid = card.dataset.nxMid || msg?.id || `m_${idx}`;
-        card.dataset.nxMid = mid;
-        // Directly invoke picker via synthetic trigger or existing #nxReactionPicker
-        const picker = document.getElementById('nxReactionPicker');
-        if (!picker) return;
-        const rect = card.getBoundingClientRect();
-        picker.classList.remove('hidden');
-        const pw = picker.offsetWidth || 300;
-        picker.style.left = `${Math.max(10, Math.min(window.innerWidth - pw - 10, rect.left + rect.width / 2 - pw / 2))}px`;
-        picker.style.top = `${Math.max(10, rect.top - 54)}px`;
-        if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
-      }, 2000);
-    });
-    document.addEventListener('pointerup', () => clearTimeout(_hold2s));
-    document.addEventListener('pointercancel', () => clearTimeout(_hold2s));
-    document.addEventListener('pointermove', () => clearTimeout(_hold2s));
-
-    const mc = document.getElementById('messagesContainer');
-    if (mc) {
-      new MutationObserver(() => {
-        clearTimeout(window._nxT9T);
-        window._nxT9T = setTimeout(cleanAndRenderGifs, 60);
-      }).observe(mc, { childList: true });
-    }
-    setTimeout(cleanAndRenderGifs, 150);
-  })();
-  </script>
-
-<style id="nx-pro-css">
-.nx-gif{display:block;max-width:min(320px,100%);border-radius:14px;margin:6px 0}
-#messagesContainer img{max-width:100%;height:auto}
-:where(button,a,input,textarea,select):focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
-#composerWrap textarea{line-height:1.55}
-#voiceModal button{min-height:40px;touch-action:manipulation}
-#voiceTranscriptText{overflow-wrap:anywhere}
-@media(max-height:680px){#voiceModal{overflow-y:auto}#voiceOrb{zoom:.75}}
-.nx-fab{position:fixed;inset-inline-end:14px;bottom:112px;z-index:40;width:42px;height:42px;border-radius:50%;border:0;background:#6d28d9;color:#fff;font-size:18px;box-shadow:0 8px 24px #0004;cursor:pointer}
-#nxDoc,#nxPal{position:fixed;inset:0;z-index:60;display:none}
-#nxDoc{background:#e9e9ee;color:#18181b;flex-direction:column}
-#nxDoc.on{display:flex}#nxPal.on{display:block;background:#0007}
-.nx-bar{display:flex;gap:6px;padding:8px;background:#fff;border-bottom:1px solid #ddd;overflow-x:auto;align-items:center;flex-shrink:0}
-.nx-bar button,.nx-bar select{padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#fff;white-space:nowrap;font-size:13px}
-#nxTitle{font-weight:600;border:0;min-width:140px;flex:1;background:transparent}
-#nxPage{background:#fff;width:min(816px,calc(100% - 24px));margin:16px auto;padding:clamp(20px,7vw,72px);flex:1;overflow:auto;outline:0;line-height:1.7;box-shadow:0 2px 16px #0002}
-#nxPage h1{font-size:1.9em;font-weight:700}#nxPage h2{font-size:1.45em;font-weight:700}#nxPage h3{font-size:1.2em;font-weight:600}
-#nxPage ul{list-style:disc;padding-inline-start:24px}#nxPage ol{list-style:decimal;padding-inline-start:24px}
-#nxPage td,#nxPage th{border:1px solid #bbb;padding:5px 9px}#nxPage img{max-width:100%}
-#nxPal>div{margin:14vh auto 0;width:min(420px,92vw);background:#18181f;color:#fff;border-radius:16px;padding:8px}
-#nxPal button{display:block;width:100%;text-align:start;padding:11px 14px;border-radius:10px}
-#nxPal button:hover,#nxPal button:focus{background:#6d28d9}
-.nx-edit{font-size:12px;opacity:.65;padding:3px 8px;margin-top:4px;border:1px solid #8886;border-radius:8px}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
-</style>
-<style id="nx-polish">
-:root{--nx-a:#7c3aed;--nx-line:rgba(120,120,140,.18)}
-body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-::selection{background:#7c3aed4d}
-*{scrollbar-width:thin;scrollbar-color:#8886 transparent}
-#sidebar{border-inline-end:1px solid var(--nx-line)}
-#chatList>*{border-radius:10px;transition:background .15s}
-#newChatBtn{background:linear-gradient(135deg,#7c3aed,#4f46e5)!important;color:#fff!important;box-shadow:0 6px 18px #6d28d93d;transition:transform .15s,filter .15s}
-#newChatBtn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-#composerWrap div:has(> #promptInput),#composerWrap div:has(> div > #promptInput){border-radius:24px;transition:box-shadow .2s,border-color .2s}
-#composerWrap div:has(> #promptInput):focus-within{box-shadow:0 0 0 3px #7c3aed2e,0 10px 34px #0000001f}
-#sendBtn{background:var(--nx-a)!important;color:#fff!important;transition:transform .15s}
-#sendBtn:hover:not(:disabled){transform:scale(1.07)}
-#messagesContainer{line-height:1.75}
-#messagesContainer>div.justify-end>div{border-radius:20px}
-#messagesContainer pre{border:1px solid var(--nx-line);border-radius:14px}
-#messagesContainer table{border-collapse:collapse}
-#messagesContainer th,#messagesContainer td{border:1px solid var(--nx-line);padding:7px 11px}
-.nx-gif{box-shadow:0 8px 24px #00000026}
-.nix-popover{border-radius:18px!important;box-shadow:0 18px 50px #0000003d!important}
-.nx-edit{border-radius:99px;padding:4px 12px;transition:.15s}
-.nx-edit:hover{opacity:1;border-color:var(--nx-a);color:var(--nx-a)}
-#voiceModal button{transition:transform .15s,filter .15s}
-#voiceModal button:hover{filter:brightness(1.12)}
-#voiceModal button:active{transform:scale(.95)}
-</style>
-<script id="nx-pro-js">
-(()=>{
-const $=s=>document.querySelector(s), box=$('#messagesContainer');
-const el=(t,p={})=>Object.assign(document.createElement(t),p);
-const GIF=/^https?:\/\/(?:[^\s)]+\.gif(?:\?[^\s)]*)?|(?:media\d*|i)\.giphy\.com\/[^\s)]+|media\d*\.tenor\.com\/[^\s)]+)$/i;
-const img=(src,alt)=>{const i=el('img',{src,alt:alt||'GIF',className:'nx-gif',loading:'lazy'});i.onerror=()=>i.replaceWith(el('a',{href:src,target:'_blank',rel:'noopener',textContent:'GIF unavailable, open link'}));return i};
-function gifs(){
-  box.querySelectorAll('a[href]').forEach(a=>{
-    if(a.closest('pre,code')||!GIF.test(a.href)||a.textContent.startsWith('GIF unavailable'))return;
-    const p=a.previousSibling;if(p&&p.nodeType===3)p.textContent=p.textContent.replace(/!\s*$/,'');
-    a.replaceWith(img(a.href,a.textContent));
-  });
-  const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),list=[];
-  while(w.nextNode()){const n=w.currentNode;if(/!\[[^\]]*\]\(https?:/.test(n.textContent)&&!n.parentElement.closest('pre,code,textarea'))list.push(n)}
-  list.forEach(n=>{const parts=n.textContent.split(/!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/);n.replaceWith(...parts.map((s,i)=>i%2?img(s):s))});
-}
-/* Document editor */
-const doc=el('div',{id:'nxDoc'});
-doc.innerHTML=`<div class="nx-bar"><button data-a="close">✕</button><input id="nxTitle" aria-label="Title" dir="auto"><span id="nxCount"></span><button data-a="word">Word</button><button data-a="html">HTML</button><button data-a="pdf">Print / PDF</button></div>
-<div class="nx-bar"><select id="nxBlock" aria-label="Style"><option value="p">Text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option></select><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="insertUnorderedList">• List</button><button data-c="insertOrderedList">1. List</button><button data-c="justifyLeft">Left</button><button data-c="justifyCenter">Center</button><button data-c="justifyRight">Right</button><button data-a="table">Table</button><button data-c="undo">↶</button><button data-c="redo">↷</button><button data-a="new">New</button></div><div id="nxPage" contenteditable="true" dir="auto"></div>`;
-document.body.append(doc);
-const page=$('#nxPage'),title=$('#nxTitle');
-const save=()=>{$('#nxCount').textContent=(page.innerText.trim().match(/\S+/g)||[]).length+' words';try{localStorage.setItem('nx_doc',JSON.stringify({t:title.value,h:page.innerHTML}))}catch(e){}};
-const clean=node=>{const c=node.cloneNode(true);c.querySelectorAll('script,style,button,svg,iframe,object,input,.nx-edit').forEach(x=>x.remove());c.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{if(!['href','src','alt','colspan','rowspan','dir'].includes(a.name)||/^\s*javascript:/i.test(a.value))x.removeAttribute(a.name)}));return c.innerHTML};
-function openDoc(html){
-  let d={};try{d=JSON.parse(localStorage.getItem('nx_doc'))||{}}catch(e){}
-  if(html&&d.h&&!confirm('Replace the saved draft with this reply?'))html=null;
-  title.value=html?'Untitled document':d.t||'Untitled document';page.innerHTML=html||d.h||'<p><br></p>';doc.classList.add('on');save();page.focus();
-}
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const full=()=>`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title.value)}</title><style>body{font-family:Arial;line-height:1.6;max-width:760px;margin:auto}td,th{border:1px solid #999;padding:4px 8px}img{max-width:100%}</style></head><body dir="auto">${page.innerHTML}</body></html>`;
-const dl=(data,name,type)=>{const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff',data],{type})),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-const name=()=>title.value.replace(/[\\/:*?"<>|]/g,'').trim()||'document';
-const acts={close:()=>doc.classList.remove('on'),word:()=>dl(full(),name()+'.doc','application/msword'),html:()=>dl(full(),name()+'.html','text/html'),
-pdf:()=>{const w=window.open('');if(!w)return alert('Allow pop-ups to print.');w.document.write(full());w.document.close();setTimeout(()=>w.print(),300)},
-table:()=>{page.focus();document.execCommand('insertHTML',false,'<table>'+'<tr><td> </td><td> </td><td> </td></tr>'.repeat(3)+'</table><p><br></p>')},
-new:()=>{if(confirm('Clear this document?')){title.value='Untitled document';page.innerHTML='<p><br></p>';save()}}};
-doc.addEventListener('mousedown',e=>{if(e.target.closest('[data-c],[data-a=table]'))e.preventDefault()});
-doc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){document.execCommand(b.dataset.c);save()}else acts[b.dataset.a]?.()});
-$('#nxBlock').onchange=e=>{page.focus();document.execCommand('formatBlock',false,e.target.value);save()};
-page.oninput=title.oninput=save;
-/* Per-reply edit button */
-function editButtons(){box.querySelectorAll(':scope > div.items-start').forEach(r=>{
-  if(r.querySelector('.nx-edit')||r.innerText.trim().length<200)return;
-  const b=el('button',{type:'button',className:'nx-edit',textContent:'✎ Edit as document'});
-  b.onclick=()=>openDoc(clean(r.lastElementChild||r));(r.lastElementChild||r).append(b);
-})}
-let t;const run=()=>{clearTimeout(t);t=setTimeout(()=>{gifs();editButtons()},150)};
-if(box){new MutationObserver(run).observe(box,{childList:true,subtree:true,characterData:true});run()}
-/* Command palette */
-const pal=el('div',{id:'nxPal'}),menu=el('div');pal.append(menu);document.body.append(pal);
-[['📄 Document editor',()=>openDoc()],
-['⬇ Export chat (Markdown)',()=>dl(box.innerText,'nixoora-chat.md','text/markdown')],
-['🎙 Stop voice audio',()=>$('#voiceStopAudioBtn')?.click()],
-['↓ Jump to latest message',()=>box.lastElementChild?.scrollIntoView({behavior:'smooth',block:'end'})]
-].forEach(([label,fn])=>{const b=el('button',{textContent:label});b.onclick=()=>{pal.classList.remove('on');fn()};menu.append(b)});
-pal.onclick=e=>{if(e.target===pal)pal.classList.remove('on')};
-document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pal.classList.toggle('on')}
-  else if(e.key==='Escape'){if(pal.classList.contains('on'))pal.classList.remove('on');else if(doc.classList.contains('on'))acts.close();else if(!$('#voiceModal')?.classList.contains('hidden'))$('#voiceEndCallBtn')?.click()}
-});
-})();
-</script>
 </body>
 </html>
