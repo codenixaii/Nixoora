@@ -3465,6 +3465,360 @@ header.h-14 {
     /* Hold feedback */
     .msg-animate-in { transition: transform 0.15s ease; }
     .msg-animate-in.is-holding { transform: scale(0.985); }
+
+    /* Fire Streak SVG Button beside Temporary */
+    .nx-fire-streak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      background: linear-gradient(135deg, rgba(249,115,22,0.10), rgba(234,179,8,0.06));
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .nx-fire-streak-btn:hover {
+      transform: translateY(-1px) scale(1.05);
+      border-color: rgba(249, 115, 22, 0.55);
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.25);
+    }
+
+    /* Floating Mini Voice Control Pill (shown while virtual mouse controls site) */
+    #nxVoiceMiniPill {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      z-index: 9990;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px 8px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      color: #f1f5f9;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), 0 0 24px rgba(124, 58, 237, 0.25);
+      backdrop-filter: blur(16px);
+      animation: nxReactPop 0.2s ease;
+    }
+    #nxVoiceMiniPill.hidden { display: none !important; }
+    .nx-mini-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #5eead4, #7c3aed 68%, #0f172a);
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.55);
+      animation: nxOrbPulseFast 1.4s ease-in-out infinite;
+      shrink: 0;
+    }
+
+  </style>
+
+
+  <style id="nixoora-chatgpt-voice-polish">
+    /* ===== 1. Flagship Calm UI Polish (inspired by uploaded ChatGPT reference) ===== */
+    body {
+      background: #ffffff;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    .dark body {
+      background: #0d0d0f;
+      color: #ececf1;
+    }
+    #sidebar {
+      background: #f9f9fa !important;
+      border-right: 1px solid rgba(15, 23, 42, 0.06) !important;
+    }
+    .dark #sidebar {
+      background: #141417 !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+    header {
+      border-bottom: 1px solid rgba(15, 23, 42, 0.05) !important;
+      backdrop-filter: blur(16px);
+    }
+    .dark header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    }
+    /* Crisp soft sky-blue user bubble in light mode, clean slate in dark */
+    .user-bubble {
+      background: #e8f3ff !important;
+      color: #0f172a !important;
+      border: 1px solid rgba(59, 130, 246, 0.14) !important;
+      border-radius: 22px !important;
+      box-shadow: none !important;
+    }
+    .dark .user-bubble {
+      background: #23262f !important;
+      color: #f4f4f6 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    /* Floating clean pill composer */
+    #composerWrap form,
+    #chatForm,
+    .composer-shell {
+      border-radius: 28px !important;
+      box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06) !important;
+    }
+    .dark #composerWrap form,
+    .dark #chatForm,
+    .dark .composer-shell {
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.36) !important;
+    }
+    /* Clean hairline scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100,116,139,0.45); }
+
+    /* ===== 2. Iconic ChatGPT Sky-Blue & Soft-White Drifting Cloud Orb ===== */
+    #voiceModal {
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .dark #voiceModal {
+      background: #0a0a0c !important;
+      color: #f4f4f6 !important;
+    }
+    #voiceModal .nx-meet-shell {
+      background: transparent !important;
+      max-width: 100%;
+      height: 100%;
+      padding: 16px 20px 26px !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #voiceModal .nx-voice-topbar {
+      background: transparent !important;
+      border: none !important;
+      padding: 4px 6px !important;
+    }
+    #voiceModal .nx-voice-status-pill {
+      background: rgba(15, 23, 42, 0.05) !important;
+      border: 1px solid rgba(15, 23, 42, 0.07) !important;
+      color: #334155 !important;
+    }
+    .dark #voiceModal .nx-voice-status-pill {
+      background: rgba(255, 255, 255, 0.07) !important;
+      border: 1px solid rgba(255, 255, 255, 0.09) !important;
+      color: #e2e8f0 !important;
+    }
+    #voiceModal #voiceStatusText {
+      color: #0f172a !important;
+      font-weight: 500 !important;
+      letter-spacing: -0.015em;
+      font-size: 1.05rem !important;
+    }
+    .dark #voiceModal #voiceStatusText { color: #f4f4f6 !important; }
+    #voiceModal #voiceTranscriptText {
+      color: #475569 !important;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .dark #voiceModal #voiceTranscriptText { color: #cbd5e1 !important; }
+    /* Remove distracting rings/bars for pure calm look */
+    #voiceModal .nv-progress-svg,
+    #voiceModal .nx-pro-orb-ring,
+    #voiceModal #voiceWaveRow { display: none !important; }
+
+    /* Fluid Sky-Cloud Orb (matches uploaded ChatGPT screenshots!) */
+    .nx-pro-orb {
+      width: 210px !important;
+      height: 210px !important;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nx-pro-orb.compact { width: 148px !important; height: 148px !important; }
+    .nx-pro-orb-core {
+      width: 192px !important;
+      height: 192px !important;
+      border-radius: 999px !important;
+      border: none !important;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 26% 18%, #e0f2fe 0%, rgba(224,242,254,0) 56%),
+        radial-gradient(circle at 76% 24%, #ffffff 0%, rgba(255,255,255,0) 48%),
+        radial-gradient(circle at 32% 84%, #1d4ed8 0%, rgba(29,78,216,0) 60%),
+        radial-gradient(circle at 74% 78%, #38bdf8 0%, rgba(56,189,248,0) 58%),
+        linear-gradient(155deg, #bae6fd 0%, #3b82f6 52%, #1d4ed8 100%) !important;
+      box-shadow:
+        0 24px 64px rgba(59, 130, 246, 0.24),
+        inset 0 8px 28px rgba(255, 255, 255, 0.72),
+        inset 0 -14px 32px rgba(29, 78, 216, 0.34) !important;
+      animation: nxCloudDrift 7.5s ease-in-out infinite !important;
+      position: relative;
+    }
+    .nx-pro-orb-core svg { display: none !important; }
+    .nx-pro-orb-core::before,
+    .nx-pro-orb-core::after {
+      content: '';
+      position: absolute;
+      inset: -25%;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .nx-pro-orb-core::before {
+      background:
+        radial-gradient(ellipse 68% 42% at 52% 38%, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.52) 45%, rgba(255,255,255,0) 76%),
+        radial-gradient(ellipse 50% 35% at 24% 48%, rgba(240,249,255,0.88) 0%, rgba(255,255,255,0) 70%);
+      filter: blur(8px);
+      animation: nxCloudSwirlA 9s ease-in-out infinite alternate;
+    }
+    .nx-pro-orb-core::after {
+      background:
+        radial-gradient(circle at 66% 74%, rgba(14,165,233,0.72) 0%, rgba(14,165,233,0) 58%),
+        radial-gradient(ellipse 58% 36% at 72% 46%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 70%);
+      filter: blur(10px);
+      animation: nxCloudSwirlB 11s ease-in-out infinite alternate;
+    }
+    .nx-pro-orb.compact .nx-pro-orb-core { width: 132px !important; height: 132px !important; }
+
+    /* Voice state reactive energy */
+    #voiceModal[data-voice-state="listening"] .nx-pro-orb-core {
+      animation: nxCloudListen 2.2s ease-in-out infinite !important;
+      box-shadow: 0 24px 72px rgba(56, 189, 248, 0.42), inset 0 8px 30px rgba(255,255,255,0.84) !important;
+    }
+    #voiceModal[data-voice-state="speaking"] .nx-pro-orb-core {
+      animation: nxCloudSpeak 1.35s ease-in-out infinite !important;
+      box-shadow: 0 28px 80px rgba(37, 99, 235, 0.48), inset 0 8px 32px rgba(255,255,255,0.90) !important;
+    }
+    @keyframes nxCloudDrift {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.03) translateY(-4px); }
+    }
+    @keyframes nxCloudListen {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    @keyframes nxCloudSpeak {
+      0%, 100% { transform: scale(1); }
+      35% { transform: scale(1.09); }
+      70% { transform: scale(0.98); }
+    }
+    @keyframes nxCloudSwirlA {
+      0% { transform: translate(-8%, -4%) rotate(0deg); }
+      100% { transform: translate(9%, 6%) rotate(18deg); }
+    }
+    @keyframes nxCloudSwirlB {
+      0% { transform: translate(6%, 5%) rotate(0deg); }
+      100% { transform: translate(-7%, -6%) rotate(-20deg); }
+    }
+
+    /* Clean Circular Bottom Controls (matches image_edeb3c & image_edeb1f) */
+    #voiceModal .nx-voice-dock {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      gap: 14px !important;
+      padding: 6px !important;
+    }
+    #voiceModal .nx-voice-dock .nx-cg-circle,
+    #voiceModal #voiceMicMuteBtn,
+    #voiceModal #voiceCamToggleBtn,
+    #voiceModal #voiceEndCallBtn {
+      width: 54px !important;
+      height: 54px !important;
+      padding: 0 !important;
+      border-radius: 999px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06) !important;
+      transition: transform 0.14s ease, background 0.16s ease !important;
+    }
+    .dark #voiceModal #voiceMicMuteBtn,
+    .dark #voiceModal #voiceCamToggleBtn,
+    .dark #voiceModal .nx-cg-circle {
+      background: #1f2128 !important;
+      color: #f4f4f6 !important;
+      border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    }
+    #voiceModal #voiceMicMuteBtn span,
+    #voiceModal #voiceCamToggleBtn span,
+    #voiceModal #voiceEndCallBtn span { display: none !important; }
+    #voiceModal #voiceMicMuteBtn i,
+    #voiceModal #voiceCamToggleBtn i,
+    #voiceModal #voiceEndCallBtn i { width: 20px !important; height: 20px !important; }
+    #voiceModal #voiceMicMuteBtn:hover,
+    #voiceModal #voiceCamToggleBtn:hover,
+    #voiceModal #voiceEndCallBtn:hover { transform: scale(1.06); }
+    #voiceModal #voiceEndCallBtn {
+      background: #0f172a !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+    .dark #voiceModal #voiceEndCallBtn {
+      background: #27272f !important;
+      color: #ffffff !important;
+    }
+    /* Secondary dock buttons neatly hidden until More menu clicked */
+    #voiceModal #voiceScreenToggleBtn,
+    #voiceModal #voiceUploadFileBtn,
+    #voiceModal #voiceTranscriptToggleBtn,
+    #voiceModal #voiceListenBtn,
+    #voiceModal #voiceStopAudioBtn {
+      border-radius: 999px !important;
+      height: 44px !important;
+    }
+    #voiceModal .nx-voice-dock > span.w-px { display: none !important; }
+    #voiceModal .voice-toggle-pill {
+      background: rgba(15, 23, 42, 0.05) !important;
+      color: #475569 !important;
+      border: 1px solid rgba(15, 23, 42, 0.08) !important;
+    }
+    #voiceModal .voice-toggle-pill.is-on {
+      background: rgba(59, 130, 246, 0.12) !important;
+      color: #1d4ed8 !important;
+      border-color: rgba(59, 130, 246, 0.28) !important;
+    }
+    .dark #voiceModal .voice-toggle-pill {
+      background: rgba(255,255,255,0.06) !important;
+      color: #cbd5e1 !important;
+      border-color: rgba(255,255,255,0.10) !important;
+    }
+    .dark #voiceModal .voice-toggle-pill.is-on {
+      background: rgba(56, 189, 248, 0.18) !important;
+      color: #7dd3fc !important;
+      border-color: rgba(56, 189, 248, 0.36) !important;
+    }
+
+    /* Mini Floating Voice Pill Orb matches Sky-Cloud orb */
+    .nx-mini-orb {
+      background:
+        radial-gradient(circle at 28% 24%, #ffffff 0%, #bae6fd 35%, #3b82f6 72%, #1d4ed8 100%) !important;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.55) !important;
+    }
+
+    /* Choose-a-Voice Overlay (matches image_edeb5f.png) */
+    #nxVoicePickerModal {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #0a0a0c;
+      color: #f4f4f6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 24px 32px;
+    }
+    #nxVoicePickerModal.hidden { display: none !important; }
+    .nx-vp-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      transition: all 0.2s ease; cursor: pointer; border: none;
+    }
+    .nx-vp-dot.is-active { width: 8px; height: 8px; background: #ffffff; }
   </style>
 
 </head>
@@ -3523,38 +3877,12 @@ header.h-14 {
           <span id="scheduledCountBadge" class="nx-soft-badge">0</span>
         </button>
 
-        <button id="nxStreakSidebarBtn" type="button" class="nx-streak-pill w-full" title="View your Daily Streak & milestones">
-          <span class="flex items-center gap-2 min-w-0">
-            <span class="nx-streak-flame-wrap" aria-hidden="true">
-              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none">
-                <defs>
-                  <linearGradient id="nxFlameGradSm" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#fde047"/>
-                    <stop offset="50%" stop-color="#f97316"/>
-                    <stop offset="100%" stop-color="#ef4444"/>
-                  </linearGradient>
-                </defs>
-                <path d="M12 2.2c.6 3.1-1.1 5.1-2.5 6.8-.9 1.1-1.7 2.2-1.7 3.8a4.2 4.2 0 0 0 8.4 0c0-2.1-1.2-3.7-2.2-5.1 2.7 1.4 4.5 4.2 4.5 7.2a6.5 6.5 0 1 1-13 0c0-4.6 3.2-8.2 6.5-12.7Z" fill="url(#nxFlameGradSm)"/>
-                <path d="M12 13.5c.9 1.1 1.4 2.1 1.4 3.1a1.9 1.9 0 0 1-3.8 0c0-1 .7-2 2.4-3.1Z" fill="#fef08a"/>
-              </svg>
-            </span>
-            <span class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">Daily Streak</span>
-          </span>
-          <span id="nxStreakCountBadge" class="nx-streak-badge">0d</span>
-        </button>
-
         <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
           <i data-lucide="panels-top-left" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
           <span data-i18n="canvasStudio">Canvas Studio</span>
         </button>
 
-        <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
-          <span class="flex items-center gap-2.5">
-            <i data-lucide="brain" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-            <span data-i18n="memoryVault">Memory Vault</span>
-          </span>
-          <span id="memoryCountBadge" class="nx-soft-badge">0</span>
-        </button>
+
 
         <button id="navConnectedAppsBtn" type="button" class="nx-nav-item justify-between" title="Connect Puter (GPT Image 2) & external apps">
           <span class="flex items-center gap-2.5">
@@ -3573,9 +3901,12 @@ header.h-14 {
             <i id="navMenuChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60 transition-transform duration-200"></i>
           </button>
           <div id="navMenuDrawer" class="hidden mt-0.5 pl-2 space-y-0.5">
-            <button id="quickVaultLockBtn" type="button" class="nx-nav-item" title="Hidden Vault & Locked Messages">
-              <i data-lucide="lock" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-              <span>Hidden Vault</span>
+            <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View & import saved memories">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="brain" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+                <span data-i18n="memoryVault">Memory Vault</span>
+              </span>
+              <span id="memoryCountBadge" class="nx-soft-badge">0</span>
             </button>
             <button id="navYearOverviewBtn" type="button" class="nx-nav-item" title="View your Year Story">
               <i data-lucide="sparkles" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
@@ -3704,7 +4035,25 @@ header.h-14 {
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="tempChatBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition" title="Start a Temporary Chat (not saved)">
+        <button id="nxStreakHeaderBtn" type="button" class="nx-fire-streak-btn" title="Daily Streak — click for milestones & freezes" aria-label="Daily Streak">
+          <svg viewBox="0 0 36 40" class="w-8 h-9 overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id="nxFireOuter" x1="18" y1="1" x2="18" y2="39" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="42%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#dc2626"/>
+              </linearGradient>
+              <linearGradient id="nxFireInner" x1="18" y1="14" x2="18" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="100%" stop-color="#fb923c"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 1.5c1.6 5.6-2.4 9.2-5 12.6-2 2.6-3.4 5-3.4 8.2a8.4 8.4 0 0 0 16.8 0c0-3.9-2.2-6.8-4.2-9.5 5 2.7 8.4 7.7 8.4 13.4C30.6 33.4 25 39 18 39S5.4 33.4 5.4 26.2C5.4 17.5 11.4 9.8 18 1.5Z" fill="url(#nxFireOuter)"/>
+            <path d="M18 16c2.6 3 4.4 5.6 4.4 8.8a4.4 4.4 0 0 1-8.8 0c0-2.6 1.6-5.2 4.4-8.8Z" fill="url(#nxFireInner)"/>
+            <text id="nxStreakFlameNum" x="18" y="29.5" text-anchor="middle" fill="#18181b" font-size="11.5" font-weight="800" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">0</text>
+          </svg>
+        </button>
+                <button id="tempChatBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition" title="Start a Temporary Chat (not saved)">
           <i data-lucide="ghost" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
           <span class="hidden sm:inline">Temporary</span>
         </button>
@@ -4044,6 +4393,10 @@ header.h-14 {
           </button>
           <span id="voiceEmotionBadge" class="hidden">neutral</span>
           <span id="voiceEngineBadge" class="hidden">STT: Browser · TTS: ElevenLabs</span>
+          <button id="nxOpenVoicePickerBtn" type="button" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-black/[0.04] dark:bg-white/[0.07] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] border border-black/[0.08] dark:border-white/[0.10] text-zinc-700 dark:text-zinc-200 transition" title="Choose a voice">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span id="nxCurrentVoiceName">Spruce</span>
+          </button>
           <select id="voiceLangSelect" title="Voice recognition language" class="text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.10] text-white/85 focus:outline-none focus:border-teal-400/60 cursor-pointer backdrop-blur-md">
             <option value="auto" class="bg-zinc-900">Auto</option>
             <option value="ar-EG" class="bg-zinc-900">العربية (Egypt)</option>
@@ -4505,6 +4858,16 @@ header.h-14 {
       <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
         Nixoora automatically remembers key facts from your previous chats so context carries across sessions.
       </p>
+      <div class="mb-3 p-3 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.08] space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">Import Memories from Text</span>
+          <span class="text-[10px] text-zinc-400">One memory per line</span>
+        </div>
+        <textarea id="nxMemoryImportInput" rows="3" placeholder="Paste facts about you, preferences, or notes (one per line or bullet point)..." class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#0e1017] border border-zinc-200 dark:border-white/10 focus:outline-none focus:border-teal-500 resize-none"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button id="nxMemoryImportBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition">Import Memories</button>
+        </div>
+      </div>
       <div id="memoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
     </div>
   </div>
@@ -16175,19 +16538,19 @@ You have these native rich UI tags (use them cleanly whenever relevant):
     function parseUserScheduleRequest(promptText = '') {
       const s = String(promptText || '').trim();
       // English: "remind me in 2 minutes to ...", "send me a message in 30 seconds: ..."
-      const enMatch = s.match(/\b(?:remind\s+me|schedule\s+(?:a\s+)?message|send\s+(?:me\s+)?(?:a\s+)?message)\s+in\s+(\d+)\s*(sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|hr|hrs)\b(?:\s*(?:to|that|saying|:|-)\s*(.+))?/i);
+      const enMatch = s.match(/\b(?:remind\s+me|schedule\s+(?:a\s+)?message|send\s+(?:me\s+)?(?:a\s+)?message)\s+in\s+(\d+)\s*(sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|hr|hrs|day|days)\b(?:\s*(?:to|that|saying|:|-)\s*(.+))?/i);
       if (enMatch) {
         const n = Number(enMatch[1]);
         const unit = enMatch[2].toLowerCase();
-        const mult = unit.startsWith('h') ? 3600 : unit.startsWith('m') ? 60 : 1;
+        const mult = unit.startsWith('d') ? 86400 : unit.startsWith('h') ? 3600 : unit.startsWith('m') ? 60 : 1;
         return { delaySec: n * mult, label: 'Scheduled Reminder', text: (enMatch[3] || s).trim() };
       }
       // Arabic: "ذكرني بعد 5 دقايق ..." / "ابعتلي رسالة بعد دقيقة ..."
-      const arMatch = s.match(/(?:ذكرني|فكرني|ابعتلي\s+رسالة|جدول\s+رسالة)\s+بعد\s+(\d+)?\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات)(?:\s+(.+))?/i);
+      const arMatch = s.match(/(?:ذكرني|فكرني|ابعتلي\s+رسالة|جدول\s+رسالة)\s+بعد\s+(\d+)?\s*(ثانية|ثواني|دقيقة|دقايق|دقائق|ساعة|ساعات|يوم|يومين|أيام|ايام)(?:\s+(.+))?/i);
       if (arMatch) {
         const n = Number(arMatch[1] || 1);
         const unit = arMatch[2];
-        const mult = /ساع/.test(unit) ? 3600 : /دق/.test(unit) ? 60 : 1;
+        const mult = /يوم|ايام|أيام/.test(unit) ? 86400 : /ساع/.test(unit) ? 3600 : /دق/.test(unit) ? 60 : 1;
         return { delaySec: n * mult, label: 'رسالة مجدولة', text: (arMatch[3] || s).trim() };
       }
       return null;
@@ -20871,12 +21234,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     document.getElementById('hideTokensEyeBtn')?.addEventListener('click', toggleTokensSection);
     applyTokensVisibility(localStorage.getItem(TOKENS_VIS_KEY) !== 'false');
 
-    // Quick Vault lock button in sidebar
-    document.getElementById('quickVaultLockBtn')?.addEventListener('click', () => {
-      const vm = document.getElementById('hiddenVaultModal');
-      if (vm) vm.classList.remove('hidden');
-      else if (typeof showToast === 'function') showToast('Vault lock ready on every message');
-    });
+    // Vault lock button intentionally removed — change password only via {password}:change in Chat Search.
 
     // Continuous voice toggle button state
     document.getElementById('voiceContinuousToggleBtn')?.addEventListener('click', (e) => {
@@ -20976,13 +21334,22 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         </button>
       </div>
       <div class="p-4 border-b border-zinc-200/70 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.02] space-y-2.5">
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <select id="nxSchedType" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10">
-            <option value="message">Message</option>
-            <option value="call">Incoming Call</option>
+            <option value="message">Scheduled Message</option>
+            <option value="call">Scheduled Incoming Call</option>
           </select>
-          <input id="nxSchedDelay" type="number" min="5" value="60" placeholder="Seconds" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" title="Delay in seconds" />
-          <input id="nxSchedLabel" type="text" placeholder="Label" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" />
+          <input id="nxSchedLabel" type="text" placeholder="Title / Label" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10.5px] font-semibold text-zinc-500 dark:text-zinc-400">Date &amp; Time</label>
+          <input id="nxSchedDateTime" type="datetime-local" class="w-full px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" />
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-sched-preset="3600" class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-zinc-200/70 dark:bg-white/[0.08] hover:bg-teal-500/20 transition">+1 Hour</button>
+            <button type="button" data-sched-preset="86400" class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-zinc-200/70 dark:bg-white/[0.08] hover:bg-teal-500/20 transition">Tomorrow</button>
+            <button type="button" data-sched-preset="259200" class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-zinc-200/70 dark:bg-white/[0.08] hover:bg-teal-500/20 transition">+3 Days</button>
+            <button type="button" data-sched-preset="604800" class="px-2 py-1 rounded-lg text-[10.5px] font-semibold bg-zinc-200/70 dark:bg-white/[0.08] hover:bg-teal-500/20 transition">+1 Week</button>
+          </div>
         </div>
         <div class="flex gap-2">
           <input id="nxSchedText" type="text" placeholder="Message text or call reason..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" />
@@ -21840,6 +22207,292 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     window.nxOpenStreakModal = () => { renderStreakUI(); document.getElementById('nxStreakModal')?.classList.remove('hidden'); };
     window.nxOpenScheduleModal = () => { renderScheduleModal(); document.getElementById('nxScheduleModal')?.classList.remove('hidden'); };
     window.nxScheduleIncomingCall = scheduleIncomingCall;
+  })();
+  </script>
+
+
+  <!-- Floating Mini Voice Pill (appears when Voice Mode controls the website) -->
+  <div id="nxVoiceMiniPill" class="hidden" role="status" aria-live="polite">
+    <span class="nx-mini-orb" aria-hidden="true"></span>
+    <div class="min-w-0 leading-tight">
+      <div class="text-[11px] font-bold text-white">Nixoora Voice</div>
+      <div id="nxVoiceMiniStatus" class="text-[10px] text-teal-300 truncate max-w-[140px]">Controlling site...</div>
+    </div>
+    <button id="nxVoiceMiniExpandBtn" type="button" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold transition" title="Expand Voice Mode">Expand</button>
+    <button id="nxVoiceMiniEndBtn" type="button" class="w-6 h-6 rounded-full bg-red-600/85 hover:bg-red-500 flex items-center justify-center transition" title="End Call" aria-label="End Call">
+      <svg viewBox="0 0 24 24" class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+
+  <script id="nixoora-pro-suite-v2-js">
+  (function() {
+    'use strict';
+
+    // 1. Wire Fire Streak Header Button + keep number inside flame synced
+    function syncFlameNumber() {
+      const txt = document.getElementById('nxStreakFlameNum');
+      if (!txt) return;
+      try {
+        const s = JSON.parse(localStorage.getItem('nixoora_daily_streak_v1') || '{}');
+        const n = Number(s.current_streak) || 0;
+        txt.textContent = n > 99 ? '99+' : String(n);
+        txt.setAttribute('font-size', n >= 100 ? '8.5' : (n >= 10 ? '10.2' : '11.5'));
+      } catch {}
+    }
+    document.getElementById('nxStreakHeaderBtn')?.addEventListener('click', () => {
+      if (typeof window.nxOpenStreakModal === 'function') window.nxOpenStreakModal();
+      syncFlameNumber();
+    });
+    setInterval(syncFlameNumber, 2500);
+    syncFlameNumber();
+
+    // 2. Mini Voice Mode Pill when Virtual Mouse / Site Control executes
+    const miniPill = document.getElementById('nxVoiceMiniPill');
+    const miniStatus = document.getElementById('nxVoiceMiniStatus');
+    let _voiceWasMinimized = false;
+
+    window.nxMinimizeVoiceForControl = function(label = 'Controlling site...') {
+      const vm = document.getElementById('voiceModal');
+      if (vm && !vm.classList.contains('hidden')) {
+        vm.classList.add('hidden');
+        _voiceWasMinimized = true;
+      }
+      if (miniPill && _voiceWasMinimized) {
+        if (miniStatus) miniStatus.textContent = label;
+        miniPill.classList.remove('hidden');
+      }
+    };
+
+    window.nxExpandVoiceFromMini = function() {
+      miniPill?.classList.add('hidden');
+      _voiceWasMinimized = false;
+      document.getElementById('voiceModal')?.classList.remove('hidden');
+    };
+
+    document.getElementById('nxVoiceMiniExpandBtn')?.addEventListener('click', window.nxExpandVoiceFromMini);
+    document.getElementById('nxVoiceMiniEndBtn')?.addEventListener('click', () => {
+      miniPill?.classList.add('hidden');
+      _voiceWasMinimized = false;
+      document.getElementById('voiceEndCallBtn')?.click();
+    });
+
+    // Hook Virtual Mouse & executeSiteAction to auto-minimize voice mode
+    if (window.nxVirtualMouse) {
+      const _origMove = window.nxVirtualMouse.moveTo.bind(window.nxVirtualMouse);
+      window.nxVirtualMouse.moveTo = async function(target, label = 'Nixoora') {
+        window.nxMinimizeVoiceForControl(label);
+        return _origMove(target, label);
+      };
+    }
+
+    // 3. Date & Time Scheduled Messages / Calls (Days, Dates, Presets)
+    function toLocalDatetimeValue(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    const dtInput = document.getElementById('nxSchedDateTime');
+    if (dtInput && !dtInput.value) dtInput.value = toLocalDatetimeValue(Date.now() + 86400000);
+
+    document.querySelectorAll('[data-sched-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secs = Number(btn.dataset.schedPreset) || 86400;
+        if (dtInput) dtInput.value = toLocalDatetimeValue(Date.now() + secs * 1000);
+      });
+    });
+
+    // Replace Add handler to read datetime-local (supports days/weeks/months!)
+    const addBtn = document.getElementById('nxSchedAddBtn');
+    if (addBtn) {
+      const freshBtn = addBtn.cloneNode(true);
+      addBtn.parentNode.replaceChild(freshBtn, addBtn);
+      freshBtn.addEventListener('click', () => {
+        const type = document.getElementById('nxSchedType')?.value || 'message';
+        const label = document.getElementById('nxSchedLabel')?.value.trim() || (type === 'call' ? 'Scheduled Call' : 'Scheduled Message');
+        const text = document.getElementById('nxSchedText')?.value.trim() || 'Checking in as scheduled!';
+        const dtVal = document.getElementById('nxSchedDateTime')?.value;
+        const sendAtMs = dtVal ? new Date(dtVal).getTime() : (Date.now() + 86400000);
+        const delaySec = Math.max(5, Math.round((sendAtMs - Date.now()) / 1000));
+        if (type === 'call' && typeof window.nxScheduleIncomingCall === 'function') {
+          window.nxScheduleIncomingCall({ label, reason: text, delaySec, createdBy: 'user' });
+        } else if (typeof scheduleNixooraMessage === 'function') {
+          scheduleNixooraMessage({ label, text, sendAt: new Date(sendAtMs).toISOString() });
+        }
+        const tEl = document.getElementById('nxSchedText');
+        if (tEl) tEl.value = '';
+        if (typeof window.nxOpenScheduleModal === 'function') window.nxOpenScheduleModal();
+      });
+    }
+
+    // Format countdowns nicely in days/hours/minutes
+    const fmtCountdown = (ms) => {
+      const s = Math.max(0, Math.round(ms / 1000));
+      if (s < 60) return `${s}s`;
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m}m`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h}h ${m % 60}m`;
+      const d = Math.floor(h / 24);
+      return `${d}d ${h % 24}h`;
+    };
+    const origOpenSched = window.nxOpenScheduleModal;
+    window.nxOpenScheduleModal = function() {
+      if (typeof origOpenSched === 'function') origOpenSched();
+      const box = document.getElementById('nxSchedList');
+      if (!box) return;
+      const msgs = (() => { try { return JSON.parse(localStorage.getItem('nixoora_scheduled_messages_v1') || '[]'); } catch { return []; } })().map((x) => ({ ...x, _t: 'message' }));
+      const calls = (() => { try { return JSON.parse(localStorage.getItem('nixoora_scheduled_calls_v1') || '[]'); } catch { return []; } })().map((x) => ({ ...x, _t: 'call', text: x.reason }));
+      const all = [...msgs, ...calls].sort((a, b) => a.fireAt - b.fireAt);
+      if (!all.length) return;
+      box.innerHTML = all.map((it) => {
+        const dt = new Date(it.fireAt).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        const cd = fmtCountdown(it.fireAt - Date.now());
+        return `<div class="p-3 rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${it._t === 'call' ? 'bg-violet-500/15 text-violet-500' : 'bg-teal-500/15 text-teal-500'}">${it._t}</span>
+              <span class="text-xs font-semibold truncate">${it.label || 'Scheduled'}</span>
+            </div>
+            <div class="text-[10.5px] font-mono text-zinc-400 mt-0.5">${dt} · in ${cd}</div>
+            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${it.text || ''}</div>
+          </div>
+          <button type="button" data-cancel-sched="${it.id}" data-sched-type="${it._t}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 shrink-0">Cancel</button>
+        </div>`;
+      }).join('');
+    };
+
+    // 4. Import Memories from Text inside Memory Vault
+    document.getElementById('nxMemoryImportBtn')?.addEventListener('click', () => {
+      const inp = document.getElementById('nxMemoryImportInput');
+      const raw = String(inp?.value || '').trim();
+      if (!raw) { if (typeof showToast === 'function') showToast('Paste some text to import first.'); return; }
+      const lines = raw
+        .split(/\r?\n+/)
+        .map((l) => l.replace(/^[-*•\d.)\s]+/, '').trim())
+        .filter((l) => l.length >= 3);
+      if (!lines.length) { if (typeof showToast === 'function') showToast('No valid memories found.'); return; }
+      if (!window.state) window.state = {};
+      if (!Array.isArray(window.state.memories)) window.state.memories = [];
+      let added = 0;
+      const existing = new Set(window.state.memories.map((m) => String(m?.summary || m || '').toLowerCase().trim()));
+      lines.forEach((line) => {
+        if (existing.has(line.toLowerCase())) return;
+        existing.add(line.toLowerCase());
+        window.state.memories.unshift({
+          id: 'mem_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          summary: line,
+          createdAt: new Date().toISOString()
+        });
+        added += 1;
+      });
+      try { localStorage.setItem('nixoora_memories_v1', JSON.stringify(window.state.memories)); } catch {}
+      const badge = document.getElementById('memoryCountBadge');
+      if (badge) badge.textContent = String(window.state.memories.length);
+      if (typeof window.renderMemories === 'function') window.renderMemories();
+      else if (typeof renderMemoryList === 'function') renderMemoryList();
+      if (inp) inp.value = '';
+      if (typeof showToast === 'function') showToast(`Imported ${added} memor${added === 1 ? 'y' : 'ies'}.`);
+    });
+
+    // 5. Bulletproof right-click (contextmenu) trigger for WhatsApp-style SVG Reactions
+    document.addEventListener('contextmenu', (e) => {
+      const card = e.target.closest('#messagesContainer .msg-animate-in');
+      if (!card || e.target.closest('button, a, input, textarea, select, .nx-chess-card, .nx-exam-card')) return;
+      const btn = card.querySelector('[data-open-react]');
+      if (btn) {
+        e.preventDefault();
+        btn.click();
+      }
+    });
+  })();
+  </script>
+
+
+  <!-- Choose a Voice Overlay (ChatGPT-style minimal dark picker) -->
+  <div id="nxVoicePickerModal" class="hidden" role="dialog" aria-label="Choose a voice">
+    <div class="text-lg font-semibold tracking-tight text-white/95">Choose a voice</div>
+    <div class="flex flex-col items-center gap-6 my-auto">
+      <div class="flex items-center gap-6">
+        <button id="nxVpPrevBtn" type="button" class="w-10 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white/80 flex items-center justify-center transition" aria-label="Previous voice">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="nx-pro-orb" id="nxVpOrb">
+          <div class="nx-pro-orb-core" id="nxVpOrbCore"></div>
+        </div>
+        <button id="nxVpNextBtn" type="button" class="w-10 h-10 rounded-full bg-white/[0.07] hover:bg-white/[0.14] text-white/80 flex items-center justify-center transition" aria-label="Next voice">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="text-center space-y-1">
+        <div id="nxVpName" class="text-2xl font-bold tracking-tight text-white">Spruce</div>
+        <div id="nxVpDesc" class="text-sm text-white/60">Calm and affirming</div>
+      </div>
+      <div id="nxVpDots" class="flex items-center gap-2.5"></div>
+    </div>
+    <button id="nxVpDoneBtn" type="button" class="w-full max-w-sm py-3.5 rounded-full bg-white/95 hover:bg-white text-zinc-950 text-sm font-semibold transition active:scale-[0.99]">Done</button>
+  </div>
+
+
+  <script id="nixoora-chatgpt-voice-js">
+  (function() {
+    'use strict';
+    const VOICES = [
+      { id: 'spruce', name: 'Spruce', desc: 'Calm and affirming', tint: 'linear-gradient(155deg,#bae6fd 0%,#3b82f6 52%,#1d4ed8 100%)' },
+      { id: 'breeze', name: 'Breeze', desc: 'Animated and earnest', tint: 'linear-gradient(155deg,#cffafe 0%,#06b6d4 52%,#0284c7 100%)' },
+      { id: 'sol', name: 'Sol', desc: 'Savvy and relaxed', tint: 'linear-gradient(155deg,#dbeafe 0%,#60a5fa 50%,#2563eb 100%)' },
+      { id: 'juniper', name: 'Juniper', desc: 'Open and upbeat', tint: 'linear-gradient(155deg,#e0f2fe 0%,#38bdf8 48%,#4f46e5 100%)' },
+      { id: 'cove', name: 'Cove', desc: 'Composed and direct', tint: 'linear-gradient(155deg,#bfdbfe 0%,#2563eb 55%,#1e3a8a 100%)' },
+      { id: 'ember', name: 'Ember', desc: 'Confident and optimistic', tint: 'linear-gradient(155deg,#e0f2fe 0%,#0ea5e9 45%,#6366f1 100%)' }
+    ];
+    const VOICE_KEY = 'nixoora_selected_voice_v1';
+    let vIdx = Math.max(0, VOICES.findIndex((v) => v.id === localStorage.getItem(VOICE_KEY)));
+    const modal = document.getElementById('nxVoicePickerModal');
+    const nameEl = document.getElementById('nxVpName');
+    const descEl = document.getElementById('nxVpDesc');
+    const dotsEl = document.getElementById('nxVpDots');
+    const coreEl = document.getElementById('nxVpOrbCore');
+    const badgeName = document.getElementById('nxCurrentVoiceName');
+
+    function renderPicker() {
+      const v = VOICES[vIdx];
+      if (nameEl) nameEl.textContent = v.name;
+      if (descEl) descEl.textContent = v.desc;
+      if (badgeName) badgeName.textContent = v.name;
+      if (coreEl) coreEl.style.background = `radial-gradient(circle at 26% 18%,#e0f2fe 0%,rgba(224,242,254,0) 56%),radial-gradient(circle at 76% 24%,#ffffff 0%,rgba(255,255,255,0) 48%),${v.tint}`;
+      const mainCore = document.querySelector('#voiceModal .nx-pro-orb-core');
+      if (mainCore) mainCore.style.background = `radial-gradient(circle at 26% 18%,#e0f2fe 0%,rgba(224,242,254,0) 56%),radial-gradient(circle at 76% 24%,#ffffff 0%,rgba(255,255,255,0) 48%),${v.tint}`;
+      if (dotsEl) {
+        dotsEl.innerHTML = VOICES.map((item, i) =>
+          `<button type="button" class="nx-vp-dot ${i === vIdx ? 'is-active' : ''}" data-vp-idx="${i}" aria-label="${item.name}"></button>`
+        ).join('');
+      }
+      localStorage.setItem(VOICE_KEY, v.id);
+    }
+
+    document.getElementById('nxOpenVoicePickerBtn')?.addEventListener('click', () => {
+      renderPicker();
+      modal?.classList.remove('hidden');
+    });
+    document.getElementById('nxVpPrevBtn')?.addEventListener('click', () => {
+      vIdx = (vIdx - 1 + VOICES.length) % VOICES.length;
+      renderPicker();
+    });
+    document.getElementById('nxVpNextBtn')?.addEventListener('click', () => {
+      vIdx = (vIdx + 1) % VOICES.length;
+      renderPicker();
+    });
+    dotsEl?.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-vp-idx]');
+      if (!d) return;
+      vIdx = Number(d.dataset.vpIdx) || 0;
+      renderPicker();
+    });
+    document.getElementById('nxVpDoneBtn')?.addEventListener('click', () => {
+      modal?.classList.add('hidden');
+      if (typeof showToast === 'function') showToast(`Voice set to ${VOICES[vIdx].name}`);
+    });
+    renderPicker();
   })();
   </script>
 
