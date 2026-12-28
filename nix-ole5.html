@@ -3959,6 +3959,241 @@ header.h-14 {
     .nx-inline-close-btn:hover { background: #1d4ed8; transform: scale(1.06); }
   </style>
 
+
+  <style id="nixoora-soft-borderless-ui">
+    /* ===== Borderless Soft-Merged Relaxing UI ===== */
+    :root {
+      --nx-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+      --nx-calm-bg: #fcfcfd;
+      --nx-calm-sidebar: #f4f5f7;
+      --nx-calm-surface: #ffffff;
+      --nx-calm-tint: rgba(15, 23, 42, 0.035);
+      --nx-calm-tint-hover: rgba(15, 23, 42, 0.06);
+      --nx-calm-shadow: 0 8px 32px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --nx-calm-shadow-lg: 0 20px 56px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .dark {
+      --nx-calm-bg: #0e0f12;
+      --nx-calm-sidebar: #131419;
+      --nx-calm-surface: #181a21;
+      --nx-calm-tint: rgba(255, 255, 255, 0.04);
+      --nx-calm-tint-hover: rgba(255, 255, 255, 0.075);
+      --nx-calm-shadow: 0 10px 36px rgba(0, 0, 0, 0.32), 0 1px 2px rgba(0, 0, 0, 0.2);
+      --nx-calm-shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.52);
+    }
+
+    /* Seamless merged canvas — zero hard divider lines */
+    html, body {
+      background: var(--nx-calm-bg) !important;
+      scroll-behavior: smooth;
+    }
+    #sidebar {
+      background: var(--nx-calm-sidebar) !important;
+      border: none !important;
+      border-right: none !important;
+      box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02), 8px 0 28px rgba(15, 23, 42, 0.025) !important;
+      transition: transform 0.32s var(--nx-ease-soft), background-color 0.28s ease !important;
+    }
+    .dark #sidebar {
+      box-shadow: 8px 0 32px rgba(0, 0, 0, 0.22) !important;
+    }
+    header {
+      background: color-mix(in srgb, var(--nx-calm-bg) 86%, transparent) !important;
+      border: none !important;
+      border-bottom: none !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+    }
+    #sidebar .border-t,
+    #sidebar .border-b {
+      border-color: transparent !important;
+    }
+
+    /* Soft tonal cards, inputs & nav items (no rigid 1px frames) */
+    #chatSearchInput,
+    #sidebarUsageCard,
+    .nx-nav-item,
+    #connectedAppsGrid > div {
+      border: none !important;
+      box-shadow: none !important;
+    }
+    #chatSearchInput {
+      background: var(--nx-calm-tint) !important;
+      border-radius: 14px !important;
+      transition: background-color 0.2s var(--nx-ease-soft), box-shadow 0.2s var(--nx-ease-soft) !important;
+    }
+    #chatSearchInput:focus {
+      background: var(--nx-calm-surface) !important;
+      box-shadow: var(--nx-calm-shadow) !important;
+      outline: none !important;
+    }
+    #sidebarUsageCard {
+      background: var(--nx-calm-tint) !important;
+      border-radius: 16px !important;
+    }
+    .nx-nav-item {
+      border-radius: 12px !important;
+      transition: background-color 0.2s var(--nx-ease-soft), transform 0.16s var(--nx-ease-soft) !important;
+    }
+    .nx-nav-item:hover {
+      background: var(--nx-calm-tint-hover) !important;
+    }
+    .nx-soft-badge {
+      border: none !important;
+      background: var(--nx-calm-tint-hover) !important;
+    }
+
+    /* Soft floating composer pill — melts into the page */
+    #composerWrap form,
+    #chatForm,
+    .composer-shell {
+      background: var(--nx-calm-surface) !important;
+      border: none !important;
+      border-radius: 28px !important;
+      box-shadow: var(--nx-calm-shadow) !important;
+      transition: box-shadow 0.25s var(--nx-ease-soft), background-color 0.25s ease !important;
+    }
+    #composerWrap form:focus-within,
+    #chatForm:focus-within,
+    .composer-shell:focus-within {
+      box-shadow: 0 12px 40px rgba(59, 130, 246, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+    }
+    .dark #composerWrap form:focus-within,
+    .dark #chatForm:focus-within,
+    .dark .composer-shell:focus-within {
+      box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+    }
+
+    /* Soft borderless message bubbles */
+    .user-bubble {
+      border: none !important;
+      border-radius: 22px !important;
+      box-shadow: none !important;
+    }
+    .nx-msg-pill-btn {
+      border: none !important;
+      background: var(--nx-calm-tint) !important;
+      transition: background-color 0.18s var(--nx-ease-soft), transform 0.15s var(--nx-ease-soft) !important;
+    }
+    .nx-msg-pill-btn:hover {
+      background: var(--nx-calm-tint-hover) !important;
+      transform: translateY(-0.5px);
+    }
+    .nx-react-chip {
+      border: none !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    /* Soften all modals, drawers & widgets — ambient shadow instead of hard borders */
+    #memoryModal > div,
+    #nxStreakModal > div,
+    #nxScheduleModal > div,
+    #connectedAppsModal > div,
+    #hiddenVaultModal > div,
+    .nx-exam-card,
+    .nx-inline-voice-bar {
+      border: none !important;
+      box-shadow: var(--nx-calm-shadow-lg) !important;
+    }
+    #memoryModal .border-b,
+    #nxStreakModal .border-b,
+    #nxScheduleModal .border-b,
+    #connectedAppsModal .border-b,
+    #connectedAppsModal .border-t {
+      border-color: transparent !important;
+    }
+    .nx-chess-card {
+      border: none !important;
+      box-shadow: var(--nx-calm-shadow-lg) !important;
+    }
+    .nx-chess-grid {
+      border: none !important;
+      border-radius: 12px !important;
+    }
+    .nx-exam-opt {
+      border: none !important;
+      background: var(--nx-calm-tint) !important;
+    }
+    .nx-exam-opt:hover {
+      background: rgba(124, 58, 237, 0.10) !important;
+    }
+
+    /* Velvety global transitions for relaxing feel */
+    button, a, input, select, textarea {
+      transition-timing-function: var(--nx-ease-soft);
+    }
+    #nxReactionPicker {
+      border: none !important;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28) !important;
+    }
+    /* Hide scrollbar visually until hover for extra calm */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.36); }
+  </style>
+
+
+  <style id="nixoora-turn5-animations">
+    /* Smooth site-wide entrance & micro-interactions */
+    @keyframes nxFadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes nxModalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    #messagesContainer .msg-animate-in {
+      animation: nxFadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #heroState {
+      animation: nxFadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #memoryModal > div,
+    #nxStreakModal > div,
+    #nxScheduleModal > div,
+    #connectedAppsModal > div,
+    #hiddenVaultModal > div,
+    #nxVoicePickerModal > * {
+      animation: nxModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .nx-nav-item:active,
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Ultra-clean ChatGPT Voice Mode matching uploaded image_e3e772.png */
+    #voiceModal .nx-voice-status-pill,
+    #voiceModal #voiceContinuousToggleBtn,
+    #voiceModal #voiceAutoSendToggle,
+    #voiceModal #voiceVirtualMouseToggle {
+      opacity: 0.78;
+      transition: opacity 0.2s ease;
+    }
+    #voiceModal .nx-voice-status-pill:hover,
+    #voiceModal #voiceContinuousToggleBtn:hover,
+    #voiceModal #voiceAutoSendToggle:hover,
+    #voiceModal #voiceVirtualMouseToggle:hover { opacity: 1; }
+    #voiceModal .nx-meet-stage {
+      justify-content: center !important;
+    }
+    /* Hide noisy secondary badges in fullscreen calm mode */
+    #voiceModal #voiceNoiseBadge,
+    #voiceModal #voiceNoticeText {
+      font-size: 11px !important;
+      opacity: 0.85;
+    }
+    /* SkyDrive floating orb pulse while actively controlling site */
+    .nx-inline-cloud-orb.is-acting {
+      box-shadow:
+        0 0 0 10px rgba(56, 189, 248, 0.16),
+        0 14px 40px rgba(37, 99, 235, 0.46),
+        inset 0 4px 14px rgba(255, 255, 255, 0.88) !important;
+      transform: scale(1.09);
+    }
+  </style>
+
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -4331,8 +4566,8 @@ header.h-14 {
                 </div>
               </div>
             </div>
-            <div class="mt-1.5 px-2 text-center text-[10.5px] text-zinc-400 dark:text-zinc-500 select-none">
-              Drag &amp; drop, paste, or click + to upload any file — videos, images, code, PDF, Excel, Word, PowerPoint &amp; audio
+            <div id="nxAiDisclaimer" class="hidden mt-1.5 px-2 text-center text-[10.5px] text-zinc-400 dark:text-zinc-500 select-none">
+              Nixoora can make mistakes. Consider checking important information.
             </div>
           </div>
         </div>
@@ -14048,6 +14283,92 @@ ${rows.join('\n')}`;
         fields: [
           { key: 'apiKey', label: 'Gemini API Key', placeholder: 'AIza...', type: 'password' }
         ]
+      },
+      {
+        id: 'gitlab',
+        name: 'GitLab',
+        category: 'User Token · Repositories',
+        badge: 'BYO Token',
+        accent: 'amber',
+        authType: 'token',
+        description: 'Inspect your GitLab projects, issues, and merge requests using your Personal Access Token.',
+        scopes: ['read_api', 'read_user'],
+        docsUrl: 'https://gitlab.com/-/user_settings/personal_access_tokens',
+        fields: [
+          { key: 'accessToken', label: 'Personal Access Token', placeholder: 'glpat-...', type: 'password' }
+        ]
+      },
+      {
+        id: 'resend',
+        name: 'Resend',
+        category: 'User Key · Email Sending',
+        badge: 'BYO Key',
+        accent: 'violet',
+        authType: 'token',
+        description: 'Send transactional emails directly through your own Resend API key.',
+        scopes: ['emails:send'],
+        docsUrl: 'https://resend.com/api-keys',
+        fields: [
+          { key: 'apiKey', label: 'Resend API Key', placeholder: 're_...', type: 'password' },
+          { key: 'fromEmail', label: 'Verified From Email', placeholder: 'you@yourdomain.com', type: 'text', optional: true }
+        ]
+      },
+      {
+        id: 'supabase_byo',
+        name: 'Supabase (BYO)',
+        category: 'User Key · Postgres & Auth',
+        badge: 'BYO Project',
+        accent: 'teal',
+        authType: 'token',
+        description: 'Query any table in your own Supabase project using your Project URL and anon key.',
+        scopes: ['rest:read', 'rest:write'],
+        docsUrl: 'https://supabase.com/dashboard',
+        fields: [
+          { key: 'projectUrl', label: 'Project URL', placeholder: 'https://xxxx.supabase.co', type: 'text' },
+          { key: 'anonKey', label: 'Anon / Publishable Key', placeholder: 'eyJ... or sb_publishable_...', type: 'password' }
+        ]
+      },
+      {
+        id: 'mistral_byo',
+        name: 'Mistral AI',
+        category: 'BYO Key · Fast Open AI',
+        badge: 'BYO Key',
+        accent: 'amber',
+        authType: 'token',
+        description: 'Use your personal Mistral AI API key for chat and coding completions.',
+        scopes: ['chat:completions'],
+        docsUrl: 'https://console.mistral.ai/api-keys/',
+        fields: [
+          { key: 'apiKey', label: 'Mistral API Key', placeholder: 'Your Mistral key...', type: 'password' }
+        ]
+      },
+      {
+        id: 'cohere_byo',
+        name: 'Cohere',
+        category: 'BYO Key · Enterprise NLP',
+        badge: 'BYO Key',
+        accent: 'teal',
+        authType: 'token',
+        description: 'Connect your personal Cohere API key for Command models, embeddings, and reranking.',
+        scopes: ['chat', 'rerank'],
+        docsUrl: 'https://dashboard.cohere.com/api-keys',
+        fields: [
+          { key: 'apiKey', label: 'Cohere API Key', placeholder: 'Your Cohere key...', type: 'password' }
+        ]
+      },
+      {
+        id: 'deepl_byo',
+        name: 'DeepL Translate',
+        category: 'BYO Key · Translation',
+        badge: 'BYO Key',
+        accent: 'blue',
+        authType: 'token',
+        description: 'Use your own DeepL Free or Pro API key for studio-grade translations.',
+        scopes: ['translate'],
+        docsUrl: 'https://www.deepl.com/your-account/keys',
+        fields: [
+          { key: 'apiKey', label: 'DeepL Auth Key', placeholder: 'xxxx:fx', type: 'password' }
+        ]
       }
     ];
 
@@ -14077,7 +14398,13 @@ ${rows.join('\n')}`;
       dropbox: { connected: false, accessToken: '' },
       openrouter: { connected: false, apiKey: '' },
       groq: { connected: false, apiKey: '' },
-      gemini_byo: { connected: false, apiKey: '' }
+      gemini_byo: { connected: false, apiKey: '' },
+      gitlab: { connected: false, accessToken: '' },
+      resend: { connected: false, apiKey: '', fromEmail: '' },
+      supabase_byo: { connected: false, projectUrl: '', anonKey: '' },
+      mistral_byo: { connected: false, apiKey: '' },
+      cohere_byo: { connected: false, apiKey: '' },
+      deepl_byo: { connected: false, apiKey: '' }
     };
 
     function loadConnectedAppsState() {
@@ -20696,7 +21023,13 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       dropbox: `<span class="w-10 h-10 rounded-xl bg-[#0061FF] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M7.5 4 2 7.5 7.5 11 13 7.5 7.5 4Zm9 0L11 7.5l5.5 3.5L22 7.5 16.5 4ZM2 14.5 7.5 18l5.5-3.5L7.5 11 2 14.5Zm14.5-3.5L11 14.5l5.5 3.5 5.5-3.5L16.5 11ZM12 16l-4.5 2.8L12 21.5l4.5-2.7L12 16Z"/></svg></span>`,
       openrouter: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></span>`,
       groq: `<span class="w-10 h-10 rounded-xl bg-[#F55036] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/></svg></span>`,
-      gemini_byo: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-violet-500 to-teal-400 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z"/></svg></span>`
+      gemini_byo: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-violet-500 to-teal-400 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z"/></svg></span>`,
+      gitlab: `<span class="w-10 h-10 rounded-xl bg-[#FC6D26] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="m12 21.4 3.7-11.3H8.3L12 21.4Zm-3.7-11.3L4.6 3.5a.5.5 0 0 0-.9.1L1.6 10.1h6.7Zm0 0L12 21.4 1.6 10.1h6.7Zm7.4 0 3.7-6.6a.5.5 0 0 1 .9.1l2.1 6.5h-6.7Zm0 0L12 21.4l10.4-11.3h-6.7Z"/></svg></span>`,
+      resend: `<span class="w-10 h-10 rounded-xl bg-zinc-950 border border-white/10 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19V5h7a4 4 0 0 1 0 8H5m7 0 6 6"/></svg></span>`,
+      supabase_byo: `<span class="w-10 h-10 rounded-xl bg-[#1C1C1C] flex items-center justify-center text-[#3ECF8E] shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M13.5 21.6a1 1 0 0 1-1.7-.7V13H4.6a1 1 0 0 1-.8-1.6L11.5 2.4a1 1 0 0 1 1.7.7V11h7.2a1 1 0 0 1 .8 1.6l-7.7 9Z"/></svg></span>`,
+      mistral_byo: `<span class="w-10 h-10 rounded-xl bg-[#FF7000] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M3 5h4v4H3V5Zm14 0h4v4h-4V5ZM3 10h8v4H3v-4Zm10 0h8v4h-8v-4ZM3 15h4v4H3v-4Zm7 0h4v4h-4v-4Zm7 0h4v4h-4v-4Z"/></svg></span>`,
+      cohere_byo: `<span class="w-10 h-10 rounded-xl bg-[#39594D] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><circle cx="9.5" cy="9" r="4.5"/><circle cx="15.5" cy="15.5" r="4.5"/></svg></span>`,
+      deepl_byo: `<span class="w-10 h-10 rounded-xl bg-[#0F2B46] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h8m-4-2v2m2 0c0 4-3 7-6 8m2-5c1.5 2 3.5 3.8 6 5M14 20l4-10 4 10m-6.8-3h5.6"/></svg></span>`
     };
     let _expandedAppConfigId = null;
 
@@ -22643,6 +22976,144 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       if (mainMute) mainMute.click();
       muteBtn.classList.toggle('is-muted');
     });
+  })();
+  </script>
+
+
+  <script id="nixoora-turn5-js">
+  (function() {
+    'use strict';
+
+    // 1. Show AI disclaimer ONLY when inside a chat (hidden on main hero screen)
+    function syncAiDisclaimer() {
+      const disc = document.getElementById('nxAiDisclaimer');
+      const hero = document.getElementById('heroState');
+      if (!disc) return;
+      const onMainHero = hero && !hero.classList.contains('hidden') && (!window.state?.messages || window.state.messages.length === 0);
+      disc.classList.toggle('hidden', Boolean(onMainHero));
+    }
+    const heroEl = document.getElementById('heroState');
+    const msgEl = document.getElementById('messagesContainer');
+    const obs = new MutationObserver(syncAiDisclaimer);
+    if (heroEl) obs.observe(heroEl, { attributes: true, attributeFilter: ['class'] });
+    if (msgEl) obs.observe(msgEl, { childList: true });
+    setTimeout(syncAiDisclaimer, 120);
+    setInterval(syncAiDisclaimer, 1500);
+
+    // 2. Free Public Voice Generation (TTS) APIs (Zero Developer API Keys!)
+    const FREE_TTS_VOICE_MAP = {
+      spruce: 'Brian',
+      breeze: 'Joanna',
+      sol: 'Matthew',
+      juniper: 'Ivy',
+      cove: 'Russell',
+      ember: 'Kendra'
+    };
+    window.nxSpeakWithFreeApi = async function(rawText, langHint = 'en') {
+      const clean = String(rawText || '').replace(/\[[\s\S]*?\]/g, '').replace(/[*_`#>]+/g, '').trim().slice(0, 420);
+      if (!clean) return false;
+      const preset = localStorage.getItem('nixoora_selected_voice_v1') || 'spruce';
+      const isAr = /[\u0600-\u06FF]/.test(clean);
+      const voice = isAr ? 'Zeina' : (FREE_TTS_VOICE_MAP[preset] || 'Brian');
+      const urls = [
+        `https://api.streamelements.com/kappa/v2/speech?voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(clean)}`,
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${isAr ? 'ar' : (langHint || 'en')}&q=${encodeURIComponent(clean.slice(0, 190))}`
+      ];
+      for (const u of urls) {
+        try {
+          const audio = new Audio(u);
+          audio.crossOrigin = 'anonymous';
+          await new Promise((resolve, reject) => {
+            audio.onended = resolve;
+            audio.onerror = reject;
+            audio.play().catch(reject);
+          });
+          return true;
+        } catch {}
+      }
+      // Graceful browser speech fallback
+      if ('speechSynthesis' in window) {
+        try {
+          const utt = new SpeechSynthesisUtterance(clean);
+          utt.lang = isAr ? 'ar-EG' : 'en-US';
+          window.speechSynthesis.speak(utt);
+          return true;
+        } catch {}
+      }
+      return false;
+    };
+
+    // 3. SkyDrive Inline Orb acting state while virtual mouse moves
+    if (window.nxVirtualMouse) {
+      const _prevMove = window.nxVirtualMouse.moveTo.bind(window.nxVirtualMouse);
+      window.nxVirtualMouse.moveTo = async function(target, label = 'Nixoora') {
+        const orb = document.getElementById('nxVoiceMiniExpandBtn');
+        orb?.classList.add('is-acting');
+        const res = await _prevMove(target, label);
+        setTimeout(() => orb?.classList.remove('is-acting'), 900);
+        return res;
+      };
+    }
+
+    // 4. Live Telegram Receiver & Reply Engine (uses user's own Bot Token from Connected Apps)
+    const TG_OFFSET_KEY = 'nixoora_tg_last_update_id_v1';
+    let _tgPolling = false;
+
+    window.nxReplyTelegram = async function(chatId, replyText, replyToId = null) {
+      try {
+        const raw = localStorage.getItem('nixoora_connected_apps_v1') || localStorage.getItem('connectedAppsState') || '{}';
+        const apps = JSON.parse(raw);
+        const tg = window.connectedAppsState?.telegram || apps.telegram;
+        if (!tg?.connected || !tg.botToken) return false;
+        const target = chatId || tg.chatId;
+        if (!target || !replyText) return false;
+        const body = { chat_id: target, text: String(replyText).slice(0, 4000) };
+        if (replyToId) body.reply_to_message_id = replyToId;
+        const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tg.botToken)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const d = await r.json();
+        return Boolean(r.ok && d?.ok);
+      } catch {
+        return false;
+      }
+    };
+
+    async function pollTelegramInbox() {
+      if (_tgPolling) return;
+      const tg = window.connectedAppsState?.telegram;
+      if (!tg?.connected || !tg.botToken) return;
+      _tgPolling = true;
+      try {
+        const offset = Number(localStorage.getItem(TG_OFFSET_KEY) || 0);
+        const r = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tg.botToken)}/getUpdates?limit=5${offset ? `&offset=${offset + 1}` : ''}`);
+        const d = await r.json();
+        if (r.ok && d?.ok && Array.isArray(d.result) && d.result.length) {
+          let maxId = offset;
+          for (const u of d.result) {
+            if (u.update_id > maxId) maxId = u.update_id;
+            const m = u.message || u.channel_post;
+            if (!m || !m.text) continue;
+            const sender = m.from?.first_name || m.from?.username || 'Telegram';
+            const cid = m.chat?.id;
+            if (typeof showToast === 'function') showToast(`Telegram from ${sender}: ${m.text.slice(0, 60)}`);
+            if (window.state?.activeChatId && typeof appendAssistantMessage === 'function') {
+              await appendAssistantMessage(`**Telegram (${sender})**: ${m.text}`, null, window.state.activeChatId);
+            }
+            // Auto-acknowledge if enabled in connectedAppsState.telegram.autoReply
+            if (tg.autoReply && cid) {
+              const autoMsg = `Received on Nixoora: "${m.text.slice(0, 120)}"`;
+              await window.nxReplyTelegram(cid, autoMsg, m.message_id);
+            }
+          }
+          localStorage.setItem(TG_OFFSET_KEY, String(maxId));
+        }
+      } catch {}
+      _tgPolling = false;
+    }
+    setInterval(pollTelegramInbox, 10000);
   })();
   </script>
 
