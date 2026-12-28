@@ -6464,7 +6464,7 @@ header.h-14 {
       }
     };
 
-    const state = {
+    const state = window.state = {
       user: null,
       previewMode: false,
       chats: [],
@@ -9653,6 +9653,9 @@ requestAnimationFrame(loop);
     }
 
     function renderMessages() {
+      if (!window.state) window.state = state;
+      if (!window.renderMessages) window.renderMessages = renderMessages;
+      if (typeof sb !== 'undefined' && !window.sb) window.sb = sb;
       const hero = document.getElementById('heroState');
       const container = document.getElementById('messagesContainer');
       const count = state.messages.length;
@@ -9677,6 +9680,7 @@ requestAnimationFrame(loop);
 
       if (chatMainEl) chatMainEl.classList.remove('is-empty');
       hero.classList.add('hidden');
+      window.state = state;
       container.classList.remove('hidden');
 
       let html = state.messages.map((m) => {
@@ -15666,7 +15670,8 @@ You have these native rich UI tags (use them cleanly whenever relevant):
 5. Show an interactive Exam with timer & grading: [EXAM]{"title":"Exam Title","subject":"Topic","durationMin":5,"passingScore":70,"questions":[{"q":"Question text?","options":["A","B","C","D"],"answer":0,"explanation":"Why A is right."}]}[/EXAM]
 6. Control the website via virtual mouse: [SITE_ACTION]{"action":"new_chat|open_canvas|open_settings|open_memory|open_connected_apps|open_streak|open_schedule|write_prompt|send_prompt|set_theme|toggle_sidebar","value":"optional text"}[/SITE_ACTION]
 7. Respond in MORE than one chat bubble when natural (e.g., quick reaction first, then main answer): separate bubbles with [NEXT_MSG].
-8. Send a voice note bubble when appropriate: [VOICE_NOTE]Your spoken message here[/VOICE_NOTE].`);
+8. Send a voice note bubble when appropriate: [VOICE_NOTE]Your spoken message here[/VOICE_NOTE].
+9. Send an animated GIF when fun or expressive: [GIF:thumbs_up|applause|thinking|mind_blown|celebrate|laugh|love|lets_go|coffee|fire|coding|wave|clap|shock|ok|party|dance|sleepy|rocket|cool].`);
         // Include user's recent SVG reactions in context so the model sees them
         if (typeof window.nxGetReactionsContext === 'function') {
           const rCtx = window.nxGetReactionsContext();
@@ -23317,7 +23322,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
       // Abort the old in-flight answer cleanly so the model reads ALL sent messages together
       try {
-        const stopBtn = document.getElementById('stopBtn') || document.querySelector('[data-stop-gen]');
+        const stopBtn = document.getElementById('stopGenBtn') || document.getElementById('stopBtn') || document.querySelector('[data-stop-gen]');
         if (stopBtn && !stopBtn.classList.contains('hidden')) stopBtn.click();
         if (cid && window.state?.abortControllers?.[cid]) {
           window.state.abortControllers[cid].abort();
@@ -23705,6 +23710,198 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     if (mcEl) mcObs.observe(mcEl, { childList: true });
     setTimeout(injectComposerMediaButtons, 300);
     setTimeout(hydrateVoiceNotes, 400);
+  })();
+  </script>
+
+
+  <script id="nixoora-turn8-core-fix">
+  (function() {
+    'use strict';
+
+    // 1. Hide duplicate extra mic button — unify Voice Mode + Voice Note into #voiceModeBtn
+    const styleFix = document.createElement('style');
+    styleFix.textContent = '#nxRecordVnBtn { display: none !important; }';
+    document.head.appendChild(styleFix);
+
+    // Smart #voiceModeBtn: Tap (<380ms) = Live Voice Mode | Hold (>=380ms) = Record WhatsApp Voice Note
+    let _vmHoldTimer = null;
+    let _vmDidRecord = false;
+    function attachUnifiedVoiceButton() {
+      const btn = document.getElementById('voiceModeBtn');
+      if (!btn || btn.dataset.nxUnified === '1') return;
+      btn.dataset.nxUnified = '1';
+      btn.title = 'Tap: Live Voice Mode · Hold: Record Voice Note';
+
+      const onDown = () => {
+        _vmDidRecord = false;
+        _vmHoldTimer = setTimeout(() => {
+          _vmDidRecord = true;
+          if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
+          // Trigger existing MediaRecorder bar cleanly
+          const hiddenRec = document.getElementById('nxRecordVnBtn');
+          if (hiddenRec) {
+            hiddenRec.style.display = 'inline-flex';
+            hiddenRec.click();
+            hiddenRec.style.display = 'none';
+          }
+        }, 380);
+      };
+      const onUp = () => { clearTimeout(_vmHoldTimer); };
+      btn.addEventListener('touchstart', onDown, { passive: true });
+      btn.addEventListener('mousedown', onDown);
+      btn.addEventListener('touchend', onUp);
+      btn.addEventListener('mouseup', onUp);
+      btn.addEventListener('mouseleave', onUp);
+      btn.addEventListener('click', (e) => {
+        if (_vmDidRecord) {
+          e.preventDefault();
+          e.stopPropagation();
+          _vmDidRecord = false;
+        }
+      }, true);
+    }
+
+    // 2. Expanded 20-GIF Library with Instant 1-Click Send + Model [GIF:...] Hydration
+    const GIF_MAP = {
+      thumbs_up: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif',
+      applause: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif',
+      thinking: 'https://media.giphy.com/media/a5viI92PAF89q/giphy.gif',
+      mind_blown: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif',
+      celebrate: 'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif',
+      laugh: 'https://media.giphy.com/media/ZqlvCTNHpqrio/giphy.gif',
+      love: 'https://media.giphy.com/media/M90mJvfWfd5mbUuULX/giphy.gif',
+      lets_go: 'https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif',
+      coffee: 'https://media.giphy.com/media/3oriO04qxVReM5rJEA/giphy.gif',
+      fire: 'https://media.giphy.com/media/nrXif9YExO9EI/giphy.gif',
+      coding: 'https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif',
+      wave: 'https://media.giphy.com/media/hvRJCLFzcasrR4ia7z/giphy.gif',
+      clap: 'https://media.giphy.com/media/ytTYwIlbD1FBu/giphy.gif',
+      shock: 'https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif',
+      ok: 'https://media.giphy.com/media/11ISwbgCxEzMyY/giphy.gif',
+      party: 'https://media.giphy.com/media/26tOZ42Mg6pbTUPHW/giphy.gif',
+      dance: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
+      sleepy: 'https://media.giphy.com/media/l2JhtKtDWYNKdRpoA/giphy.gif',
+      rocket: 'https://media.giphy.com/media/utz68KlKM5LGBVF6HZ/giphy.gif',
+      cool: 'https://media.giphy.com/media/SVH9y2LQUVVCRcqD7o/giphy.gif'
+    };
+
+    const GIF_LIST = Object.entries(GIF_MAP).map(([key, url]) => ({
+      key,
+      label: key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+      url
+    }));
+
+    function upgradeGifPicker() {
+      const grid = document.getElementById('nxGifGrid');
+      const search = document.getElementById('nxGifSearchInput');
+      const pop = document.getElementById('nxGifPopover');
+      if (!grid) return;
+
+      function fill(q = '') {
+        const ql = q.trim().toLowerCase();
+        const items = ql ? GIF_LIST.filter((g) => g.label.toLowerCase().includes(ql) || g.key.includes(ql)) : GIF_LIST;
+        grid.innerHTML = items.map((g) =>
+          `<button type="button" class="nx-gif-tile" data-instant-gif="${g.url}" data-gif-label="${g.label}" title="Click to send ${g.label}">
+            <img src="${g.url}" alt="${g.label}" loading="lazy"/>
+          </button>`
+        ).join('') || '<div class="col-span-2 text-center text-xs opacity-60 py-4">No matching GIFs</div>';
+      }
+      fill('');
+      search?.addEventListener('input', (e) => fill(e.target.value));
+      grid.addEventListener('click', (e) => {
+        const tile = e.target.closest('[data-instant-gif]');
+        if (!tile) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const url = tile.dataset.instantGif;
+        const label = tile.dataset.gifLabel || 'GIF';
+        pop?.classList.add('hidden');
+        // Send immediately into the chat & ask Nixoora to react!
+        if (window.state && Array.isArray(window.state.messages)) {
+          window.state.messages.push({
+            id: 'gif_' + Date.now(),
+            role: 'user',
+            content: `[GIF_IMG:${url}|${label}]`,
+            createdAt: new Date().toISOString()
+          });
+          if (typeof window.renderMessages === 'function') window.renderMessages();
+          setTimeout(hydrateGifsAndReactions, 60);
+          if (typeof showToast === 'function') showToast(`${label} GIF sent`);
+        }
+      }, true);
+    }
+
+    // 3. Hydrate [GIF:key], [GIF_URL:url], and [GIF_IMG:url|label] in BOTH user & model bubbles
+    function hydrateGifsAndReactions() {
+      const mc = document.getElementById('messagesContainer');
+      if (!mc || !window.state || !Array.isArray(window.state.messages)) return;
+      const cards = mc.querySelectorAll('.msg-animate-in');
+      cards.forEach((card, idx) => {
+        const msg = window.state.messages[idx];
+        if (!msg) return;
+        // Guarantee data-nx-mid is ALWAYS set so long-hold reactions NEVER fail!
+        if (!card.dataset.nxMid) card.dataset.nxMid = msg.id || `m_${idx}`;
+
+        if (card.dataset.nxGifDone === '1') return;
+        const raw = String(msg.content || '');
+        let gifUrl = null, gifLabel = 'GIF';
+        const mImg = raw.match(/\[GIF_IMG:([^|\]]+)(?:\|([^\]]*))?\]/i);
+        const mKey = raw.match(/\[GIF:([a-z0-9_ -]+)\]/i);
+        const mUrl = raw.match(/\[GIF_URL:(https?:\/\/[^\]]+)\]/i);
+        if (mImg) { gifUrl = mImg[1]; gifLabel = mImg[2] || 'GIF'; }
+        else if (mUrl) { gifUrl = mUrl[1]; }
+        else if (mKey) {
+          const k = mKey[1].trim().toLowerCase().replace(/\s+/g, '_');
+          gifUrl = GIF_MAP[k] || GIF_MAP.thumbs_up;
+          gifLabel = k.replace(/_/g, ' ');
+        }
+        if (gifUrl) {
+          card.dataset.nxGifDone = '1';
+          const img = document.createElement('img');
+          img.src = gifUrl;
+          img.alt = gifLabel;
+          img.loading = 'lazy';
+          img.style.cssText = 'max-width:240px;width:100%;border-radius:16px;margin-top:6px;display:block;box-shadow:0 6px 20px rgba(0,0,0,0.14);';
+          const target = mImg ? (card.querySelector('.user-bubble') || card) : card;
+          if (mImg) target.innerHTML = '';
+          target.appendChild(img);
+        }
+      });
+    }
+
+    // 4. Bulletproof Long-Hold Fallback (ensures reactions ALWAYS open on any message card!)
+    let _pHold = null;
+    document.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest('#messagesContainer .msg-animate-in');
+      if (!card || e.target.closest('button, a, input, textarea, select, .nx-chess-card, .nx-exam-card')) return;
+      clearTimeout(_pHold);
+      _pHold = setTimeout(() => {
+        const cards = [...document.querySelectorAll('#messagesContainer .msg-animate-in')];
+        const idx = cards.indexOf(card);
+        const msg = window.state?.messages?.[idx];
+        const mid = card.dataset.nxMid || msg?.id || `m_${idx}`;
+        card.dataset.nxMid = mid;
+        const openBtn = card.querySelector('[data-open-react]');
+        if (openBtn) openBtn.click();
+      }, 420);
+    });
+    document.addEventListener('pointerup', () => clearTimeout(_pHold));
+    document.addEventListener('pointercancel', () => clearTimeout(_pHold));
+
+    const mc = document.getElementById('messagesContainer');
+    if (mc) {
+      const obs = new MutationObserver(() => {
+        clearTimeout(window._nxT8T);
+        window._nxT8T = setTimeout(hydrateGifsAndReactions, 70);
+      });
+      obs.observe(mc, { childList: true });
+    }
+
+    setTimeout(() => {
+      attachUnifiedVoiceButton();
+      upgradeGifPicker();
+      hydrateGifsAndReactions();
+    }, 350);
   })();
   </script>
 
