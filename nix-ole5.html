@@ -15516,7 +15516,8 @@ You have these native rich UI tags (use them cleanly whenever relevant):
 3. Schedule a future incoming voice call: [SCHEDULE_CALL]{"label":"Study Check-in Call","reason":"...","delaySec":120}[/SCHEDULE_CALL]
 4. Show an interactive Chess Board (for openings, tactics, or lines): [CHESS]{"title":"Sicilian Najdorf","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","moves":["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"],"orientation":"white","description":"Classic sharp response to 1.e4"}[/CHESS]
 5. Show an interactive Exam with timer & grading: [EXAM]{"title":"Exam Title","subject":"Topic","durationMin":5,"passingScore":70,"questions":[{"q":"Question text?","options":["A","B","C","D"],"answer":0,"explanation":"Why A is right."}]}[/EXAM]
-6. Control the website via virtual mouse: [SITE_ACTION]{"action":"new_chat|open_canvas|open_settings|open_memory|open_connected_apps|open_streak|open_schedule|write_prompt|send_prompt|set_theme|toggle_sidebar","value":"optional text"}[/SITE_ACTION]`);
+6. Control the website via virtual mouse: [SITE_ACTION]{"action":"new_chat|open_canvas|open_settings|open_memory|open_connected_apps|open_streak|open_schedule|write_prompt|send_prompt|set_theme|toggle_sidebar","value":"optional text"}[/SITE_ACTION]
+7. Respond in MORE than one chat bubble when natural (e.g., quick reaction first, then main answer): separate bubbles with [NEXT_MSG].`);
         // Include user's recent SVG reactions in context so the model sees them
         if (typeof window.nxGetReactionsContext === 'function') {
           const rCtx = window.nxGetReactionsContext();
@@ -17049,13 +17050,23 @@ You have these native rich UI tags (use them cleanly whenever relevant):
       saveScheduledMessages(remaining);
 
       for (const it of due) {
-        const displayMsg = `⏰ **${it.label}**: ${it.text}`;
+        const displayMsg = `**${it.label || 'Scheduled Message'}**\n\n${it.text}`;
         try {
-          if (typeof appendAssistantMessage === 'function' && (it.chatId || state.activeChatId)) {
-            await appendAssistantMessage(displayMsg, null, it.chatId || state.activeChatId);
+          // Always open a brand-new chat for scheduled messages so the model starts the conversation
+          let newCid = null;
+          if (typeof window.createChat === 'function') {
+            newCid = await window.createChat(it.label || 'Scheduled Message');
+          } else {
+            document.getElementById('newChatBtn')?.click();
+            await new Promise((r) => setTimeout(r, 120));
+            newCid = state.activeChatId;
           }
+          if (typeof appendAssistantMessage === 'function' && (newCid || state.activeChatId)) {
+            await appendAssistantMessage(displayMsg, null, newCid || state.activeChatId);
+          }
+          if (typeof updateSchedBadge === 'function') updateSchedBadge();
         } catch (e) {}
-        showToast(`⏰ ${it.label}: ${it.text}`);
+        showToast(`${it.label || 'Scheduled Message'}: ${it.text}`);
         if (typeof renderVoiceTranscriptDrawer === 'function') renderVoiceTranscriptDrawer();
       }
     }, 1000);
@@ -23114,6 +23125,157 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       _tgPolling = false;
     }
     setInterval(pollTelegramInbox, 10000);
+  })();
+  </script>
+
+
+  <script id="nixoora-turn6-js">
+  (function() {
+    'use strict';
+
+    // 1. MULTI-MESSAGE WHILE THINKING (Send 2+ messages -> abort stale run -> combine & re-answer)
+    window.__nxPendingFollowups = [];
+    let _requeueTimer = null;
+
+    function isChatBusy() {
+      const cid = window.state?.activeChatId;
+      return Boolean(window.state?.isGenerating || (cid && window.state?.generatingChats?.[cid]));
+    }
+
+    function queueMessageWhileThinking() {
+      const inp = document.getElementById('promptInput');
+      if (!inp) return false;
+      const text = String(inp.value || '').trim();
+      if (!text || !isChatBusy()) return false;
+
+      // Clear composer immediately so the user can even send a 3rd message
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+
+      // Add the new user message bubble visibly right away
+      const cid = window.state?.activeChatId;
+      if (cid && Array.isArray(window.state?.messages)) {
+        window.state.messages.push({
+          id: 'u_q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          role: 'user',
+          content: text,
+          createdAt: new Date().toISOString()
+        });
+        if (typeof window.renderMessages === 'function') window.renderMessages();
+      }
+      window.__nxPendingFollowups.push(text);
+      if (typeof showToast === 'function') showToast('Added message — Nixoora is combining both into a new answer...');
+
+      // Abort the old in-flight answer cleanly so the model reads ALL sent messages together
+      try {
+        const stopBtn = document.getElementById('stopBtn') || document.querySelector('[data-stop-gen]');
+        if (stopBtn && !stopBtn.classList.contains('hidden')) stopBtn.click();
+        if (cid && window.state?.abortControllers?.[cid]) {
+          window.state.abortControllers[cid].abort();
+        }
+      } catch {}
+
+      clearTimeout(_requeueTimer);
+      _requeueTimer = setTimeout(() => {
+        const combined = window.__nxPendingFollowups.splice(0, window.__nxPendingFollowups.length);
+        if (!combined.length) return;
+        const promptInp = document.getElementById('promptInput');
+        const sendBtn = document.getElementById('sendBtn');
+        if (!promptInp || !sendBtn) return;
+        const lastIdx = (window.state?.messages?.length || 1) - 1;
+        // Build combined instruction seamlessly preserving the user's visible bubbles
+        promptInp.value = combined.length > 1
+          ? `Please answer all of my recent messages together:\n- ${combined.join('\n- ')}`
+          : combined[0];
+        promptInp.dispatchEvent(new Event('input', { bubbles: true }));
+        if (typeof window.state === 'object') {
+          window.state.isGenerating = false;
+          if (cid && window.state.generatingChats) delete window.state.generatingChats[cid];
+        }
+        sendBtn.disabled = false;
+        sendBtn.classList.remove('hidden');
+        sendBtn.click();
+        // Clean duplicate trailing combined message if original send appended it
+        setTimeout(() => {
+          if (window.state?.messages && window.state.messages.length > lastIdx + 2) {
+            const maybeDup = window.state.messages[window.state.messages.length - 1];
+            if (maybeDup?.role === 'user' && maybeDup.content.startsWith('Please answer all of my recent messages together:')) {
+              maybeDup.content = combined[combined.length - 1];
+            }
+          }
+        }, 80);
+      }, 260);
+      return true;
+    }
+
+    // Capture Enter or Send click while model is thinking (before default guard blocks it)
+    document.addEventListener('keydown', (e) => {
+      if (e.target && e.target.id === 'promptInput' && e.key === 'Enter' && !e.shiftKey) {
+        if (isChatBusy() && String(e.target.value || '').trim()) {
+          e.preventDefault();
+          e.stopPropagation();
+          queueMessageWhileThinking();
+        }
+      }
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('#sendBtn');
+      if (btn && isChatBusy()) {
+        const inp = document.getElementById('promptInput');
+        if (inp && String(inp.value || '').trim()) {
+          e.preventDefault();
+          e.stopPropagation();
+          queueMessageWhileThinking();
+        }
+      }
+    }, true);
+
+    // Keep send button clickable while typing during generation
+    const pInp = document.getElementById('promptInput');
+    pInp?.addEventListener('input', () => {
+      const sb = document.getElementById('sendBtn');
+      if (sb && String(pInp.value || '').trim() && isChatBusy()) {
+        sb.disabled = false;
+        sb.classList.remove('hidden');
+      }
+    });
+
+    // 2. MULTI-MESSAGE MODEL REPLIES ([NEXT_MSG] splitter)
+    function splitMultiBubbleReplies() {
+      if (!window.state || !Array.isArray(window.state.messages) || window.state.isGenerating) return;
+      let changed = false;
+      const expanded = [];
+      for (const m of window.state.messages) {
+        if (m && m.role === 'assistant' && typeof m.content === 'string' && /\[NEXT_MSG\]/i.test(m.content)) {
+          const parts = m.content.split(/\[NEXT_MSG\]/i).map((s) => s.trim()).filter(Boolean);
+          if (parts.length > 1) {
+            parts.forEach((p, idx) => {
+              expanded.push({
+                ...m,
+                id: `${m.id || 'asst'}_part_${idx}`,
+                content: p
+              });
+            });
+            changed = true;
+            continue;
+          }
+        }
+        expanded.push(m);
+      }
+      if (changed) {
+        window.state.messages = expanded;
+        if (typeof window.renderMessages === 'function') window.renderMessages();
+      }
+    }
+    const mc = document.getElementById('messagesContainer');
+    if (mc) {
+      const mo = new MutationObserver(() => {
+        clearTimeout(window._nxSplitT);
+        window._nxSplitT = setTimeout(splitMultiBubbleReplies, 180);
+      });
+      mo.observe(mc, { childList: true });
+    }
   })();
   </script>
 
