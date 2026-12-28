@@ -2977,30 +2977,6 @@
   font-weight: 600;
 }
 
-/* WhatsApp-style Agent Group Chat */
-.nx-wa-bg {
-  background-color: #0b141a;
-  background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
-  background-size: 18px 18px;
-}
-.nx-wa-bubble-agent {
-  background: #202c33;
-  color: #e9edef;
-  border-radius: 12px 12px 12px 2px;
-  padding: 8px 12px;
-  max-width: 82%;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-}
-.nx-wa-bubble-user {
-  background: #005c4b;
-  color: #e9edef;
-  border-radius: 12px 12px 2px 12px;
-  padding: 8px 12px;
-  max-width: 82%;
-  margin-left: auto;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-}
-
 /* Image Lightbox */
 #nxImageLightbox {
   position: fixed;
@@ -3173,29 +3149,7 @@ header.h-14 {
   background: rgba(255, 255, 255, 0.03) !important;
   border: 1px solid var(--nx-hairline) !important;
 }
-.nx-wa-bubble-agent {
-  max-width: 86%;
-  align-self: flex-start;
-  background: #1f2c33;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 14px 14px 14px 4px;
-  padding: 9px 12px;
-  color: #e9edef;
-}
-.nx-wa-bubble-user {
-  max-width: 82%;
-  align-self: flex-end;
-  margin-left: auto;
-  background: #005c4b;
-  border-radius: 14px 14px 4px 14px;
-  padding: 9px 12px;
-  color: #e9edef;
-}
-#gcMessages {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+
 .nx-typing-dots {
   display: inline-flex;
   align-items: center;
@@ -3219,6 +3173,300 @@ header.h-14 {
   </style>
   <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
   <script src="https://js.puter.com/v2/"></script>
+
+  <!-- =========================================================================
+       NIXOORA 5.5 PRO SUITE STYLES
+       Neural Voice Orb, Virtual Mouse, WhatsApp SVG Reactions, Daily Streak,
+       Scheduled Drawer, Interactive Chess Board, Interactive Exams
+       ========================================================================= -->
+  <style id="nixoora-pro-suite-css">
+    /* Global overflow polish */
+    html, body { overflow-x: hidden; }
+
+    /* Sleek Professional Neural Voice Orb (replaces cartoon mascot) */
+    .nx-pro-orb {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nx-pro-orb.compact { width: 152px; height: 152px; }
+    .nx-pro-orb-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(94, 234, 212, 0.28);
+      box-shadow: 0 0 36px rgba(124, 58, 237, 0.28), inset 0 0 24px rgba(45, 212, 191, 0.16);
+      animation: nxOrbSpin 11s linear infinite;
+    }
+    .nx-pro-orb-ring.r2 {
+      inset: 2px;
+      border-color: rgba(167, 139, 250, 0.24);
+      border-style: dashed;
+      animation: nxOrbSpin 18s linear infinite reverse;
+    }
+    .nx-pro-orb-core {
+      position: relative;
+      width: 128px;
+      height: 128px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(94, 234, 212, 0.45), transparent 52%),
+        radial-gradient(circle at 70% 72%, rgba(139, 92, 246, 0.55), transparent 56%),
+        linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f292e 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 18px 60px rgba(15, 23, 42, 0.72),
+        0 0 42px rgba(99, 102, 241, 0.35),
+        inset 0 1px 18px rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: nxOrbBreath 3.6s ease-in-out infinite;
+    }
+    .nx-pro-orb.compact .nx-pro-orb-core { width: 100px; height: 100px; }
+    #voiceModal[data-voice-state="listening"] .nx-pro-orb-core {
+      box-shadow: 0 0 58px rgba(45, 212, 191, 0.55), inset 0 1px 22px rgba(94, 234, 212, 0.42);
+      animation: nxOrbPulseFast 1.5s ease-in-out infinite;
+    }
+    #voiceModal[data-voice-state="speaking"] .nx-pro-orb-core {
+      box-shadow: 0 0 68px rgba(139, 92, 246, 0.65), 0 0 28px rgba(56, 189, 248, 0.45);
+      animation: nxOrbPulseFast 1.1s ease-in-out infinite;
+    }
+    @keyframes nxOrbSpin { to { transform: rotate(360deg); } }
+    @keyframes nxOrbBreath {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.045); }
+    }
+    @keyframes nxOrbPulseFast {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    /* Virtual Mouse Pointer Overlay */
+    #nxVirtualMouse {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-4px, -4px);
+      transition: left 0.55s cubic-bezier(.22,1,.36,1), top 0.55s cubic-bezier(.22,1,.36,1), opacity 0.25s ease;
+      opacity: 0;
+    }
+    #nxVirtualMouse.is-active { opacity: 1; }
+    #nxVirtualMouse .nx-vm-label {
+      margin-left: 16px;
+      margin-top: -6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #e2e8f0;
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .nx-vm-ripple {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid #2dd4bf;
+      background: rgba(45, 212, 191, 0.2);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%) scale(0.3);
+      animation: nxVmRipple 0.55s ease-out forwards;
+    }
+    @keyframes nxVmRipple {
+      to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+    }
+
+    /* Sidebar Daily Streak Pill */
+    .nx-streak-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(249,115,22,0.10), rgba(234,179,8,0.08));
+      border: 1px solid rgba(249, 115, 22, 0.24);
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .nx-streak-pill:hover {
+      border-color: rgba(249, 115, 22, 0.48);
+      transform: translateY(-1px);
+    }
+    .nx-streak-badge {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+    }
+
+    /* WhatsApp-style Long-Hold SVG Reaction Picker */
+    #nxReactionPicker {
+      position: fixed;
+      z-index: 9995;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(14px);
+      animation: nxReactPop 0.16s cubic-bezier(.22,1,.36,1);
+    }
+    #nxReactionPicker.hidden { display: none !important; }
+    @keyframes nxReactPop {
+      from { transform: scale(0.84) translateY(6px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .nx-react-opt {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.14s ease;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .nx-react-opt:hover { transform: scale(1.26) translateY(-3px); background: rgba(255,255,255,0.1); }
+    .nx-react-opt svg { width: 22px; height: 22px; }
+    .nx-msg-reactions-row {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .nx-react-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(124, 58, 237, 0.10);
+      border: 1px solid rgba(124, 58, 237, 0.25);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .dark .nx-react-chip { background: rgba(139, 92, 246, 0.16); border-color: rgba(167, 139, 250, 0.30); }
+    .nx-react-chip:hover { transform: scale(1.06); }
+    .nx-react-chip svg { width: 14px; height: 14px; }
+    .nx-react-chip.is-model {
+      background: rgba(20, 184, 166, 0.12);
+      border-color: rgba(20, 184, 166, 0.30);
+    }
+
+    /* Interactive Chess Board Widget */
+    .nx-chess-card {
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, #0f172a 0%, #171923 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #f1f5f9;
+      max-width: 440px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.28);
+    }
+    .nx-chess-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      user-select: none;
+    }
+    .nx-chess-sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: filter 0.1s ease;
+    }
+    .nx-chess-sq.light { background: #e2e8f0; }
+    .nx-chess-sq.dark { background: #475569; }
+    .nx-chess-sq.is-selected { box-shadow: inset 0 0 0 3px #14b8a6; background: rgba(20, 184, 166, 0.55) !important; }
+    .nx-chess-sq.is-last { box-shadow: inset 0 0 0 2px rgba(167, 139, 250, 0.85); }
+    .nx-chess-sq svg { width: 82%; height: 82%; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.28)); }
+    .nx-chess-ctrl {
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .nx-chess-ctrl:hover { background: rgba(255,255,255,0.16); }
+
+    /* Interactive Exam Widget */
+    .nx-exam-card {
+      margin: 12px 0;
+      padding: 16px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+    }
+    .dark .nx-exam-card {
+      background: #131620;
+      border-color: rgba(255, 255, 255, 0.10);
+      color: #f1f5f9;
+    }
+    .nx-exam-opt {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      background: transparent;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .nx-exam-opt:hover { border-color: #7c3aed; background: rgba(124, 58, 237, 0.07); }
+    .nx-exam-opt.is-picked { border-color: #7c3aed; background: rgba(124, 58, 237, 0.14); font-weight: 600; }
+    .nx-exam-opt.is-correct { border-color: #10b981; background: rgba(16, 185, 129, 0.15); }
+    .nx-exam-opt.is-wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.14); }
+    .nx-exam-navdot {
+      width: 26px; height: 26px; border-radius: 8px;
+      font-size: 11px; font-weight: 600;
+      border: 1px solid rgba(148,163,184,0.35);
+      background: transparent; cursor: pointer;
+    }
+    .nx-exam-navdot.is-current { border-color: #7c3aed; background: #7c3aed; color: #fff; }
+    .nx-exam-navdot.is-answered { background: rgba(20, 184, 166, 0.22); border-color: #14b8a6; }
+
+    /* Hold feedback */
+    .msg-animate-in { transition: transform 0.15s ease; }
+    .msg-animate-in.is-holding { transform: scale(0.985); }
+  </style>
+
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -3267,18 +3515,33 @@ header.h-14 {
       </button>
 
       <div class="pt-1.5 space-y-0.5">
-        <div class="flex items-center gap-1">
-          <button id="openAgentBuilderBtn" type="button" title="Build custom AI agents & open team chat" class="flex-1 nx-nav-item justify-between">
-            <span class="flex items-center gap-2.5">
-              <i data-lucide="bot" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-              <span>Agent Studio</span>
+        <button id="navScheduleBtn" type="button" class="nx-nav-item justify-between" title="Scheduled messages & calls">
+          <span class="flex items-center gap-2.5">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+            <span>Scheduled</span>
+          </span>
+          <span id="scheduledCountBadge" class="nx-soft-badge">0</span>
+        </button>
+
+        <button id="nxStreakSidebarBtn" type="button" class="nx-streak-pill w-full" title="View your Daily Streak & milestones">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="nx-streak-flame-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none">
+                <defs>
+                  <linearGradient id="nxFlameGradSm" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fde047"/>
+                    <stop offset="50%" stop-color="#f97316"/>
+                    <stop offset="100%" stop-color="#ef4444"/>
+                  </linearGradient>
+                </defs>
+                <path d="M12 2.2c.6 3.1-1.1 5.1-2.5 6.8-.9 1.1-1.7 2.2-1.7 3.8a4.2 4.2 0 0 0 8.4 0c0-2.1-1.2-3.7-2.2-5.1 2.7 1.4 4.5 4.2 4.5 7.2a6.5 6.5 0 1 1-13 0c0-4.6 3.2-8.2 6.5-12.7Z" fill="url(#nxFlameGradSm)"/>
+                <path d="M12 13.5c.9 1.1 1.4 2.1 1.4 3.1a1.9 1.9 0 0 1-3.8 0c0-1 .7-2 2.4-3.1Z" fill="#fef08a"/>
+              </svg>
             </span>
-            <span id="agentCountBadge" class="nx-soft-badge">3</span>
-          </button>
-          <button id="openAgentGroupChatQuickBtn" type="button" title="Open Agent Group Chat" class="p-2 rounded-xl text-zinc-500 hover:text-teal-600 dark:text-zinc-400 dark:hover:text-teal-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition shrink-0">
-            <i data-lucide="messages-square" class="w-4 h-4"></i>
-          </button>
-        </div>
+            <span class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">Daily Streak</span>
+          </span>
+          <span id="nxStreakCountBadge" class="nx-streak-badge">0d</span>
+        </button>
 
         <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
           <i data-lucide="panels-top-left" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
@@ -3487,44 +3750,6 @@ header.h-14 {
             <p id="heroSubText" data-i18n="heroSub" class="text-sm text-zinc-500 dark:text-zinc-400 max-w-md leading-relaxed mb-6">
               Ask anything, upload files, or build with Nix Olé 5.5.
             </p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg text-left">
-              <button type="button" data-prompt="Give me a quick start tour of Nixoora 5.5 — show me what you can build in Canvas IDE, 3D/Blender export, Agent Group Chat, and the NixOS Virtual Computer." class="quick-prompt group flex items-start gap-2.5 p-3 rounded-2xl text-left">
-                <span class="w-8 h-8 rounded-xl bg-violet-500/12 text-violet-600 dark:text-violet-300 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="zap" class="w-4 h-4"></i>
-                </span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">Quick Start</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Tour tools, OS &amp; IDE</span>
-                </span>
-              </button>
-              <button type="button" data-prompt="Tell me a clever, genuinely funny programming or AI joke to brighten my day." class="quick-prompt group flex items-start gap-2.5 p-3 rounded-2xl text-left">
-                <span class="w-8 h-8 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-300 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="laugh" class="w-4 h-4"></i>
-                </span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">Joke</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">A quick laugh &amp; vibe check</span>
-                </span>
-              </button>
-              <button type="button" data-prompt="Generate a stunning futuristic image of a calm floating glass AI studio overlooking a serene ocean at sunset." class="quick-prompt group flex items-start gap-2.5 p-3 rounded-2xl text-left">
-                <span class="w-8 h-8 rounded-xl bg-teal-500/12 text-teal-600 dark:text-teal-300 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="image" class="w-4 h-4"></i>
-                </span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">Image</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Create visual art fast</span>
-                </span>
-              </button>
-              <button type="button" data-prompt="Welcome! Introduce yourself warmly and suggest 3 fun or productive projects we can start together right now." class="quick-prompt group flex items-start gap-2.5 p-3 rounded-2xl text-left">
-                <span class="w-8 h-8 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 inline-flex items-center justify-center shrink-0">
-                  <i data-lucide="hand" class="w-4 h-4"></i>
-                </span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-zinc-900 dark:text-zinc-100">Welcome</span>
-                  <span class="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">Say hi &amp; brainstorm ideas</span>
-                </span>
-              </button>
-            </div>
           </div>
 
           <!-- Active Messages List -->
@@ -3817,7 +4042,7 @@ header.h-14 {
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span>Continuous</span>
           </button>
-          <span id="voiceEmotionBadge" class="hidden sm:inline-flex items-center text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-white/55 capitalize">neutral</span>
+          <span id="voiceEmotionBadge" class="hidden">neutral</span>
           <span id="voiceEngineBadge" class="hidden">STT: Browser · TTS: ElevenLabs</span>
           <select id="voiceLangSelect" title="Voice recognition language" class="text-[11px] font-medium px-2.5 py-1.5 rounded-full bg-white/[0.05] border border-white/[0.10] text-white/85 focus:outline-none focus:border-teal-400/60 cursor-pointer backdrop-blur-md">
             <option value="auto" class="bg-zinc-900">Auto</option>
@@ -3878,11 +4103,23 @@ header.h-14 {
                 <circle class="nv-progress-track" cx="120" cy="120" r="110" />
                 <circle id="voiceAutoSendRing" class="nv-progress-arc" cx="120" cy="120" r="110" />
               </svg>
-              <span class="nx-mascot-hand left" aria-hidden="true"></span>
-              <span class="nx-mascot-hand right" aria-hidden="true"></span>
-              <div class="nx-mascot-ball" role="img" aria-label="Nixoora voice assistant">
-                <span class="nx-mascot-eye"></span>
-                <span class="nx-mascot-eye"></span>
+              <div class="nx-pro-orb" role="img" aria-label="Nixoora voice assistant">
+                <span class="nx-pro-orb-ring r1" aria-hidden="true"></span>
+                <span class="nx-pro-orb-ring r2" aria-hidden="true"></span>
+                <span class="nx-pro-orb-core" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" class="w-14 h-14" fill="none">
+                    <defs>
+                      <linearGradient id="nxOrbGlyph" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#5eead4"/>
+                        <stop offset="50%" stop-color="#c4b5fd"/>
+                        <stop offset="100%" stop-color="#7dd3fc"/>
+                      </linearGradient>
+                    </defs>
+                    <circle cx="32" cy="32" r="21" stroke="url(#nxOrbGlyph)" stroke-width="1.5" stroke-opacity="0.55"/>
+                    <path d="M18 32c3.5-8 6.5-8 9.5 0s6.5 8 9.5 0 6-5.5 9 0" stroke="url(#nxOrbGlyph)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="32" cy="32" r="3" fill="#ffffff" fill-opacity="0.9"/>
+                  </svg>
+                </span>
               </div>
             </div>
 
@@ -3938,8 +4175,9 @@ header.h-14 {
       <div class="w-full flex flex-col items-center gap-2.5 z-10">
         <div class="flex items-center gap-1.5">
           <button id="voiceAutoSendToggle" type="button" class="voice-toggle-pill is-on" title="Auto-send after you pause">Auto-Send</button>
-          <button id="voiceNoiseToggle" type="button" class="voice-toggle-pill is-on" title="Ignore background noise">Noise Filter</button>
-          <button id="voiceHmmToggle" type="button" class="voice-toggle-pill is-on" title="Subtle thinking chime">Hmm</button>
+          <button id="voiceVirtualMouseToggle" type="button" class="voice-toggle-pill is-on" title="Allow voice assistant to control the site with virtual mouse">Site Control</button>
+          <button id="voiceNoiseToggle" type="button" class="hidden">Noise</button>
+          <button id="voiceHmmToggle" type="button" class="hidden">Hmm</button>
         </div>
 
         <input id="voiceFileUploadInput" type="file" multiple class="hidden" accept="image/*,application/pdf,text/*,.doc,.docx,.xlsx,.csv,.json,.md" />
@@ -3998,11 +4236,15 @@ header.h-14 {
         <span class="nx-ring-pulse"></span>
         <span class="nx-ring-pulse"></span>
         <span class="nx-ring-pulse"></span>
-        <span class="nx-mascot-hand left" aria-hidden="true"></span>
-        <span class="nx-mascot-hand right" aria-hidden="true"></span>
-        <div class="nx-mascot-ball relative z-10" role="img" aria-label="Nixoora caller mascot">
-          <span class="nx-mascot-eye"></span>
-          <span class="nx-mascot-eye"></span>
+        <div class="nx-pro-orb compact relative z-10" role="img" aria-label="Nixoora caller">
+          <span class="nx-pro-orb-ring r1" aria-hidden="true"></span>
+          <span class="nx-pro-orb-ring r2" aria-hidden="true"></span>
+          <span class="nx-pro-orb-core" aria-hidden="true">
+            <svg viewBox="0 0 64 64" class="w-12 h-12" fill="none">
+              <circle cx="32" cy="32" r="20" stroke="#5eead4" stroke-width="1.6" stroke-opacity="0.55"/>
+              <path d="M19 32c3.5-7 6.5-7 9.5 0s6 7 9 0 5-5 7.5 0" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
         </div>
       </div>
 
@@ -9711,10 +9953,17 @@ requestAnimationFrame(loop);
           const _rawReply = _lastMsg && _lastMsg.role === 'assistant' ? (_lastMsg.content || '') : '';
           const _replyHasCallTag = /\[TRIGGER_CALL\]/i.test(_rawReply);
           const _userAskedSchedule = parseUserScheduleRequest(rawText);
-          if (/\[SCHEDULE_MSG\]/i.test(_rawReply)) {
+          if (/\[SCHEDULE_MSG\]|\[SCHEDULE_CALL\]/i.test(_rawReply)) {
             extractAndEnqueueScheduledTags(_rawReply, targetChatId);
+            if (typeof window.nxExtractScheduledCalls === 'function') window.nxExtractScheduledCalls(_rawReply, targetChatId);
           } else if (_userAskedSchedule) {
             scheduleNixooraMessage({ ..._userAskedSchedule, chatId: targetChatId });
+          }
+          if (_rawReply && typeof window.nxExtractModelReaction === 'function') {
+            window.nxExtractModelReaction(_rawReply, targetChatId);
+          }
+          if (typeof window.nxTouchDailyStreak === 'function') {
+            window.nxTouchDailyStreak();
           }
 
           if (typeof detectAndRunDirectSiteCommand === 'function') { try { detectAndRunDirectSiteCommand(rawText); } catch (e) {} }
@@ -9729,7 +9978,7 @@ requestAnimationFrame(loop);
             if (typeof executeComputerActionsFromReply === 'function') executeComputerActionsFromReply(_rawReply);
           }
 
-          if (_lastMsg && _lastMsg.role === 'assistant' && (/\[(?:TRIGGER_CALL|EMOTION:[a-z]+|SCHEDULE_MSG|SITE_ACTION|COMPUTER_ACTION)\]/i.test(_rawReply))) {
+          if (_lastMsg && _lastMsg.role === 'assistant' && (/\[(?:TRIGGER_CALL|EMOTION:[a-z]+|SCHEDULE_MSG|SCHEDULE_CALL|REACT:[a-z]+|SITE_ACTION|COMPUTER_ACTION)\]/i.test(_rawReply))) {
             _lastMsg.content = stripControlTagsForDisplay(_rawReply);
             renderAll();
           }
@@ -11367,7 +11616,7 @@ ${rows.join('\n')}`;
               `.nx-doc-page h1{font-size:1.5rem;margin:0 0 0.5rem;}.nx-doc-page h2{font-size:1.15rem;border-bottom:1.5px solid #cbd5e1;padding-bottom:4px;margin-top:1.2rem;}` +
               `.nx-doc-page table{width:100%;border-collapse:collapse;margin:12px 0;}.nx-doc-page th,.nx-doc-page td{border:1px solid #cbd5e1;padding:6px 8px;text-align:right;}` +
               `.nx-doc-pagebreak{page-break-before:always;break-before:page;}@media print{.no-print{display:none!important;}}</style></head>` +
-              `<body><div class="no-print" style="text-align:center;margin-bottom:16px;"><button onclick="window.print()" style="padding:8px 18px;border-radius:8px;border:none;background:#4f46e5;color:#fff;font-weight:700;cursor:pointer;">Save / Print as PDF</button></div>${docHtml}<script>setTimeout(()=>window.print(),350)<\/script></body></html>`;
+              `<body><div class="no-print" style="text-align:center;margin-bottom:16px;"><button onclick="window.print()" style="padding:8px 18px;border-radius:8px;border:none;background:linear-gradient(135deg,#7c3aed,#14b8a6);color:#fff;font-weight:700;cursor:pointer;">Save / Print as PDF</button></div>${docHtml}<script>setTimeout(()=>window.print(),350)<\/script></body></html>`;
             const blob = new Blob([printHtml], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const win = window.open(url, '_blank');
@@ -11395,20 +11644,50 @@ ${rows.join('\n')}`;
             const pageW = doc.internal.pageSize.getWidth();
             const pageH = doc.internal.pageSize.getHeight();
             const marginX = isAts ? 14 : 16;
-            const marginTop = isAts ? 14 : 16;
-            const marginBottom = 16;
+            const marginTop = isAts ? 18 : 22;
+            const marginBottom = 18;
             const maxW = pageW - marginX * 2;
             let y = marginTop;
             let pageCount = 1;
             const yieldUi = () => new Promise((r) => setTimeout(r, 0));
+            const paintNixPageChrome = (pNum) => {
+              // Branded Nixoora header accent bar (slate + violet + teal)
+              doc.setFillColor(15, 23, 42);
+              doc.rect(0, 0, pageW, pNum === 1 ? 14 : 10, 'F');
+              doc.setFillColor(124, 58, 237);
+              doc.rect(0, pNum === 1 ? 14 : 10, pageW * 0.58, 1.4, 'F');
+              doc.setFillColor(20, 184, 166);
+              doc.rect(pageW * 0.58, pNum === 1 ? 14 : 10, pageW * 0.42, 1.4, 'F');
+              doc.setFont('helvetica', 'bold');
+              doc.setFontSize(pNum === 1 ? 9 : 7.5);
+              doc.setTextColor(226, 232, 240);
+              doc.text('NIXOORA  ·  NIX OLÉ 5.5', marginX, pNum === 1 ? 9 : 6.6);
+              if (f.title) {
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(148, 163, 184);
+                doc.text(String(f.title).slice(0, 48), pageW - marginX, pNum === 1 ? 9 : 6.6, { align: 'right' });
+              }
+              // Running footer
+              doc.setDrawColor(226, 232, 240);
+              doc.setLineWidth(0.25);
+              doc.line(marginX, pageH - 12, pageW - marginX, pageH - 12);
+              doc.setFont('helvetica', 'normal');
+              doc.setFontSize(7.5);
+              doc.setTextColor(100, 116, 139);
+              doc.text('Generated by Nixoora AI Studio', marginX, pageH - 7.5);
+              doc.text(`Page ${pNum}`, pageW - marginX, pageH - 7.5, { align: 'right' });
+            };
+            paintNixPageChrome(1);
 
             const ensureSpace = async (neededMm) => {
+              if (pageCount >= 100 && y + neededMm > pageH - marginBottom) return;
               if (y + neededMm > pageH - marginBottom) {
                 doc.addPage();
                 pageCount += 1;
+                paintNixPageChrome(pageCount);
                 y = marginTop;
                 if (pageCount % 4 === 0) await yieldUi();
-                if (pageCount % 15 === 0) showToast(`Building PDF… page ${pageCount}`);
+                if (pageCount % 10 === 0) showToast(`Building Nixoora PDF… page ${pageCount}/100`);
               }
             };
 
@@ -13126,6 +13405,148 @@ ${rows.join('\n')}`;
           { key: 'issuer', label: 'OAuth Issuer URL (optional)', placeholder: 'https://account.seige.ai/oauth', type: 'text', optional: true },
           { key: 'clientId', label: 'Client ID (optional)', placeholder: 'Leave blank for origin-based identity', type: 'text', optional: true }
         ]
+      },
+      {
+        id: 'discord_webhook',
+        name: 'Discord Webhook',
+        category: 'Webhook · Notifications',
+        badge: 'Zero API Key',
+        accent: 'violet',
+        authType: 'token',
+        description: 'Send messages, embeds, and summaries directly to any Discord channel using your own channel Webhook URL.',
+        scopes: ['webhook:send'],
+        docsUrl: 'https://support.discord.com/hc/en-us/articles/228383668',
+        fields: [
+          { key: 'webhookUrl', label: 'Discord Webhook URL', placeholder: 'https://discord.com/api/webhooks/...', type: 'password' }
+        ]
+      },
+      {
+        id: 'slack_webhook',
+        name: 'Slack Webhook',
+        category: 'Webhook · Team Updates',
+        badge: 'Zero API Key',
+        accent: 'teal',
+        authType: 'token',
+        description: 'Post formatted updates directly into your Slack workspace using your own Incoming Webhook URL.',
+        scopes: ['incoming-webhook'],
+        docsUrl: 'https://api.slack.com/messaging/webhooks',
+        fields: [
+          { key: 'webhookUrl', label: 'Slack Incoming Webhook URL', placeholder: 'https://hooks.slack.com/services/...', type: 'password' }
+        ]
+      },
+      {
+        id: 'linear',
+        name: 'Linear',
+        category: 'User Token · Issues',
+        badge: 'BYO Key',
+        accent: 'violet',
+        authType: 'token',
+        description: 'Read and create Linear issues using your personal Linear API key. No developer app required.',
+        scopes: ['issues:read', 'issues:create'],
+        docsUrl: 'https://linear.app/settings/api',
+        fields: [
+          { key: 'apiKey', label: 'Personal API Key', placeholder: 'lin_api_...', type: 'password' }
+        ]
+      },
+      {
+        id: 'airtable',
+        name: 'Airtable',
+        category: 'User Token · Databases',
+        badge: 'BYO Token',
+        accent: 'teal',
+        authType: 'token',
+        description: 'Query bases and tables using your own Airtable Personal Access Token.',
+        scopes: ['data.records:read', 'data.records:write'],
+        docsUrl: 'https://airtable.com/create/tokens',
+        fields: [
+          { key: 'accessToken', label: 'Personal Access Token', placeholder: 'pat...', type: 'password' },
+          { key: 'baseId', label: 'Default Base ID (optional)', placeholder: 'appXXXXXXXXXXXXXX', type: 'text', optional: true }
+        ]
+      },
+      {
+        id: 'trello',
+        name: 'Trello',
+        category: 'User Key · Boards',
+        badge: 'BYO Key',
+        accent: 'blue',
+        authType: 'token',
+        description: 'List boards and create cards using your personal Trello API Key and Token.',
+        scopes: ['read', 'write'],
+        docsUrl: 'https://trello.com/power-ups/admin',
+        fields: [
+          { key: 'apiKey', label: 'Trello API Key', placeholder: '32-char key...', type: 'text' },
+          { key: 'token', label: 'Trello Token', placeholder: 'ATTA...', type: 'password' }
+        ]
+      },
+      {
+        id: 'todoist',
+        name: 'Todoist',
+        category: 'User Token · Tasks',
+        badge: 'BYO Token',
+        accent: 'amber',
+        authType: 'token',
+        description: 'Fetch active tasks and add new to-dos directly to your Todoist account using your personal API token.',
+        scopes: ['tasks:read', 'tasks:write'],
+        docsUrl: 'https://app.todoist.com/app/settings/integrations/developer',
+        fields: [
+          { key: 'accessToken', label: 'Todoist API Token', placeholder: 'Your personal token...', type: 'password' }
+        ]
+      },
+      {
+        id: 'dropbox',
+        name: 'Dropbox',
+        category: 'User Token · Cloud Files',
+        badge: 'BYO Token',
+        accent: 'blue',
+        authType: 'token',
+        description: 'Browse and list files in your Dropbox folder using your own generated access token.',
+        scopes: ['files.metadata.read', 'files.content.read'],
+        docsUrl: 'https://www.dropbox.com/developers/apps',
+        fields: [
+          { key: 'accessToken', label: 'Dropbox Access Token', placeholder: 'sl....', type: 'password' }
+        ]
+      },
+      {
+        id: 'openrouter',
+        name: 'OpenRouter',
+        category: 'BYO Key · Multi-Model AI',
+        badge: 'BYO Key',
+        accent: 'violet',
+        authType: 'token',
+        description: 'Bring your own OpenRouter API key to route prompts to dozens of models on your own balance.',
+        scopes: ['chat:completions'],
+        docsUrl: 'https://openrouter.ai/keys',
+        fields: [
+          { key: 'apiKey', label: 'OpenRouter API Key', placeholder: 'sk-or-v1-...', type: 'password' }
+        ]
+      },
+      {
+        id: 'groq',
+        name: 'Groq',
+        category: 'BYO Key · Ultra-Fast AI',
+        badge: 'BYO Key',
+        accent: 'amber',
+        authType: 'token',
+        description: 'Use your personal Groq API key for ultra-fast Llama/Mixtral inference.',
+        scopes: ['chat:completions'],
+        docsUrl: 'https://console.groq.com/keys',
+        fields: [
+          { key: 'apiKey', label: 'Groq API Key', placeholder: 'gsk_...', type: 'password' }
+        ]
+      },
+      {
+        id: 'gemini_byo',
+        name: 'Google Gemini (BYO)',
+        category: 'BYO Key · Google AI',
+        badge: 'BYO Key',
+        accent: 'teal',
+        authType: 'token',
+        description: 'Connect your own Google AI Studio Gemini API key stored strictly in your browser.',
+        scopes: ['generateContent'],
+        docsUrl: 'https://aistudio.google.com/app/apikey',
+        fields: [
+          { key: 'apiKey', label: 'Gemini API Key', placeholder: 'AIza...', type: 'password' }
+        ]
       }
     ];
 
@@ -13145,7 +13566,17 @@ ${rows.join('\n')}`;
         email: '',
         syncStatus: '',
         lastError: ''
-      }
+      },
+      discord_webhook: { connected: false, webhookUrl: '' },
+      slack_webhook: { connected: false, webhookUrl: '' },
+      linear: { connected: false, apiKey: '' },
+      airtable: { connected: false, accessToken: '', baseId: '' },
+      trello: { connected: false, apiKey: '', token: '' },
+      todoist: { connected: false, accessToken: '' },
+      dropbox: { connected: false, accessToken: '' },
+      openrouter: { connected: false, apiKey: '' },
+      groq: { connected: false, apiKey: '' },
+      gemini_byo: { connected: false, apiKey: '' }
     };
 
     function loadConnectedAppsState() {
@@ -14250,6 +14681,19 @@ ${rows.join('\n')}`;
         if (toolsHint) extras.push(toolsHint);
         if (typeof buildConnectedAppsContext === 'function') extras.push(buildConnectedAppsContext());
         extras.push('[FOLLOW_UP_SUGGESTIONS_RULE]\nUnless you are responding ONLY with [CALL_TOOLS]...[/CALL_TOOLS] or [CALL_APPS]...[/CALL_APPS], ALWAYS end your final answer with 3 concise, useful, context-relevant follow-up response suggestions in the SAME language as the user, formatted EXACTLY as:\n[SUGGESTIONS]["Suggestion 1", "Suggestion 2", "Suggestion 3"][/SUGGESTIONS]');
+        extras.push(`[INTERACTIVE_CAPABILITIES_RULE]
+You have these native rich UI tags (use them cleanly whenever relevant):
+1. React to the user's message with a colored SVG reaction (NEVER emojis): [REACT:like|love|laugh|wow|sad|check|fire|target]
+2. Schedule a future message (you can proactively start a follow-up chat): [SCHEDULE_MSG]{"label":"Check-in","text":"...","delaySec":120}[/SCHEDULE_MSG]
+3. Schedule a future incoming voice call: [SCHEDULE_CALL]{"label":"Study Check-in Call","reason":"...","delaySec":120}[/SCHEDULE_CALL]
+4. Show an interactive Chess Board (for openings, tactics, or lines): [CHESS]{"title":"Sicilian Najdorf","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","moves":["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"],"orientation":"white","description":"Classic sharp response to 1.e4"}[/CHESS]
+5. Show an interactive Exam with timer & grading: [EXAM]{"title":"Exam Title","subject":"Topic","durationMin":5,"passingScore":70,"questions":[{"q":"Question text?","options":["A","B","C","D"],"answer":0,"explanation":"Why A is right."}]}[/EXAM]
+6. Control the website via virtual mouse: [SITE_ACTION]{"action":"new_chat|open_canvas|open_settings|open_memory|open_connected_apps|open_streak|open_schedule|write_prompt|send_prompt|set_theme|toggle_sidebar","value":"optional text"}[/SITE_ACTION]`);
+        // Include user's recent SVG reactions in context so the model sees them
+        if (typeof window.nxGetReactionsContext === 'function') {
+          const rCtx = window.nxGetReactionsContext();
+          if (rCtx) extras.push(rCtx);
+        }
         if (extras.length > 0) {
           next[lastIdx] = {
             ...next[lastIdx],
@@ -15047,7 +15491,7 @@ ${rows.join('\n')}`;
         }
 
         if (!shareId) {
-          const msg = lastError?.message || 'Could not save to Supabase. Run nixoora_shared_chats.sql and sign in.';
+          const msg = lastError?.message || 'Could not save to Supabase. Run nixoora_supabase_schema.sql and sign in.';
           showToast(msg);
           return;
         }
@@ -15690,6 +16134,8 @@ ${rows.join('\n')}`;
         .replace(/\[TRIGGER_CALL\]/gi, '')
         .replace(/\[EMOTION:[a-z]+\]/gi, '')
         .replace(/\[SCHEDULE_MSG\][\s\S]*?\[\/SCHEDULE_MSG\]/gi, '')
+        .replace(/\[SCHEDULE_CALL\][\s\S]*?\[\/SCHEDULE_CALL\]/gi, '')
+        .replace(/\[REACT:[a-z]+\]/gi, '')
         .replace(/\[SITE_ACTION\][\s\S]*?\[\/SITE_ACTION\]/gi, '')
         .replace(/\[COMPUTER_ACTION\][\s\S]*?\[\/COMPUTER_ACTION\]/gi, '')
         .trim();
@@ -19739,7 +20185,17 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       huggingface: `<span class="w-10 h-10 rounded-xl bg-[#FFD21E] flex items-center justify-center text-[#1a1a1a] shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><circle cx="9" cy="10" r="1.4"/><circle cx="15" cy="10" r="1.4"/><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8Zm-4.2-5.6a.9.9 0 0 1 1.24.28 3.6 3.6 0 0 0 5.92 0 .9.9 0 1 1 1.5.98 5.4 5.4 0 0 1-8.92 0 .9.9 0 0 1 .26-1.26Z"/></svg></span>`,
       github: `<span class="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-800 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></span>`,
       notion: `<span class="w-10 h-10 rounded-xl bg-white border border-zinc-200 flex items-center justify-center text-zinc-900 shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4.5 4.2 14.9 3c.9-.1 1.4.2 2 .7l2.9 2.1c.5.4.7.5.7 1V19c0 1-.4 1.5-1.5 1.6L7.4 21.3c-.9.1-1.3-.1-1.8-.6l-2.4-3.1c-.4-.5-.6-.9-.6-1.5V5.9c0-.8.4-1.5 1.9-1.7Zm1.6 3.5v10.2l11.2-.7V7l-1.9.1v6.8L10.3 7.3l-4.2.4Zm2.2 1.2 4.6 6.3 1.4-.1V8.5l-1.3.1v4.4L9.2 8.8l-.9.1Z"/></svg></span>`,
-      seige: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 5 3.5 7.5 8 8 4.5-.5 8-3 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>`
+      seige: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v6c0 5 3.5 7.5 8 8 4.5-.5 8-3 8-8V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>`,
+      discord_webhook: `<span class="w-10 h-10 rounded-xl bg-[#5865F2] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.5C.6 9.1-.3 13.7.2 18.2a19.9 19.9 0 0 0 6 3l1.3-2.1a12.7 12.7 0 0 1-2-.9l.5-.4a14 14 0 0 0 12 0l.5.4a12.7 12.7 0 0 1-2 .9l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.5-13.8ZM8.5 15.4c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Zm7 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.1 1.1 2.1 2.4-.9 2.4-2.1 2.4Z"/></svg></span>`,
+      slack_webhook: `<span class="w-10 h-10 rounded-xl bg-[#4A154B] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M6 15a2 2 0 1 1-2-2h2v2Zm1 0a2 2 0 0 1 4 0v5a2 2 0 1 1-4 0v-5ZM9 6a2 2 0 1 1 2-2v2H9Zm0 1a2 2 0 0 1 0 4H4a2 2 0 1 1 0-4h5Zm9 2a2 2 0 1 1 2 2h-2V9Zm-1 0a2 2 0 0 1-4 0V4a2 2 0 1 1 4 0v5Zm-2 9a2 2 0 1 1-2 2v-2h2Zm0-1a2 2 0 0 1 0-4h5a2 2 0 1 1 0 4h-5Z"/></svg></span>`,
+      linear: `<span class="w-10 h-10 rounded-xl bg-[#5E6AD2] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M3.2 13.7a9.5 9.5 0 0 0 7.1 7.1L3.2 13.7Zm-.3-2.6 10 10a9.5 9.5 0 0 0 2-.5L3.4 9.1a9.5 9.5 0 0 0-.5 2Zm1.4-3.7L16.6 19.7c.6-.3 1.1-.7 1.6-1.1L5.4 5.8c-.4.5-.8 1-1.1 1.6ZM7.6 4.1 19.9 16.4A9.5 9.5 0 0 0 7.6 4.1Z"/></svg></span>`,
+      airtable: `<span class="w-10 h-10 rounded-xl bg-[#18BFFF] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 3 2 7.5 12 12l10-4.5L12 3Zm-1 10.6L2 9.5V17l9 4v-7.4Zm2 0V21l9-4V9.5l-9 4.1Z"/></svg></span>`,
+      trello: `<span class="w-10 h-10 rounded-xl bg-[#0079BF] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="6.5" y="6.5" width="4.5" height="10" rx="1"/><rect x="13" y="6.5" width="4.5" height="6.5" rx="1"/></svg></span>`,
+      todoist: `<span class="w-10 h-10 rounded-xl bg-[#E44332] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8l4 2.5L19 4.5"/><path d="M4 13l4 2.5L19 9.5"/><path d="M4 18l4 2.5L19 14.5"/></svg></span>`,
+      dropbox: `<span class="w-10 h-10 rounded-xl bg-[#0061FF] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M7.5 4 2 7.5 7.5 11 13 7.5 7.5 4Zm9 0L11 7.5l5.5 3.5L22 7.5 16.5 4ZM2 14.5 7.5 18l5.5-3.5L7.5 11 2 14.5Zm14.5-3.5L11 14.5l5.5 3.5 5.5-3.5L16.5 11ZM12 16l-4.5 2.8L12 21.5l4.5-2.7L12 16Z"/></svg></span>`,
+      openrouter: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></span>`,
+      groq: `<span class="w-10 h-10 rounded-xl bg-[#F55036] flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/></svg></span>`,
+      gemini_byo: `<span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-violet-500 to-teal-400 flex items-center justify-center text-white shrink-0 shadow-sm"><svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10 5.2-.6 9.4-4.8 10-10Z"/></svg></span>`
     };
     let _expandedAppConfigId = null;
 
@@ -20062,8 +20518,6 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
             case 'open_year_overview': return safeClick('navYearOverviewBtn');
             case 'open_feedback': return safeClick('openFeedbackBtn');
             case 'open_video_studio': return safeClick('openVideoStudioBtn');
-            case 'open_agents': return safeClick('openAgentBuilderBtn');
-            case 'open_group_chat': return safeClick('openAgentGroupChatQuickBtn');
             case 'toggle_tokens': return safeClick('toggleTokensSectionBtn');
             case 'search_chats': {
               const inp = document.getElementById('chatSearchInput');
@@ -20112,8 +20566,6 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         if (!t || t.length > 90) return false;
         if (/^(dark mode|enable dark|switch to dark|الوضع الداكن|ليلي)$/i.test(t)) return executeSiteAction({ action: 'set_theme', value: 'dark' });
         if (/^(light mode|enable light|switch to light|الوضع الفاتح|نهاري)$/i.test(t)) return executeSiteAction({ action: 'set_theme', value: 'light' });
-        if (/^(open|show)\s+(agent\s+)?(group\s*chat|team\s*chat)|افتح\s+جروب\s+الايجنت/i.test(t)) return executeSiteAction({ action: 'open_group_chat' });
-        if (/^(open|show)\s+(agent\s*builder|agents)|افتح\s+الوكلاء/i.test(t)) return executeSiteAction({ action: 'open_agents' });
         if (/^(open|show)\s+settings|افتح\s+الاعدادات/i.test(t)) return executeSiteAction({ action: 'open_settings' });
         if (/^(open|show)\s+canvas|افتح\s+كانفاس/i.test(t)) return executeSiteAction({ action: 'open_canvas' });
         if (/^(new chat|start new chat|محادثة جديدة)$/i.test(t)) return executeSiteAction({ action: 'new_chat' });
@@ -20135,91 +20587,6 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
        2. Agent Group Chat Modal (live multi-agent chat with token tracking)
        3. Image Lightbox Modal
        ======================================================================= -->
-
-  <!-- 2. Agent Builder Modal (Outside Workspace Tools, blocks AI company names) -->
-  <div id="agentBuilderModal" class="hidden fixed inset-0 z-[85] bg-black/65 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="w-full max-w-3xl max-h-[88dvh] rounded-2xl overflow-hidden bg-zinc-950 border border-white/12 text-zinc-100 shadow-2xl flex flex-col">
-      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-zinc-900/70">
-        <div>
-          <h3 class="text-sm font-bold flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            Agent Builder
-          </h3>
-          <p class="text-[11px] text-zinc-400 mt-0.5">Give each agent a personal name (e.g., Ahmed, John, Dear) — AI company/model names are blocked.</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="abOpenGroupBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#00a884] hover:bg-[#02906f] text-white text-xs font-semibold transition">Open Group Chat</button>
-          <button id="abCloseBtn" type="button" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10">✕</button>
-        </div>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Create / Edit Form -->
-        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
-          <div class="text-xs font-semibold text-emerald-300">Create New Agent</div>
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">Personal Name</label>
-            <input id="abNameInput" type="text" placeholder="e.g., Ahmed, John, Dear..." class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/12 text-xs focus:outline-none focus:border-emerald-400" />
-            <div id="abNameError" class="hidden text-[11px] text-rose-400 mt-1"></div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-zinc-400 mb-1">Role / Specialty</label>
-              <input id="abRoleInput" type="text" placeholder="e.g., Lead Architect" class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/12 text-xs focus:outline-none focus:border-emerald-400" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-zinc-400 mb-1">Bubble Color</label>
-              <input id="abColorInput" type="color" value="#10b981" class="w-full h-[34px] rounded-xl bg-zinc-900 border border-white/12 cursor-pointer" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] text-zinc-400 mb-1">System Prompt / Task Instructions</label>
-            <textarea id="abPromptInput" rows="4" placeholder="Describe this agent's exact personality, skills, and responsibilities..." class="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/12 text-xs focus:outline-none focus:border-emerald-400"></textarea>
-          </div>
-          <button id="abSaveBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Save Agent</button>
-        </div>
-
-        <!-- Saved Agents List -->
-        <div class="space-y-2">
-          <div class="text-xs font-semibold text-zinc-300">Your Team</div>
-          <div id="abListContainer" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. WhatsApp-Style Agent Group Chat Modal -->
-  <div id="agentGroupChatModal" class="hidden fixed inset-0 z-[86] bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-    <div class="w-full max-w-2xl h-[86dvh] rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex flex-col bg-[#111b21] text-[#e9edef]">
-      <!-- Header -->
-      <div class="px-4 py-3 bg-[#1a242b] border-b border-white/[0.08] flex items-center justify-between shrink-0 gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#00a884] to-teal-700 flex items-center justify-center font-bold text-sm shrink-0">HQ</div>
-          <div class="min-w-0">
-            <div class="text-sm font-semibold truncate">Project Team Group</div>
-            <div id="gcMembersSubtitle" class="text-[11px] text-[#8696a0] truncate">Ahmed, John, Dear</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span id="gcTokenCounter" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-500/15 text-teal-300 font-mono text-[10.5px]" title="Session tokens used by agent chat">0 tok</span>
-          <button id="gcStopBtn" type="button" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-medium bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 transition">Stop</button>
-          <button id="gcClearBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-white/5 hover:bg-white/10 transition">Clear</button>
-          <button id="gcCloseBtn" type="button" class="p-1.5 rounded-lg text-[#aebac1] hover:text-white hover:bg-white/10">✕</button>
-        </div>
-      </div>
-
-      <!-- Messages Thread -->
-      <div id="gcMessages" class="flex-1 overflow-y-auto p-4 nx-wa-bg"></div>
-
-      <!-- Composer -->
-      <div class="p-2.5 bg-[#1a242b] border-t border-white/[0.08] flex items-center gap-2 shrink-0">
-        <input id="gcInput" type="text" placeholder="Message the team or @mention an agent (e.g. @John)..." class="flex-1 px-4 py-2 rounded-full bg-[#24323b] text-sm text-[#e9edef] placeholder-[#8696a0] focus:outline-none focus:ring-1 focus:ring-teal-500/50" />
-        <button id="gcSendBtn" type="button" class="px-4 py-2 rounded-full bg-[#00a884] hover:bg-[#02906f] disabled:opacity-50 text-white text-xs font-semibold transition">Send</button>
-      </div>
-    </div>
-  </div>
-
-
 
   <!-- 5. Image Lightbox -->
   <div id="nxImageLightbox" class="hidden" onclick="this.classList.add('hidden')">
@@ -20328,7 +20695,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         // Lock overlay if locked
         if (locked[mid]) {
           target.dataset.origHtml = target.innerHTML;
-          target.innerHTML = `<div class="nx-msg-locked-mask"><span>🔒 Locked message — hidden in Vault mode</span><button type="button" class="nx-msg-pill-btn" data-unlock-mid="${mid}">Unlock</button></div>`;
+          target.innerHTML = `<div class="nx-msg-locked-mask"><span class="inline-flex items-center gap-1.5"><svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-violet-400" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Locked message — hidden in Vault mode</span><button type="button" class="nx-msg-pill-btn" data-unlock-mid="${mid}">Unlock</button></div>`;
         }
 
         // Branch & lock action strip
@@ -20337,8 +20704,8 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
         const list = branches[mid] || [];
         const branchBadge = list.length > 0 ? `<button type="button" class="nx-msg-pill-btn" data-switch-branch="${mid}">&lt; 1 / ${list.length + 1} &gt;</button>` : '';
         strip.innerHTML = `
-          <button type="button" class="nx-msg-pill-btn" data-branch-mid="${mid}" title="Create alternate conversation branch">⑂ Branch</button>
-          <button type="button" class="nx-msg-pill-btn" data-lock-mid="${mid}" title="Lock / unlock this message">${locked[mid] ? '🔓 Unlock' : '🔒 Lock'}</button>
+          <button type="button" class="nx-msg-pill-btn" data-branch-mid="${mid}" title="Create alternate conversation branch">Branch</button>
+          <button type="button" class="nx-msg-pill-btn" data-lock-mid="${mid}" title="Lock / unlock this message">${locked[mid] ? 'Unlock' : 'Lock'}</button>
           ${branchBadge}
         `;
         card.appendChild(strip);
@@ -20481,340 +20848,6 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     });
 
     // -----------------------------------------------------------------------
-    // G. AGENT BUILDER (Blocks AI company/model names!) + WHATSAPP GROUP CHAT
-    // -----------------------------------------------------------------------
-    const AGENTS_KEY = 'nixoora_custom_agents_v1';
-    const BANNED_AGENT_NAMES = [
-      'chatgpt','openai','gpt','claude','anthropic','gemini','google','bard','copilot',
-      'microsoft','meta','llama','deepseek','grok','xai','mistral','perplexity','qwen',
-      'cohere','siri','alexa','cortana','nixoora','codenix','midjourney','stability'
-    ];
-    const DEFAULT_AGENTS = [
-      { id: 'ag_ahmed', name: 'Ahmed', role: 'Lead Architect', color: '#10b981', prompt: 'Break down complex projects into clear milestones and clean architecture.' },
-      { id: 'ag_john', name: 'John', role: 'Code & 3D Engineer', color: '#3b82f6', prompt: 'Write clean modular code, linked IDE files, and realistic Three.js/Blender exports.' },
-      { id: 'ag_dear', name: 'Dear', role: 'Creative Director', color: '#ec4899', prompt: 'Polish UX, copywriting, visual layouts, and make ideas feel warm and human.' }
-    ];
-    const loadAgents = () => { try { const r = JSON.parse(localStorage.getItem(AGENTS_KEY) || 'null'); return Array.isArray(r) && r.length ? r : DEFAULT_AGENTS.slice(); } catch { return DEFAULT_AGENTS.slice(); } };
-    const saveAgents = (list) => { localStorage.setItem(AGENTS_KEY, JSON.stringify(list)); updateAgentBadge(); };
-    const updateAgentBadge = () => {
-      const list = loadAgents();
-      const badge = document.getElementById('agentCountBadge');
-      if (badge) badge.textContent = String(list.length);
-      const sub = document.getElementById('gcMembersSubtitle');
-      if (sub) sub.textContent = list.map((a) => a.name).join(', ');
-    };
-    updateAgentBadge();
-
-    function renderAgentsList() {
-      const box = document.getElementById('abListContainer');
-      if (!box) return;
-      const list = loadAgents();
-      box.innerHTML = list.map((a) => `
-        <div class="p-3 rounded-xl border border-white/10 bg-white/[0.03] flex items-start justify-between gap-2">
-          <div class="flex items-start gap-2.5 min-w-0">
-            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0" style="background:${a.color}">${a.name.slice(0,2).toUpperCase()}</span>
-            <div class="min-w-0">
-              <div class="text-xs font-semibold">${a.name} <span class="text-[10px] text-zinc-400 font-normal">· ${a.role}</span></div>
-              <div class="text-[11px] text-zinc-400 line-clamp-2">${a.prompt}</div>
-            </div>
-          </div>
-          <button type="button" data-del-agent="${a.id}" class="text-zinc-500 hover:text-rose-400 text-xs px-1">✕</button>
-        </div>
-      `).join('');
-      box.querySelectorAll('[data-del-agent]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const next = loadAgents().filter((x) => x.id !== btn.dataset.delAgent);
-          saveAgents(next.length ? next : DEFAULT_AGENTS.slice());
-          renderAgentsList();
-        });
-      });
-    }
-
-    window.openAgentBuilderModal = function () {
-      document.getElementById('agentBuilderModal')?.classList.remove('hidden');
-      renderAgentsList();
-    };
-    const GC_HISTORY_KEY = 'nixoora_group_chat_history_v1';
-    let gcHistory = [];
-    let gcAbortController = null;
-    let gcSessionTokens = 0;
-
-    function loadGcHistory() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(GC_HISTORY_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
-      } catch { return []; }
-    }
-    function saveGcHistory() {
-      try { localStorage.setItem(GC_HISTORY_KEY, JSON.stringify(gcHistory.slice(-80))); } catch {}
-    }
-    function updateGcTokenBadge() {
-      const el = document.getElementById('gcTokenCounter');
-      if (el) el.textContent = `${gcSessionTokens.toLocaleString()} tok`;
-    }
-    function renderGcMessages() {
-      const box = document.getElementById('gcMessages');
-      if (!box) return;
-      box.innerHTML = '';
-      if (!gcHistory.length) {
-        const agents = loadAgents();
-        agents.forEach((a) => {
-          const row = document.createElement('div');
-          row.className = 'nx-wa-bubble-agent';
-          row.innerHTML = `<div class="text-[11px] font-bold mb-0.5" style="color:${a.color}">${escapeHtml(a.name)} · ${escapeHtml(a.role)}</div><div class="text-xs text-zinc-200">Hey! Ready to collaborate whenever you need. You can also @mention me directly.</div>`;
-          box.appendChild(row);
-        });
-        return;
-      }
-      gcHistory.forEach((m) => {
-        const row = document.createElement('div');
-        if (m.role === 'user') {
-          row.className = 'nx-wa-bubble-user text-xs leading-relaxed whitespace-pre-wrap';
-          row.textContent = m.content;
-        } else {
-          row.className = 'nx-wa-bubble-agent';
-          const tokTag = m.tokens ? ` · ${m.tokens.toLocaleString()} tok` : '';
-          row.innerHTML = `
-            <div class="flex items-center justify-between gap-2 mb-0.5">
-              <span class="text-[11px] font-bold" style="color:${m.color || '#2dd4bf'}">${escapeHtml(m.name || 'Agent')} · ${escapeHtml(m.agentRole || 'Specialist')}</span>
-            </div>
-            <div class="text-xs leading-relaxed whitespace-pre-wrap text-zinc-100">${escapeHtml(m.content || '')}</div>
-            <div class="text-[9.5px] text-[#8696a0] text-right mt-1 font-mono">${escapeHtml(m.time || '')}${tokTag} ✓✓</div>
-          `;
-        }
-        box.appendChild(row);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function setGcBusy(busy) {
-      const sendBtn = document.getElementById('gcSendBtn');
-      const stopBtn = document.getElementById('gcStopBtn');
-      if (sendBtn) sendBtn.disabled = busy;
-      if (stopBtn) stopBtn.classList.toggle('hidden', !busy);
-    }
-
-    window.openAgentGroupChatModal = function () {
-      document.getElementById('agentGroupChatModal')?.classList.remove('hidden');
-      updateAgentBadge();
-      gcHistory = loadGcHistory();
-      renderGcMessages();
-      updateGcTokenBadge();
-    };
-
-    document.getElementById('openAgentBuilderBtn')?.addEventListener('click', window.openAgentBuilderModal);
-    document.getElementById('openAgentGroupChatQuickBtn')?.addEventListener('click', window.openAgentGroupChatModal);
-    document.getElementById('abOpenGroupBtn')?.addEventListener('click', () => { document.getElementById('agentBuilderModal')?.classList.add('hidden'); window.openAgentGroupChatModal(); });
-    document.getElementById('abCloseBtn')?.addEventListener('click', () => document.getElementById('agentBuilderModal')?.classList.add('hidden'));
-    document.getElementById('gcCloseBtn')?.addEventListener('click', () => {
-      if (gcAbortController) { try { gcAbortController.abort(); } catch {} }
-      document.getElementById('agentGroupChatModal')?.classList.add('hidden');
-    });
-    document.getElementById('gcStopBtn')?.addEventListener('click', () => {
-      if (gcAbortController) { try { gcAbortController.abort(); } catch {} }
-      setGcBusy(false);
-    });
-    document.getElementById('gcClearBtn')?.addEventListener('click', () => {
-      gcHistory = [];
-      gcSessionTokens = 0;
-      saveGcHistory();
-      updateGcTokenBadge();
-      renderGcMessages();
-    });
-
-    document.getElementById('abSaveBtn')?.addEventListener('click', () => {
-      const name = document.getElementById('abNameInput')?.value.trim() || '';
-      const role = document.getElementById('abRoleInput')?.value.trim() || 'Specialist';
-      const color = document.getElementById('abColorInput')?.value || '#10b981';
-      const promptText = document.getElementById('abPromptInput')?.value.trim() || 'Help the team complete complex tasks clearly.';
-      const err = document.getElementById('abNameError');
-
-      if (!name) { err.textContent = 'Please enter a personal name like Ahmed, John, or Dear.'; err.classList.remove('hidden'); return; }
-      const lower = name.toLowerCase();
-      if (BANNED_AGENT_NAMES.some((b) => lower.includes(b))) {
-        err.textContent = 'AI company or model names are not allowed. Please pick a personal name like Ahmed, John, or Dear.';
-        err.classList.remove('hidden');
-        return;
-      }
-      err.classList.add('hidden');
-      const list = loadAgents();
-      list.push({ id: 'ag_' + Date.now(), name, role, color, prompt: promptText });
-      saveAgents(list);
-      document.getElementById('abNameInput').value = '';
-      document.getElementById('abRoleInput').value = '';
-      document.getElementById('abPromptInput').value = '';
-      renderAgentsList();
-      if (typeof showToast === 'function') showToast(`Added agent ${name}!`);
-    });
-
-    async function callAgentBackend(agent, team, userText, historySlice, signal) {
-      const roster = team.map((t) => `${t.name} (${t.role})`).join(', ');
-      const transcript = historySlice
-        .map((m) => m.role === 'user' ? `User: ${m.content}` : `${m.name} (${m.agentRole}): ${m.content}`)
-        .join('\n');
-
-      const systemPrompt =
-        `You are ${agent.name}, the ${agent.role} on a collaborative project team with: ${roster}. ` +
-        `Your specialty & style: ${agent.prompt} ` +
-        `Respond concisely, practically, and directly in character (1–2 short paragraphs or crisp bullets). ` +
-        `Build on what teammates already said without repeating them. Match the user's language.`;
-
-      const userPrompt = transcript
-        ? `Group chat context:\n${transcript}\n\nLatest user message:\n${userText}\n\nWrite only ${agent.name}'s reply.`
-        : `User message:\n${userText}\n\nWrite only ${agent.name}'s reply.`;
-
-      const inputTokens = typeof estimateTokens === 'function'
-        ? estimateTokens(systemPrompt) + estimateTokens(userPrompt)
-        : Math.ceil((systemPrompt.length + userPrompt.length) / 4);
-
-      const authHeaders = typeof getAuthHeaders === 'function' ? await getAuthHeaders() : {};
-      const resp = await fetch('/api/nixoora', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders },
-        signal,
-        body: JSON.stringify({
-          model: 'Nix Olé 5.5',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt }
-          ],
-          stream: false,
-          temperature: 0.7
-        })
-      });
-
-      if (!resp.ok) {
-        const errText = await resp.text().catch(() => '');
-        throw new Error(`HTTP ${resp.status}${errText ? ': ' + errText.slice(0, 120) : ''}`);
-      }
-
-      const ct = resp.headers.get('content-type') || '';
-      let replyText = '';
-      if (ct.includes('application/json')) {
-        const data = await resp.json();
-        replyText =
-          data?.reply ||
-          data?.content ||
-          data?.message?.content ||
-          data?.choices?.[0]?.message?.content ||
-          data?.text ||
-          '';
-      } else {
-        const raw = await resp.text();
-        if (raw.includes('data:')) {
-          raw.split('\n').forEach((line) => {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith('data:')) return;
-            const payload = trimmed.slice(5).trim();
-            if (!payload || payload === '[DONE]') return;
-            try {
-              const j = JSON.parse(payload);
-              replyText += j?.choices?.[0]?.delta?.content || j?.delta || j?.token || '';
-            } catch {}
-          });
-        } else {
-          replyText = raw;
-        }
-      }
-
-      replyText = String(replyText || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-      if (!replyText) replyText = `I'm ready to help with "${userText}" from the ${agent.role} perspective.`;
-
-      const outputTokens = typeof estimateTokens === 'function'
-        ? estimateTokens(replyText)
-        : Math.ceil(replyText.length / 4);
-      const totalTokens = inputTokens + outputTokens;
-
-      if (typeof incrementUsage === 'function') {
-        try {
-          await incrementUsage('tokens', totalTokens, { inputTokens, outputTokens });
-        } catch (e) {}
-      }
-
-      return { replyText, inputTokens, outputTokens, totalTokens };
-    }
-
-    async function sendGroupMessage() {
-      const inp = document.getElementById('gcInput');
-      const box = document.getElementById('gcMessages');
-      if (!inp || !box || gcAbortController) return;
-      const text = inp.value.trim();
-      if (!text) return;
-
-      if (typeof isLimitReached === 'function' && isLimitReached('tokens')) {
-        if (typeof showToast === 'function') showToast('Daily token limit reached. Please wait for reset.');
-        return;
-      }
-
-      const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      inp.value = '';
-      gcHistory.push({ role: 'user', content: text, time: nowTime });
-      saveGcHistory();
-      renderGcMessages();
-
-      const allAgents = loadAgents();
-      const mentioned = allAgents.filter((a) => new RegExp('@' + a.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\b', 'i').test(text));
-      const respondingAgents = mentioned.length ? mentioned : allAgents;
-
-      gcAbortController = new AbortController();
-      setGcBusy(true);
-
-      try {
-        for (const agent of respondingAgents) {
-          if (gcAbortController.signal.aborted) break;
-          if (typeof isLimitReached === 'function' && isLimitReached('tokens')) {
-            if (typeof showToast === 'function') showToast('Daily token limit reached.');
-            break;
-          }
-
-          const typingEl = document.createElement('div');
-          typingEl.className = 'nx-wa-bubble-agent';
-          typingEl.innerHTML = `<div class="text-[11px] font-bold mb-1" style="color:${agent.color}">${escapeHtml(agent.name)} · <span class="font-normal text-[#8696a0]">typing…</span></div><div class="nx-typing-dots"><span></span><span></span><span></span></div>`;
-          box.appendChild(typingEl);
-          box.scrollTop = box.scrollHeight;
-
-          try {
-            const historySlice = gcHistory.slice(-12);
-            const result = await callAgentBackend(agent, allAgents, text, historySlice, gcAbortController.signal);
-            typingEl.remove();
-
-            gcSessionTokens += result.totalTokens;
-            updateGcTokenBadge();
-            gcHistory.push({
-              role: 'agent',
-              name: agent.name,
-              agentRole: agent.role,
-              color: agent.color,
-              content: result.replyText,
-              tokens: result.totalTokens,
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            });
-            saveGcHistory();
-            renderGcMessages();
-          } catch (err) {
-            typingEl.remove();
-            if (err && err.name === 'AbortError') break;
-            const errRow = document.createElement('div');
-            errRow.className = 'nx-wa-bubble-agent border border-rose-500/30';
-            errRow.innerHTML = `<div class="text-[11px] font-bold mb-0.5 text-rose-300">${escapeHtml(agent.name)} · Connection Error</div><div class="text-xs text-rose-200/90">Could not reach /api/nixoora (${escapeHtml(err?.message || 'offline')}).</div>`;
-            box.appendChild(errRow);
-            box.scrollTop = box.scrollHeight;
-          }
-        }
-      } finally {
-        gcAbortController = null;
-        setGcBusy(false);
-      }
-    }
-    document.getElementById('gcSendBtn')?.addEventListener('click', sendGroupMessage);
-    document.getElementById('gcInput')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendGroupMessage();
-      }
-    });
-
-    // -----------------------------------------------------------------------
     // H. TOGGLEABLE TOKENS / USAGE SECTION (PERSISTED IN LOCALSTORAGE)
     // -----------------------------------------------------------------------
     const TOKENS_VIS_KEY = 'nixoora_show_tokens';
@@ -20865,6 +20898,948 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
+  })();
+  </script>
+
+
+  <!-- Virtual Mouse Pointer Overlay -->
+  <div id="nxVirtualMouse" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M4 2.5 20.5 11l-7.2 2.1-3.2 7.4L4 2.5Z" fill="#0f172a" stroke="#5eead4" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <div id="nxVirtualMouseLabel" class="nx-vm-label">Nixoora</div>
+  </div>
+
+  <!-- WhatsApp-style Floating SVG Reaction Picker -->
+  <div id="nxReactionPicker" class="hidden" role="toolbar" aria-label="React to message"></div>
+
+  <!-- Daily Streak Modal -->
+  <div id="nxStreakModal" class="hidden fixed inset-0 z-[88] bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl overflow-hidden bg-white dark:bg-[#131620] border border-zinc-200 dark:border-white/10 shadow-2xl text-zinc-900 dark:text-zinc-100">
+      <div class="px-5 py-4 bg-gradient-to-r from-orange-500/15 via-amber-500/10 to-rose-500/15 border-b border-zinc-200/70 dark:border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none">
+            <path d="M12 2.2c.6 3.1-1.1 5.1-2.5 6.8-.9 1.1-1.7 2.2-1.7 3.8a4.2 4.2 0 0 0 8.4 0c0-2.1-1.2-3.7-2.2-5.1 2.7 1.4 4.5 4.2 4.5 7.2a6.5 6.5 0 1 1-13 0c0-4.6 3.2-8.2 6.5-12.7Z" fill="#f97316"/>
+            <path d="M12 13.5c.9 1.1 1.4 2.1 1.4 3.1a1.9 1.9 0 0 1-3.8 0c0-1 .7-2 2.4-3.1Z" fill="#fde047"/>
+          </svg>
+          <div>
+            <h3 class="text-sm font-bold">Daily Streak</h3>
+            <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Synced with Supabase</p>
+          </div>
+        </div>
+        <button id="nxStreakCloseBtn" type="button" class="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="text-center">
+          <div id="nxStreakBigNum" class="text-5xl font-extrabold bg-gradient-to-r from-orange-500 via-amber-500 to-rose-500 bg-clip-text text-transparent">0</div>
+          <div class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mt-1">Consecutive Days</div>
+          <p id="nxStreakEncouragement" class="text-xs text-zinc-700 dark:text-zinc-300 mt-2 leading-relaxed">Send a message today to ignite your streak!</p>
+        </div>
+        <div id="nxStreakWeekStrip" class="grid grid-cols-7 gap-1.5"></div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2.5 rounded-2xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200/70 dark:border-white/[0.08]">
+            <div id="nxStreakBest" class="text-base font-bold">0</div>
+            <div class="text-[10px] text-zinc-500 dark:text-zinc-400">Best Streak</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200/70 dark:border-white/[0.08]">
+            <div id="nxStreakTotal" class="text-base font-bold">0</div>
+            <div class="text-[10px] text-zinc-500 dark:text-zinc-400">Total Days</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-sky-500/10 border border-sky-500/25">
+            <div id="nxStreakFreezes" class="text-base font-bold text-sky-600 dark:text-sky-300">1</div>
+            <div class="text-[10px] text-sky-600 dark:text-sky-300">Freezes Left</div>
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mb-2">Milestones</div>
+          <div id="nxStreakMilestones" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scheduled Messages & Calls Modal -->
+  <div id="nxScheduleModal" class="hidden fixed inset-0 z-[87] bg-black/65 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg max-h-[85vh] flex flex-col rounded-3xl overflow-hidden bg-white dark:bg-[#131620] border border-zinc-200 dark:border-white/10 shadow-2xl text-zinc-900 dark:text-zinc-100">
+      <div class="px-5 py-4 border-b border-zinc-200/70 dark:border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="calendar-clock" class="w-4 h-4 text-teal-500"></i>
+            Scheduled Messages &amp; Calls
+          </h3>
+          <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Nixoora can start chats or ring you on schedule.</p>
+        </div>
+        <button id="nxScheduleCloseBtn" type="button" class="p-1.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 border-b border-zinc-200/70 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.02] space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <select id="nxSchedType" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10">
+            <option value="message">Message</option>
+            <option value="call">Incoming Call</option>
+          </select>
+          <input id="nxSchedDelay" type="number" min="5" value="60" placeholder="Seconds" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" title="Delay in seconds" />
+          <input id="nxSchedLabel" type="text" placeholder="Label" class="px-2.5 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" />
+        </div>
+        <div class="flex gap-2">
+          <input id="nxSchedText" type="text" placeholder="Message text or call reason..." class="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/10" />
+          <button id="nxSchedAddBtn" type="button" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition">Schedule</button>
+        </div>
+      </div>
+      <div id="nxSchedList" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+    </div>
+  </div>
+
+
+  <script id="nixoora-pro-suite-js">
+  (function() {
+    'use strict';
+
+    // =========================================================================
+    // 1. VIRTUAL MOUSE WEBSITE CONTROL (Voice Mode + Site Actions)
+    // =========================================================================
+    window.__nxVirtualMouseEnabled = true;
+    const vmEl = document.getElementById('nxVirtualMouse');
+    const vmLabel = document.getElementById('nxVirtualMouseLabel');
+    let _vmHideTimer = null;
+
+    function spawnVmRipple(x, y) {
+      const r = document.createElement('div');
+      r.className = 'nx-vm-ripple';
+      r.style.left = `${x}px`;
+      r.style.top = `${y}px`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 600);
+    }
+
+    window.nxVirtualMouse = {
+      async moveTo(target, label = 'Nixoora') {
+        if (!window.__nxVirtualMouseEnabled || !vmEl) return false;
+        const el = typeof target === 'string' ? document.querySelector(target) : target;
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        const x = Math.max(12, Math.min(window.innerWidth - 20, rect.left + rect.width / 2));
+        const y = Math.max(12, Math.min(window.innerHeight - 20, rect.top + rect.height / 2));
+        if (vmLabel) vmLabel.textContent = label;
+        vmEl.classList.add('is-active');
+        vmEl.style.left = `${x}px`;
+        vmEl.style.top = `${y}px`;
+        clearTimeout(_vmHideTimer);
+        await new Promise((res) => setTimeout(res, 560));
+        spawnVmRipple(x, y);
+        _vmHideTimer = setTimeout(() => vmEl.classList.remove('is-active'), 1600);
+        return true;
+      },
+      async click(target, label = 'Clicking...') {
+        const el = typeof target === 'string' ? document.querySelector(target) : target;
+        if (!el) return false;
+        await this.moveTo(el, label);
+        el.click();
+        return true;
+      },
+      async writePrompt(text, autoSend = false) {
+        const inp = document.getElementById('promptInput');
+        if (!inp) return false;
+        await this.moveTo(inp, 'Writing prompt...');
+        inp.focus();
+        inp.value = String(text || '');
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+        if (autoSend) {
+          await new Promise((res) => setTimeout(res, 220));
+          await this.click('#sendBtn', 'Sending...');
+        }
+        return true;
+      }
+    };
+
+    document.getElementById('voiceVirtualMouseToggle')?.addEventListener('click', (e) => {
+      window.__nxVirtualMouseEnabled = !window.__nxVirtualMouseEnabled;
+      e.currentTarget.classList.toggle('is-on', window.__nxVirtualMouseEnabled);
+      if (typeof showToast === 'function') showToast(window.__nxVirtualMouseEnabled ? 'Virtual Mouse Control ON' : 'Virtual Mouse Control OFF');
+    });
+
+    // Enhance executeSiteAction with Virtual Mouse + new actions
+    const _origExecSiteAction = window.executeSiteAction;
+    window.executeSiteAction = function(spec) {
+      if (!spec || typeof spec !== 'object') return false;
+      const action = String(spec.action || spec.type || '').trim().toLowerCase();
+      const val = String(spec.value ?? '').trim();
+      if (action === 'write_prompt') { window.nxVirtualMouse.writePrompt(val, false); return true; }
+      if (action === 'send_prompt') { window.nxVirtualMouse.writePrompt(val, true); return true; }
+      if (action === 'open_streak') { window.nxVirtualMouse.click('#nxStreakSidebarBtn', 'Opening Streak'); return true; }
+      if (action === 'open_schedule') { window.nxVirtualMouse.click('#navScheduleBtn', 'Opening Schedule'); return true; }
+      if (action === 'new_chat') { window.nxVirtualMouse.click('#newChatBtn', 'New Chat'); return true; }
+      if (action === 'open_canvas') { window.nxVirtualMouse.click('#navCanvasBtn', 'Opening Canvas'); return true; }
+      if (action === 'open_settings') { window.nxVirtualMouse.click('#profileSettingsBtn', 'Opening Settings'); return true; }
+      if (action === 'open_memory') { window.nxVirtualMouse.click('#navMemoryBtn', 'Opening Memory'); return true; }
+      if (action === 'open_connected_apps') { window.nxVirtualMouse.click('#navConnectedAppsBtn', 'Connected Apps'); return true; }
+      return typeof _origExecSiteAction === 'function' ? _origExecSiteAction(spec) : false;
+    };
+
+    // =========================================================================
+    // 2. WHATSAPP-STYLE LONG-HOLD COLORED SVG REACTIONS (NO EMOJIS)
+    // =========================================================================
+    const REACTIONS_KEY = 'nixoora_msg_reactions_v1';
+    const REACTION_SVGS = {
+      like: { label: 'Like', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2563eb"/><path d="M10.5 17H8v-6h2.5v6Zm1.5 0h3.6c.7 0 1.3-.5 1.5-1.2l.8-3.2c.2-.8-.4-1.6-1.3-1.6h-2.5l.4-2.1c.1-.6-.4-1.1-1-1.1h-.3L12 11v6Z" fill="#fff"/></svg>' },
+      love: { label: 'Love', svg: '<svg viewBox="0 0 24 24"><path d="M12 20.6s-7.5-4.7-9.5-9.2C1.2 8.2 3.3 4.8 6.8 4.8c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.5 0 5.6 3.4 4.3 6.6-2 4.5-9.5 9.2-9.5 9.2Z" fill="#ef4444"/><path d="M7.2 7.2c-1.4 0-2.4 1.1-2.5 2.4" stroke="#fecaca" stroke-width="1.5" stroke-linecap="round"/></svg>' },
+      laugh: { label: 'Laugh', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#facc15"/><path d="M7 9.5l2.5 1L7 11.5M17 9.5l-2.5 1 2.5 1" stroke="#451a03" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M7.5 13.5c.8 2.8 2.5 4.2 4.5 4.2s3.7-1.4 4.5-4.2h-9Z" fill="#451a03"/><path d="M9 14.3h6c-.2 1-.9 1.6-3 1.6s-2.8-.6-3-1.6Z" fill="#fb7185"/></svg>' },
+      wow: { label: 'Wow', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fbbf24"/><circle cx="8.8" cy="10" r="1.4" fill="#451a03"/><circle cx="15.2" cy="10" r="1.4" fill="#451a03"/><ellipse cx="12" cy="15.5" rx="2.4" ry="3" fill="#451a03"/></svg>' },
+      sad: { label: 'Sad', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#60a5fa"/><circle cx="9" cy="10" r="1.3" fill="#1e3a8a"/><circle cx="15" cy="10" r="1.3" fill="#1e3a8a"/><path d="M8.5 16.5c1.1-1.4 2.3-2 3.5-2s2.4.6 3.5 2" stroke="#1e3a8a" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M16.5 11.5c0 1.4 1.6 2.5 1.6 3.2a1.6 1.6 0 1 1-3.2 0c0-.7 1.6-1.8 1.6-3.2Z" fill="#bae6fd"/></svg>' },
+      check: { label: 'Verified', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#10b981"/><path d="m7.5 12.5 3 3 6-6.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>' },
+      fire: { label: 'Fire', svg: '<svg viewBox="0 0 24 24"><path d="M12 2.2c.6 3.1-1.1 5.1-2.5 6.8-.9 1.1-1.7 2.2-1.7 3.8a4.2 4.2 0 0 0 8.4 0c0-2.1-1.2-3.7-2.2-5.1 2.7 1.4 4.5 4.2 4.5 7.2a6.5 6.5 0 1 1-13 0c0-4.6 3.2-8.2 6.5-12.7Z" fill="#f97316"/><path d="M12 13.5c.9 1.1 1.4 2.1 1.4 3.1a1.9 1.9 0 0 1-3.8 0c0-1 .7-2 2.4-3.1Z" fill="#fef08a"/></svg>' },
+      target: { label: 'On Point', svg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#8b5cf6"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="3" fill="#ec4899"/></svg>' }
+    };
+
+    const getReactions = () => { try { return JSON.parse(localStorage.getItem(REACTIONS_KEY) || '{}'); } catch { return {}; } };
+    const saveReactions = (map) => { try { localStorage.setItem(REACTIONS_KEY, JSON.stringify(map)); } catch {} };
+
+    async function syncReactionToSupabase(chatId, messageId, actor, reactionKey) {
+      try {
+        if (!window.sb || !window.state?.user || !chatId) return;
+        if (!reactionKey) {
+          await window.sb.from('nixoora_message_reactions').delete()
+            .eq('user_id', window.state.user.id).eq('chat_id', chatId).eq('message_id', messageId).eq('actor', actor);
+        } else {
+          await window.sb.from('nixoora_message_reactions').upsert({
+            user_id: window.state.user.id,
+            chat_id: chatId,
+            message_id: messageId,
+            actor,
+            reaction_key: reactionKey
+          }, { onConflict: 'user_id,chat_id,message_id,actor' });
+        }
+      } catch (e) {}
+    }
+
+    function setMessageReaction(mid, actor, key) {
+      const chatId = window.state?.activeChatId || 'default';
+      const all = getReactions();
+      all[chatId] = all[chatId] || {};
+      all[chatId][mid] = all[chatId][mid] || {};
+      if (all[chatId][mid][actor] === key) {
+        delete all[chatId][mid][actor];
+        syncReactionToSupabase(chatId, mid, actor, null);
+      } else {
+        all[chatId][mid][actor] = key;
+        syncReactionToSupabase(chatId, mid, actor, key);
+      }
+      saveReactions(all);
+      renderMessageReactionsBadges();
+    }
+
+    window.nxExtractModelReaction = function(replyText, chatId) {
+      const m = String(replyText || '').match(/\[REACT:([a-z]+)\]/i);
+      if (!m) return;
+      const key = m[1].toLowerCase();
+      if (!REACTION_SVGS[key]) return;
+      const msgs = window.state?.messages || [];
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        if (msgs[i].role === 'user') {
+          const mid = msgs[i].id || `m_${i}`;
+          const all = getReactions();
+          const cid = chatId || window.state?.activeChatId || 'default';
+          all[cid] = all[cid] || {};
+          all[cid][mid] = all[cid][mid] || {};
+          all[cid][mid].model = key;
+          saveReactions(all);
+          syncReactionToSupabase(cid, mid, 'model', key);
+          setTimeout(renderMessageReactionsBadges, 120);
+          break;
+        }
+      }
+    };
+
+    window.nxGetReactionsContext = function() {
+      const chatId = window.state?.activeChatId || 'default';
+      const map = getReactions()[chatId] || {};
+      const entries = Object.entries(map).filter(([, v]) => v && v.user);
+      if (!entries.length) return '';
+      const last = entries.slice(-5).map(([mid, v]) => `msg ${mid}: user reacted with "${v.user}"`).join('; ');
+      return `[USER_REACTIONS_CONTEXT] Recent user reactions on your messages: ${last}. Acknowledge naturally when relevant.`;
+    };
+
+    const picker = document.getElementById('nxReactionPicker');
+    let _activeReactMid = null;
+    function openReactionPicker(anchorEl, mid) {
+      if (!picker) return;
+      _activeReactMid = mid;
+      picker.innerHTML = Object.entries(REACTION_SVGS).map(([k, v]) =>
+        `<button type="button" class="nx-react-opt" data-react-key="${k}" title="${v.label}" aria-label="${v.label}">${v.svg}</button>`
+      ).join('');
+      const rect = anchorEl.getBoundingClientRect();
+      picker.classList.remove('hidden');
+      const pw = picker.offsetWidth || 300;
+      const left = Math.max(10, Math.min(window.innerWidth - pw - 10, rect.left + rect.width / 2 - pw / 2));
+      const top = Math.max(10, rect.top - 54);
+      picker.style.left = `${left}px`;
+      picker.style.top = `${top}px`;
+    }
+    function closeReactionPicker() { picker?.classList.add('hidden'); _activeReactMid = null; }
+
+    picker?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-react-key]');
+      if (!btn || !_activeReactMid) return;
+      setMessageReaction(_activeReactMid, 'user', btn.dataset.reactKey);
+      closeReactionPicker();
+      if (typeof showToast === 'function') showToast(`Reacted with ${REACTION_SVGS[btn.dataset.reactKey].label}`);
+    });
+    document.addEventListener('click', (e) => {
+      if (!picker?.classList.contains('hidden') && !e.target.closest('#nxReactionPicker') && !e.target.closest('[data-open-react]')) {
+        closeReactionPicker();
+      }
+    });
+
+    // WhatsApp-style Long-Hold (Press & Hold 420ms) on touch + mouse
+    let _holdTimer = null;
+    let _holdCard = null;
+    function startHold(e) {
+      const card = e.target.closest('#messagesContainer .msg-animate-in');
+      if (!card || e.target.closest('button, a, input, textarea, select, .nx-chess-card, .nx-exam-card')) return;
+      const mid = card.dataset.nxMid;
+      if (!mid) return;
+      _holdCard = card;
+      card.classList.add('is-holding');
+      _holdTimer = setTimeout(() => {
+        card.classList.remove('is-holding');
+        if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
+        openReactionPicker(card, mid);
+      }, 420);
+    }
+    function cancelHold() {
+      clearTimeout(_holdTimer);
+      if (_holdCard) _holdCard.classList.remove('is-holding');
+      _holdCard = null;
+    }
+    document.addEventListener('touchstart', startHold, { passive: true });
+    document.addEventListener('touchend', cancelHold);
+    document.addEventListener('touchmove', cancelHold);
+    document.addEventListener('mousedown', startHold);
+    document.addEventListener('mouseup', cancelHold);
+
+    function renderMessageReactionsBadges() {
+      const container = document.getElementById('messagesContainer');
+      if (!container) return;
+      const chatId = window.state?.activeChatId || 'default';
+      const chatReacts = getReactions()[chatId] || {};
+      container.querySelectorAll('.msg-animate-in').forEach((card, idx) => {
+        const msg = window.state?.messages?.[idx];
+        if (!msg) return;
+        const mid = msg.id || `m_${idx}`;
+        card.dataset.nxMid = mid;
+        let row = card.querySelector('.nx-msg-reactions-row');
+        const rx = chatReacts[mid] || {};
+        const items = [];
+        if (rx.user && REACTION_SVGS[rx.user]) {
+          items.push(`<button type="button" class="nx-react-chip" data-toggle-react="${mid}" data-react-actor="user" data-react-val="${rx.user}" title="Your reaction (click to remove)">${REACTION_SVGS[rx.user].svg}<span>You</span></button>`);
+        }
+        if (rx.model && REACTION_SVGS[rx.model]) {
+          items.push(`<span class="nx-react-chip is-model" title="Nixoora reacted">${REACTION_SVGS[rx.model].svg}<span>Nixoora</span></span>`);
+        }
+        if (items.length) {
+          if (!row) { row = document.createElement('div'); row.className = 'nx-msg-reactions-row'; card.appendChild(row); }
+          row.innerHTML = items.join('');
+        } else if (row) {
+          row.remove();
+        }
+        // Subtle React button inside extra action strip
+        const strip = card.querySelector('.nx-msg-extra-actions');
+        if (strip && !strip.querySelector('[data-open-react]')) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nx-msg-pill-btn';
+          btn.dataset.openReact = mid;
+          btn.title = 'React (or press & hold message)';
+          btn.textContent = 'React';
+          strip.prepend(btn);
+        }
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const openBtn = e.target.closest('[data-open-react]');
+      if (openBtn) {
+        const card = openBtn.closest('.msg-animate-in') || openBtn;
+        openReactionPicker(card, openBtn.dataset.openReact);
+        return;
+      }
+      const tog = e.target.closest('[data-toggle-react]');
+      if (tog) {
+        setMessageReaction(tog.dataset.toggleReact, tog.dataset.reactActor, tog.dataset.reactVal);
+      }
+    });
+
+    // =========================================================================
+    // 3. SUPABASE SYNC FOR PER-MESSAGE LOCKING
+    // =========================================================================
+    async function syncLockedMessageSupabase(mid, isLocked) {
+      try {
+        if (!window.sb || !window.state?.user || !window.state?.activeChatId) return;
+        if (isLocked) {
+          await window.sb.from('nixoora_locked_messages').upsert({
+            user_id: window.state.user.id,
+            chat_id: window.state.activeChatId,
+            message_id: mid
+          }, { onConflict: 'user_id,chat_id,message_id' });
+        } else {
+          await window.sb.from('nixoora_locked_messages').delete()
+            .eq('user_id', window.state.user.id)
+            .eq('chat_id', window.state.activeChatId)
+            .eq('message_id', mid);
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('click', (e) => {
+      const lockBtn = e.target.closest('[data-lock-mid], [data-unlock-mid]');
+      if (!lockBtn) return;
+      const mid = lockBtn.dataset.lockMid || lockBtn.dataset.unlockMid;
+      setTimeout(() => {
+        try {
+          const locked = JSON.parse(localStorage.getItem('nixoora_locked_msgs_v1') || '{}');
+          syncLockedMessageSupabase(mid, Boolean(locked[mid]));
+        } catch {}
+      }, 60);
+    });
+
+    // =========================================================================
+    // 4. DAILY STREAK ENGINE (SUPABASE RPC + ENCOURAGING UI)
+    // =========================================================================
+    const STREAK_KEY = 'nixoora_daily_streak_v1';
+    const STREAK_MILES = [1, 3, 7, 14, 30, 50, 100, 365];
+    const getLocalStreak = () => {
+      try {
+        return JSON.parse(localStorage.getItem(STREAK_KEY) || 'null') || {
+          current_streak: 0, longest_streak: 0, total_active_days: 0, streak_freezes: 1,
+          last_active_date: null, history_dates: [], milestones: []
+        };
+      } catch {
+        return { current_streak: 0, longest_streak: 0, total_active_days: 0, streak_freezes: 1, last_active_date: null, history_dates: [], milestones: [] };
+      }
+    };
+    const saveLocalStreak = (s) => { try { localStorage.setItem(STREAK_KEY, JSON.stringify(s)); } catch {} };
+
+    function streakEncouragement(n) {
+      if (n <= 0) return 'Send a message today to ignite your first flame!';
+      if (n === 1) return 'Day 1 locked in! Momentum starts with showing up.';
+      if (n < 3) return `${n} days strong — one more day to earn your 3-day badge!`;
+      if (n < 7) return `You're on a roll! ${7 - n} day(s) until a bonus Streak Freeze.`;
+      if (n < 14) return `One full week crushed! Consistency is your superpower.`;
+      if (n < 30) return `Unstoppable ${n}-day streak — almost at the 30-day legend badge!`;
+      return `Incredible ${n}-day streak! You're operating at elite consistency.`;
+    }
+
+    function renderStreakUI(data) {
+      const s = data || getLocalStreak();
+      const n = Number(s.current_streak) || 0;
+      const badge = document.getElementById('nxStreakCountBadge');
+      if (badge) badge.textContent = `${n}d`;
+      const big = document.getElementById('nxStreakBigNum');
+      if (big) big.textContent = String(n);
+      const best = document.getElementById('nxStreakBest');
+      if (best) best.textContent = String(s.longest_streak || n);
+      const total = document.getElementById('nxStreakTotal');
+      if (total) total.textContent = String(s.total_active_days || n);
+      const freezes = document.getElementById('nxStreakFreezes');
+      if (freezes) freezes.textContent = String(s.streak_freezes ?? 1);
+      const enc = document.getElementById('nxStreakEncouragement');
+      if (enc) enc.textContent = streakEncouragement(n);
+
+      const strip = document.getElementById('nxStreakWeekStrip');
+      if (strip) {
+        const hist = new Set(Array.isArray(s.history_dates) ? s.history_dates : []);
+        const dayNames = ['S','M','T','W','T','F','S'];
+        const cells = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(); d.setDate(d.getDate() - i);
+          const iso = d.toISOString().slice(0, 10);
+          const active = hist.has(iso);
+          cells.push(`<div class="flex flex-col items-center gap-1 py-2 rounded-xl border ${active ? 'bg-orange-500/15 border-orange-500/40 text-orange-600 dark:text-orange-300' : 'bg-zinc-100/70 dark:bg-white/[0.03] border-zinc-200/70 dark:border-white/[0.06] text-zinc-400'}">
+            <span class="text-[10px] font-semibold">${dayNames[d.getDay()]}</span>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center ${active ? 'bg-orange-500 text-white' : 'bg-zinc-200 dark:bg-white/10'}">
+              ${active ? '<svg viewBox="0 0 24 24" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5L20 7"/></svg>' : ''}
+            </span>
+          </div>`);
+        }
+        strip.innerHTML = cells.join('');
+      }
+      const ms = document.getElementById('nxStreakMilestones');
+      if (ms) {
+        const earned = new Set(Array.isArray(s.milestones) ? s.milestones : []);
+        ms.innerHTML = STREAK_MILES.map((m) => {
+          const ok = earned.has(m) || n >= m;
+          return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${ok ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-300' : 'bg-zinc-100 dark:bg-white/[0.03] border-zinc-200 dark:border-white/10 text-zinc-400'}">${m}d</span>`;
+        }).join('');
+      }
+    }
+
+    window.nxTouchDailyStreak = async function() {
+      const today = new Date().toISOString().slice(0, 10);
+      try {
+        if (window.sb && window.state?.user) {
+          const { data, error } = await window.sb.rpc('nixoora_touch_daily_streak', { p_today: today });
+          if (!error && data) { saveLocalStreak(data); renderStreakUI(data); return data; }
+        }
+      } catch (e) {}
+      const s = getLocalStreak();
+      if (s.last_active_date !== today) {
+        const prev = s.last_active_date ? Math.round((new Date(today) - new Date(s.last_active_date)) / 86400000) : 999;
+        if (prev === 1) s.current_streak += 1;
+        else if (prev === 2 && s.streak_freezes > 0) { s.streak_freezes -= 1; s.current_streak += 1; }
+        else s.current_streak = 1;
+        s.longest_streak = Math.max(s.longest_streak || 0, s.current_streak);
+        s.total_active_days = (s.total_active_days || 0) + 1;
+        s.last_active_date = today;
+        s.history_dates = Array.from(new Set([today, ...(s.history_dates || [])])).slice(0, 14);
+        s.milestones = STREAK_MILES.filter((m) => s.current_streak >= m);
+        saveLocalStreak(s);
+      }
+      renderStreakUI(s);
+      return s;
+    };
+
+    document.getElementById('nxStreakSidebarBtn')?.addEventListener('click', () => {
+      renderStreakUI();
+      document.getElementById('nxStreakModal')?.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    });
+    document.getElementById('nxStreakCloseBtn')?.addEventListener('click', () => document.getElementById('nxStreakModal')?.classList.add('hidden'));
+    renderStreakUI();
+
+    // =========================================================================
+    // 5. SCHEDULED MESSAGES & SCHEDULED CALLS DRAWER
+    // =========================================================================
+    const SCHED_CALLS_KEY = 'nixoora_scheduled_calls_v1';
+    const loadSchedCalls = () => { try { return JSON.parse(localStorage.getItem(SCHED_CALLS_KEY) || '[]'); } catch { return []; } };
+    const saveSchedCalls = (list) => { try { localStorage.setItem(SCHED_CALLS_KEY, JSON.stringify(list)); } catch {} updateSchedBadge(); };
+    const loadSchedMsgs = () => { try { return JSON.parse(localStorage.getItem('nixoora_scheduled_messages_v1') || '[]'); } catch { return []; } };
+
+    function updateSchedBadge() {
+      const b = document.getElementById('scheduledCountBadge');
+      if (b) b.textContent = String(loadSchedMsgs().length + loadSchedCalls().length);
+    }
+
+    function scheduleIncomingCall({ label = 'Scheduled Call', reason = 'Nixoora check-in call', delaySec = 60, createdBy = 'user' }) {
+      const fireAt = Date.now() + Math.max(5, Number(delaySec) || 60) * 1000;
+      const item = { id: 'scall-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), label, reason, fireAt, createdBy };
+      const list = loadSchedCalls(); list.push(item); saveSchedCalls(list);
+      if (window.sb && window.state?.user) {
+        window.sb.from('nixoora_scheduled_items').insert({
+          id: item.id, user_id: window.state.user.id, item_type: 'call', label, content: reason,
+          created_by: createdBy, fire_at: new Date(fireAt).toISOString(), status: 'pending'
+        }).then(() => {}).catch(() => {});
+      }
+      renderScheduleModal();
+      if (typeof showToast === 'function') showToast(`Call scheduled: "${label}"`);
+      return item;
+    }
+
+    window.nxExtractScheduledCalls = function(replyText) {
+      const matches = [...String(replyText || '').matchAll(/\[SCHEDULE_CALL\]([\s\S]*?)\[\/SCHEDULE_CALL\]/gi)];
+      matches.forEach((m) => {
+        try {
+          const obj = JSON.parse(m[1].trim());
+          scheduleIncomingCall({ label: obj.label || 'Scheduled Call', reason: obj.reason || obj.text || 'Nixoora is calling you', delaySec: obj.delaySec || 60, createdBy: 'model' });
+        } catch {}
+      });
+    };
+
+    function renderScheduleModal() {
+      const box = document.getElementById('nxSchedList');
+      if (!box) return;
+      const msgs = loadSchedMsgs().map((m) => ({ ...m, _type: 'message' }));
+      const calls = loadSchedCalls().map((c) => ({ ...c, _type: 'call', text: c.reason }));
+      const all = [...msgs, ...calls].sort((a, b) => a.fireAt - b.fireAt);
+      updateSchedBadge();
+      if (!all.length) {
+        box.innerHTML = '<div class="text-center text-xs text-zinc-400 py-8">No upcoming scheduled messages or calls.</div>';
+        return;
+      }
+      box.innerHTML = all.map((it) => {
+        const secs = Math.max(0, Math.round((it.fireAt - Date.now()) / 1000));
+        const when = secs < 60 ? `${secs}s` : `${Math.round(secs / 60)}m`;
+        return `<div class="p-3 rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${it._type === 'call' ? 'bg-violet-500/15 text-violet-500' : 'bg-teal-500/15 text-teal-500'}">${it._type}</span>
+              <span class="text-xs font-semibold truncate">${it.label || 'Scheduled'}</span>
+              <span class="text-[10.5px] font-mono text-zinc-400">in ${when}</span>
+            </div>
+            <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${it.text || ''}</div>
+          </div>
+          <button type="button" data-cancel-sched="${it.id}" data-sched-type="${it._type}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 text-rose-500 hover:bg-rose-500/20">Cancel</button>
+        </div>`;
+      }).join('');
+    }
+
+    document.getElementById('navScheduleBtn')?.addEventListener('click', () => {
+      renderScheduleModal();
+      document.getElementById('nxScheduleModal')?.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    });
+    document.getElementById('nxScheduleCloseBtn')?.addEventListener('click', () => document.getElementById('nxScheduleModal')?.classList.add('hidden'));
+    document.getElementById('nxSchedAddBtn')?.addEventListener('click', () => {
+      const type = document.getElementById('nxSchedType').value;
+      const delaySec = Number(document.getElementById('nxSchedDelay').value) || 60;
+      const label = document.getElementById('nxSchedLabel').value.trim() || (type === 'call' ? 'Scheduled Call' : 'Scheduled Message');
+      const text = document.getElementById('nxSchedText').value.trim() || 'Checking in as scheduled!';
+      if (type === 'call') scheduleIncomingCall({ label, reason: text, delaySec, createdBy: 'user' });
+      else if (typeof scheduleNixooraMessage === 'function') scheduleNixooraMessage({ label, text, delaySec });
+      document.getElementById('nxSchedText').value = '';
+      renderScheduleModal();
+    });
+    document.addEventListener('click', (e) => {
+      const cBtn = e.target.closest('[data-cancel-sched]');
+      if (!cBtn) return;
+      const id = cBtn.dataset.cancelSched;
+      if (cBtn.dataset.schedType === 'call') saveSchedCalls(loadSchedCalls().filter((x) => x.id !== id));
+      else {
+        const rem = loadSchedMsgs().filter((x) => x.id !== id);
+        localStorage.setItem('nixoora_scheduled_messages_v1', JSON.stringify(rem));
+      }
+      renderScheduleModal();
+    });
+
+    setInterval(() => {
+      const calls = loadSchedCalls();
+      if (!calls.length) return;
+      const now = Date.now();
+      const due = calls.filter((c) => c.fireAt <= now);
+      if (!due.length) return;
+      saveSchedCalls(calls.filter((c) => c.fireAt > now));
+      const next = due[0];
+      if (typeof triggerIncomingCall === 'function') triggerIncomingCall(`${next.label} · ${next.reason}`);
+      updateSchedBadge();
+    }, 1000);
+    updateSchedBadge();
+
+    // =========================================================================
+    // 6. INTERACTIVE CHESS BOARD ([CHESS]{...}[/CHESS]) — CUSTOM SVG PIECES
+    // =========================================================================
+    const CHESS_SVGS = {
+      K: '<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"><path d="M22.5 11.6V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/></g></svg>',
+      Q: '<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>',
+      R: '<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3M31 17v12.5H14V17M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>',
+      B: '<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g></svg>',
+      N: '<svg viewBox="0 0 45 45"><g fill="#fff" stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.4 2.9-5.5 7.4-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3"/></g></svg>',
+      P: '<svg viewBox="0 0 45 45"><path d="M22.5 9a4 4 0 0 0-3.2 6.4 6.5 6.5 0 0 0-2.9 10.7C13.4 27.1 11 30.8 11 36.5h23c0-5.7-2.4-9.4-5.4-10.4a6.5 6.5 0 0 0-2.9-10.7A4 4 0 0 0 22.5 9z" fill="#fff" stroke="#0f172a" stroke-width="1.6"/></svg>',
+      k: '<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2" stroke-linejoin="round"><path d="M22.5 11.6V6M20 8h5"/><path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10V37z"/></g></svg>',
+      q: '<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2" stroke-linejoin="round"><circle cx="6" cy="12" r="2"/><circle cx="14" cy="9" r="2"/><circle cx="22.5" cy="8" r="2"/><circle cx="31" cy="9" r="2"/><circle cx="39" cy="12" r="2"/><path d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14l2 12z"/><path d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/></g></svg>',
+      r: '<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2" stroke-linejoin="round"><path d="M9 39h27v-3H9v3zM12 36v-4h21v4H12zM11 14V9h4v2h5V9h5v2h5V9h4v5"/><path d="M34 14l-3 3H14l-3-3M31 17v12.5H14V17M31 29.5l1.5 2.5h-20l1.5-2.5"/></g></svg>',
+      b: '<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2" stroke-linejoin="round"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><circle cx="22.5" cy="8" r="2.5"/></g></svg>',
+      n: '<svg viewBox="0 0 45 45"><g fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2" stroke-linejoin="round"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path d="M24 18c.4 2.9-5.5 7.4-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3"/></g></svg>',
+      p: '<svg viewBox="0 0 45 45"><path d="M22.5 9a4 4 0 0 0-3.2 6.4 6.5 6.5 0 0 0-2.9 10.7C13.4 27.1 11 30.8 11 36.5h23c0-5.7-2.4-9.4-5.4-10.4a6.5 6.5 0 0 0-2.9-10.7A4 4 0 0 0 22.5 9z" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.2"/></svg>'
+    };
+
+    function parseFenBoard(fen) {
+      const rows = (fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR').split(' ')[0].split('/');
+      const board = [];
+      for (let r = 0; r < 8; r++) {
+        const line = [];
+        for (const ch of (rows[r] || '8')) {
+          if (/\d/.test(ch)) { for (let k = 0; k < Number(ch); k++) line.push(''); }
+          else line.push(ch);
+        }
+        while (line.length < 8) line.push('');
+        board.push(line.slice(0, 8));
+      }
+      return board;
+    }
+
+    function applySanSimple(board, san, isWhite) {
+      const clean = String(san || '').replace(/[+#!?]+$/g, '').trim();
+      if (!clean) return;
+      if (clean === 'O-O' || clean === '0-0') {
+        const r = isWhite ? 7 : 0;
+        board[r][6] = board[r][4]; board[r][4] = ''; board[r][5] = board[r][7]; board[r][7] = '';
+        return;
+      }
+      if (clean === 'O-O-O' || clean === '0-0-0') {
+        const r = isWhite ? 7 : 0;
+        board[r][2] = board[r][4]; board[r][4] = ''; board[r][3] = board[r][0]; board[r][0] = '';
+        return;
+      }
+      const m = clean.match(/^([KQRBN])?([a-h])?([1-8])?(x)?([a-h][1-8])$/);
+      if (!m) return;
+      const piece = (m[1] || 'P');
+      const targetPiece = isWhite ? piece : piece.toLowerCase();
+      const destFile = m[5].charCodeAt(0) - 97;
+      const destRank = 8 - Number(m[5][1]);
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c] !== targetPiece) continue;
+          if (m[2] && c !== m[2].charCodeAt(0) - 97) continue;
+          if (m[3] && r !== 8 - Number(m[3])) continue;
+          const dr = destRank - r, dc = destFile - c;
+          let ok = false;
+          if (piece === 'P') {
+            const dir = isWhite ? -1 : 1;
+            if (!m[4] && dc === 0 && (dr === dir || (dr === 2 * dir && r === (isWhite ? 6 : 1) && !board[r + dir][c]))) ok = true;
+            if (m[4] && Math.abs(dc) === 1 && dr === dir) ok = true;
+          } else if (piece === 'N') ok = (Math.abs(dr) === 2 && Math.abs(dc) === 1) || (Math.abs(dr) === 1 && Math.abs(dc) === 2);
+          else if (piece === 'K') ok = Math.abs(dr) <= 1 && Math.abs(dc) <= 1;
+          else if (piece === 'R') ok = (dr === 0 || dc === 0);
+          else if (piece === 'B') ok = Math.abs(dr) === Math.abs(dc);
+          else if (piece === 'Q') ok = (dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc));
+          if (ok) {
+            board[destRank][destFile] = targetPiece;
+            board[r][c] = '';
+            return;
+          }
+        }
+      }
+    }
+
+    function buildChessWidget(cfg) {
+      const wrap = document.createElement('div');
+      wrap.className = 'nx-chess-card';
+      const title = cfg.title || 'Interactive Chess Board';
+      const startFen = cfg.fen || 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+      const moves = Array.isArray(cfg.moves) ? cfg.moves : [];
+      let flipped = String(cfg.orientation || 'white').toLowerCase() === 'black';
+      let step = 0;
+      let board = parseFenBoard(startFen);
+      let sel = null;
+      let playTimer = null;
+
+      function recalcToStep(target) {
+        step = Math.max(0, Math.min(moves.length, target));
+        board = parseFenBoard(startFen);
+        for (let i = 0; i < step; i++) applySanSimple(board, moves[i], i % 2 === 0);
+        draw();
+      }
+
+      wrap.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${title}</div>
+            ${cfg.description ? `<div class="text-[10.5px] text-slate-400 truncate">${cfg.description}</div>` : ''}
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-300 text-[10px] font-mono" data-c-status>Start</span>
+        </div>
+        <div class="nx-chess-grid" data-c-grid></div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 mt-2.5">
+          <div class="flex items-center gap-1">
+            <button type="button" class="nx-chess-ctrl" data-c-act="reset">Reset</button>
+            <button type="button" class="nx-chess-ctrl" data-c-act="prev">Prev</button>
+            <button type="button" class="nx-chess-ctrl" data-c-act="play">Play</button>
+            <button type="button" class="nx-chess-ctrl" data-c-act="next">Next</button>
+          </div>
+          <button type="button" class="nx-chess-ctrl" data-c-act="flip">Flip</button>
+        </div>
+      `;
+
+      const grid = wrap.querySelector('[data-c-grid]');
+      const statusEl = wrap.querySelector('[data-c-status]');
+
+      function draw() {
+        grid.innerHTML = '';
+        for (let ri = 0; ri < 8; ri++) {
+          for (let ci = 0; ci < 8; ci++) {
+            const r = flipped ? 7 - ri : ri;
+            const c = flipped ? 7 - ci : ci;
+            const sq = document.createElement('div');
+            sq.className = `nx-chess-sq ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+            if (sel && sel.r === r && sel.c === c) sq.classList.add('is-selected');
+            const p = board[r][c];
+            if (p && CHESS_SVGS[p]) sq.innerHTML = CHESS_SVGS[p];
+            sq.addEventListener('click', () => {
+              if (sel) {
+                if (sel.r !== r || sel.c !== c) {
+                  board[r][c] = board[sel.r][sel.c];
+                  board[sel.r][sel.c] = '';
+                }
+                sel = null;
+              } else if (board[r][c]) {
+                sel = { r, c };
+              }
+              draw();
+            });
+            grid.appendChild(sq);
+          }
+        }
+        statusEl.textContent = moves.length ? `Move ${step}/${moves.length}` : 'Interactive';
+      }
+
+      wrap.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-c-act]');
+        if (!b) return;
+        const act = b.dataset.cAct;
+        if (act === 'reset') { clearInterval(playTimer); playTimer = null; recalcToStep(0); }
+        else if (act === 'prev') { clearInterval(playTimer); playTimer = null; recalcToStep(step - 1); }
+        else if (act === 'next') { recalcToStep(step + 1); }
+        else if (act === 'flip') { flipped = !flipped; draw(); }
+        else if (act === 'play') {
+          if (playTimer) { clearInterval(playTimer); playTimer = null; b.textContent = 'Play'; return; }
+          if (step >= moves.length) recalcToStep(0);
+          b.textContent = 'Pause';
+          playTimer = setInterval(() => {
+            if (step >= moves.length) { clearInterval(playTimer); playTimer = null; b.textContent = 'Play'; return; }
+            recalcToStep(step + 1);
+          }, 850);
+        }
+      });
+
+      draw();
+      return wrap;
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE EXAMS ([EXAM]{...}[/EXAM]) — TIMER, NAVIGATOR & GRADING
+    // =========================================================================
+    function buildExamWidget(cfg) {
+      const wrap = document.createElement('div');
+      wrap.className = 'nx-exam-card';
+      const qs = Array.isArray(cfg.questions) ? cfg.questions : [];
+      const title = cfg.title || 'Interactive Exam';
+      const passing = Number(cfg.passingScore) || 70;
+      let timeLeft = Math.max(30, (Number(cfg.durationMin) || 5) * 60);
+      let idx = 0;
+      let submitted = false;
+      const picks = {};
+      let timerId = null;
+
+      function fmtTime(s) {
+        const m = Math.floor(s / 60), sec = s % 60;
+        return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+      }
+
+      function render() {
+        const q = qs[idx];
+        const answeredCount = Object.keys(picks).length;
+        const pct = qs.length ? Math.round((answeredCount / qs.length) * 100) : 0;
+
+        if (submitted) {
+          let score = 0;
+          qs.forEach((it, i) => { if (picks[i] === it.answer) score += 1; });
+          const grade = qs.length ? Math.round((score / qs.length) * 100) : 0;
+          const passed = grade >= passing;
+          wrap.innerHTML = `
+            <div class="text-center space-y-2 pb-3 border-b border-zinc-200 dark:border-white/10">
+              <div class="text-xs font-semibold uppercase tracking-wider text-zinc-500">${title} — Result</div>
+              <div class="text-4xl font-extrabold ${passed ? 'text-emerald-500' : 'text-rose-500'}">${grade}%</div>
+              <div class="text-xs font-semibold">${score} / ${qs.length} correct · ${passed ? 'Passed' : 'Keep Practicing'}</div>
+            </div>
+            <div class="space-y-2 mt-3 max-h-60 overflow-y-auto">
+              ${qs.map((it, i) => {
+                const ok = picks[i] === it.answer;
+                return `<div class="p-2.5 rounded-xl border text-xs ${ok ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-rose-500/30 bg-rose-500/10'}">
+                  <div class="font-semibold">${i + 1}. ${it.q}</div>
+                  <div class="text-[11px] opacity-80 mt-0.5">Correct: <b>${it.options?.[it.answer] ?? ''}</b>${it.explanation ? ` — ${it.explanation}` : ''}</div>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="flex gap-2 mt-3">
+              <button type="button" data-e-retry class="flex-1 py-2 rounded-xl border border-zinc-300 dark:border-white/15 text-xs font-semibold">Retry</button>
+              <button type="button" data-e-send class="flex-1 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold">Send Results to Nixoora</button>
+            </div>
+          `;
+          wrap.querySelector('[data-e-retry]')?.addEventListener('click', () => {
+            submitted = false; idx = 0; Object.keys(picks).forEach((k) => delete picks[k]);
+            timeLeft = Math.max(30, (Number(cfg.durationMin) || 5) * 60);
+            startTimer(); render();
+          });
+          wrap.querySelector('[data-e-send]')?.addEventListener('click', () => {
+            const summary = `I completed the exam "${title}" and scored ${score}/${qs.length} (${grade}%). Please review my weak spots and give me tips!`;
+            window.nxVirtualMouse.writePrompt(summary, true);
+          });
+          return;
+        }
+
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div>
+              <div class="text-xs font-bold">${title}</div>
+              <div class="text-[10.5px] text-zinc-500">${cfg.subject || 'Assessment'} · Question ${idx + 1} of ${qs.length}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-600 dark:text-violet-300 font-mono text-[11px] font-bold" data-e-timer>${fmtTime(timeLeft)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden mb-3">
+            <div class="h-full bg-gradient-to-r from-violet-500 to-teal-400 transition-all" style="width:${pct}%"></div>
+          </div>
+          <div class="flex flex-wrap gap-1 mb-3">
+            ${qs.map((_, i) => `<button type="button" class="nx-exam-navdot ${i === idx ? 'is-current' : (picks[i] !== undefined ? 'is-answered' : '')}" data-e-goto="${i}">${i + 1}</button>`).join('')}
+          </div>
+          <div class="text-sm font-semibold mb-2.5">${q ? q.q : ''}</div>
+          <div class="space-y-1.5 mb-3">
+            ${(q?.options || []).map((opt, oi) => `<button type="button" class="nx-exam-opt ${picks[idx] === oi ? 'is-picked' : ''}" data-e-pick="${oi}">${opt}</button>`).join('')}
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" data-e-prev class="px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-white/15 text-xs font-semibold" ${idx === 0 ? 'disabled' : ''}>Prev</button>
+            ${idx < qs.length - 1
+              ? '<button type="button" data-e-next class="px-4 py-1.5 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 text-xs font-semibold">Next</button>'
+              : '<button type="button" data-e-submit class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">Submit Exam</button>'}
+          </div>
+        `;
+      }
+
+      function startTimer() {
+        clearInterval(timerId);
+        timerId = setInterval(() => {
+          if (submitted) { clearInterval(timerId); return; }
+          timeLeft -= 1;
+          const t = wrap.querySelector('[data-e-timer]');
+          if (t) t.textContent = fmtTime(Math.max(0, timeLeft));
+          if (timeLeft <= 0) { submitted = true; clearInterval(timerId); render(); }
+        }, 1000);
+      }
+
+      wrap.addEventListener('click', (e) => {
+        const pick = e.target.closest('[data-e-pick]');
+        if (pick) { picks[idx] = Number(pick.dataset.ePick); render(); return; }
+        const go = e.target.closest('[data-e-goto]');
+        if (go) { idx = Number(go.dataset.eGoto); render(); return; }
+        if (e.target.closest('[data-e-prev]') && idx > 0) { idx -= 1; render(); return; }
+        if (e.target.closest('[data-e-next]') && idx < qs.length - 1) { idx += 1; render(); return; }
+        if (e.target.closest('[data-e-submit]')) { submitted = true; clearInterval(timerId); render(); }
+      });
+
+      render();
+      startTimer();
+      return wrap;
+    }
+
+    // Hydrate [CHESS]{...}[/CHESS] and [EXAM]{...}[/EXAM] inside rendered assistant messages
+    function hydrateRichWidgets() {
+      const container = document.getElementById('messagesContainer');
+      if (!container) return;
+      container.querySelectorAll('.msg-animate-in').forEach((card, idx) => {
+        const msg = window.state?.messages?.[idx];
+        if (!msg || msg.role !== 'assistant' || card.dataset.nxWidgets === '1') return;
+        const raw = String(msg.content || '');
+        if (!/\[(?:CHESS|EXAM)\]/i.test(raw)) return;
+        card.dataset.nxWidgets = '1';
+        const chessMatches = [...raw.matchAll(/\[CHESS\]([\s\S]*?)\[\/CHESS\]/gi)];
+        chessMatches.forEach((m) => {
+          try { card.appendChild(buildChessWidget(JSON.parse(m[1].trim()))); } catch {}
+        });
+        const examMatches = [...raw.matchAll(/\[EXAM\]([\s\S]*?)\[\/EXAM\]/gi)];
+        examMatches.forEach((m) => {
+          try { card.appendChild(buildExamWidget(JSON.parse(m[1].trim()))); } catch {}
+        });
+      });
+      renderMessageReactionsBadges();
+    }
+
+    const _msgContainer = document.getElementById('messagesContainer');
+    if (_msgContainer) {
+      const obs = new MutationObserver(() => {
+        clearTimeout(window._nxHydrateT);
+        window._nxHydrateT = setTimeout(() => {
+          hydrateRichWidgets();
+          renderMessageReactionsBadges();
+        }, 60);
+      });
+      obs.observe(_msgContainer, { childList: true, subtree: false });
+    }
+    setTimeout(() => { hydrateRichWidgets(); renderMessageReactionsBadges(); }, 400);
+
+    // Expose helpers
+    window.nxOpenStreakModal = () => { renderStreakUI(); document.getElementById('nxStreakModal')?.classList.remove('hidden'); };
+    window.nxOpenScheduleModal = () => { renderScheduleModal(); document.getElementById('nxScheduleModal')?.classList.remove('hidden'); };
+    window.nxScheduleIncomingCall = scheduleIncomingCall;
   })();
   </script>
 
