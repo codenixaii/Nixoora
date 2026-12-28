@@ -4194,6 +4194,154 @@ header.h-14 {
     }
   </style>
 
+
+  <style id="nixoora-wa-mechanics-css">
+    /* WhatsApp-style edge-overlapping colored SVG reaction badge (uses Nixoora colors) */
+    #messagesContainer .msg-animate-in { position: relative; }
+    .nx-msg-reactions-row {
+      position: relative;
+      z-index: 2;
+      margin-top: -8px !important;
+      margin-left: 10px;
+      margin-bottom: 4px;
+    }
+    .nx-react-chip {
+      background: var(--nx-calm-surface, #ffffff) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14) !important;
+      padding: 2px 6px !important;
+      border-radius: 999px !important;
+    }
+    .dark .nx-react-chip {
+      background: #1f222b !important;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* Typing Indicator Bubble (Nixoora neutral colors) */
+    #nxTypingBubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      background: var(--nx-calm-tint, rgba(15, 23, 42, 0.05));
+      margin: 6px 0 8px 4px;
+      animation: nxFadeSlideUp 0.2s ease both;
+    }
+    #nxTypingBubble.hidden { display: none !important; }
+    #nxTypingBubble span {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #64748b;
+      animation: nxWaDot 1.25s infinite ease-in-out;
+    }
+    #nxTypingBubble span:nth-child(2) { animation-delay: 0.18s; }
+    #nxTypingBubble span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes nxWaDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.38; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* WhatsApp-style Voice Note Player (Nixoora palette — NO green!) */
+    .nx-vn-bubble {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 225px;
+      max-width: 300px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: var(--nx-calm-tint, rgba(15, 23, 42, 0.05));
+    }
+    .dark .nx-vn-bubble { background: rgba(255, 255, 255, 0.06); }
+    .nx-vn-play {
+      width: 36px; height: 36px;
+      border-radius: 999px;
+      border: none;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      color: #fff;
+      cursor: pointer;
+      shrink: 0;
+      flex-shrink: 0;
+      transition: transform 0.14s ease;
+    }
+    .nx-vn-play:hover { transform: scale(1.06); }
+    .nx-vn-wave {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 2.5px;
+      height: 24px;
+    }
+    .nx-vn-bar {
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.36);
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .nx-vn-bar.is-active { background: #3b82f6; }
+    .nx-vn-speed {
+      font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 999px;
+      border: none; cursor: pointer;
+      background: var(--nx-calm-tint-hover, rgba(15,23,42,0.08));
+      color: inherit;
+    }
+    .nx-vn-meta { font-size: 10px; opacity: 0.65; font-family: ui-monospace, monospace; }
+
+    /* Live Voice Recording Bar */
+    #nxRecordBar {
+      position: fixed;
+      left: 50%; bottom: 86px;
+      transform: translateX(-50%);
+      z-index: 9985;
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--nx-calm-surface, #fff);
+      box-shadow: var(--nx-calm-shadow-lg, 0 18px 48px rgba(0,0,0,0.18));
+      animation: nxModalPop 0.18s ease both;
+    }
+    #nxRecordBar.hidden { display: none !important; }
+    .nx-rec-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      background: #ef4444;
+      animation: nxOrbPulseFast 1s infinite ease-in-out;
+    }
+
+    /* Compact GIF Picker Popover (matches Nixoora surface) */
+    #nxGifPopover {
+      position: fixed;
+      left: 50%; bottom: 88px;
+      transform: translateX(-50%);
+      z-index: 9988;
+      width: min(360px, 92vw);
+      max-height: 360px;
+      display: flex; flex-direction: column;
+      border-radius: 22px;
+      background: var(--nx-calm-surface, #fff);
+      box-shadow: var(--nx-calm-shadow-lg, 0 20px 56px rgba(0,0,0,0.22));
+      overflow: hidden;
+      animation: nxModalPop 0.2s ease both;
+    }
+    #nxGifPopover.hidden { display: none !important; }
+    .nx-gif-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding: 8px;
+      overflow-y: auto;
+    }
+    .nx-gif-tile {
+      border: none; padding: 0; border-radius: 12px;
+      overflow: hidden; cursor: pointer;
+      background: var(--nx-calm-tint, rgba(15,23,42,0.05));
+      aspect-ratio: 16 / 10;
+      transition: transform 0.14s ease;
+    }
+    .nx-gif-tile:hover { transform: scale(1.03); }
+    .nx-gif-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  </style>
+
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -15517,7 +15665,8 @@ You have these native rich UI tags (use them cleanly whenever relevant):
 4. Show an interactive Chess Board (for openings, tactics, or lines): [CHESS]{"title":"Sicilian Najdorf","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","moves":["e4","c5","Nf3","d6","d4","cxd4","Nxd4","Nf6","Nc3","a6"],"orientation":"white","description":"Classic sharp response to 1.e4"}[/CHESS]
 5. Show an interactive Exam with timer & grading: [EXAM]{"title":"Exam Title","subject":"Topic","durationMin":5,"passingScore":70,"questions":[{"q":"Question text?","options":["A","B","C","D"],"answer":0,"explanation":"Why A is right."}]}[/EXAM]
 6. Control the website via virtual mouse: [SITE_ACTION]{"action":"new_chat|open_canvas|open_settings|open_memory|open_connected_apps|open_streak|open_schedule|write_prompt|send_prompt|set_theme|toggle_sidebar","value":"optional text"}[/SITE_ACTION]
-7. Respond in MORE than one chat bubble when natural (e.g., quick reaction first, then main answer): separate bubbles with [NEXT_MSG].`);
+7. Respond in MORE than one chat bubble when natural (e.g., quick reaction first, then main answer): separate bubbles with [NEXT_MSG].
+8. Send a voice note bubble when appropriate: [VOICE_NOTE]Your spoken message here[/VOICE_NOTE].`);
         // Include user's recent SVG reactions in context so the model sees them
         if (typeof window.nxGetReactionsContext === 'function') {
           const rCtx = window.nxGetReactionsContext();
@@ -23276,6 +23425,286 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       });
       mo.observe(mc, { childList: true });
     }
+  })();
+  </script>
+
+
+  <!-- WhatsApp-style Typing Indicator (injected dynamically into chat) -->
+  <div id="nxTypingBubble" class="hidden" aria-label="Nixoora is typing">
+    <span></span><span></span><span></span>
+  </div>
+
+  <!-- Live Voice Note Recording Bar -->
+  <div id="nxRecordBar" class="hidden" role="status">
+    <span class="nx-rec-dot" aria-hidden="true"></span>
+    <span id="nxRecTimer" class="text-xs font-mono font-semibold">0:00</span>
+    <span class="text-[11px] opacity-65">Recording voice note...</span>
+    <button id="nxRecCancelBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-500 hover:bg-rose-500/25">Cancel</button>
+    <button id="nxRecSendBtn" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-500">Send</button>
+  </div>
+
+  <!-- Searchable GIF Picker Popover -->
+  <div id="nxGifPopover" class="hidden" role="dialog" aria-label="Send a GIF">
+    <div class="p-2.5 flex items-center gap-2">
+      <input id="nxGifSearchInput" type="text" placeholder="Search GIFs..." class="flex-1 px-3 py-1.5 rounded-full text-xs bg-black/[0.05] dark:bg-white/[0.07] border-none focus:outline-none" />
+      <button id="nxGifCloseBtn" type="button" class="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10" aria-label="Close">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="nxGifGrid" class="nx-gif-grid"></div>
+  </div>
+
+
+  <script id="nixoora-wa-mechanics-js">
+  (function() {
+    'use strict';
+
+    // 1. Add subtle GIF + Voice Note Recorder buttons right next to #sendBtn (keeps exact UI & colors!)
+    function injectComposerMediaButtons() {
+      const sendBtn = document.getElementById('sendBtn');
+      const parent = sendBtn?.parentElement;
+      if (!parent || document.getElementById('nxOpenGifBtn')) return;
+
+      const gifBtn = document.createElement('button');
+      gifBtn.id = 'nxOpenGifBtn';
+      gifBtn.type = 'button';
+      gifBtn.title = 'Send GIF';
+      gifBtn.className = 'w-8 h-8 rounded-full inline-flex items-center justify-center text-[10px] font-extrabold tracking-tight text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition';
+      gifBtn.textContent = 'GIF';
+
+      const vnBtn = document.createElement('button');
+      vnBtn.id = 'nxRecordVnBtn';
+      vnBtn.type = 'button';
+      vnBtn.title = 'Record voice note';
+      vnBtn.className = 'w-8 h-8 rounded-full inline-flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition';
+      vnBtn.innerHTML = '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>';
+
+      parent.insertBefore(gifBtn, sendBtn);
+      parent.insertBefore(vnBtn, sendBtn);
+      gifBtn.addEventListener('click', toggleGifPopover);
+      vnBtn.addEventListener('click', startVoiceNoteRecording);
+    }
+
+    // 2. Typing Indicator synced to generation state
+    const typingBubble = document.getElementById('nxTypingBubble');
+    setInterval(() => {
+      const mc = document.getElementById('messagesContainer');
+      if (!typingBubble || !mc) return;
+      const busy = Boolean(window.state?.isGenerating || (window.state?.activeChatId && window.state?.generatingChats?.[window.state.activeChatId]));
+      if (busy) {
+        if (typingBubble.parentElement !== mc) mc.appendChild(typingBubble);
+        typingBubble.classList.remove('hidden');
+      } else {
+        typingBubble.classList.add('hidden');
+      }
+    }, 280);
+
+    // 3. Curated Free GIF Picker (no developer API key required!)
+    const CURATED_GIFS = [
+      { label: 'Thumbs Up', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif' },
+      { label: 'Applause', url: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif' },
+      { label: 'Thinking', url: 'https://media.giphy.com/media/a5viI92PAF89q/giphy.gif' },
+      { label: 'Mind Blown', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
+      { label: 'Celebrate', url: 'https://media.giphy.com/media/g9582DNuQppxC/giphy.gif' },
+      { label: 'Laughing', url: 'https://media.giphy.com/media/ZqlvCTNHpqrio/giphy.gif' },
+      { label: 'Love It', url: 'https://media.giphy.com/media/M90mJvfWfd5mbUuULX/giphy.gif' },
+      { label: 'Let us Go', url: 'https://media.giphy.com/media/blSTtZehjAZ8I/giphy.gif' }
+    ];
+    const gifPop = document.getElementById('nxGifPopover');
+    const gifGrid = document.getElementById('nxGifGrid');
+    const gifSearch = document.getElementById('nxGifSearchInput');
+
+    function renderGifs(q = '') {
+      if (!gifGrid) return;
+      const filt = q ? CURATED_GIFS.filter((g) => g.label.toLowerCase().includes(q.toLowerCase())) : CURATED_GIFS;
+      gifGrid.innerHTML = filt.map((g) =>
+        `<button type="button" class="nx-gif-tile" data-send-gif="${g.url}" title="${g.label}"><img src="${g.url}" alt="${g.label}" loading="lazy"/></button>`
+      ).join('') || '<div class="col-span-2 text-center text-xs opacity-60 py-4">No matching GIFs</div>';
+    }
+    function toggleGifPopover() {
+      if (!gifPop) return;
+      const open = gifPop.classList.contains('hidden');
+      gifPop.classList.toggle('hidden', !open);
+      if (open) { renderGifs(); gifSearch?.focus(); }
+    }
+    gifSearch?.addEventListener('input', (e) => renderGifs(e.target.value));
+    document.getElementById('nxGifCloseBtn')?.addEventListener('click', () => gifPop?.classList.add('hidden'));
+    gifGrid?.addEventListener('click', (e) => {
+      const tile = e.target.closest('[data-send-gif]');
+      if (!tile) return;
+      const url = tile.dataset.sendGif;
+      gifPop?.classList.add('hidden');
+      if (window.state && Array.isArray(window.state.messages)) {
+        window.state.messages.push({
+          id: 'gif_' + Date.now(),
+          role: 'user',
+          content: `![GIF](${url})`,
+          createdAt: new Date().toISOString()
+        });
+        if (typeof window.renderMessages === 'function') window.renderMessages();
+        if (typeof showToast === 'function') showToast('GIF sent');
+      }
+    });
+
+    // 4. WhatsApp-style Voice Note Player Builder (for BOTH user recordings & model [VOICE_NOTE]!)
+    function makeWaveBars(count = 22) {
+      return Array.from({ length: count }, (_, i) => {
+        const h = 30 + Math.abs(Math.sin(i * 0.9 + 1.2)) * 68;
+        return `<span class="nx-vn-bar" style="height:${Math.round(h)}%"></span>`;
+      }).join('');
+    }
+    window.nxBuildVoiceNotePlayer = function({ audioUrl = null, ttsText = '', durationSec = 0, from = 'user' }) {
+      const wrap = document.createElement('div');
+      wrap.className = 'nx-vn-bubble';
+      const speeds = [1, 1.5, 2];
+      let sIdx = 0, playing = false, audioEl = null, progTimer = null;
+      const durLabel = durationSec ? `${Math.floor(durationSec / 60)}:${String(Math.round(durationSec % 60)).padStart(2, '0')}` : 'Voice';
+      wrap.innerHTML = `
+        <button type="button" class="nx-vn-play" aria-label="Play voice note">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>
+        </button>
+        <div class="flex-1 min-w-0">
+          <div class="nx-vn-wave">${makeWaveBars(22)}</div>
+          <div class="flex items-center justify-between mt-1">
+            <span class="nx-vn-meta">${durLabel}</span>
+            <button type="button" class="nx-vn-speed">1x</button>
+          </div>
+        </div>
+      `;
+      const playBtn = wrap.querySelector('.nx-vn-play');
+      const bars = [...wrap.querySelectorAll('.nx-vn-bar')];
+      const spdBtn = wrap.querySelector('.nx-vn-speed');
+
+      function setIcon(isPlay) {
+        playBtn.innerHTML = isPlay
+          ? '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+          : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor"><path d="M8 5.5v13l11-6.5L8 5.5Z"/></svg>';
+      }
+      function stopProg() { clearInterval(progTimer); bars.forEach((b) => b.classList.remove('is-active')); }
+
+      spdBtn?.addEventListener('click', () => {
+        sIdx = (sIdx + 1) % speeds.length;
+        spdBtn.textContent = `${speeds[sIdx]}x`;
+        if (audioEl) audioEl.playbackRate = speeds[sIdx];
+      });
+
+      playBtn?.addEventListener('click', async () => {
+        if (playing) {
+          playing = false; setIcon(false); stopProg();
+          try { audioEl?.pause(); window.speechSynthesis?.cancel(); } catch {}
+          return;
+        }
+        playing = true; setIcon(true);
+        let step = 0;
+        progTimer = setInterval(() => {
+          bars.forEach((b, i) => b.classList.toggle('is-active', i <= step % bars.length));
+          step += 1;
+        }, 180 / speeds[sIdx]);
+
+        if (audioUrl) {
+          audioEl = new Audio(audioUrl);
+          audioEl.playbackRate = speeds[sIdx];
+          audioEl.onended = () => { playing = false; setIcon(false); stopProg(); };
+          audioEl.onerror = () => { playing = false; setIcon(false); stopProg(); };
+          audioEl.play().catch(() => { playing = false; setIcon(false); stopProg(); });
+        } else if (ttsText && typeof window.nxSpeakWithFreeApi === 'function') {
+          await window.nxSpeakWithFreeApi(ttsText);
+          playing = false; setIcon(false); stopProg();
+        } else {
+          setTimeout(() => { playing = false; setIcon(false); stopProg(); }, 1800);
+        }
+      });
+      return wrap;
+    };
+
+    // 5. Real User Voice Recording (MediaRecorder -> WhatsApp-style voice note bubble)
+    let _mr = null, _mrChunks = [], _recStart = 0, _recInt = null, _mrStream = null;
+    const recBar = document.getElementById('nxRecordBar');
+    const recTimer = document.getElementById('nxRecTimer');
+
+    async function startVoiceNoteRecording() {
+      if (_mr && _mr.state === 'recording') return;
+      try {
+        _mrStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        _mrChunks = [];
+        _mr = new MediaRecorder(_mrStream);
+        _mr.ondataavailable = (e) => { if (e.data.size > 0) _mrChunks.push(e.data); };
+        _mr.start();
+        _recStart = Date.now();
+        recBar?.classList.remove('hidden');
+        _recInt = setInterval(() => {
+          const s = Math.floor((Date.now() - _recStart) / 1000);
+          if (recTimer) recTimer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }, 500);
+      } catch (e) {
+        if (typeof showToast === 'function') showToast('Microphone permission denied.');
+      }
+    }
+    function stopStream() {
+      clearInterval(_recInt);
+      recBar?.classList.add('hidden');
+      _mrStream?.getTracks().forEach((t) => t.stop());
+      _mrStream = null;
+    }
+    document.getElementById('nxRecCancelBtn')?.addEventListener('click', () => {
+      if (_mr && _mr.state === 'recording') _mr.stop();
+      _mrChunks = [];
+      stopStream();
+    });
+    document.getElementById('nxRecSendBtn')?.addEventListener('click', () => {
+      if (!_mr || _mr.state !== 'recording') return;
+      const dur = Math.max(1, Math.round((Date.now() - _recStart) / 1000));
+      _mr.onstop = () => {
+        const blob = new Blob(_mrChunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        stopStream();
+        if (window.state && Array.isArray(window.state.messages)) {
+          const msgId = 'vn_' + Date.now();
+          window.state.messages.push({
+            id: msgId,
+            role: 'user',
+            content: `[VOICE_NOTE_AUDIO:${url}|${dur}]`,
+            createdAt: new Date().toISOString()
+          });
+          if (typeof window.renderMessages === 'function') window.renderMessages();
+          setTimeout(hydrateVoiceNotes, 90);
+          if (typeof showToast === 'function') showToast('Voice note sent');
+        }
+      };
+      _mr.stop();
+    });
+
+    // Hydrate both user recorded audio notes & model [VOICE_NOTE]...[/VOICE_NOTE] notes
+    function hydrateVoiceNotes() {
+      const mc = document.getElementById('messagesContainer');
+      if (!mc || !Array.isArray(window.state?.messages)) return;
+      mc.querySelectorAll('.msg-animate-in').forEach((card, idx) => {
+        if (card.dataset.nxVnHydrated === '1') return;
+        const msg = window.state.messages[idx];
+        const raw = String(msg?.content || '');
+        const audioMatch = raw.match(/\[VOICE_NOTE_AUDIO:([^|\]]+)\|(\d+)\]/);
+        const modelMatch = raw.match(/\[VOICE_NOTE\]([\s\S]*?)\[\/VOICE_NOTE\]/i);
+        if (audioMatch) {
+          card.dataset.nxVnHydrated = '1';
+          const target = card.querySelector('.user-bubble, .prose, .assistant-content') || card;
+          target.innerHTML = '';
+          target.appendChild(window.nxBuildVoiceNotePlayer({ audioUrl: audioMatch[1], durationSec: Number(audioMatch[2]) || 1, from: 'user' }));
+        } else if (modelMatch) {
+          card.dataset.nxVnHydrated = '1';
+          const player = window.nxBuildVoiceNotePlayer({ ttsText: modelMatch[1].trim(), from: 'model' });
+          card.appendChild(player);
+        }
+      });
+    }
+
+    const mcObs = new MutationObserver(() => {
+      clearTimeout(window._nxVnT);
+      window._nxVnT = setTimeout(hydrateVoiceNotes, 90);
+    });
+    const mcEl = document.getElementById('messagesContainer');
+    if (mcEl) mcObs.observe(mcEl, { childList: true });
+    setTimeout(injectComposerMediaButtons, 300);
+    setTimeout(hydrateVoiceNotes, 400);
   })();
   </script>
 
