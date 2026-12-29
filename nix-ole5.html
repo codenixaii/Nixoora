@@ -698,6 +698,28 @@
     main#chatMain:not(.is-empty) #heroRecommendations {
       display: none !important;
     }
+    @keyframes nxFadeSlideUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes nxSoftFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes nxOrbPopIn {
+      0% { opacity: 0; transform: scale(0.65); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    main#chatMain.is-empty #heroState {
+      animation: nxFadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    main#chatMain.is-empty .composer-shell {
+      animation: nxFadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    main#chatMain.is-empty .composer-shell:focus-within {
+      transform: translateY(-1px);
+    }
     #heroRecommendations {
       display: flex;
       flex-direction: column;
@@ -705,6 +727,205 @@
       gap: 0.25rem;
       margin-top: 1.25rem;
       padding-left: 0.75rem;
+      max-height: 220px;
+      opacity: 1;
+      transform: translateY(0);
+      overflow: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, max-height 0.28s ease, margin-top 0.28s ease;
+    }
+    #heroRecommendations .nx-rec-row {
+      animation: nxFadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #heroRecommendations .nx-rec-row:nth-child(1) { animation-delay: 0.12s; }
+    #heroRecommendations .nx-rec-row:nth-child(2) { animation-delay: 0.18s; }
+    #heroRecommendations .nx-rec-row:nth-child(3) { animation-delay: 0.24s; }
+    #heroRecommendations.is-typing-hidden {
+      opacity: 0 !important;
+      transform: translateY(-8px) !important;
+      max-height: 0 !important;
+      margin-top: 0 !important;
+      pointer-events: none !important;
+    }
+    /* Designed Professional Lists (replaces plain default browser bullets & numbers) */
+    #messagesContainer .prose ul,
+    #messagesContainer .assistant-content ul,
+    .nix-md ul {
+      list-style: none !important;
+      padding-inline-start: 0 !important;
+      margin: 0.85rem 0 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    #messagesContainer .prose ul > li,
+    #messagesContainer .assistant-content ul > li,
+    .nix-md ul > li {
+      position: relative;
+      padding: 0.6rem 0.85rem 0.6rem 2.1rem;
+      border-radius: 0.85rem;
+      background: rgba(15, 23, 42, 0.025);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      line-height: 1.55;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    [dir="rtl"] #messagesContainer .prose ul > li,
+    [dir="rtl"] #messagesContainer .assistant-content ul > li,
+    [dir="rtl"] .nix-md ul > li {
+      padding: 0.6rem 2.1rem 0.6rem 0.85rem;
+    }
+    html.dark #messagesContainer .prose ul > li,
+    html.dark #messagesContainer .assistant-content ul > li,
+    html.dark .nix-md ul > li {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+    #messagesContainer .prose ul > li:hover,
+    #messagesContainer .assistant-content ul > li:hover,
+    .nix-md ul > li:hover {
+      background: rgba(13, 148, 136, 0.055);
+      border-color: rgba(13, 148, 136, 0.22);
+    }
+    #messagesContainer .prose ul > li::before,
+    #messagesContainer .assistant-content ul > li::before,
+    .nix-md ul > li::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0.85rem;
+      top: 1.05rem;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #14b8a6, #6366f1);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14);
+    }
+    #messagesContainer .prose ol,
+    #messagesContainer .assistant-content ol,
+    .nix-md ol {
+      list-style: none !important;
+      counter-reset: nx-ol-counter;
+      padding-inline-start: 0 !important;
+      margin: 0.85rem 0 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    #messagesContainer .prose ol > li,
+    #messagesContainer .assistant-content ol > li,
+    .nix-md ol > li {
+      counter-increment: nx-ol-counter;
+      position: relative;
+      padding: 0.65rem 0.9rem 0.65rem 2.65rem;
+      border-radius: 0.9rem;
+      background: rgba(15, 23, 42, 0.025);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      line-height: 1.55;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    [dir="rtl"] #messagesContainer .prose ol > li,
+    [dir="rtl"] #messagesContainer .assistant-content ol > li,
+    [dir="rtl"] .nix-md ol > li {
+      padding: 0.65rem 2.65rem 0.65rem 0.9rem;
+    }
+    html.dark #messagesContainer .prose ol > li,
+    html.dark #messagesContainer .assistant-content ol > li,
+    html.dark .nix-md ol > li {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+    #messagesContainer .prose ol > li:hover,
+    #messagesContainer .assistant-content ol > li:hover,
+    .nix-md ol > li:hover {
+      background: rgba(37, 99, 235, 0.05);
+      border-color: rgba(37, 99, 235, 0.22);
+    }
+    #messagesContainer .prose ol > li::before,
+    #messagesContainer .assistant-content ol > li::before,
+    .nix-md ol > li::before {
+      content: counter(nx-ol-counter);
+      position: absolute;
+      inset-inline-start: 0.72rem;
+      top: 0.68rem;
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    /* Nested lists stay compact */
+    #messagesContainer .prose li > ul,
+    #messagesContainer .prose li > ol,
+    #messagesContainer .assistant-content li > ul,
+    #messagesContainer .assistant-content li > ol {
+      margin: 0.45rem 0 0.1rem !important;
+      gap: 0.3rem;
+    }
+    #messagesContainer .prose li > ul > li,
+    #messagesContainer .prose li > ol > li,
+    #messagesContainer .assistant-content li > ul > li,
+    #messagesContainer .assistant-content li > ol > li {
+      background: transparent !important;
+      border: none !important;
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+    }
+    /* PC Floating Voice Ball ONLY (no background overlay, shows directly in chat) */
+    @media (min-width: 1024px) {
+      #voiceModal.nx-voice-orb-only {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        pointer-events: none !important;
+      }
+      #voiceModal.nx-voice-orb-only .nx-meet-shell {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        pointer-events: none !important;
+      }
+      #voiceModal.nx-voice-orb-only .nx-voice-topbar,
+      #voiceModal.nx-voice-orb-only .nx-voice-dock,
+      #voiceModal.nx-voice-orb-only #voiceWaveRow,
+      #voiceModal.nx-voice-orb-only #voiceStatusText,
+      #voiceModal.nx-voice-orb-only #voiceNoiseBadge,
+      #voiceModal.nx-voice-orb-only #voiceNoticeText,
+      #voiceModal.nx-voice-orb-only #voiceAutoSendBarWrap,
+      #voiceModal.nx-voice-orb-only .nx-voice-caption,
+      #voiceModal.nx-voice-orb-only #voicePendingFilesBadge,
+      #voiceModal.nx-voice-orb-only #voiceTranscriptDrawer,
+      #voiceModal.nx-voice-orb-only #voiceScreenStage,
+      #voiceModal.nx-voice-orb-only #voiceCamPip {
+        display: none !important;
+      }
+      #voiceModal.nx-voice-orb-only .nx-meet-body,
+      #voiceModal.nx-voice-orb-only #voiceMeetStage,
+      #voiceModal.nx-voice-orb-only .nx-model-tile {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        pointer-events: none !important;
+      }
+      #voiceModal.nx-voice-orb-only #voiceOrb {
+        pointer-events: auto !important;
+        margin: 0 !important;
+        cursor: pointer;
+        animation: nxOrbPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both, nxSoftFloat 4.2s ease-in-out infinite;
+        filter: drop-shadow(0 18px 36px rgba(59, 130, 246, 0.30));
+      }
+      #voiceModal.nx-voice-orb-only #voiceOrbOnlyCloseBtn {
+        display: inline-flex !important;
+        pointer-events: auto !important;
+      }
+    }
+    #voiceOrbOnlyCloseBtn {
+      display: none;
     }
     .nx-rec-row {
       display: inline-flex;
@@ -3574,7 +3795,7 @@ header.h-14 {
         <div id="chatScroll" class="flex-1 overflow-y-auto px-3 sm:px-6 py-6">
           <!-- Minimal Centered Welcome Heading (matching reference UI) -->
           <div id="heroState" class="min-h-full flex flex-col items-center justify-center text-center max-w-2xl mx-auto px-4">
-            <h1 data-i18n="heroTitle" class="font-display text-[1.65rem] sm:text-[1.95rem] font-normal tracking-tight text-zinc-900 dark:text-zinc-100">What's on the agenda today?</h1>
+            <h1 id="heroGreetingTitle" data-i18n="heroTitle" class="font-display text-[1.65rem] sm:text-[1.95rem] font-normal tracking-tight text-zinc-900 dark:text-zinc-100 select-none">What's on the agenda today?</h1>
           </div>
 
           <!-- Active Messages List -->
@@ -3949,6 +4170,10 @@ header.h-14 {
                 <span class="nx-mascot-eye"></span>
                 <span class="nx-mascot-eye"></span>
               </div>
+              <button id="voiceOrbOnlyCloseBtn" type="button" title="Close Voice Mode" aria-label="Close Voice Mode"
+                class="items-center justify-center w-8 h-8 rounded-full bg-zinc-900/80 hover:bg-red-600 text-white shadow-lg border border-white/20 transition absolute -bottom-11 left-1/2 -translate-x-1/2">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
             </div>
 
             <div id="voiceWaveRow" class="flex items-center justify-center gap-1.5 h-6 mb-2.5 opacity-85" aria-hidden="true">
@@ -4130,6 +4355,14 @@ header.h-14 {
           <option value="ar">العربية (Arabic)</option>
           <option value="es">Español (Spanish)</option>
           <option value="fr">Français (French)</option>
+          <option value="de">Deutsch (German)</option>
+          <option value="pt">Português (Portuguese)</option>
+          <option value="tr">Türkçe (Turkish)</option>
+          <option value="it">Italiano (Italian)</option>
+          <option value="ru">Русский (Russian)</option>
+          <option value="ja">日本語 (Japanese)</option>
+          <option value="zh">中文 (Chinese)</option>
+          <option value="ko">한국어 (Korean)</option>
         </select>
       </div>
 
@@ -4328,6 +4561,15 @@ header.h-14 {
       <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-3">
         Nixoora automatically remembers key facts from your previous chats so context carries across sessions.
       </p>
+      <div class="mb-3 p-3 rounded-2xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/[0.08] space-y-2">
+        <div class="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200">Import Memories from Text</div>
+        <textarea id="memoryTextImportInput" rows="3" placeholder="Paste memories here (one per line or bullet list)..."
+          class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#0e0f15] border border-zinc-200 dark:border-white/[0.12] focus:outline-none focus:border-teal-500 resize-none transition"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10.5px] text-zinc-400">No file upload needed — saved straight to your vault.</span>
+          <button id="memoryTextImportBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 hover:opacity-90 text-white text-xs font-semibold transition shrink-0">Import Text</button>
+        </div>
+      </div>
       <div id="memoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
     </div>
   </div>
@@ -5400,6 +5642,78 @@ header.h-14 {
         heroSub: 'Propulsé par Nix Olé 5.5. Créez des sites HTML, des images Canvas HD, des scènes 3D et des vidéos MP4 à 60fps.',
         placeholder: 'Demandez n’importe quoi à Nix Olé 5.5...', takeImage: 'Prendre une photo', uploadFile: 'Importer image / fichier',
         canvasTool: 'Outil Canvas', imageTool: 'Outil Image', videoTool: 'Générer Vidéo', limitTitle: 'Limite quotidienne de tokens atteinte', languageLabel: 'Langue'
+      },
+      de: {
+        newChat: 'Neuer Chat', images: 'Bilder', canvasStudio: 'Canvas Studio', memoryVault: 'Gedächtnis',
+        settings: 'Einstellungen', recents: 'Zuletzt', unlimited: 'Unbegrenzt', dailyMessages: 'Tägliche Tokens',
+        dailyImages: 'Bilder', resets24h: 'Reset alle 24h', share: 'Teilen',
+        heroTitle: 'Was steht heute auf dem Plan?',
+        heroSub: 'Angetrieben von Nix Olé 5.5.',
+        placeholder: 'Frag Nix Olé 5.5 irgendetwas...', takeImage: 'Foto aufnehmen', uploadFile: 'Bild / Datei hochladen',
+        canvasTool: 'Canvas-Tool', imageTool: 'Bild-Tool', videoTool: 'Video erstellen', limitTitle: 'Tägliches Token-Limit erreicht', languageLabel: 'Sprache'
+      },
+      pt: {
+        newChat: 'Novo Chat', images: 'Imagens', canvasStudio: 'Estúdio Canvas', memoryVault: 'Memória',
+        settings: 'Configurações', recents: 'Recentes', unlimited: 'Ilimitado', dailyMessages: 'Tokens diários',
+        dailyImages: 'Imagens', resets24h: 'Reinicia a cada 24h', share: 'Compartilhar',
+        heroTitle: 'O que temos na agenda hoje?',
+        heroSub: 'Desenvolvido com Nix Olé 5.5.',
+        placeholder: 'Pergunte qualquer coisa ao Nix Olé 5.5...', takeImage: 'Tirar foto', uploadFile: 'Enviar imagem / arquivo',
+        canvasTool: 'Ferramenta Canvas', imageTool: 'Ferramenta Imagem', videoTool: 'Gerar Vídeo', limitTitle: 'Limite diário de tokens atingido', languageLabel: 'Idioma'
+      },
+      tr: {
+        newChat: 'Yeni Sohbet', images: 'Görseller', canvasStudio: 'Canvas Stüdyo', memoryVault: 'Hafıza',
+        settings: 'Ayarlar', recents: 'Son Sohbetler', unlimited: 'Sınırsız', dailyMessages: 'Günlük Token',
+        dailyImages: 'Görseller', resets24h: '24 saatte bir sıfırlanır', share: 'Paylaş',
+        heroTitle: 'Bugün gündemde ne var?',
+        heroSub: 'Nix Olé 5.5 ile güçlendirildi.',
+        placeholder: 'Nix Olé 5.5’e bir şey sor...', takeImage: 'Fotoğraf çek', uploadFile: 'Görsel / dosya yükle',
+        canvasTool: 'Canvas Aracı', imageTool: 'Görsel Aracı', videoTool: 'Video Oluştur', limitTitle: 'Günlük token limitine ulaşıldı', languageLabel: 'Dil'
+      },
+      it: {
+        newChat: 'Nuova Chat', images: 'Immagini', canvasStudio: 'Studio Canvas', memoryVault: 'Memoria',
+        settings: 'Impostazioni', recents: 'Recenti', unlimited: 'Illimitato', dailyMessages: 'Token giornalieri',
+        dailyImages: 'Immagini', resets24h: 'Reset ogni 24h', share: 'Condividi',
+        heroTitle: 'Cosa c’è in programma oggi?',
+        heroSub: 'Alimentato da Nix Olé 5.5.',
+        placeholder: 'Chiedi qualsiasi cosa a Nix Olé 5.5...', takeImage: 'Scatta foto', uploadFile: 'Carica immagine / file',
+        canvasTool: 'Strumento Canvas', imageTool: 'Strumento Immagine', videoTool: 'Genera Video', limitTitle: 'Limite giornaliero di token raggiunto', languageLabel: 'Lingua'
+      },
+      ru: {
+        newChat: 'Новый чат', images: 'Изображения', canvasStudio: 'Студия Canvas', memoryVault: 'Память',
+        settings: 'Настройки', recents: 'Недавние', unlimited: 'Безлимитно', dailyMessages: 'Токены за день',
+        dailyImages: 'Изображения', resets24h: 'Сброс каждые 24ч', share: 'Поделиться',
+        heroTitle: 'Что у нас в планах сегодня?',
+        heroSub: 'Работает на Nix Olé 5.5.',
+        placeholder: 'Спросите Nix Olé 5.5 о чём угодно...', takeImage: 'Сделать фото', uploadFile: 'Загрузить файл',
+        canvasTool: 'Инструмент Canvas', imageTool: 'Изображения', videoTool: 'Создать видео', limitTitle: 'Дневной лимит токенов исчерпан', languageLabel: 'Язык'
+      },
+      ja: {
+        newChat: '新しいチャット', images: '画像', canvasStudio: 'Canvasスタジオ', memoryVault: 'メモリ',
+        settings: '設定', recents: '最近', unlimited: '無制限', dailyMessages: '本日のトークン',
+        dailyImages: '画像', resets24h: '24時間ごとにリセット', share: '共有',
+        heroTitle: '今日は何を始めますか？',
+        heroSub: 'Nix Olé 5.5搭載。',
+        placeholder: 'Nix Olé 5.5に何でも聞いてください...', takeImage: '写真を撮る', uploadFile: 'ファイルを追加',
+        canvasTool: 'Canvasツール', imageTool: '画像ツール', videoTool: '動画生成', limitTitle: '本日のトークン上限に達しました', languageLabel: '言語'
+      },
+      zh: {
+        newChat: '新对话', images: '图片', canvasStudio: 'Canvas 工作室', memoryVault: '记忆库',
+        settings: '设置', recents: '最近对话', unlimited: '无限制', dailyMessages: '每日 Token',
+        dailyImages: '图片', resets24h: '每24小时重置', share: '分享',
+        heroTitle: '今天有什么计划？',
+        heroSub: '由 Nix Olé 5.5 驱动。',
+        placeholder: '向 Nix Olé 5.5 提问...', takeImage: '拍照', uploadFile: '上传图片/文件',
+        canvasTool: 'Canvas 工具', imageTool: '图像工具', videoTool: '生成视频', limitTitle: '已达每日 Token 上限', languageLabel: '语言'
+      },
+      ko: {
+        newChat: '새 채팅', images: '이미지', canvasStudio: 'Canvas 스튜디오', memoryVault: '메모리',
+        settings: '설정', recents: '최근 대화', unlimited: '무제한', dailyMessages: '일일 토큰',
+        dailyImages: '이미지', resets24h: '24시간마다 초기화', share: '공유',
+        heroTitle: '오늘 어떤 일을 시작할까요?',
+        heroSub: 'Nix Olé 5.5 기반.',
+        placeholder: 'Nix Olé 5.5에게 무엇이든 물어보세요...', takeImage: '사진 촬영', uploadFile: '파일 업로드',
+        canvasTool: 'Canvas 도구', imageTool: '이미지 도구', videoTool: '동영상 생성', limitTitle: '일일 토큰 한도에 도달했습니다', languageLabel: '언어'
       }
     };
 
@@ -5607,6 +5921,7 @@ header.h-14 {
       const sel = document.getElementById('languageSelect');
       if (sel) sel.value = isAuto ? 'auto' : state.lang;
       try { localStorage.setItem('nixoora_lang', isAuto ? 'auto' : state.lang); } catch (e) {}
+      if (typeof window.nxApplyRefreshGreeting === 'function') window.nxApplyRefreshGreeting(false);
     }
 
     try {
@@ -16341,7 +16656,10 @@ ${rows.join('\n')}`;
 
     function openVoiceModal() {
       const modal = document.getElementById('voiceModal');
-      if (modal) modal.classList.remove('hidden');
+      if (modal) {
+        modal.classList.toggle('nx-voice-orb-only', window.innerWidth >= 1024);
+        modal.classList.remove('hidden');
+      }
       voiceCallActive = true;
       if (typeof voiceMicMuted !== 'undefined') voiceMicMuted = false;
       if (typeof voicePrefs !== 'undefined') {
@@ -17480,6 +17798,42 @@ ${rows.join('\n')}`;
       e.target.value = '';
     });
 
+    document.getElementById('memoryTextImportBtn')?.addEventListener('click', async () => {
+      const ta = document.getElementById('memoryTextImportInput');
+      const raw = String(ta?.value || '').trim();
+      if (!raw) {
+        if (typeof showToast === 'function') showToast('Paste some memory text first.');
+        return;
+      }
+      const lines = raw
+        .split(/\r?\n+/)
+        .map((l) => l.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, '').trim())
+        .filter((l) => l.length >= 2);
+      if (!lines.length) {
+        if (typeof showToast === 'function') showToast('No valid memories found in text.');
+        return;
+      }
+      const existingSet = new Set((state.memories || []).map((m) => String(m.summary || '').trim().toLowerCase()));
+      let added = 0;
+      for (const clean of lines) {
+        if (existingSet.has(clean.toLowerCase())) continue;
+        existingSet.add(clean.toLowerCase());
+        if (!state.previewMode && sb && state.user) {
+          try {
+            const { data } = await sb.from('nixoora_memories').insert({ user_id: state.user.id, summary: clean }).select().single();
+            if (data) state.memories.unshift(data);
+          } catch (e) {}
+        } else {
+          state.memories.unshift({ id: 'mem-' + Date.now() + '-' + added, summary: clean, created_at: new Date().toISOString() });
+        }
+        added++;
+      }
+      if (state.previewMode || !sb) localStorage.setItem('nixoora_memories_local', JSON.stringify(state.memories));
+      if (ta) ta.value = '';
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof showToast === 'function') showToast(`Imported ${added} memor${added === 1 ? 'y' : 'ies'} from text.`);
+    });
+
     document.getElementById('deleteAllMemoriesBtn')?.addEventListener('click', async () => {
       if (!confirm('Delete ALL saved memories? This cannot be undone.')) return;
       try {
@@ -17753,7 +18107,8 @@ ${rows.join('\n')}`;
     const closeVoiceCall = () => {
       voiceCallActive = false;
       stopVoiceMicWatchdog();
-      document.getElementById('voiceModal').classList.add('hidden');
+      const vm = document.getElementById('voiceModal');
+      if (vm) { vm.classList.add('hidden'); vm.classList.remove('nx-voice-orb-only'); }
       document.getElementById('voiceStopAudioBtn').click();
       stopVoiceCam();
       stopVoiceScreenShare();
@@ -17761,6 +18116,7 @@ ${rows.join('\n')}`;
       setMascotEmotion('neutral');
     };
     document.getElementById('closeVoiceBtn').addEventListener('click', closeVoiceCall);
+    document.getElementById('voiceOrbOnlyCloseBtn')?.addEventListener('click', (e) => { e.stopPropagation(); closeVoiceCall(); });
     document.getElementById('voiceEndCallBtn')?.addEventListener('click', closeVoiceCall);
     document.getElementById('voiceCamToggleBtn')?.addEventListener('click', () => {
       if (voiceCamStream && voiceCamStream.active) stopVoiceCam(); else startVoiceCam();
@@ -17854,10 +18210,17 @@ ${rows.join('\n')}`;
     document.getElementById('sendBtn').addEventListener('click', () => handleSend());
     document.getElementById('promptInput').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } });
     let _lastHadVideoIntent = false;
+    function syncRecommendationsVisibility() {
+      const rec = document.getElementById('heroRecommendations');
+      const inp = document.getElementById('promptInput');
+      if (!rec || !inp) return;
+      rec.classList.toggle('is-typing-hidden', inp.value.trim().length > 0);
+    }
     document.getElementById('promptInput').addEventListener('input', (e) => {
       e.target.style.height = 'auto';
       e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px';
       saveDraft(e.target.value);
+      syncRecommendationsVisibility();
       const nowVideoIntent = hasVideoPromptIntent(e.target.value);
       if (nowVideoIntent !== _lastHadVideoIntent) {
         _lastHadVideoIntent = nowVideoIntent;
@@ -17939,6 +18302,21 @@ ${rows.join('\n')}`;
       }
       if (!state.previewMode && sb && state.user && !String(chatId).startsWith('local-')) {
         await sb.from('nixoora_chats').update({ is_hidden: chat.is_hidden, updated_at: new Date().toISOString() }).eq('id', chatId).eq('user_id', state.user.id);
+        try {
+          if (chat.is_hidden) {
+            const vLock = loadVaultConfig();
+            const depth = (vLock.layer3Enabled && vLock.layer2Enabled) ? 3 : (vLock.layer2Enabled ? 2 : 1);
+            await sb.from('nixoora_locked_chats').upsert({
+              user_id: state.user.id,
+              chat_id: String(chatId),
+              lock_depth: depth,
+              pin_hash: vLock.layer1Hash || null,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id,chat_id' });
+          } else {
+            await sb.from('nixoora_locked_chats').delete().eq('user_id', state.user.id).eq('chat_id', String(chatId));
+          }
+        } catch (e) {}
         if (chat.is_hidden && state.activeChatId === chatId && state.messages.length > 0) {
           for (const m of state.messages) {
             if (!m.id || String(m.id).startsWith('local-')) {
@@ -20500,14 +20878,123 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     // -----------------------------------------------------------------------
     // B. PERSONALIZED WELCOME MESSAGE
     // -----------------------------------------------------------------------
-    function personalizeHeroGreeting() {
-      const titleEl = document.querySelector('#heroState h1[data-i18n="heroTitle"]');
-      if (!titleEl) return;
+    const WELCOME_IDX_KEY = 'nixoora_welcome_idx_v2';
+    const MULTI_GREETINGS_NAMED = {
+      en: [
+        "What's on the agenda today, {name}?",
+        "Ready to dive in, {name}?",
+        "Welcome back, {name}.",
+        "What are we building today, {name}?",
+        "Got an idea or question, {name}?"
+      ],
+      ar: [
+        "ما خطتنا اليوم، {name}؟",
+        "أهلاً بعودتك، {name}.",
+        "جاهز للبدء يا {name}؟",
+        "ماذا سنبني اليوم، {name}؟",
+        "لديك فكرة أو سؤال، {name}؟"
+      ],
+      es: [
+        "¿Qué hay en la agenda hoy, {name}?",
+        "Bienvenido de nuevo, {name}.",
+        "¿Listo para empezar, {name}?",
+        "¿Qué vamos a crear hoy, {name}?"
+      ],
+      fr: [
+        "Qu'avons-nous au programme, {name} ?",
+        "Content de vous revoir, {name}.",
+        "Prêt à commencer, {name} ?",
+        "Que construisons-nous aujourd'hui, {name} ?"
+      ],
+      de: [
+        "Was steht heute an, {name}?",
+        "Willkommen zurück, {name}.",
+        "Bereit loszulegen, {name}?",
+        "Was bauen wir heute, {name}?"
+      ],
+      pt: [
+        "O que temos para hoje, {name}?",
+        "Bem-vindo de volta, {name}.",
+        "Pronto para começar, {name}?",
+        "O que vamos criar hoje, {name}?"
+      ],
+      tr: [
+        "Bugün gündemde ne var, {name}?",
+        "Tekrar hoş geldin, {name}.",
+        "Başlamaya hazır mısın, {name}?",
+        "Bugün ne inşa ediyoruz, {name}?"
+      ],
+      it: [
+        "Cosa c'è in programma oggi, {name}?",
+        "Bentornato, {name}.",
+        "Pronto per iniziare, {name}?",
+        "Cosa creiamo oggi, {name}?"
+      ],
+      ru: [
+        "Что в планах на сегодня, {name}?",
+        "С возвращением, {name}.",
+        "Готовы начать, {name}?",
+        "Что создадим сегодня, {name}?"
+      ],
+      ja: [
+        "{name}さん、今日の予定は何ですか？",
+        "おかえりなさい、{name}さん。",
+        "準備はいいですか、{name}さん？",
+        "今日は何を作りますか、{name}さん？"
+      ],
+      zh: [
+        "{name}，今天有什么计划？",
+        "欢迎回来，{name}。",
+        "准备好开始了吗，{name}？",
+        "今天想做点什么，{name}？"
+      ],
+      ko: [
+        "{name}님, 오늘 어떤 계획이 있나요?",
+        "다시 오신 걸 환영해요, {name}님.",
+        "시작할 준비 되셨나요, {name}님?",
+        "오늘 무엇을 만들어 볼까요, {name}님?"
+      ]
+    };
+    const MULTI_GREETINGS_GUEST = {
+      en: ["What's on the agenda today?", "Ready when you are.", "What are we building today?", "Ask anything to get started."],
+      ar: ["ما خطتنا اليوم؟", "جاهز حين تكون مستعداً.", "ماذا سنبني اليوم؟", "اسأل أي شيء للبدء."],
+      es: ["¿Qué hay en la agenda hoy?", "¿Por dónde empezamos?", "¿Qué vamos a crear hoy?"],
+      fr: ["Qu'avons-nous au programme aujourd'hui ?", "Par où commençons-nous ?", "Que construisons-nous aujourd'hui ?"],
+      de: ["Was steht heute auf dem Plan?", "Bereit, wenn du es bist.", "Was bauen wir heute?"],
+      pt: ["O que temos na agenda hoje?", "Pronto quando você estiver.", "O que vamos criar hoje?"],
+      tr: ["Bugün gündemde ne var?", "Hazır olduğunda başlayalım.", "Bugün ne inşa ediyoruz?"],
+      it: ["Cosa c'è in programma oggi?", "Da dove iniziamo?", "Cosa creiamo oggi?"],
+      ru: ["Что у нас в планах сегодня?", "С чего начнём?", "Что создадим сегодня?"],
+      ja: ["今日は何を始めますか？", "いつでも準備できています。", "今日は何を作りますか？"],
+      zh: ["今天有什么计划？", "我们从哪里开始？", "今天想做点什么？"],
+      ko: ["오늘 어떤 일을 시작할까요?", "어디서부터 시작할까요?", "오늘 무엇을 만들어 볼까요?"]
+    };
+    let _sessionGreetingIdx = null;
+    function getHeroDisplayName() {
       const email = document.getElementById('userEmailLabel')?.textContent?.trim() || '';
       const rawName = (window.state && window.state.user && (window.state.user.user_metadata?.full_name || window.state.user.email)) || email;
       const cleanName = rawName && !/guest|sign in/i.test(rawName) ? rawName.split('@')[0].split(/[._-]/)[0] : '';
-      const niceName = cleanName ? cleanName.charAt(0).toUpperCase() + cleanName.slice(1) : '';
-      titleEl.textContent = niceName ? `What's on the agenda today, ${niceName}?` : `What's on the agenda today?`;
+      return cleanName ? cleanName.charAt(0).toUpperCase() + cleanName.slice(1) : '';
+    }
+    function personalizeHeroGreeting(advanceOnRefresh = true) {
+      const titleEl = document.querySelector('#heroState h1[data-i18n="heroTitle"]');
+      if (!titleEl) return;
+      const lang = (window.state && window.state.lang && MULTI_GREETINGS_NAMED[window.state.lang]) ? window.state.lang : 'en';
+      const niceName = getHeroDisplayName();
+      const pool = niceName ? (MULTI_GREETINGS_NAMED[lang] || MULTI_GREETINGS_NAMED.en) : (MULTI_GREETINGS_GUEST[lang] || MULTI_GREETINGS_GUEST.en);
+      if (_sessionGreetingIdx === null) {
+        let lastIdx = -1;
+        try { lastIdx = parseInt(localStorage.getItem(WELCOME_IDX_KEY) || '-1', 10); } catch (e) {}
+        if (!Number.isFinite(lastIdx)) lastIdx = -1;
+        _sessionGreetingIdx = advanceOnRefresh ? (lastIdx + 1) % pool.length : Math.max(0, lastIdx) % pool.length;
+        try { localStorage.setItem(WELCOME_IDX_KEY, String(_sessionGreetingIdx)); } catch (e) {}
+      }
+      const tpl = pool[_sessionGreetingIdx % pool.length];
+      titleEl.textContent = tpl.replace(/\{name\}/gi, niceName || '');
+    }
+    window.nxApplyRefreshGreeting = (advance = false) => personalizeHeroGreeting(advance);
+    if (typeof syncRecommendationsVisibility === 'function') {
+      setTimeout(syncRecommendationsVisibility, 50);
     }
 
     // -----------------------------------------------------------------------
