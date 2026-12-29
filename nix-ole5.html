@@ -18585,10 +18585,19 @@ ${rows.join('\n')}`;
     });
 
     let deferredInstallPrompt = null;
-    // Opt-in only: prevents extra blocked /sw.js alerts on strict antivirus/proxy devices
+    // Unregister any previously installed buggy sw.js (fixes FetchEvent TypeError with Kaspersky/extensions)
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      try {
+        navigator.serviceWorker.getRegistrations()
+          .then((regs) => regs.forEach((r) => r.unregister().catch(() => {})))
+          .catch(() => {});
+      } catch (e) {}
+    }
     if (window.NX_ENABLE_SW === true && 'serviceWorker' in navigator && window.location.protocol.startsWith('https:')) {
       try { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); } catch (e) {}
     }
+    // Silence Puter console banner
+    try { if (window.puter) window.puter.quiet = true; } catch (e) {}
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
