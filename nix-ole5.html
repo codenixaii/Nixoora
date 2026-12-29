@@ -643,6 +643,128 @@
       box-shadow: var(--nx-shadow-sm);
     }
 
+    /* Resizable Canvas Drag Handle */
+    #canvasResizeHandle {
+      display: none;
+      width: 6px;
+      cursor: col-resize;
+      background: transparent;
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    @media (min-width: 1024px) {
+      #canvasPanel:not(.hidden) ~ #canvasResizeHandle,
+      body.nx-canvas-open #canvasResizeHandle {
+        display: flex;
+      }
+      #canvasResizeHandle.is-visible {
+        display: flex;
+      }
+    }
+    #canvasResizeHandle::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 3px;
+      height: 44px;
+      border-radius: 9999px;
+      background: rgba(100, 116, 139, 0.28);
+      transition: background-color 0.15s ease, height 0.15s ease;
+    }
+    #canvasResizeHandle:hover,
+    #canvasResizeHandle.is-dragging {
+      background: rgba(37, 99, 235, 0.08);
+    }
+    #canvasResizeHandle:hover::after,
+    #canvasResizeHandle.is-dragging::after {
+      background: #2563eb;
+      height: 68px;
+    }
+    body.nx-is-resizing-canvas {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+    body.nx-is-resizing-canvas iframe {
+      pointer-events: none !important;
+    }
+    /* Canvas Website Device Preview Stage (PC / Tablet / Mobile) */
+    #canvasPreviewStage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      overflow: auto;
+      background: #e5e7eb;
+      transition: padding 0.2s ease, background-color 0.2s ease;
+    }
+    html.dark #canvasPreviewStage {
+      background: #14161f;
+    }
+    #canvasPreviewStage[data-device="pc"] {
+      padding: 0;
+    }
+    #canvasPreviewStage[data-device="tablet"] {
+      padding: 16px;
+    }
+    #canvasPreviewStage[data-device="mobile"] {
+      padding: 16px;
+    }
+    #canvasPreviewFrame {
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s ease, box-shadow 0.25s ease;
+    }
+    #canvasPreviewStage[data-device="pc"] #canvasPreviewFrame {
+      width: 100% !important;
+      max-width: 100%;
+      height: 100%;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    #canvasPreviewStage[data-device="tablet"] #canvasPreviewFrame {
+      width: 768px !important;
+      max-width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      border: 6px solid #1e293b;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+    #canvasPreviewStage[data-device="mobile"] #canvasPreviewFrame {
+      width: 390px !important;
+      max-width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      border: 7px solid #0f172a;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+    }
+    .nx-device-btn {
+      width: 28px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--nx-text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nx-device-btn:hover {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--nx-text);
+    }
+    html.dark .nx-device-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: #f4f4f5;
+    }
+    .nx-device-btn.is-active {
+      background: #2563eb;
+      color: #ffffff !important;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
     /* Ensure header allows ::after hairline */
     header {
       position: relative;
@@ -684,13 +806,43 @@
       padding-top: 0;
       padding-bottom: 3rem;
     }
-    main#chatMain.is-empty .composer-shell {
-      border-radius: 9999px;
-      padding: 0.45rem 0.55rem 0.45rem 0.65rem;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    /* Floating, rounded message composer everywhere (empty + active chat) */
+    .composer-shell {
+      border-radius: 28px !important;
+      padding: 0.5rem 0.6rem 0.5rem 0.7rem !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.09) !important;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
     }
-    html.dark main#chatMain.is-empty .composer-shell {
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    html.dark .composer-shell {
+      background: rgba(22, 24, 32, 0.88) !important;
+      border-color: rgba(255, 255, 255, 0.10) !important;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04) !important;
+    }
+    .composer-shell:focus-within {
+      transform: translateY(-2px);
+      border-color: rgba(37, 99, 235, 0.45) !important;
+      box-shadow: 0 16px 42px rgba(37, 99, 235, 0.12), 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    }
+    html.dark .composer-shell:focus-within {
+      border-color: rgba(56, 189, 248, 0.45) !important;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.25) !important;
+    }
+    main#chatMain.is-empty .composer-shell {
+      border-radius: 9999px !important;
+    }
+    /* Make attachment cards obviously clickable for preview */
+    .nx-attachment-card[data-preview-att] {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nx-attachment-card[data-preview-att]:hover {
+      transform: translateY(-1px);
+      border-color: rgba(13, 148, 136, 0.45);
+      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.12);
     }
     main#chatMain.is-empty #composerUploadHint {
       display: none !important;
@@ -747,6 +899,7 @@
       pointer-events: none !important;
     }
     /* Designed Professional Lists (replaces plain default browser bullets & numbers) */
+    #messagesContainer ul:not(.nx-no-pro-list),
     #messagesContainer .prose ul,
     #messagesContainer .assistant-content ul,
     .nix-md ul {
@@ -757,6 +910,7 @@
       flex-direction: column;
       gap: 0.5rem;
     }
+    #messagesContainer ul:not(.nx-no-pro-list) > li,
     #messagesContainer .prose ul > li,
     #messagesContainer .assistant-content ul > li,
     .nix-md ul > li {
@@ -799,6 +953,7 @@
       background: linear-gradient(135deg, #14b8a6, #6366f1);
       box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14);
     }
+    #messagesContainer ol:not(.nx-no-pro-list),
     #messagesContainer .prose ol,
     #messagesContainer .assistant-content ol,
     .nix-md ol {
@@ -810,6 +965,7 @@
       flex-direction: column;
       gap: 0.55rem;
     }
+    #messagesContainer ol:not(.nx-no-pro-list) > li,
     #messagesContainer .prose ol > li,
     #messagesContainer .assistant-content ol > li,
     .nix-md ol > li {
@@ -3537,9 +3693,7 @@ header.h-14 {
     <!-- Brand Header -->
     <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-200/50 dark:border-white/[0.05] shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <img src="images/logo.png" alt="Nixoora" class="w-7 h-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10"
-          onerror="this.style.display='none';document.getElementById('sidebarLogoFallback').style.display='flex';" />
-        <div id="sidebarLogoFallback" style="display:none" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 items-center justify-center text-white font-bold text-xs">N</div>
+        <div id="sidebarLogoFallback" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">N</div>
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="font-semibold text-[15px] tracking-tight text-zinc-900 dark:text-zinc-100">Nixoora</span>
           <span id="sidebarBrandBadge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full nx-ole-badge">Olé 5.5</span>
@@ -3707,9 +3861,7 @@ header.h-14 {
   <nav id="collapsedSidebarRail" aria-label="Collapsed sidebar">
     <div class="flex flex-col items-center gap-2.5 w-full">
       <button id="railExpandLogoBtn" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition" title="Expand sidebar">
-        <img src="images/logo.png" alt="Nixoora" class="w-7 h-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10"
-          onerror="this.style.display='none';document.getElementById('railLogoFallback').style.display='flex';" />
-        <div id="railLogoFallback" style="display:none" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 items-center justify-center text-white font-bold text-xs">N</div>
+        <div id="railLogoFallback" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">N</div>
       </button>
 
       <div class="flex flex-col items-center gap-1.5 pt-1">
@@ -3912,6 +4064,9 @@ header.h-14 {
         </div>
       </main>
 
+      <!-- Draggable Resize Handle for Canvas Panel -->
+      <div id="canvasResizeHandle" role="separator" aria-orientation="vertical" title="Drag to resize Canvas panel"></div>
+
       <!-- Gemini-Style Canvas & Motion Artifact Studio Panel -->
       <aside id="canvasPanel" class="hidden fixed inset-0 lg:static lg:inset-auto z-30 lg:z-10 w-full lg:w-[50%] xl:w-[48%] bg-[#fcfcfd] dark:bg-[#0e0e12] border-l border-zinc-200/80 dark:border-white/[0.08] flex flex-col transition-all duration-200">
         <!-- Canvas Primary Header (Claude / ChatGPT / Gemini Studio Style) -->
@@ -3959,6 +4114,18 @@ header.h-14 {
               <i data-lucide="redo-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
+          <!-- Website Preview Device Switcher (PC / Tablet / Mobile) with SVG icons -->
+          <div id="canvasDeviceSwitcher" class="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-zinc-200/60 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08]" role="group" aria-label="Preview device size">
+            <button type="button" data-canvas-device="pc" class="nx-device-btn is-active" title="Desktop / PC preview (100%)" aria-label="PC preview">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            </button>
+            <button type="button" data-canvas-device="tablet" class="nx-device-btn" title="Tablet preview (768px)" aria-label="Tablet preview">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </button>
+            <button type="button" data-canvas-device="mobile" class="nx-device-btn" title="Mobile preview (390px)" aria-label="Mobile preview">
+              <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            </button>
+          </div>
           <div class="flex items-center gap-1 shrink-0">
             <button id="canvasInsertAssetBtn" type="button" class="hidden px-2.5 py-1 rounded-md bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-300 border border-violet-500/20 text-[11px] font-medium transition inline-flex items-center gap-1" title="Insert uploaded image into HTML">
               <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
@@ -3976,8 +4143,10 @@ header.h-14 {
         </div>
 
         <div class="flex-1 relative overflow-hidden flex flex-col min-h-0">
-          <!-- HTML Website Iframe Preview -->
-          <iframe id="canvasPreviewFrame" class="w-full flex-1 min-h-0 bg-white border-0" sandbox="allow-scripts allow-modals allow-forms allow-same-origin" referrerpolicy="no-referrer"></iframe>
+          <!-- HTML Website Iframe Preview Stage (PC / Tablet / Mobile) -->
+          <div id="canvasPreviewStage" data-device="pc">
+            <iframe id="canvasPreviewFrame" class="w-full flex-1 min-h-0 bg-white border-0" sandbox="allow-scripts allow-modals allow-forms allow-same-origin" referrerpolicy="no-referrer"></iframe>
+          </div>
 
           <!-- Canvas Console & Error Correct Bar -->
           <div id="canvasConsoleWrap" class="shrink-0 border-t border-zinc-200 dark:border-white/[0.10] bg-[#0e0f15] text-slate-200">
@@ -4350,7 +4519,7 @@ header.h-14 {
       <div class="space-y-2">
         <label data-i18n="languageLabel" class="block text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Language</label>
         <select id="languageSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-[#1c1d25] border border-zinc-200 dark:border-white/[0.12] text-sm focus:outline-none focus:border-teal-500">
-          <option value="auto">Auto (Detect Browser Language)</option>
+          <option id="langAutoOption" value="auto">Auto (Your Language)</option>
           <option value="en">English</option>
           <option value="ar">العربية (Arabic)</option>
           <option value="es">Español (Spanish)</option>
@@ -5778,6 +5947,7 @@ header.h-14 {
       feedback: {},
       openMoreId: null
     };
+    window.state = state;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -5919,6 +6089,12 @@ header.h-14 {
       });
       setModel(state.model, false);
       const sel = document.getElementById('languageSelect');
+      const autoOpt = document.getElementById('langAutoOption');
+      if (autoOpt) {
+        const detected = detectBrowserLanguage();
+        const langNames = { en: 'English', ar: 'العربية', es: 'Español', fr: 'Français', de: 'Deutsch', pt: 'Português', tr: 'Türkçe', it: 'Italiano', ru: 'Русский', ja: '日本語', zh: '中文', ko: '한국어' };
+        autoOpt.textContent = `Auto (Your Language — ${langNames[detected] || detected.toUpperCase()})`;
+      }
       if (sel) sel.value = isAuto ? 'auto' : state.lang;
       try { localStorage.setItem('nixoora_lang', isAuto ? 'auto' : state.lang); } catch (e) {}
       if (typeof window.nxApplyRefreshGreeting === 'function') window.nxApplyRefreshGreeting(false);
@@ -5935,6 +6111,7 @@ header.h-14 {
       const savedLang = localStorage.getItem('nixoora_lang');
       state.langPref = savedLang || 'auto';
       state.lang = state.langPref === 'auto' ? detectBrowserLanguage() : (I18N[state.langPref] ? state.langPref : detectBrowserLanguage());
+      setTimeout(() => { if (typeof applyLanguage === 'function') applyLanguage(state.langPref); }, 0);
       state.model = 'Nix Olé 5.5';
       localStorage.setItem('nixoora_model', 'Nix Olé 5.5');
     } catch (e) {}
@@ -9621,7 +9798,7 @@ requestAnimationFrame(loop);
           `);
         } else if (a.dataUrl && a.type === 'image') {
           chips.push(`
-            <div class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex items-center gap-2.5 pl-1.5 pr-2 py-1.5 rounded-xl text-xs max-w-[290px]">
+            <div data-preview-att="${i}" title="Click to preview ${escapeHtml(a.name)}" class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex items-center gap-2.5 pl-1.5 pr-2 py-1.5 rounded-xl text-xs max-w-[290px]">
               <img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-10 h-10 rounded-lg object-cover border border-zinc-200 dark:border-white/[0.08] shrink-0" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
@@ -9636,7 +9813,7 @@ requestAnimationFrame(loop);
           `);
         } else {
           chips.push(`
-            <div class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex items-center gap-2.5 pl-2 pr-2 py-1.5 rounded-xl text-xs max-w-[300px]">
+            <div data-preview-att="${i}" title="Click to preview ${escapeHtml(a.name)}" class="nx-attachment-card ${isFailed ? 'is-failed' : ''} inline-flex items-center gap-2.5 pl-2 pr-2 py-1.5 rounded-xl text-xs max-w-[300px]">
               <span class="w-8 h-8 rounded-lg ${isFailed ? 'bg-red-500/15 text-red-500' : 'bg-zinc-100 dark:bg-white/[0.07] text-violet-600 dark:text-teal-300'} inline-flex items-center justify-center shrink-0">${window.getFileTypeSvgIcon ? window.getFileTypeSvgIcon(a.name || a.mimeType || a.type || '') : fileSvg}</span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5">
@@ -16675,6 +16852,7 @@ ${rows.join('\n')}`;
       startVoiceCallTimer();
       startVoiceMicWatchdog();
       if (typeof lucide !== 'undefined') lucide.createIcons();
+      if (typeof window.setTabFaviconStatus === 'function') window.setTabFaviconStatus('calling');
       if (typeof startLiveVoiceListening === 'function') {
         setTimeout(() => {
           if (modal && !modal.classList.contains('hidden')) startLiveVoiceListening();
@@ -18114,6 +18292,7 @@ ${rows.join('\n')}`;
       stopVoiceScreenShare();
       stopVoiceCallTimer();
       setMascotEmotion('neutral');
+      if (typeof window.setTabFaviconStatus === 'function') window.setTabFaviconStatus('idle');
     };
     document.getElementById('closeVoiceBtn').addEventListener('click', closeVoiceCall);
     document.getElementById('voiceOrbOnlyCloseBtn')?.addEventListener('click', (e) => { e.stopPropagation(); closeVoiceCall(); });
@@ -20979,7 +21158,9 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     function personalizeHeroGreeting(advanceOnRefresh = true) {
       const titleEl = document.querySelector('#heroState h1[data-i18n="heroTitle"]');
       if (!titleEl) return;
-      const lang = (window.state && window.state.lang && MULTI_GREETINGS_NAMED[window.state.lang]) ? window.state.lang : 'en';
+      const rawPref = (window.state && window.state.lang) || document.documentElement.lang || (typeof detectBrowserLanguage === 'function' ? detectBrowserLanguage() : (navigator.language || 'en').slice(0, 2));
+      const langCode = String(rawPref || 'en').toLowerCase().split('-')[0];
+      const lang = MULTI_GREETINGS_NAMED[langCode] ? langCode : 'en';
       const niceName = getHeroDisplayName();
       const pool = niceName ? (MULTI_GREETINGS_NAMED[lang] || MULTI_GREETINGS_NAMED.en) : (MULTI_GREETINGS_GUEST[lang] || MULTI_GREETINGS_GUEST.en);
       if (_sessionGreetingIdx === null) {
@@ -21242,5 +21423,331 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
   })();
   </script>
 
+
+  <!-- Uploaded File Preview Modal -->
+  <div id="nxFilePreviewModal" class="hidden fixed inset-0 z-[130] bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[90dvh] rounded-3xl overflow-hidden bg-white dark:bg-[#13151c] border border-zinc-200 dark:border-white/[0.12] shadow-2xl flex flex-col">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-zinc-200 dark:border-white/[0.08] flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div id="nxFpTitle" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">File Preview</div>
+          <div id="nxFpMeta" class="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="nxFpDownloadBtn" href="#" download class="hidden px-3 py-1.5 rounded-xl bg-zinc-900 dark:bg-teal-600 text-white text-xs font-semibold hover:opacity-90 transition">Download</a>
+          <button id="nxFpCloseBtn" type="button" class="p-1.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition" aria-label="Close preview">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="nxFpBody" class="flex-1 overflow-auto p-4 sm:p-5 flex items-center justify-center bg-zinc-50 dark:bg-[#0c0d12] min-h-[260px]"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // 1. UPLOADED FILE PREVIEW ENGINE (click any attachment chip)
+    function closeFilePreview() {
+      const m = document.getElementById('nxFilePreviewModal');
+      const b = document.getElementById('nxFpBody');
+      if (m) m.classList.add('hidden');
+      if (b) b.innerHTML = '';
+    }
+    window.openUploadedFilePreview = function (att) {
+      if (!att) return;
+      const modal = document.getElementById('nxFilePreviewModal');
+      const titleEl = document.getElementById('nxFpTitle');
+      const metaEl = document.getElementById('nxFpMeta');
+      const bodyEl = document.getElementById('nxFpBody');
+      const dlBtn = document.getElementById('nxFpDownloadBtn');
+      if (!modal || !bodyEl) return;
+
+      const name = String(att.name || 'Uploaded file');
+      const mime = String(att.mimeType || att.type || '').toLowerCase();
+      const sizeKb = att.size ? (att.size >= 1048576 ? (att.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(att.size / 1024)) + ' KB') : '';
+      titleEl.textContent = name;
+      metaEl.textContent = [mime || 'file', sizeKb].filter(Boolean).join(' · ');
+
+      const href = att.dataUrl || att.audioDataUrl || att.url || '';
+      if (href && dlBtn) {
+        dlBtn.href = href;
+        dlBtn.download = name;
+        dlBtn.classList.remove('hidden');
+      } else if (dlBtn) {
+        dlBtn.classList.add('hidden');
+      }
+
+      bodyEl.innerHTML = '';
+      if ((att.type === 'image' || mime.startsWith('image/')) && att.dataUrl) {
+        bodyEl.innerHTML = `<img src="${att.dataUrl}" alt="${name.replace(/"/g, '&quot;')}" class="max-w-full max-h-[72dvh] rounded-2xl shadow-lg object-contain" />`;
+      } else if ((mime.startsWith('video/') || /\.(mp4|webm|mov|mkv)$/i.test(name)) && (att.dataUrl || att.url)) {
+        bodyEl.innerHTML = `<video controls autoplay class="max-w-full max-h-[72dvh] rounded-2xl shadow-lg bg-black"><source src="${att.dataUrl || att.url}" /></video>`;
+      } else if ((mime.startsWith('audio/') || att.audioDataUrl || /\.(mp3|wav|ogg|m4a)$/i.test(name)) && (att.audioDataUrl || att.dataUrl || att.url)) {
+        bodyEl.innerHTML = `<div class="w-full max-w-md p-6 rounded-2xl bg-white dark:bg-[#171923] border border-zinc-200 dark:border-white/[0.08] text-center space-y-4"><div class="text-sm font-semibold">${name.replace(/</g, '&lt;')}</div><audio controls class="w-full" src="${att.audioDataUrl || att.dataUrl || att.url}"></audio></div>`;
+      } else if ((mime.includes('pdf') || /\.pdf$/i.test(name)) && att.dataUrl) {
+        bodyEl.innerHTML = `<iframe src="${att.dataUrl}" title="${name.replace(/"/g, '&quot;')}" class="w-full h-[72dvh] rounded-xl border border-zinc-200 dark:border-white/10 bg-white"></iframe>`;
+      } else if (att.textContent) {
+        const pre = document.createElement('pre');
+        pre.className = 'w-full max-h-[72dvh] overflow-auto p-4 rounded-2xl bg-zinc-950 text-zinc-100 text-xs font-mono leading-relaxed whitespace-pre-wrap break-words border border-white/10';
+        pre.textContent = String(att.textContent).slice(0, 60000);
+        bodyEl.appendChild(pre);
+      } else {
+        bodyEl.innerHTML = `<div class="text-center space-y-2 p-8"><div class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">${name.replace(/</g, '&lt;')}</div><div class="text-xs text-zinc-500">Preview isn't available for this binary format. Use Download to open it locally.</div></div>`;
+      }
+      modal.classList.remove('hidden');
+    };
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#nxFpCloseBtn') || e.target.id === 'nxFilePreviewModal') {
+        closeFilePreview();
+        return;
+      }
+      if (e.target.closest('.rm-att-btn, .cont-voice-btn, audio')) return;
+      const chip = e.target.closest('[data-preview-att]');
+      if (chip && window.state && Array.isArray(window.state.attachments)) {
+        const idx = parseInt(chip.getAttribute('data-preview-att'), 10);
+        const att = window.state.attachments[idx];
+        if (att) window.openUploadedFilePreview(att);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeFilePreview();
+    });
+
+    // 2. DYNAMIC TAB FAVICON STATUS ENGINE (idle / working / calling / done / error)
+    const _favSize = 64;
+    let _favStatus = 'idle';
+    let _favLogoImg = null;
+    let _favLogoLoaded = false;
+    let _favTimer = null;
+    let _favFrame = 0;
+
+    try {
+      const img = new Image();
+      img.onload = () => { _favLogoImg = img; _favLogoLoaded = true; drawFavicon(); };
+      img.onerror = () => { _favLogoLoaded = false; drawFavicon(); };
+      img.src = 'images/logo.png';
+    } catch (e) {}
+
+    function ensureFaviconLink() {
+      let link = document.querySelector('link[rel="icon"]');
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      return link;
+    }
+
+    function drawFavicon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = _favSize;
+      canvas.height = _favSize;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, _favSize, _favSize);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(4, 4, 56, 56, 14);
+      ctx.clip();
+      if (_favLogoLoaded && _favLogoImg) {
+        ctx.drawImage(_favLogoImg, 4, 4, 56, 56);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 64, 64);
+        g.addColorStop(0, '#0f172a');
+        g.addColorStop(1, '#0d9488');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 64, 64);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 34px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('N', 32, 34);
+      }
+      ctx.restore();
+
+      if (_favStatus !== 'idle') {
+        const bx = 46, by = 46, br = 15;
+        ctx.beginPath();
+        ctx.arc(bx, by, br + 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        const colors = { working: '#6366f1', calling: '#2563eb', done: '#10b981', error: '#ef4444' };
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fillStyle = colors[_favStatus] || '#6366f1';
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (_favStatus === 'done') {
+          ctx.beginPath();
+          ctx.moveTo(bx - 6.5, by + 0.5);
+          ctx.lineTo(bx - 1.5, by + 5.5);
+          ctx.lineTo(bx + 7, by - 4.5);
+          ctx.stroke();
+        } else if (_favStatus === 'working') {
+          const angle = (_favFrame * 0.45) % (Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(bx, by, 7.5, angle, angle + Math.PI * 1.25);
+          ctx.stroke();
+        } else if (_favStatus === 'calling') {
+          const pulse = 0.7 + 0.3 * Math.sin(_favFrame * 0.5);
+          ctx.beginPath();
+          ctx.arc(bx, by, 5.5 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(bx, by, 9.2, 0, Math.PI * 2);
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.65;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        } else if (_favStatus === 'error') {
+          ctx.beginPath();
+          ctx.moveTo(bx, by - 6.5);
+          ctx.lineTo(bx, by + 1.5);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(bx, by + 6.5, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      const link = ensureFaviconLink();
+      link.type = 'image/png';
+      link.href = canvas.toDataURL('image/png');
+    }
+
+    let _doneResetTimeout = null;
+    window.setTabFaviconStatus = function (status = 'idle') {
+      _favStatus = status;
+      clearInterval(_favTimer);
+      clearTimeout(_doneResetTimeout);
+      drawFavicon();
+      if (status === 'working' || status === 'calling') {
+        _favTimer = setInterval(() => {
+          _favFrame++;
+          drawFavicon();
+        }, 260);
+      } else if (status === 'done') {
+        _doneResetTimeout = setTimeout(() => {
+          if (_favStatus === 'done') {
+            _favStatus = 'idle';
+            drawFavicon();
+          }
+        }, 8000);
+      }
+    };
+
+    let _wasGenerating = false;
+    const stopBtnObs = new MutationObserver(() => {
+      const stopBtn = document.getElementById('stopGenBtn');
+      const isGen = Boolean(stopBtn && !stopBtn.classList.contains('hidden'));
+      if (isGen && !_wasGenerating) {
+        _wasGenerating = true;
+        window.setTabFaviconStatus('working');
+      } else if (!isGen && _wasGenerating) {
+        _wasGenerating = false;
+        if (_favStatus === 'working') window.setTabFaviconStatus('done');
+      }
+    });
+    const initFavObs = () => {
+      const stopBtn = document.getElementById('stopGenBtn');
+      if (stopBtn) stopBtnObs.observe(stopBtn, { attributes: true, attributeFilter: ['class'] });
+      drawFavicon();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFavObs);
+    else initFavObs();
+  })();
+  </script>
+
+  <script>
+  (function () {
+    'use strict';
+    const panel = document.getElementById('canvasPanel');
+    const handle = document.getElementById('canvasResizeHandle');
+    const stage = document.getElementById('canvasPreviewStage');
+
+    // Sync resize handle visibility when Canvas opens/closes
+    function syncHandleVisibility() {
+      if (!panel || !handle) return;
+      const open = !panel.classList.contains('hidden');
+      handle.classList.toggle('is-visible', open);
+      if (open && window.innerWidth >= 1024) {
+        try {
+          const savedW = parseInt(localStorage.getItem('nixoora_canvas_width_px') || '', 10);
+          if (savedW >= 320 && savedW <= window.innerWidth * 0.78) {
+            panel.style.width = savedW + 'px';
+          }
+        } catch (e) {}
+      }
+    }
+    if (panel) {
+      new MutationObserver(syncHandleVisibility).observe(panel, { attributes: true, attributeFilter: ['class'] });
+      syncHandleVisibility();
+    }
+
+    // Drag to resize Canvas panel horizontally on PC
+    if (handle && panel) {
+      let dragging = false;
+      const onMove = (e) => {
+        if (!dragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const nextW = Math.min(Math.round(window.innerWidth * 0.78), Math.max(320, window.innerWidth - clientX));
+        panel.style.width = nextW + 'px';
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        handle.classList.remove('is-dragging');
+        document.body.classList.remove('nx-is-resizing-canvas');
+        try { localStorage.setItem('nixoora_canvas_width_px', String(parseInt(panel.style.width, 10) || 0)); } catch (e) {}
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+      };
+      const onDown = (e) => {
+        if (window.innerWidth < 1024) return;
+        dragging = true;
+        handle.classList.add('is-dragging');
+        document.body.classList.add('nx-is-resizing-canvas');
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+        document.addEventListener('touchmove', onMove, { passive: true });
+        document.addEventListener('touchend', onUp);
+        e.preventDefault();
+      };
+      handle.addEventListener('mousedown', onDown);
+      handle.addEventListener('touchstart', onDown, { passive: false });
+    }
+
+    // Device preview switcher (PC / Tablet / Mobile)
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-canvas-device]');
+      if (!btn || !stage) return;
+      const dev = btn.getAttribute('data-canvas-device') || 'pc';
+      stage.setAttribute('data-device', dev);
+      document.querySelectorAll('[data-canvas-device]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-canvas-device') === dev);
+      });
+    });
+
+    // Ensure Canvas Preview Stage hides cleanly when switching to Code/Motion tab
+    document.getElementById('canvasTabCode')?.addEventListener('click', () => {
+      if (stage) stage.classList.add('hidden');
+    });
+    document.getElementById('canvasTabPreview')?.addEventListener('click', () => {
+      if (stage) stage.classList.remove('hidden');
+    });
+  })();
+  </script>
 </body>
 </html>
