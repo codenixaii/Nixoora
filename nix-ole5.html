@@ -898,72 +898,166 @@
       margin-top: 0 !important;
       pointer-events: none !important;
     }
-    /* Designed Professional Lists (replaces plain default browser bullets & numbers) */
+    /* Icon-only Temporary Chat button hover tooltip */
+    .nx-temp-icon-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-end: 0;
+      white-space: nowrap;
+      padding: 0.4rem 0.65rem;
+      border-radius: 0.6rem;
+      background: #18181b;
+      color: #fafafa;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.25;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 60;
+    }
+    html.dark .nx-temp-icon-btn::after {
+      background: #f4f4f5;
+      color: #18181b;
+    }
+    .nx-temp-icon-btn:hover::after,
+    .nx-temp-icon-btn:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Think pill active state */
+    .nx-think-pill.is-active {
+      background: rgba(37, 99, 235, 0.12) !important;
+      color: #2563eb !important;
+    }
+    html.dark .nx-think-pill.is-active {
+      background: rgba(59, 130, 246, 0.22) !important;
+      color: #93c5fd !important;
+    }
+
+    /* Exact ChatGPT-style single-line pill composer in both empty & active chat */
+    .composer-shell {
+      border-radius: 9999px !important;
+      padding: 0.45rem 0.55rem 0.45rem 0.7rem !important;
+    }
+
+    /* Clean Editorial Messages UI matching reference screenshot (flat, airy, dividers, crisp circles) */
+    #messagesContainer {
+      max-width: 48rem !important;
+    }
+    #messagesContainer .assistant-content,
+    #messagesContainer .prose {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      line-height: 1.7;
+    }
+    #messagesContainer .assistant-content h2,
+    #messagesContainer .assistant-content h3,
+    #messagesContainer .prose h2,
+    #messagesContainer .prose h3 {
+      margin-top: 1.35rem;
+      margin-bottom: 0.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    html.dark #messagesContainer .assistant-content h2,
+    html.dark #messagesContainer .assistant-content h3,
+    html.dark #messagesContainer .prose h2,
+    html.dark #messagesContainer .prose h3 {
+      border-top-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Designed Professional Checklist Cards (<ul> with circular ring markers — NO plain bullets) */
     #messagesContainer ul:not(.nx-no-pro-list),
     #messagesContainer .prose ul,
     #messagesContainer .assistant-content ul,
     .nix-md ul {
       list-style: none !important;
-      padding-inline-start: 0 !important;
+      padding: 0.35rem 0.9rem !important;
       margin: 0.85rem 0 !important;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(15, 23, 42, 0.08);
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+    }
+    html.dark #messagesContainer ul:not(.nx-no-pro-list),
+    html.dark #messagesContainer .prose ul,
+    html.dark #messagesContainer .assistant-content ul,
+    html.dark .nix-md ul {
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.08);
     }
     #messagesContainer ul:not(.nx-no-pro-list) > li,
     #messagesContainer .prose ul > li,
     #messagesContainer .assistant-content ul > li,
     .nix-md ul > li {
       position: relative;
-      padding: 0.6rem 0.85rem 0.6rem 2.1rem;
-      border-radius: 0.85rem;
-      background: rgba(15, 23, 42, 0.025);
-      border: 1px solid rgba(15, 23, 42, 0.06);
+      padding: 0.55rem 0.25rem 0.55rem 1.9rem;
       line-height: 1.55;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+      transition: color 0.15s ease;
     }
+    [dir="rtl"] #messagesContainer ul:not(.nx-no-pro-list) > li,
     [dir="rtl"] #messagesContainer .prose ul > li,
     [dir="rtl"] #messagesContainer .assistant-content ul > li,
     [dir="rtl"] .nix-md ul > li {
-      padding: 0.6rem 2.1rem 0.6rem 0.85rem;
+      padding: 0.55rem 1.9rem 0.55rem 0.25rem;
     }
+    html.dark #messagesContainer ul:not(.nx-no-pro-list) > li,
     html.dark #messagesContainer .prose ul > li,
     html.dark #messagesContainer .assistant-content ul > li,
     html.dark .nix-md ul > li {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.07);
+      border-bottom-color: rgba(255, 255, 255, 0.06);
     }
-    #messagesContainer .prose ul > li:hover,
-    #messagesContainer .assistant-content ul > li:hover,
-    .nix-md ul > li:hover {
-      background: rgba(13, 148, 136, 0.055);
-      border-color: rgba(13, 148, 136, 0.22);
+    #messagesContainer ul:not(.nx-no-pro-list) > li:last-child,
+    #messagesContainer .prose ul > li:last-child,
+    #messagesContainer .assistant-content ul > li:last-child,
+    .nix-md ul > li:last-child {
+      border-bottom: none;
     }
+    #messagesContainer ul:not(.nx-no-pro-list) > li::before,
     #messagesContainer .prose ul > li::before,
     #messagesContainer .assistant-content ul > li::before,
     .nix-md ul > li::before {
       content: '';
       position: absolute;
-      inset-inline-start: 0.85rem;
-      top: 1.05rem;
-      width: 7px;
-      height: 7px;
-      border-radius: 2px;
-      transform: rotate(45deg);
-      background: linear-gradient(135deg, #14b8a6, #6366f1);
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.14);
+      inset-inline-start: 0.15rem;
+      top: 0.88rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(100, 116, 139, 0.55);
+      background: transparent;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
+    #messagesContainer ul:not(.nx-no-pro-list) > li:hover::before,
+    #messagesContainer .prose ul > li:hover::before,
+    #messagesContainer .assistant-content ul > li:hover::before {
+      border-color: #2563eb;
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    /* Designed Professional Numbered Editorial Rows (<ol> with hairline dividers — NO plain numbers) */
     #messagesContainer ol:not(.nx-no-pro-list),
     #messagesContainer .prose ol,
     #messagesContainer .assistant-content ol,
     .nix-md ol {
       list-style: none !important;
       counter-reset: nx-ol-counter;
-      padding-inline-start: 0 !important;
-      margin: 0.85rem 0 !important;
+      padding: 0 !important;
+      margin: 0.9rem 0 !important;
       display: flex;
       flex-direction: column;
-      gap: 0.55rem;
     }
     #messagesContainer ol:not(.nx-no-pro-list) > li,
     #messagesContainer .prose ol > li,
@@ -971,67 +1065,58 @@
     .nix-md ol > li {
       counter-increment: nx-ol-counter;
       position: relative;
-      padding: 0.65rem 0.9rem 0.65rem 2.65rem;
-      border-radius: 0.9rem;
-      background: rgba(15, 23, 42, 0.025);
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      line-height: 1.55;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      padding: 0.85rem 0.25rem 0.85rem 2.35rem;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      line-height: 1.6;
     }
+    [dir="rtl"] #messagesContainer ol:not(.nx-no-pro-list) > li,
     [dir="rtl"] #messagesContainer .prose ol > li,
     [dir="rtl"] #messagesContainer .assistant-content ol > li,
     [dir="rtl"] .nix-md ol > li {
-      padding: 0.65rem 2.65rem 0.65rem 0.9rem;
+      padding: 0.85rem 2.35rem 0.85rem 0.25rem;
     }
+    html.dark #messagesContainer ol:not(.nx-no-pro-list) > li,
     html.dark #messagesContainer .prose ol > li,
     html.dark #messagesContainer .assistant-content ol > li,
     html.dark .nix-md ol > li {
-      background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.07);
+      border-top-color: rgba(255, 255, 255, 0.08);
     }
-    #messagesContainer .prose ol > li:hover,
-    #messagesContainer .assistant-content ol > li:hover,
-    .nix-md ol > li:hover {
-      background: rgba(37, 99, 235, 0.05);
-      border-color: rgba(37, 99, 235, 0.22);
-    }
+    #messagesContainer ol:not(.nx-no-pro-list) > li::before,
     #messagesContainer .prose ol > li::before,
     #messagesContainer .assistant-content ol > li::before,
     .nix-md ol > li::before {
       content: counter(nx-ol-counter);
       position: absolute;
-      inset-inline-start: 0.72rem;
-      top: 0.68rem;
-      width: 1.45rem;
-      height: 1.45rem;
-      border-radius: 0.5rem;
+      inset-inline-start: 0.1rem;
+      top: 0.88rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 0.72rem;
       font-weight: 700;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #ffffff;
-      background: linear-gradient(135deg, #2563eb, #0d9488);
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+      color: #2563eb;
+      background: rgba(37, 99, 235, 0.10);
     }
-    /* Nested lists stay compact */
-    #messagesContainer .prose li > ul,
-    #messagesContainer .prose li > ol,
-    #messagesContainer .assistant-content li > ul,
-    #messagesContainer .assistant-content li > ol {
-      margin: 0.45rem 0 0.1rem !important;
-      gap: 0.3rem;
+    html.dark #messagesContainer ol:not(.nx-no-pro-list) > li::before,
+    html.dark #messagesContainer .prose ol > li::before,
+    html.dark #messagesContainer .assistant-content ol > li::before,
+    html.dark .nix-md ol > li::before {
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.18);
     }
-    #messagesContainer .prose li > ul > li,
-    #messagesContainer .prose li > ol > li,
-    #messagesContainer .assistant-content li > ul > li,
-    #messagesContainer .assistant-content li > ol > li {
-      background: transparent !important;
+    /* Keep nested lists clean & compact */
+    #messagesContainer li > ul,
+    #messagesContainer li > ol {
+      margin: 0.45rem 0 0 !important;
       border: none !important;
-      padding-top: 0.25rem;
-      padding-bottom: 0.25rem;
+      background: transparent !important;
+      padding: 0 !important;
     }
+
     /* PC Floating Voice Ball ONLY (no background overlay, shows directly in chat) */
     @media (min-width: 1024px) {
       #voiceModal.nx-voice-orb-only {
@@ -3674,6 +3759,37 @@ header.h-14 {
   </style>
   <!-- Puter.js v2 (User-owned OAuth for GPT Image 2 generation only — no developer API key required) -->
   <script src="https://js.puter.com/v2/"></script>
+
+  <style id="nx-turn7-styles">
+    .nx-plus-scroll::-webkit-scrollbar { width: 5px; }
+    .nx-plus-scroll::-webkit-scrollbar-track { background: transparent; }
+    .nx-plus-scroll::-webkit-scrollbar-thumb { background: rgba(113,113,122,0.35); border-radius: 9999px; }
+    .nx-plus-scroll::-webkit-scrollbar-thumb:hover { background: rgba(113,113,122,0.55); }
+    .nx-think-opt:hover { background: rgba(0,0,0,0.045); }
+    .dark .nx-think-opt:hover { background: rgba(255,255,255,0.07); }
+    .nx-think-opt.is-selected { background: rgba(37,99,235,0.09); color: #1d4ed8; }
+    .dark .nx-think-opt.is-selected { background: rgba(59,130,246,0.16); color: #93c5fd; }
+    .nx-think-opt.is-selected .nx-think-check {
+      border-color: #2563eb;
+      background: #2563eb;
+    }
+    .nx-think-opt.is-selected .nx-think-check::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: #ffffff;
+      display: block;
+    }
+    #composerThinkBtn.is-active {
+      background: rgba(37,99,235,0.11);
+      color: #1d4ed8;
+    }
+    .dark #composerThinkBtn.is-active {
+      background: rgba(59,130,246,0.18);
+      color: #93c5fd;
+    }
+  </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -3693,7 +3809,8 @@ header.h-14 {
     <!-- Brand Header -->
     <div class="h-14 px-4 flex items-center justify-between border-b border-zinc-200/50 dark:border-white/[0.05] shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div id="sidebarLogoFallback" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">N</div>
+        <img src="images/logo.png" alt="Nixoora" class="w-7 h-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10 shrink-0" onerror="this.style.display='none';var fb=document.getElementById('sidebarLogoFallback');if(fb)fb.style.display='flex';" />
+        <div id="sidebarLogoFallback" style="display:none" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 items-center justify-center text-white font-bold text-xs shadow-sm shrink-0">N</div>
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="font-semibold text-[15px] tracking-tight text-zinc-900 dark:text-zinc-100">Nixoora</span>
           <span id="sidebarBrandBadge" class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full nx-ole-badge">Olé 5.5</span>
@@ -3720,19 +3837,6 @@ header.h-14 {
       </button>
 
       <div class="pt-1.5 space-y-0.5">
-        <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
-          <i data-lucide="panels-top-left" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-          <span data-i18n="canvasStudio">Canvas Studio</span>
-        </button>
-
-        <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
-          <span class="flex items-center gap-2.5">
-            <i data-lucide="brain" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
-            <span data-i18n="memoryVault">Memory Vault</span>
-          </span>
-          <span id="memoryCountBadge" class="nx-soft-badge">0</span>
-        </button>
-
         <button id="navConnectedAppsBtn" type="button" class="nx-nav-item justify-between" title="Connect Puter (GPT Image 2) & external apps">
           <span class="flex items-center gap-2.5">
             <i data-lucide="plug-zap" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
@@ -3750,6 +3854,17 @@ header.h-14 {
             <i id="navMenuChevron" data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-60 transition-transform duration-200"></i>
           </button>
           <div id="navMenuDrawer" class="hidden mt-0.5 pl-2 space-y-0.5">
+            <button id="navCanvasBtn" type="button" class="nx-nav-item" title="Open Canvas Studio">
+              <i data-lucide="panels-top-left" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+              <span data-i18n="canvasStudio">Canvas Studio</span>
+            </button>
+            <button id="navMemoryBtn" type="button" class="nx-nav-item justify-between" title="View saved memories">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="brain" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+                <span data-i18n="memoryVault">Memory Vault</span>
+              </span>
+              <span id="memoryCountBadge" class="nx-soft-badge">0</span>
+            </button>
             <button id="quickVaultLockBtn" type="button" class="nx-nav-item" title="Hidden Vault & Locked Messages">
               <i data-lucide="lock" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
               <span>Hidden Vault</span>
@@ -3861,7 +3976,8 @@ header.h-14 {
   <nav id="collapsedSidebarRail" aria-label="Collapsed sidebar">
     <div class="flex flex-col items-center gap-2.5 w-full">
       <button id="railExpandLogoBtn" type="button" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition" title="Expand sidebar">
-        <div id="railLogoFallback" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">N</div>
+        <img src="images/logo.png" alt="Nixoora" class="w-7 h-7 rounded-lg object-cover ring-1 ring-black/5 dark:ring-white/10 shrink-0" onerror="this.style.display='none';var fb=document.getElementById('railLogoFallback');if(fb)fb.style.display='flex';" />
+        <div id="railLogoFallback" style="display:none" class="w-7 h-7 rounded-lg bg-zinc-900 dark:bg-teal-600 items-center justify-center text-white font-bold text-xs shadow-sm shrink-0">N</div>
       </button>
 
       <div class="flex flex-col items-center gap-1.5 pt-1">
@@ -3914,9 +4030,15 @@ header.h-14 {
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="tempChatBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition" title="Start a Temporary Chat (not saved)">
-          <i data-lucide="ghost" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
-          <span class="hidden sm:inline">Temporary</span>
+        <button id="tempChatBtn" type="button" aria-label="Temporary chat" data-tooltip="Temporary chat — not saved to history or memory"
+          class="nx-temp-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition relative">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 10l1.4-4.2A2 2 0 0 1 8.3 4.4h7.4a2 2 0 0 1 1.9 1.4L19 10"/>
+            <path d="M3 10.5h18"/>
+            <circle cx="8.2" cy="16.2" r="2.7"/>
+            <circle cx="15.8" cy="16.2" r="2.7"/>
+            <path d="M10.9 16.2h2.2"/>
+          </svg>
         </button>
         <button id="shareChatHeaderBtn" type="button" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition">
           <i data-lucide="share-2" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
@@ -3955,12 +4077,73 @@ header.h-14 {
         </div>
 
         <!-- Composer Area -->
-        <div id="composerWrap" class="px-3 sm:px-6 pb-[max(0.95rem,env(safe-area-inset-bottom))] pt-1.5 shrink-0 relative bg-gradient-to-t from-[#fafafa] via-[#fafafa]/95 to-transparent dark:from-[#0b0c0f] dark:via-[#0b0c0f]/95">
+        <div id="composerWrap" class="px-3 sm:px-6 pb-[max(0.95rem,env(safe-area-inset-bottom))] pt-1.5 shrink-0 relative z-20 bg-gradient-to-t from-[#fafafa] via-[#fafafa]/95 to-transparent dark:from-[#0b0c0f] dark:via-[#0b0c0f]/95">
           <div class="max-w-[48rem] mx-auto relative">
             <div id="composerMetaBar" class="flex flex-wrap gap-2 mb-2"></div>
 
+
+
+            <input id="fileInput" type="file" multiple accept="*/*" class="hidden" />
+            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+            <!-- Voice Note Recording Bar -->
+            <div id="voiceNoteRecordingBar" class="hidden mb-2 px-3.5 py-2.5 rounded-2xl bg-zinc-900 dark:bg-[#1a1b22] border border-red-500/35 flex items-center justify-between gap-3 text-xs text-white shadow-md">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="relative w-2.5 h-2.5 rounded-full bg-red-500 recording-dot shrink-0"></span>
+                <span id="voiceNoteTimer" class="font-mono font-bold text-red-400 shrink-0">00:00</span>
+                <span id="voiceNoteLiveTranscript" class="text-slate-300 truncate italic">Listening... speak now</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="cancelVoiceNoteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-medium">Cancel</button>
+                <button id="sendVoiceNoteBtn" type="button" class="px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold">Done &amp; Attach</button>
+              </div>
+            </div>
+
+            <!-- Floating Scroll-to-Bottom Button -->
+            <button id="nxScrollBottomBtn" type="button" aria-label="Scroll to bottom" title="Scroll to latest message"
+              class="hidden absolute -top-12 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white dark:bg-[#1e2029] border border-zinc-200 dark:border-white/[0.14] text-zinc-700 dark:text-zinc-200 shadow-md hover:shadow-lg items-center justify-center transition z-20">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </button>
+
+            <!-- Clean ChatGPT-style Composer -->
+            <div class="relative z-30">
+            <div class="composer-shell rounded-[26px] px-2.5 py-2 sm:px-3 sm:py-2.5">
+              <div class="flex items-end gap-1.5 sm:gap-2">
+                <button id="attachBtn" type="button" aria-label="Attach files or tools" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition shrink-0" title="Attach files &amp; tools">
+                  <i data-lucide="plus" class="w-5 h-5"></i>
+                </button>
+
+                <textarea id="promptInput" rows="1" placeholder="Ask Nix Olé 5.5 anything..."
+                  class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] leading-relaxed py-1.5 px-1 max-h-40 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"></textarea>
+
+                <div class="flex items-center gap-1.5 shrink-0 pb-0.5">
+                  <button id="composerThinkBtn" type="button" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" title="Choose thinking level"
+                    class="nx-think-pill inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full text-[13px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
+                      <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
+                      <line x1="12" y1="5" x2="12" y2="18"/>
+                    </svg>
+                    <span id="composerThinkLabel">Think</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="opacity-60" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+                  <button id="recordVoiceNoteBtn" type="button" aria-label="Record voice message" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition" title="Record voice message">
+                    <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
+                  </button>
+                  <button id="stopGenBtn" type="button" aria-label="Stop generating" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white transition shadow-sm" title="Stop generating">
+                    <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
+                  </button>
+                  <button id="voiceModeBtn" type="button" aria-label="Live Voice Mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[#2563eb] hover:bg-[#1d4ed8] text-white transition shadow-sm" title="Live Voice Mode">
+                    <i data-lucide="audio-waveform" class="w-[18px] h-[18px]"></i>
+                  </button>
+                  <button id="sendBtn" type="button" aria-label="Send message" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-sm" title="Send message (Enter)">
+                    <i data-lucide="arrow-up" class="w-[18px] h-[18px]"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
             <!-- Plus (+) Popover Menu -->
-            <div id="plusMenu" class="hidden absolute bottom-full left-0 mb-2 w-64 rounded-2xl p-1.5 nix-popover z-30">
+            <div id="plusMenu" class="hidden absolute top-full left-0 mt-2 w-64 max-h-56 overflow-y-auto overscroll-contain rounded-2xl p-1.5 nix-popover z-50 nx-plus-scroll">
               <button id="menuTakeImageBtn" type="button" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-white/[0.07] text-xs sm:text-sm font-medium text-left transition">
                 <i data-lucide="camera" class="w-4 h-4 text-teal-600 dark:text-teal-300"></i>
                 <span data-i18n="takeImage">Take Image</span>
@@ -3999,62 +4182,59 @@ header.h-14 {
                 <span id="menuWebSearchBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400">Off</span>
               </button>
             </div>
-
-            <input id="fileInput" type="file" multiple accept="*/*" class="hidden" />
-            <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-
-            <!-- Voice Note Recording Bar -->
-            <div id="voiceNoteRecordingBar" class="hidden mb-2 px-3.5 py-2.5 rounded-2xl bg-zinc-900 dark:bg-[#1a1b22] border border-red-500/35 flex items-center justify-between gap-3 text-xs text-white shadow-md">
-              <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <span class="relative w-2.5 h-2.5 rounded-full bg-red-500 recording-dot shrink-0"></span>
-                <span id="voiceNoteTimer" class="font-mono font-bold text-red-400 shrink-0">00:00</span>
-                <span id="voiceNoteLiveTranscript" class="text-slate-300 truncate italic">Listening... speak now</span>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button id="cancelVoiceNoteBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 font-medium">Cancel</button>
-                <button id="sendVoiceNoteBtn" type="button" class="px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold">Done &amp; Attach</button>
-              </div>
+            <!-- Think Level Popover Menu -->
+            <div id="thinkLevelMenu" class="hidden absolute top-full right-0 mt-2 w-56 rounded-2xl p-1.5 nix-popover z-50" role="menu" aria-label="Thinking level">
+              <div class="px-2.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Thinking Level</div>
+              <button type="button" data-think-level="off" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
+                <span class="flex flex-col">
+                  <span class="font-medium">Off</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Fast direct answers</span>
+                </span>
+                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
+              </button>
+              <button type="button" data-think-level="low" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
+                <span class="flex flex-col">
+                  <span class="font-medium">Low</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Light quick reasoning</span>
+                </span>
+                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
+              </button>
+              <button type="button" data-think-level="medium" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
+                <span class="flex flex-col">
+                  <span class="font-medium">Medium</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Balanced step-by-step</span>
+                </span>
+                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
+              </button>
+              <button type="button" data-think-level="high" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
+                <span class="flex flex-col">
+                  <span class="font-medium">High</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Deep careful analysis</span>
+                </span>
+                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
+              </button>
+              <button type="button" data-think-level="max" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
+                <span class="flex flex-col">
+                  <span class="font-medium">Max</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Maximum reasoning depth</span>
+                </span>
+                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
+              </button>
             </div>
-
-            <!-- Clean ChatGPT-style Composer -->
-            <div class="composer-shell rounded-[26px] px-2.5 py-2 sm:px-3 sm:py-2.5">
-              <div class="flex items-end gap-1.5 sm:gap-2">
-                <button id="attachBtn" type="button" aria-label="Attach files or tools" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition shrink-0" title="Attach files &amp; tools">
-                  <i data-lucide="plus" class="w-5 h-5"></i>
-                </button>
-
-                <textarea id="promptInput" rows="1" placeholder="Ask Nix Olé 5.5 anything..."
-                  class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] leading-relaxed py-1.5 px-1 max-h-40 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"></textarea>
-
-                <div class="flex items-center gap-1 shrink-0 pb-0.5">
-                  <button id="recordVoiceNoteBtn" type="button" aria-label="Record voice message" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition" title="Record voice message">
-                    <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
-                  </button>
-                  <button id="stopGenBtn" type="button" aria-label="Stop generating" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white transition shadow-sm" title="Stop generating">
-                    <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
-                  </button>
-                  <button id="voiceModeBtn" type="button" aria-label="Live Voice Mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[#2563eb] hover:bg-[#1d4ed8] text-white transition shadow-sm" title="Live Voice Mode">
-                    <i data-lucide="audio-waveform" class="w-[18px] h-[18px]"></i>
-                  </button>
-                  <button id="sendBtn" type="button" aria-label="Send message" class="hidden w-9 h-9 rounded-full inline-flex items-center justify-center bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 disabled:opacity-30 disabled:cursor-not-allowed transition shadow-sm" title="Send message (Enter)">
-                    <i data-lucide="arrow-up" class="w-[18px] h-[18px]"></i>
-                  </button>
-                </div>
-              </div>
             </div>
             <!-- Minimal Single-Column Recommendations Below Composer (Empty State Only) -->
             <div id="heroRecommendations" aria-label="Suggestions">
-              <button type="button" data-prompt="Teach me something interesting and practical today in a clear, easy-to-follow way." class="quick-prompt nx-rec-row">
+              <button type="button" data-rec-key="learn" data-prompt="Teach me something interesting and practical today in a clear, easy-to-follow way." class="quick-prompt nx-rec-row">
                 <i data-lucide="graduation-cap"></i>
-                <span>Learn something new</span>
+                <span class="nx-rec-label">Learn something new</span>
               </button>
-              <button type="button" data-prompt="Generate a stunning futuristic image of a calm floating glass AI studio overlooking a serene ocean at sunset." class="quick-prompt nx-rec-row">
+              <button type="button" data-rec-key="image" data-prompt="Generate a stunning futuristic image of a calm floating glass AI studio overlooking a serene ocean at sunset." class="quick-prompt nx-rec-row">
                 <i data-lucide="image"></i>
-                <span>Create an image</span>
+                <span class="nx-rec-label">Create an image</span>
               </button>
-              <button type="button" data-prompt="Help me write or edit a piece of text. Ask me what I'm working on and the tone I want." class="quick-prompt nx-rec-row">
+              <button type="button" data-rec-key="write" data-prompt="Help me write or edit a piece of text. Ask me what I'm working on and the tone I want." class="quick-prompt nx-rec-row">
                 <i data-lucide="pencil"></i>
-                <span>Write or edit</span>
+                <span class="nx-rec-label">Write or edit</span>
               </button>
             </div>
             <div id="composerUploadHint" class="mt-1.5 px-2 text-center text-[10.5px] text-zinc-400 dark:text-zinc-500 select-none">
@@ -6098,6 +6278,7 @@ header.h-14 {
       if (sel) sel.value = isAuto ? 'auto' : state.lang;
       try { localStorage.setItem('nixoora_lang', isAuto ? 'auto' : state.lang); } catch (e) {}
       if (typeof window.nxApplyRefreshGreeting === 'function') window.nxApplyRefreshGreeting(false);
+      if (typeof window.nxApplyRecLanguage === 'function') window.nxApplyRecLanguage(state.lang);
     }
 
     try {
@@ -21747,6 +21928,174 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     document.getElementById('canvasTabPreview')?.addEventListener('click', () => {
       if (stage) stage.classList.remove('hidden');
     });
+  })();
+  </script>
+
+  <script>
+  (function () {
+    'use strict';
+    // 12-language localized suggestions (#heroRecommendations)
+    const REC_I18N = {
+      en: {
+        learn: { label: 'Learn something new', prompt: 'Teach me something interesting and practical today in a clear, easy-to-follow way.' },
+        image: { label: 'Create an image', prompt: 'Generate a stunning futuristic image of a calm floating glass AI studio overlooking a serene ocean at sunset.' },
+        write: { label: 'Write or edit', prompt: "Help me write or edit a piece of text. Ask me what I'm working on and the tone I want." }
+      },
+      ar: {
+        learn: { label: 'تعلّم شيئًا جديدًا', prompt: 'علّمني اليوم شيئًا شيّقًا وعمليًا بأسلوب واضح وسهل الفهم.' },
+        image: { label: 'أنشئ صورة', prompt: 'أنشئ صورة مستقبلية مذهلة لاستوديو ذكاء اصطناعي زجاجي عائم يطل على محيط هادئ وقت الغروب.' },
+        write: { label: 'اكتب أو عدّل', prompt: 'ساعدني في كتابة أو تعديل نص. اسألني عمّا أعمل عليه والنبرة التي أريدها.' }
+      },
+      es: {
+        learn: { label: 'Aprende algo nuevo', prompt: 'Enséñame hoy algo interesante y práctico de forma clara y fácil de seguir.' },
+        image: { label: 'Crea una imagen', prompt: 'Genera una imagen futurista impresionante de un estudio de IA de cristal flotante frente a un océano tranquilo al atardecer.' },
+        write: { label: 'Escribe o edita', prompt: 'Ayúdame a escribir o editar un texto. Pregúntame en qué estoy trabajando y qué tono prefiero.' }
+      },
+      fr: {
+        learn: { label: 'Apprendre quelque chose', prompt: "Apprends-moi aujourd'hui quelque chose d'intéressant et de pratique de manière claire et simple." },
+        image: { label: 'Créer une image', prompt: "Génère une superbe image futuriste d'un studio d'IA en verre flottant surplombant un océan paisible au coucher du soleil." },
+        write: { label: 'Écrire ou modifier', prompt: "Aide-moi à rédiger ou modifier un texte. Demande-moi sur quoi je travaille et le ton souhaité." }
+      },
+      de: {
+        learn: { label: 'Etwas Neues lernen', prompt: 'Bring mir heute etwas Interessantes und Praktisches klar und verständlich bei.' },
+        image: { label: 'Bild erstellen', prompt: 'Erstelle ein beeindruckendes futuristisches Bild eines ruhigen, schwebenden KI-Studios aus Glas über einem stillen Ozean bei Sonnenuntergang.' },
+        write: { label: 'Schreiben oder bearbeiten', prompt: 'Hilf mir, einen Text zu schreiben oder zu bearbeiten. Frag mich, woran ich arbeite und welchen Ton ich möchte.' }
+      },
+      pt: {
+        learn: { label: 'Aprender algo novo', prompt: 'Ensine-me hoje algo interessante e prático de forma clara e fácil de acompanhar.' },
+        image: { label: 'Criar uma imagem', prompt: 'Gere uma imagem futurista impressionante de um estúdio de IA de vidro flutuante com vista para um oceano tranquilo ao pôr do sol.' },
+        write: { label: 'Escrever ou editar', prompt: 'Ajude-me a escrever ou editar um texto. Pergunte em que estou trabalhando e o tom desejado.' }
+      },
+      tr: {
+        learn: { label: 'Yeni bir şey öğren', prompt: 'Bana bugün ilginç ve pratik bir şeyi açık, kolay anlaşılır bir şekilde öğret.' },
+        image: { label: 'Görsel oluştur', prompt: 'Gün batımında sakin bir okyanusa bakan huzurlu, yüzen cam bir yapay zekâ stüdyosunun etkileyici fütüristik görselini oluştur.' },
+        write: { label: 'Yaz veya düzenle', prompt: 'Bir metin yazmama veya düzenlememe yardım et. Ne üzerinde çalıştığımı ve nasıl bir ton istediğimi sor.' }
+      },
+      it: {
+        learn: { label: 'Impara qualcosa di nuovo', prompt: 'Insegnami oggi qualcosa di interessante e pratico in modo chiaro e facile da seguire.' },
+        image: { label: 'Crea un’immagine', prompt: 'Genera una splendida immagine futuristica di uno studio di IA in vetro galleggiante affacciato su un oceano calmo al tramonto.' },
+        write: { label: 'Scrivi o modifica', prompt: 'Aiutami a scrivere o modificare un testo. Chiedimi a cosa sto lavorando e il tono che preferisco.' }
+      },
+      ru: {
+        learn: { label: 'Узнать что-то новое', prompt: 'Расскажи мне сегодня о чём-то интересном и практичном ясно и понятно.' },
+        image: { label: 'Создать изображение', prompt: 'Создай впечатляющее футуристическое изображение спокойной парящей стеклянной ИИ-студии над тихим океаном на закате.' },
+        write: { label: 'Написать или отредактировать', prompt: 'Помоги мне написать или отредактировать текст. Спроси, над чем я работаю и какой тон нужен.' }
+      },
+      ja: {
+        learn: { label: '新しいことを学ぶ', prompt: '今日、面白くて実用的なことをわかりやすく教えてください。' },
+        image: { label: '画像を作成', prompt: '夕暮れの穏やかな海を見下ろす、浮かぶガラス張りの静かなAIスタジオの美しい未来的な画像を生成してください。' },
+        write: { label: '書く・編集する', prompt: '文章の作成や編集を手伝ってください。どんな内容か、希望のトーンを聞いてください。' }
+      },
+      zh: {
+        learn: { label: '学习新知识', prompt: '今天用清晰易懂的方式教我一些有趣且实用的知识。' },
+        image: { label: '创建图片', prompt: '生成一张令人惊叹的未来主义图片：夕阳下俯瞰宁静海洋的悬浮玻璃 AI 工作室。' },
+        write: { label: '写作或编辑', prompt: '帮我写作或编辑一段文字，先问我正在写什么以及想要的语气。' }
+      },
+      ko: {
+        learn: { label: '새로운 것 배우기', prompt: '오늘 흥미롭고 실용적인 내용을 쉽고 명확하게 알려줘.' },
+        image: { label: '이미지 만들기', prompt: '해질녘 잔잔한 바다를 내려다보는 떠 있는 유리 AI 스튜디오의 멋진 미래적 이미지를 생성해 줘.' },
+        write: { label: '글쓰기 또는 편집', prompt: '글을 작성하거나 편집하는 것을 도와줘. 어떤 작업인지와 원하는 톤을 먼저 물어봐 줘.' }
+      }
+    };
+
+    window.nxApplyRecLanguage = function (lang) {
+      const docLang = (document.documentElement.lang || '').slice(0, 2);
+      const code = (lang && REC_I18N[lang]) ? lang : ((window.state && window.state.lang && REC_I18N[window.state.lang]) ? window.state.lang : (REC_I18N[docLang] ? docLang : 'en'));
+      const pack = REC_I18N[code] || REC_I18N.en;
+      document.querySelectorAll('#heroRecommendations [data-rec-key]').forEach((btn) => {
+        const key = btn.getAttribute('data-rec-key');
+        const item = pack[key];
+        if (!item) return;
+        btn.setAttribute('data-prompt', item.prompt);
+        const lbl = btn.querySelector('.nx-rec-label');
+        if (lbl) lbl.textContent = item.label;
+      });
+    };
+
+    window.nxApplyRecLanguage(window.state && window.state.lang);
+
+    // Selectable Think Level popover (Off / Low / Medium / High / Max)
+    const thinkBtn = document.getElementById('composerThinkBtn');
+    const thinkMenu = document.getElementById('thinkLevelMenu');
+    const thinkLabel = document.getElementById('composerThinkLabel');
+    const THINK_LABELS = { off: 'Think', low: 'Think · Low', medium: 'Think · Med', high: 'Think · High', max: 'Think · Max' };
+    const THINK_NAMES = { off: 'Off (standard speed)', low: 'Low', medium: 'Medium', high: 'High', max: 'Max' };
+
+    function setThinkLevel(level, notify) {
+      const safe = THINK_LABELS[level] ? level : 'off';
+      if (window.state) {
+        window.state.thinkLevel = safe;
+        window.state.thinkMode = safe !== 'off';
+      }
+      try { localStorage.setItem('nixoora_think_level', safe); } catch (e) {}
+      if (thinkLabel) thinkLabel.textContent = THINK_LABELS[safe];
+      if (thinkBtn) {
+        const active = safe !== 'off';
+        thinkBtn.setAttribute('aria-pressed', String(active));
+        thinkBtn.classList.toggle('is-active', active);
+        thinkBtn.title = `Thinking level: ${THINK_NAMES[safe]}`;
+      }
+      if (thinkMenu) {
+        thinkMenu.querySelectorAll('[data-think-level]').forEach((opt) => {
+          const isSel = opt.getAttribute('data-think-level') === safe;
+          opt.classList.toggle('is-selected', isSel);
+          opt.setAttribute('aria-checked', String(isSel));
+        });
+      }
+      if (notify && typeof showToast === 'function') {
+        showToast(`Thinking level: ${THINK_NAMES[safe]}`);
+      }
+    }
+
+    let initialThink = 'off';
+    try { initialThink = localStorage.getItem('nixoora_think_level') || 'off'; } catch (e) {}
+    setThinkLevel(initialThink, false);
+
+    function closeThinkMenu() {
+      if (!thinkMenu || thinkMenu.classList.contains('hidden')) return;
+      thinkMenu.classList.add('hidden');
+      if (thinkBtn) thinkBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (thinkBtn && thinkMenu) {
+      thinkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pm = document.getElementById('plusMenu');
+        if (pm) pm.classList.add('hidden');
+        const opening = thinkMenu.classList.contains('hidden');
+        thinkMenu.classList.toggle('hidden', !opening);
+        thinkBtn.setAttribute('aria-expanded', String(opening));
+      });
+      thinkMenu.addEventListener('click', (e) => {
+        const opt = e.target.closest('[data-think-level]');
+        if (!opt) return;
+        e.stopPropagation();
+        setThinkLevel(opt.getAttribute('data-think-level'), true);
+        closeThinkMenu();
+      });
+      document.addEventListener('click', (e) => {
+        if (!thinkMenu.contains(e.target) && !thinkBtn.contains(e.target)) closeThinkMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeThinkMenu();
+      });
+      document.getElementById('attachBtn')?.addEventListener('click', closeThinkMenu);
+    }
+
+    // Floating scroll-to-bottom button above composer
+    const scrollEl = document.getElementById('chatScroll');
+    const sbBtn = document.getElementById('nxScrollBottomBtn');
+    if (scrollEl && sbBtn) {
+      const updateSb = () => {
+        const dist = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+        const show = dist > 180;
+        sbBtn.classList.toggle('hidden', !show);
+        sbBtn.classList.toggle('inline-flex', show);
+      };
+      scrollEl.addEventListener('scroll', updateSb, { passive: true });
+      sbBtn.addEventListener('click', () => scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' }));
+      setTimeout(updateSb, 200);
+    }
   })();
   </script>
 </body>
