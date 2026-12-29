@@ -3422,47 +3422,6 @@
   border: 1px solid rgba(255,255,255,0.09);
 }
 
-/* Message Branch & Lock Controls */
-.nx-msg-extra-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 6px;
-}
-.nx-msg-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 600;
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  background: rgba(148, 163, 184, 0.08);
-  color: inherit;
-  opacity: 0.78;
-  transition: opacity 0.15s, background 0.15s, transform 0.15s;
-}
-.nx-msg-pill-btn:hover {
-  opacity: 1;
-  background: rgba(139, 92, 246, 0.16);
-  border-color: rgba(139, 92, 246, 0.35);
-}
-.nx-msg-locked-mask {
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(15, 23, 42, 0.06);
-  border: 1px dashed rgba(139, 92, 246, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
-}
-.dark .nx-msg-locked-mask {
-  background: rgba(139, 92, 246, 0.08);
-}
-
 /* Relaxed, Soft Voice Mode & Plush Pebble Mascot */
 #voiceModal {
   background: radial-gradient(circle at 50% 35%, rgba(20, 184, 166, 0.18), rgba(15, 23, 42, 0.94) 55%, #07090f 100%) !important;
@@ -3765,29 +3724,119 @@ header.h-14 {
     .nx-plus-scroll::-webkit-scrollbar-track { background: transparent; }
     .nx-plus-scroll::-webkit-scrollbar-thumb { background: rgba(113,113,122,0.35); border-radius: 9999px; }
     .nx-plus-scroll::-webkit-scrollbar-thumb:hover { background: rgba(113,113,122,0.55); }
-    .nx-think-opt:hover { background: rgba(0,0,0,0.045); }
-    .dark .nx-think-opt:hover { background: rgba(255,255,255,0.07); }
-    .nx-think-opt.is-selected { background: rgba(37,99,235,0.09); color: #1d4ed8; }
-    .dark .nx-think-opt.is-selected { background: rgba(59,130,246,0.16); color: #93c5fd; }
-    .nx-think-opt.is-selected .nx-think-check {
-      border-color: #2563eb;
-      background: #2563eb;
+  </style>
+  <style id="nx-turn8-styles">
+    /* === Clean Sky-Blue Cloud Voice Orb (matches reference) === */
+    .nx-cloud-orb-wrap {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .nx-think-opt.is-selected .nx-think-check::after {
-      content: "";
-      width: 6px;
-      height: 6px;
+    .nx-cloud-orb {
+      position: relative;
+      width: 152px;
+      height: 152px;
       border-radius: 9999px;
-      background: #ffffff;
+      overflow: hidden;
+      background:
+        radial-gradient(120% 95% at 32% 18%, #6d8bff 0%, #7d9fff 34%, #b9cfff 62%, #f1f5ff 86%, #ffffff 100%);
+      box-shadow:
+        0 18px 46px rgba(96, 130, 255, 0.28),
+        0 4px 16px rgba(125, 159, 255, 0.22),
+        inset 0 -18px 34px rgba(255, 255, 255, 0.92),
+        inset 0 12px 24px rgba(79, 109, 255, 0.22);
+      animation: nxCloudBreathe 4.4s ease-in-out infinite;
+      will-change: transform, box-shadow;
+    }
+    .nx-cloud-orb-mist {
+      position: absolute;
+      inset: -18%;
+      border-radius: 9999px;
+      pointer-events: none;
+    }
+    .nx-cloud-orb-mist-a {
+      background:
+        radial-gradient(58% 48% at 62% 78%, rgba(255, 255, 255, 0.96) 0%, rgba(242, 246, 255, 0.72) 52%, transparent 78%),
+        radial-gradient(52% 46% at 28% 82%, rgba(255, 255, 255, 0.90) 0%, rgba(230, 238, 255, 0.50) 58%, transparent 80%);
+      filter: blur(8px);
+      animation: nxCloudDriftA 7.5s ease-in-out infinite alternate;
+    }
+    .nx-cloud-orb-mist-b {
+      background:
+        radial-gradient(55% 42% at 34% 26%, rgba(92, 126, 255, 0.72) 0%, rgba(126, 162, 255, 0.35) 55%, transparent 82%),
+        radial-gradient(48% 40% at 72% 38%, rgba(154, 188, 255, 0.52) 0%, transparent 76%);
+      filter: blur(10px);
+      animation: nxCloudDriftB 8.8s ease-in-out infinite alternate;
+    }
+    .nx-cloud-orb-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.28) 0%, transparent 42%, rgba(255, 255, 255, 0.44) 100%);
+      pointer-events: none;
+    }
+    /* Emotion / Activity States */
+    #voiceOrb[data-mascot-emotion="listening"] .nx-cloud-orb {
+      animation: nxCloudListen 1.9s ease-in-out infinite;
+    }
+    #voiceOrb[data-mascot-emotion="speaking"] .nx-cloud-orb,
+    #voiceOrb.is-speaking .nx-cloud-orb {
+      animation: nxCloudSpeak 0.95s ease-in-out infinite alternate;
+    }
+    #voiceOrb[data-mascot-emotion="thinking"] .nx-cloud-orb {
+      animation: nxCloudThink 2.2s ease-in-out infinite;
+    }
+    #voiceModal.nx-voice-orb-only #voiceOrb {
+      filter: none !important;
+      width: 170px;
+      height: 170px;
+    }
+    #voiceModal.nx-voice-orb-only .nx-cloud-orb {
+      width: 132px;
+      height: 132px;
+    }
+    @keyframes nxCloudBreathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.035) translateY(-3px); }
+    }
+    @keyframes nxCloudListen {
+      0%, 100% { transform: scale(1); box-shadow: 0 18px 46px rgba(96, 130, 255, 0.30), 0 0 0 0 rgba(114, 149, 255, 0.22), inset 0 -18px 34px rgba(255, 255, 255, 0.92); }
+      50% { transform: scale(1.055); box-shadow: 0 22px 54px rgba(96, 130, 255, 0.42), 0 0 0 14px rgba(114, 149, 255, 0.08), inset 0 -18px 34px rgba(255, 255, 255, 0.94); }
+    }
+    @keyframes nxCloudSpeak {
+      0% { transform: scale(0.98); box-shadow: 0 14px 40px rgba(96, 130, 255, 0.34), inset 0 -16px 30px rgba(255, 255, 255, 0.9); }
+      100% { transform: scale(1.075); box-shadow: 0 24px 60px rgba(82, 118, 255, 0.50), inset 0 -20px 36px rgba(255, 255, 255, 0.96); }
+    }
+    @keyframes nxCloudThink {
+      0%, 100% { transform: scale(0.99) rotate(0deg); }
+      50% { transform: scale(1.04) rotate(4deg); }
+    }
+    @keyframes nxCloudDriftA {
+      0% { transform: translate(-6%, 4%) rotate(-8deg); }
+      100% { transform: translate(7%, -5%) rotate(10deg); }
+    }
+    @keyframes nxCloudDriftB {
+      0% { transform: translate(5%, -4%) rotate(6deg); }
+      100% { transform: translate(-6%, 6%) rotate(-9deg); }
+    }
+    /* Composer & Logo Polish */
+    .composer-shell {
+      position: relative;
+      z-index: 2;
+    }
+    #plusMenu {
+      z-index: 60 !important;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .dark #plusMenu {
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    img[src="images/logo.png"] {
       display: block;
-    }
-    #composerThinkBtn.is-active {
-      background: rgba(37,99,235,0.11);
-      color: #1d4ed8;
-    }
-    .dark #composerThinkBtn.is-active {
-      background: rgba(59,130,246,0.18);
-      color: #93c5fd;
+      object-fit: cover;
     }
   </style>
 </head>
@@ -4117,16 +4166,6 @@ header.h-14 {
                   class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] leading-relaxed py-1.5 px-1 max-h-40 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"></textarea>
 
                 <div class="flex items-center gap-1.5 shrink-0 pb-0.5">
-                  <button id="composerThinkBtn" type="button" aria-pressed="false" aria-haspopup="menu" aria-expanded="false" title="Choose thinking level"
-                    class="nx-think-pill inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full text-[13px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/>
-                      <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/>
-                      <line x1="12" y1="5" x2="12" y2="18"/>
-                    </svg>
-                    <span id="composerThinkLabel">Think</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="opacity-60" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                  </button>
                   <button id="recordVoiceNoteBtn" type="button" aria-label="Record voice message" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition" title="Record voice message">
                     <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
                   </button>
@@ -4180,45 +4219,6 @@ header.h-14 {
                   <span data-i18n="webSearchTool">Search Web</span>
                 </span>
                 <span id="menuWebSearchBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-violet-500/10 text-violet-400">Off</span>
-              </button>
-            </div>
-            <!-- Think Level Popover Menu -->
-            <div id="thinkLevelMenu" class="hidden absolute top-full right-0 mt-2 w-56 rounded-2xl p-1.5 nix-popover z-50" role="menu" aria-label="Thinking level">
-              <div class="px-2.5 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Thinking Level</div>
-              <button type="button" data-think-level="off" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
-                <span class="flex flex-col">
-                  <span class="font-medium">Off</span>
-                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Fast direct answers</span>
-                </span>
-                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
-              </button>
-              <button type="button" data-think-level="low" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
-                <span class="flex flex-col">
-                  <span class="font-medium">Low</span>
-                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Light quick reasoning</span>
-                </span>
-                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
-              </button>
-              <button type="button" data-think-level="medium" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
-                <span class="flex flex-col">
-                  <span class="font-medium">Medium</span>
-                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Balanced step-by-step</span>
-                </span>
-                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
-              </button>
-              <button type="button" data-think-level="high" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
-                <span class="flex flex-col">
-                  <span class="font-medium">High</span>
-                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Deep careful analysis</span>
-                </span>
-                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
-              </button>
-              <button type="button" data-think-level="max" role="menuitemradio" class="nx-think-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
-                <span class="flex flex-col">
-                  <span class="font-medium">Max</span>
-                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Maximum reasoning depth</span>
-                </span>
-                <span class="nx-think-check w-4 h-4 rounded-full border border-zinc-300 dark:border-white/20 flex items-center justify-center"></span>
               </button>
             </div>
             </div>
@@ -4501,23 +4501,14 @@ header.h-14 {
           </div>
 
           <div class="nx-model-tile">
-            <div id="voiceOrb" data-mascot-emotion="neutral" class="nx-mascot-wrap mb-4">
-              <svg class="nv-progress-svg" viewBox="0 0 240 240" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
-                <defs>
-                  <linearGradient id="nvRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#2dd4bf" />
-                    <stop offset="55%" stop-color="#8b5cf6" />
-                    <stop offset="100%" stop-color="#38bdf8" />
-                  </linearGradient>
-                </defs>
-                <circle class="nv-progress-track" cx="120" cy="120" r="110" />
+            <div id="voiceOrb" data-mascot-emotion="neutral" class="nx-cloud-orb-wrap mb-4">
+              <svg class="nv-progress-svg" viewBox="0 0 240 240" aria-hidden="true" style="display:none;">
                 <circle id="voiceAutoSendRing" class="nv-progress-arc" cx="120" cy="120" r="110" />
               </svg>
-              <span class="nx-mascot-hand left" aria-hidden="true"></span>
-              <span class="nx-mascot-hand right" aria-hidden="true"></span>
-              <div class="nx-mascot-ball" role="img" aria-label="Nixoora voice assistant">
-                <span class="nx-mascot-eye"></span>
-                <span class="nx-mascot-eye"></span>
+              <div class="nx-cloud-orb" role="img" aria-label="Nixoora voice assistant">
+                <span class="nx-cloud-orb-mist nx-cloud-orb-mist-a" aria-hidden="true"></span>
+                <span class="nx-cloud-orb-mist nx-cloud-orb-mist-b" aria-hidden="true"></span>
+                <span class="nx-cloud-orb-sheen" aria-hidden="true"></span>
               </div>
               <button id="voiceOrbOnlyCloseBtn" type="button" title="Close Voice Mode" aria-label="Close Voice Mode"
                 class="items-center justify-center w-8 h-8 rounded-full bg-zinc-900/80 hover:bg-red-600 text-white shadow-lg border border-white/20 transition absolute -bottom-11 left-1/2 -translate-x-1/2">
@@ -4637,12 +4628,7 @@ header.h-14 {
         <span class="nx-ring-pulse"></span>
         <span class="nx-ring-pulse"></span>
         <span class="nx-ring-pulse"></span>
-        <span class="nx-mascot-hand left" aria-hidden="true"></span>
-        <span class="nx-mascot-hand right" aria-hidden="true"></span>
-        <div class="nx-mascot-ball relative z-10" role="img" aria-label="Nixoora caller mascot">
-          <span class="nx-mascot-eye"></span>
-          <span class="nx-mascot-eye"></span>
-        </div>
+        <div class="nx-cloud-orb relative z-10" role="img" aria-label="Nixoora caller"><span class="nx-cloud-orb-mist nx-cloud-orb-mist-a" aria-hidden="true"></span><span class="nx-cloud-orb-mist nx-cloud-orb-mist-b" aria-hidden="true"></span><span class="nx-cloud-orb-sheen" aria-hidden="true"></span></div>
       </div>
 
       <div class="flex items-center justify-center gap-10">
@@ -21381,81 +21367,9 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
     const getLockedMsgs = () => { try { return JSON.parse(localStorage.getItem(LOCKED_MSG_KEY) || '{}'); } catch { return {}; } };
     const saveLockedMsgs = (l) => localStorage.setItem(LOCKED_MSG_KEY, JSON.stringify(l));
 
-    function enhanceRenderedMessages() {
-      const container = document.getElementById('messagesContainer');
-      if (!container || !window.state || !Array.isArray(window.state.messages)) return;
-      const locked = getLockedMsgs();
-      const branches = getBranches();
-      const cards = container.querySelectorAll('.msg-animate-in');
-      cards.forEach((card, idx) => {
-        const msg = window.state.messages[idx];
-        if (!msg || card.dataset.nxEnhanced === '1') return;
-        card.dataset.nxEnhanced = '1';
-        const mid = msg.id || `m_${idx}`;
-        const target = card.querySelector('.assistant-content, .prose, .user-bubble') || card.firstElementChild;
-        if (!target) return;
+    function enhanceRenderedMessages() { /* Branch & Lock pill buttons intentionally removed */ }
 
-        // Lock overlay if locked
-        if (locked[mid]) {
-          target.dataset.origHtml = target.innerHTML;
-          target.innerHTML = `<div class="nx-msg-locked-mask"><span>🔒 Locked message — hidden in Vault mode</span><button type="button" class="nx-msg-pill-btn" data-unlock-mid="${mid}">Unlock</button></div>`;
-        }
 
-        // Branch & lock action strip
-        const strip = document.createElement('div');
-        strip.className = 'nx-msg-extra-actions';
-        const list = branches[mid] || [];
-        const branchBadge = list.length > 0 ? `<button type="button" class="nx-msg-pill-btn" data-switch-branch="${mid}">&lt; 1 / ${list.length + 1} &gt;</button>` : '';
-        strip.innerHTML = `
-          <button type="button" class="nx-msg-pill-btn" data-branch-mid="${mid}" title="Create alternate conversation branch">⑂ Branch</button>
-          <button type="button" class="nx-msg-pill-btn" data-lock-mid="${mid}" title="Lock / unlock this message">${locked[mid] ? '🔓 Unlock' : '🔒 Lock'}</button>
-          ${branchBadge}
-        `;
-        card.appendChild(strip);
-      });
-    }
-
-    document.addEventListener('click', (e) => {
-      const lockBtn = e.target.closest('[data-lock-mid], [data-unlock-mid]');
-      if (lockBtn) {
-        const mid = lockBtn.dataset.lockMid || lockBtn.dataset.unlockMid;
-        const locked = getLockedMsgs();
-        locked[mid] = !locked[mid];
-        if (!locked[mid]) delete locked[mid];
-        saveLockedMsgs(locked);
-        if (typeof window.renderMessages === 'function') window.renderMessages();
-        setTimeout(enhanceRenderedMessages, 40);
-        if (typeof showToast === 'function') showToast(locked[mid] ? 'Message locked' : 'Message unlocked');
-        return;
-      }
-      const brBtn = e.target.closest('[data-branch-mid]');
-      if (brBtn) {
-        const mid = brBtn.dataset.branchMid;
-        const branches = getBranches();
-        const curMsgs = window.state?.messages || [];
-        const idx = curMsgs.findIndex((m, i) => (m.id || `m_${i}`) === mid);
-        const snap = idx >= 0 ? curMsgs.slice(0, idx + 1) : curMsgs.slice();
-        branches[mid] = branches[mid] || [];
-        branches[mid].push({ createdAt: new Date().toISOString(), count: snap.length, messages: snap });
-        saveBranches(branches);
-        if (typeof showToast === 'function') showToast(`Branch created (${branches[mid].length + 1} versions)`);
-        enhanceRenderedMessages();
-        return;
-      }
-      const swBtn = e.target.closest('[data-switch-branch]');
-      if (swBtn) {
-        const mid = swBtn.dataset.switchBranch;
-        const branches = getBranches();
-        const list = branches[mid] || [];
-        if (list.length > 0 && window.state) {
-          const picked = list[0];
-          window.state.messages = picked.messages.map((m) => ({ ...m }));
-          if (typeof window.renderMessages === 'function') window.renderMessages();
-          setTimeout(enhanceRenderedMessages, 40);
-          if (typeof showToast === 'function') showToast(`Switched to branch (${picked.count} messages)`);
-        }
-      }
-    });
 
     // Observe message container updates
     const msgObserver = new MutationObserver(() => {
@@ -22014,73 +21928,7 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
     window.nxApplyRecLanguage(window.state && window.state.lang);
 
-    // Selectable Think Level popover (Off / Low / Medium / High / Max)
-    const thinkBtn = document.getElementById('composerThinkBtn');
-    const thinkMenu = document.getElementById('thinkLevelMenu');
-    const thinkLabel = document.getElementById('composerThinkLabel');
-    const THINK_LABELS = { off: 'Think', low: 'Think · Low', medium: 'Think · Med', high: 'Think · High', max: 'Think · Max' };
-    const THINK_NAMES = { off: 'Off (standard speed)', low: 'Low', medium: 'Medium', high: 'High', max: 'Max' };
 
-    function setThinkLevel(level, notify) {
-      const safe = THINK_LABELS[level] ? level : 'off';
-      if (window.state) {
-        window.state.thinkLevel = safe;
-        window.state.thinkMode = safe !== 'off';
-      }
-      try { localStorage.setItem('nixoora_think_level', safe); } catch (e) {}
-      if (thinkLabel) thinkLabel.textContent = THINK_LABELS[safe];
-      if (thinkBtn) {
-        const active = safe !== 'off';
-        thinkBtn.setAttribute('aria-pressed', String(active));
-        thinkBtn.classList.toggle('is-active', active);
-        thinkBtn.title = `Thinking level: ${THINK_NAMES[safe]}`;
-      }
-      if (thinkMenu) {
-        thinkMenu.querySelectorAll('[data-think-level]').forEach((opt) => {
-          const isSel = opt.getAttribute('data-think-level') === safe;
-          opt.classList.toggle('is-selected', isSel);
-          opt.setAttribute('aria-checked', String(isSel));
-        });
-      }
-      if (notify && typeof showToast === 'function') {
-        showToast(`Thinking level: ${THINK_NAMES[safe]}`);
-      }
-    }
-
-    let initialThink = 'off';
-    try { initialThink = localStorage.getItem('nixoora_think_level') || 'off'; } catch (e) {}
-    setThinkLevel(initialThink, false);
-
-    function closeThinkMenu() {
-      if (!thinkMenu || thinkMenu.classList.contains('hidden')) return;
-      thinkMenu.classList.add('hidden');
-      if (thinkBtn) thinkBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    if (thinkBtn && thinkMenu) {
-      thinkBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const pm = document.getElementById('plusMenu');
-        if (pm) pm.classList.add('hidden');
-        const opening = thinkMenu.classList.contains('hidden');
-        thinkMenu.classList.toggle('hidden', !opening);
-        thinkBtn.setAttribute('aria-expanded', String(opening));
-      });
-      thinkMenu.addEventListener('click', (e) => {
-        const opt = e.target.closest('[data-think-level]');
-        if (!opt) return;
-        e.stopPropagation();
-        setThinkLevel(opt.getAttribute('data-think-level'), true);
-        closeThinkMenu();
-      });
-      document.addEventListener('click', (e) => {
-        if (!thinkMenu.contains(e.target) && !thinkBtn.contains(e.target)) closeThinkMenu();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeThinkMenu();
-      });
-      document.getElementById('attachBtn')?.addEventListener('click', closeThinkMenu);
-    }
 
     // Floating scroll-to-bottom button above composer
     const scrollEl = document.getElementById('chatScroll');
