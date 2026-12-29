@@ -682,7 +682,7 @@
     #canvasResizeHandle:hover::after,
     #canvasResizeHandle.is-dragging::after {
       background: #2563eb;
-      height: 68px;
+      height: 88px;
     }
     body.nx-is-resizing-canvas {
       cursor: col-resize !important;
@@ -4077,6 +4077,143 @@ header.h-14 {
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.35);
     }
   </style>
+  <style id="nx-turn11-styles">
+    .nx-sched-seg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #52525b;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dark .nx-sched-seg { color: #a1a1aa; }
+    .nx-sched-seg.is-active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .dark .nx-sched-seg.is-active {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+    .nx-sched-chip {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #52525b;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dark .nx-sched-chip {
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .nx-sched-chip.is-active {
+      background: rgba(37, 99, 235, 0.12);
+      color: #1d4ed8;
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+    .dark .nx-sched-chip.is-active {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+    .nx-sched-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .dark .nx-sched-card {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .nx-sched-card:hover {
+      border-color: rgba(37, 99, 235, 0.32);
+    }
+    .nx-sched-card.is-done {
+      opacity: 0.62;
+    }
+    .nx-sched-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.05);
+      color: #52525b;
+    }
+    .dark .nx-sched-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #d4d4d8;
+    }
+    .nx-sched-pill.call {
+      background: rgba(16, 185, 129, 0.12);
+      color: #059669;
+    }
+    .dark .nx-sched-pill.call {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    .nx-sched-pill.msg {
+      background: rgba(37, 99, 235, 0.10);
+      color: #1d4ed8;
+    }
+    .dark .nx-sched-pill.msg {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+  </style>
+  <style id="nx-turn12-snow-styles">
+    .nx-snow-float-wrap {
+      position: relative;
+      width: 100%;
+      margin-bottom: -14px;
+      padding: 0 18px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .nx-snow-stage {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      margin-top: -132px;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible;
+      pointer-events: none;
+      touch-action: none;
+    }
+    .nx-snow-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      cursor: default;
+    }
+    .nx-snow-canvas:active {
+      cursor: grabbing;
+    }
+  </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -4151,6 +4288,20 @@ header.h-14 {
                 <span data-i18n="memoryVault">Memory Vault</span>
               </span>
               <span id="memoryCountBadge" class="nx-soft-badge">0</span>
+            </button>
+            <button id="navSnowToggleBtn" type="button" class="nx-nav-item justify-between" title="Interactive Snow">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="snowflake" class="w-4 h-4 text-sky-500 dark:text-sky-300"></i>
+                <span>Interactive Snow</span>
+              </span>
+              <span id="navSnowStatusBadge" class="nx-soft-badge">On</span>
+            </button>
+            <button id="navScheduledBtn" type="button" class="nx-nav-item justify-between" title="Scheduled Messages &amp; Calls">
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="calendar-clock" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
+                <span>Scheduled</span>
+              </span>
+              <span id="scheduledCountBadge" class="nx-soft-badge">0</span>
             </button>
             <button id="quickVaultLockBtn" type="button" class="nx-nav-item" title="Hidden Vault & Locked Messages">
               <i data-lucide="lock" class="w-4 h-4 text-zinc-500 dark:text-zinc-400"></i>
@@ -4392,6 +4543,12 @@ header.h-14 {
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
             </button>
 
+            <!-- Interactive Snow Strip (borderless, zero text, rests directly on composer edge) -->
+            <div id="nxSnowWrap" class="nx-snow-float-wrap select-none">
+              <div id="nxSnowPlayground" class="nx-snow-stage" aria-label="Interactive snow">
+                <canvas id="nxSnowCanvas" class="nx-snow-canvas"></canvas>
+              </div>
+            </div>
             <!-- Clean ChatGPT-style Composer -->
             <div class="relative z-30">
             <div class="composer-shell rounded-[26px] px-2.5 py-2 sm:px-3 sm:py-2.5">
@@ -22357,6 +22514,1092 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
 
     syncHeaderChatTitle();
     setInterval(syncHeaderChatTitle, 600);
+  })();
+  </script>
+
+  <!-- Scheduled Messages & Calls Modal -->
+  <div id="nxScheduledModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm">
+    <div class="nx-sched-dialog w-full max-w-xl max-h-[88dvh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-zinc-200/80 dark:border-white/[0.10] bg-white dark:bg-[#121318] text-zinc-900 dark:text-zinc-100">
+      <!-- Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-zinc-200/70 dark:border-white/[0.07]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-blue-500/10 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <i data-lucide="calendar-clock" class="w-[18px] h-[18px]"></i>
+          </div>
+          <div>
+            <h3 class="text-[15px] font-semibold leading-tight">Scheduled Messages &amp; Calls</h3>
+            <p class="text-[11.5px] text-zinc-500 dark:text-zinc-400">Pick a date yourself or let Nix Olé 5.5 choose when to reach you</p>
+          </div>
+        </div>
+        <button id="closeScheduledModalBtn" type="button" class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-500 dark:text-zinc-400 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <!-- Create Form Card -->
+        <div class="rounded-2xl p-4 bg-zinc-50/90 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/[0.07] space-y-3.5">
+          <!-- Type Segmented Control -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-200/70 dark:bg-white/[0.06]">
+            <button type="button" data-sched-type="message" class="nx-sched-seg is-active">
+              <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+              <span>Message</span>
+            </button>
+            <button type="button" data-sched-type="call" class="nx-sched-seg">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+              <span>Call</span>
+            </button>
+          </div>
+
+          <!-- Title -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Topic / Title</label>
+            <input id="schedTitleInput" type="text" placeholder="e.g. Morning check-in, Study reminder, Project update..." class="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] bg-white dark:bg-[#0d0e12] border border-zinc-200 dark:border-white/[0.10] focus:outline-none focus:border-blue-500/70 transition" />
+          </div>
+
+          <!-- Message / Call Prompt -->
+          <div>
+            <label id="schedContentLabel" class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Message to send</label>
+            <textarea id="schedContentInput" rows="2" placeholder="What should Nix send or talk about when it triggers?" class="w-full px-3 py-2 rounded-xl text-xs sm:text-[13px] bg-white dark:bg-[#0d0e12] border border-zinc-200 dark:border-white/[0.10] focus:outline-none focus:border-blue-500/70 resize-none transition"></textarea>
+          </div>
+
+          <!-- Timing Mode -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">When</label>
+              <div class="flex items-center gap-1">
+                <button type="button" data-sched-when="user" class="nx-sched-chip is-active">Choose Date</button>
+                <button type="button" data-sched-when="model" class="nx-sched-chip">Let Nix Choose</button>
+              </div>
+            </div>
+            <div id="schedDatePickerWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="schedDateTimeInput" type="datetime-local" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#0d0e12] border border-zinc-200 dark:border-white/[0.10] focus:outline-none focus:border-blue-500/70" />
+              <select id="schedRepeatSelect" class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#0d0e12] border border-zinc-200 dark:border-white/[0.10] focus:outline-none focus:border-blue-500/70">
+                <option value="once">Repeat: Once</option>
+                <option value="daily">Repeat: Daily</option>
+                <option value="weekly">Repeat: Weekly</option>
+              </select>
+            </div>
+            <div id="schedModelHint" class="hidden px-3 py-2 rounded-xl text-[12px] bg-blue-500/8 dark:bg-blue-500/12 border border-blue-500/20 text-blue-700 dark:text-blue-300">
+              Nix Olé 5.5 will pick an optimal upcoming time automatically based on your schedule.
+            </div>
+          </div>
+
+          <!-- Target Conversation (for Messages) -->
+          <div id="schedTargetWrap" class="space-y-1.5">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Send inside</label>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-200/70 dark:bg-white/[0.06]">
+              <button type="button" data-sched-target="current" class="nx-sched-seg is-active">
+                <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
+                <span>Same Chat</span>
+              </button>
+              <button type="button" data-sched-target="new" class="nx-sched-seg">
+                <i data-lucide="square-pen" class="w-3.5 h-3.5"></i>
+                <span>New Chat</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Row -->
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button id="schedQuickTestBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] transition">
+              +1 min Test
+            </button>
+            <button id="schedCreateBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition active:scale-[0.98]">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Schedule</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scheduled Items List (Custom Cards, No Default Lists) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Upcoming &amp; History</span>
+            <span id="schedListMeta" class="text-[11px] text-zinc-400">0 scheduled</span>
+          </div>
+          <div id="schedCardsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script id="nx-turn11-script">
+  (function () {
+    'use strict';
+    const STORAGE_KEY = 'nixoora_scheduled_items_v1';
+
+    let schedType = 'message';
+    let schedWhen = 'user';
+    let schedTarget = 'current';
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveItems(items) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+      updateBadges(items);
+    }
+
+    function updateBadges(items) {
+      const activeCount = items.filter((it) => it.status === 'scheduled').length;
+      const badge = document.getElementById('scheduledCountBadge');
+      if (badge) badge.textContent = String(activeCount);
+      const meta = document.getElementById('schedListMeta');
+      if (meta) meta.textContent = `${activeCount} active · ${items.length} total`;
+    }
+
+    function formatWhen(ts) {
+      try {
+        return new Date(ts).toLocaleString([], {
+          weekday: 'short', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function defaultDateTimeLocal(offsetMins = 60) {
+      const d = new Date(Date.now() + offsetMins * 60000);
+      d.setSeconds(0, 0);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function pickModelTime(type) {
+      // Smart upcoming window: calls in ~2 hours during daytime or next morning 9:30 AM; messages in ~30 min
+      const now = new Date();
+      if (type === 'call') {
+        const h = now.getHours();
+        if (h >= 21 || h < 8) {
+          const next = new Date(now);
+          if (h >= 21) next.setDate(next.getDate() + 1);
+          next.setHours(9, 30, 0, 0);
+          return next.getTime();
+        }
+        return now.getTime() + 90 * 60000;
+      }
+      return now.getTime() + 30 * 60000;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('schedCardsList');
+      const items = loadItems().sort((a, b) => (a.status === 'scheduled' ? -1 : 1) - (b.status === 'scheduled' ? -1 : 1) || a.nextRunAt - b.nextRunAt);
+      updateBadges(items);
+      if (!listEl) return;
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="rounded-2xl py-8 px-4 text-center border border-dashed border-zinc-200 dark:border-white/[0.10] text-xs text-zinc-400 dark:text-zinc-500">No scheduled messages or calls yet. Create one above to let Nix reach you automatically.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((it) => {
+        const isCall = it.type === 'call';
+        const isDone = it.status !== 'scheduled';
+        const typeLabel = isCall ? 'Call' : 'Message';
+        const targetLabel = isCall ? 'Voice Call' : (it.target === 'new' ? 'New Chat' : 'Same Chat');
+        const byModel = it.whenMode === 'model' ? ' · Auto-timed' : '';
+        return `
+          <div class="nx-sched-card ${isDone ? 'is-done' : ''}" data-sched-id="${escapeHtml(it.id)}">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="nx-sched-pill ${isCall ? 'call' : 'msg'}">${typeLabel}</span>
+                <span class="nx-sched-pill">${escapeHtml(targetLabel)}</span>
+                <span class="text-[11px] text-zinc-400">${escapeHtml(it.repeat || 'once')}${byModel}</span>
+              </div>
+              <div class="text-[13px] font-semibold truncate">${escapeHtml(it.title || (isCall ? 'Scheduled Call' : 'Scheduled Message'))}</div>
+              ${it.content ? `<div class="text-[12px] text-zinc-500 dark:text-zinc-400 line-clamp-2">${escapeHtml(it.content)}</div>` : ''}
+              <div class="text-[11px] font-medium ${isDone ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}">
+                ${isDone ? 'Delivered · ' : 'Scheduled · '}${formatWhen(it.lastRunAt || it.nextRunAt)}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-sched-run="${escapeHtml(it.id)}" title="Trigger now" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-zinc-100 hover:bg-zinc-200 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] transition">Run</button>
+              <button type="button" data-sched-del="${escapeHtml(it.id)}" title="Delete" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function executeScheduledItem(item) {
+      if (item.type === 'call') {
+        const sub = document.getElementById('incomingCallSubtext');
+        if (sub) sub.textContent = item.content || item.title || 'Scheduled call from Nix Olé 5.5';
+        const modal = document.getElementById('incomingCallModal');
+        if (modal) modal.classList.remove('hidden');
+        if (typeof showToast === 'function') showToast(`Incoming scheduled call: ${item.title || 'Nix Olé 5.5'}`);
+        return;
+      }
+
+      // Scheduled Message -> Same Chat or New Chat
+      const st = window.state;
+      const text = item.content || `⏰ **${item.title || 'Scheduled Check-In'}**
+
+I'm checking in as scheduled! How can I help right now?`;
+      const applyMessage = () => {
+        if (st && Array.isArray(st.messages)) {
+          st.messages.push({
+            id: 'sched_' + Date.now(),
+            role: 'assistant',
+            content: text,
+            timestamp: new Date().toISOString(),
+            scheduled: true
+          });
+          if (typeof window.renderMessages === 'function') window.renderMessages();
+          if (typeof saveChats === 'function') { try { saveChats(); } catch (e) {} }
+        }
+        if (typeof showToast === 'function') showToast(`Scheduled message sent: ${item.title || 'Nix Olé 5.5'}`);
+      };
+
+      if (item.target === 'new') {
+        const newBtn = document.getElementById('newChatBtn');
+        if (newBtn) newBtn.click();
+        setTimeout(applyMessage, 120);
+      } else {
+        applyMessage();
+      }
+    }
+
+    function tickScheduler() {
+      const items = loadItems();
+      const now = Date.now();
+      let changed = false;
+
+      items.forEach((it) => {
+        if (it.status !== 'scheduled') return;
+        if (now >= Number(it.nextRunAt)) {
+          changed = true;
+          it.lastRunAt = now;
+          executeScheduledItem(it);
+          if (it.repeat === 'daily') {
+            it.nextRunAt = now + 86400000;
+          } else if (it.repeat === 'weekly') {
+            it.nextRunAt = now + 7 * 86400000;
+          } else {
+            it.status = 'done';
+          }
+        }
+      });
+
+      if (changed) {
+        saveItems(items);
+        const modal = document.getElementById('nxScheduledModal');
+        if (modal && !modal.classList.contains('hidden')) renderList();
+      }
+    }
+
+    // Public API so the model or scripts can schedule calls/messages directly
+    window.nxScheduleItem = function (opts = {}) {
+      const type = opts.type === 'call' ? 'call' : 'message';
+      const whenMode = opts.whenMode === 'model' ? 'model' : 'user';
+      const nextRunAt = Number(opts.nextRunAt) || (whenMode === 'model' ? pickModelTime(type) : Date.now() + 3600000);
+      const item = {
+        id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type,
+        title: String(opts.title || (type === 'call' ? 'Scheduled Call' : 'Scheduled Message')).trim(),
+        content: String(opts.content || '').trim(),
+        whenMode,
+        nextRunAt,
+        repeat: ['once', 'daily', 'weekly'].includes(opts.repeat) ? opts.repeat : 'once',
+        target: opts.target === 'new' ? 'new' : 'current',
+        status: 'scheduled',
+        createdAt: Date.now()
+      };
+      const items = loadItems();
+      items.unshift(item);
+      saveItems(items);
+      renderList();
+      if (typeof showToast === 'function') {
+        showToast(`${type === 'call' ? 'Call' : 'Message'} scheduled for ${formatWhen(nextRunAt)}`);
+      }
+      return item;
+    };
+
+    // Modal controls
+    const modal = document.getElementById('nxScheduledModal');
+    const openBtn = document.getElementById('navScheduledBtn');
+    const closeBtn = document.getElementById('closeScheduledModalBtn');
+    const dtInput = document.getElementById('schedDateTimeInput');
+    const dateWrap = document.getElementById('schedDatePickerWrap');
+    const modelHint = document.getElementById('schedModelHint');
+    const targetWrap = document.getElementById('schedTargetWrap');
+    const contentLabel = document.getElementById('schedContentLabel');
+
+    function syncFormUI() {
+      document.querySelectorAll('[data-sched-type]').forEach((b) => b.classList.toggle('is-active', b.dataset.schedType === schedType));
+      document.querySelectorAll('[data-sched-when]').forEach((b) => b.classList.toggle('is-active', b.dataset.schedWhen === schedWhen));
+      document.querySelectorAll('[data-sched-target]').forEach((b) => b.classList.toggle('is-active', b.dataset.schedTarget === schedTarget));
+      if (dateWrap) dateWrap.classList.toggle('hidden', schedWhen === 'model');
+      if (modelHint) modelHint.classList.toggle('hidden', schedWhen !== 'model');
+      if (targetWrap) targetWrap.classList.toggle('hidden', schedType === 'call');
+      if (contentLabel) contentLabel.textContent = schedType === 'call' ? 'What Nix should say on the call' : 'Message to send';
+    }
+
+    function openModal() {
+      if (!modal) return;
+      if (dtInput && !dtInput.value) dtInput.value = defaultDateTimeLocal(60);
+      syncFormUI();
+      renderList();
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      if (modal) modal.classList.add('hidden');
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openModal);
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+        const tBtn = e.target.closest('[data-sched-type]');
+        if (tBtn) { schedType = tBtn.dataset.schedType; syncFormUI(); return; }
+        const wBtn = e.target.closest('[data-sched-when]');
+        if (wBtn) { schedWhen = wBtn.dataset.schedWhen; syncFormUI(); return; }
+        const tgBtn = e.target.closest('[data-sched-target]');
+        if (tgBtn) { schedTarget = tgBtn.dataset.schedTarget; syncFormUI(); return; }
+
+        const runBtn = e.target.closest('[data-sched-run]');
+        if (runBtn) {
+          const id = runBtn.dataset.schedRun;
+          const items = loadItems();
+          const found = items.find((x) => x.id === id);
+          if (found) {
+            found.lastRunAt = Date.now();
+            if (found.repeat === 'once') found.status = 'done';
+            saveItems(items);
+            renderList();
+            closeModal();
+            executeScheduledItem(found);
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-sched-del]');
+        if (delBtn) {
+          const id = delBtn.dataset.schedDel;
+          saveItems(loadItems().filter((x) => x.id !== id));
+          renderList();
+        }
+      });
+    }
+
+    document.getElementById('schedCreateBtn')?.addEventListener('click', () => {
+      const title = document.getElementById('schedTitleInput')?.value.trim() || '';
+      const content = document.getElementById('schedContentInput')?.value.trim() || '';
+      const repeat = document.getElementById('schedRepeatSelect')?.value || 'once';
+      let nextRunAt;
+      if (schedWhen === 'model') {
+        nextRunAt = pickModelTime(schedType);
+      } else {
+        const parsed = dtInput && dtInput.value ? new Date(dtInput.value).getTime() : NaN;
+        if (!parsed || isNaN(parsed)) {
+          if (typeof showToast === 'function') showToast('Please choose a valid date and time');
+          return;
+        }
+        nextRunAt = parsed;
+      }
+      window.nxScheduleItem({ type: schedType, title, content, whenMode: schedWhen, nextRunAt, repeat, target: schedTarget });
+      document.getElementById('schedTitleInput').value = '';
+      document.getElementById('schedContentInput').value = '';
+    });
+
+    document.getElementById('schedQuickTestBtn')?.addEventListener('click', () => {
+      const title = document.getElementById('schedTitleInput')?.value.trim() || (schedType === 'call' ? 'Test Call' : 'Test Check-In');
+      const content = document.getElementById('schedContentInput')?.value.trim() || (schedType === 'call' ? 'Quick scheduled test call from Nix Olé 5.5!' : '⏰ Your 1-minute scheduled test message arrived!');
+      window.nxScheduleItem({ type: schedType, title, content, whenMode: 'user', nextRunAt: Date.now() + 60000, repeat: 'once', target: schedTarget });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    updateBadges(loadItems());
+    setInterval(tickScheduler, 5000);
+  })();
+  </script>
+  <script id="nx-turn12-snow-script">
+  (function () {
+    'use strict';
+    const PREF_KEY = 'nixoora_snow_enabled_v1';
+    const wrap = document.getElementById('nxSnowWrap');
+    const stage = document.getElementById('nxSnowPlayground');
+    const canvas = document.getElementById('nxSnowCanvas');
+    const navToggle = document.getElementById('navSnowToggleBtn');
+    const navBadge = document.getElementById('navSnowStatusBadge');
+    if (!canvas || !stage || !wrap) return;
+
+    const ctx = canvas.getContext('2d');
+    let enabled = true;
+    try {
+      if (localStorage.getItem(PREF_KEY) === '0') enabled = false;
+    } catch (e) {}
+
+    let W = 600, H = 88, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    let rafId = null;
+    let lastTs = 0;
+
+    const flakes = [];
+    const puffs = [];
+    const debris = []; // falling eyes / carrot / twig arms when snowman gets crushed
+    let balls = [];    // each ball: { id, x, y, r, vx, vy, stackId }
+    let stacks = [];   // each stack: { id, x, balls: [bottom..top] }
+    let nextId = 1;
+
+    const pointer = {
+      x: -999, y: -999, prevX: 0, prevY: 0,
+      down: false, rolling: null, dragBall: null, offX: 0, offY: 0, moved: false
+    };
+
+    const globalMouse = { x: 0, y: 0, active: false };
+    const lookState = {}; // stackId -> { x, y }
+    window.addEventListener('pointermove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      globalMouse.x = e.clientX - r.left;
+      globalMouse.y = e.clientY - r.top;
+      globalMouse.active = true;
+    }, { passive: true });
+    const groundY = () => H - 15;
+
+    function makeBall(x, y, r) {
+      return { id: nextId++, x, y, r, vx: 0, vy: 0, stackId: null };
+    }
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      W = Math.max(220, Math.round(rect.width || 600));
+      H = Math.max(76, Math.round(rect.height || 88));
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (!balls.length && !stacks.length) seedInitialSnowman();
+      else {
+        balls.forEach((b) => {
+          b.x = Math.min(W - b.r - 4, Math.max(b.r + 4, b.x));
+          b.y = Math.min(groundY() - b.r, b.y);
+        });
+      }
+    }
+
+    function seedInitialSnowman() {
+      const sx = Math.max(58, Math.min(96, W * 0.14));
+      const gy = groundY();
+      const b0 = makeBall(sx, gy - 12.5, 13.5);
+      const b1 = makeBall(sx, gy - 32, 9.2);
+      b0.stackId = 1;
+      b1.stackId = 1;
+      balls = [b0, b1];
+      stacks = [{ id: 1, x: sx, balls: [b0, b1] }];
+    }
+
+    function initFlakes() {
+      flakes.length = 0;
+      const count = Math.min(34, Math.max(18, Math.round(W / 24)));
+      for (let i = 0; i < count; i++) {
+        flakes.push({
+          x: Math.random() * W,
+          y: Math.random() * groundY(),
+          r: 1.0 + Math.random() * 1.9,
+          vy: 12 + Math.random() * 18,
+          vx: -5 + Math.random() * 10,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.45 + Math.random() * 0.5
+        });
+      }
+    }
+
+    function spawnPuff(x, y, n = 6, spread = 42) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 14 + Math.random() * spread;
+        puffs.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 22,
+          r: 1.4 + Math.random() * 2.4,
+          life: 0.45 + Math.random() * 0.35,
+          max: 0.8
+        });
+      }
+    }
+
+    function layoutStack(st) {
+      let y = groundY();
+      st.balls.forEach((b, idx) => {
+        b.x = st.x;
+        b.y = idx === 0 ? y - b.r + 1 : y - b.r + 3.5;
+        b.vx = 0;
+        b.vy = 0;
+        b.stackId = st.id;
+        y = b.y - b.r;
+      });
+    }
+
+    function detachBallFromStack(b) {
+      if (!b.stackId) return;
+      const st = stacks.find((s) => s.id === b.stackId);
+      b.stackId = null;
+      if (!st) return;
+      const idx = st.balls.indexOf(b);
+      if (idx === -1) return;
+      // Detach this ball and any smaller ones resting above it
+      const detached = st.balls.splice(idx);
+      detached.forEach((d) => { d.stackId = null; });
+      if (st.balls.length === 0) {
+        stacks = stacks.filter((s) => s.id !== st.id);
+      } else {
+        layoutStack(st);
+      }
+    }
+
+    function crushSnowman(st, killerBall) {
+      const top = st.balls[st.balls.length - 1];
+      const base = st.balls[0];
+      // Spawn dramatic snow explosion + tumbling carrot, eyes, and twig arms
+      st.balls.forEach((b) => spawnPuff(b.x, b.y, 12, 85));
+      const headY = top ? top.y : groundY() - 20;
+      const cx = st.x;
+      // Carrot
+      debris.push({ type: 'carrot', x: cx, y: headY, vx: (Math.random() - 0.5) * 90, vy: -95, rot: 0, vrot: 6, life: 1.8 });
+      // Twig arms
+      debris.push({ type: 'twig', x: cx - 10, y: headY + 12, vx: -75 - Math.random() * 40, vy: -80, rot: -0.5, vrot: -5, life: 1.8 });
+      debris.push({ type: 'twig', x: cx + 10, y: headY + 12, vx: 75 + Math.random() * 40, vy: -85, rot: 0.5, vrot: 5, life: 1.8 });
+      // Eyes
+      debris.push({ type: 'eye', x: cx - 3, y: headY - 2, vx: -40, vy: -110, rot: 0, vrot: 0, life: 1.6 });
+      debris.push({ type: 'eye', x: cx + 3, y: headY - 2, vx: 40, vy: -115, rot: 0, vrot: 0, life: 1.6 });
+
+      // Remove crushed snowman balls, keep the giant killer ball bouncing down
+      const ids = new Set(st.balls.map((b) => b.id));
+      balls = balls.filter((b) => !ids.has(b.id));
+      stacks = stacks.filter((s) => s.id !== st.id);
+      if (killerBall) {
+        killerBall.vx = (killerBall.x >= cx ? 1 : -1) * 18;
+        killerBall.vy = 110;
+        spawnPuff(cx, base ? base.y : groundY() - 10, 14, 95);
+      }
+    }
+
+    function drawSnowbank(dark) {
+      const gy = groundY();
+      const focusX = stacks[0] ? stacks[0].x : (balls[0] ? balls[0].x : 74);
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, gy + 1);
+      for (let x = 0; x <= W; x += 12) {
+        const d = x - (focusX - 24);
+        const mound = Math.exp(-(d * d) / 2600) * 11;
+        const d2 = x - (focusX + 12);
+        const mound2 = Math.exp(-(d2 * d2) / 1800) * 5;
+        const ripple = Math.sin(x * 0.024) * 1.1;
+        ctx.lineTo(x, gy - mound - mound2 + ripple);
+      }
+      ctx.lineTo(W, gy + 2);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+
+      const g = ctx.createLinearGradient(0, gy - 14, 0, H);
+      if (dark) {
+        g.addColorStop(0, '#f4f7fb');
+        g.addColorStop(1, '#cfd9e6');
+      } else {
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(1, '#e6eef8');
+      }
+      ctx.fillStyle = g;
+      ctx.shadowColor = dark ? 'rgba(0,0,0,0.22)' : 'rgba(15,23,42,0.08)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = -1;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+    }
+
+    function drawBall(b, dark) {
+      const gy = groundY();
+      // Soft grounded contact shadow when near the snowbank
+      const distFloor = Math.max(0, gy - (b.y + b.r));
+      if (distFloor < 18) {
+        const sAlpha = (1 - distFloor / 18) * (dark ? 0.28 : 0.14);
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(b.x, gy + 1.5, b.r * 0.88, Math.max(2.2, b.r * 0.22), 0, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? `rgba(15, 23, 42, ${sAlpha})` : `rgba(100, 126, 160, ${sAlpha})`;
+        ctx.fill();
+        ctx.restore();
+      }
+      // Realistic 3D snow shading (warm-white key light top-left, cool sky AO bottom-right)
+      const grad = ctx.createRadialGradient(
+        b.x - b.r * 0.34, b.y - b.r * 0.34, b.r * 0.08,
+        b.x, b.y, b.r * 1.05
+      );
+      if (dark) {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.42, '#f1f6fc');
+        grad.addColorStop(0.78, '#d4e1f0');
+        grad.addColorStop(1, '#9fb5cf');
+      } else {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.48, '#f6f9fe');
+        grad.addColorStop(0.82, '#dbe6f4');
+        grad.addColorStop(1, '#b6c9e0');
+      }
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      // Subtle rim highlight for tactile snow texture
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    }
+
+    function drawStackFeatures(st) {
+      if (st.balls.length < 2) return;
+      const head = st.balls[st.balls.length - 1];
+      const armBall = st.balls.length >= 3 ? st.balls[st.balls.length - 2] : st.balls[0];
+
+      // Smoothly track global mouse direction (-1..1)
+      let ls = lookState[st.id];
+      if (!ls) ls = lookState[st.id] = { x: 0.35, y: -0.1 };
+      let tx = 0.25, ty = 0;
+      if (globalMouse.active) {
+        const dx = globalMouse.x - head.x;
+        const dy = globalMouse.y - head.y;
+        const d = Math.hypot(dx, dy) || 1;
+        tx = Math.max(-1, Math.min(1, dx / Math.max(65, d * 0.85)));
+        ty = Math.max(-1, Math.min(1, dy / Math.max(65, d * 0.85)));
+      }
+      ls.x += (tx - ls.x) * 0.14;
+      ls.y += (ty - ls.y) * 0.14;
+      const sway = Math.sin(performance.now() * 0.0022 + st.id) * 1.4;
+
+      // Realistic branched twig arms leaning slightly toward mouse
+      const armLean = ls.y * 2.5;
+      ctx.save();
+      ctx.strokeStyle = '#5b3c2c';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      // Left arm + forked twigs
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      const lx0 = armBall.x - armBall.r + 2.5, ly0 = armBall.y - 1;
+      const lx1 = lx0 - 11, ly1 = ly0 - 7 + armLean * 0.6;
+      ctx.moveTo(lx0, ly0);
+      ctx.lineTo(lx1, ly1);
+      ctx.stroke();
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(lx0 - 7, ly0 - 4.5 + armLean * 0.3);
+      ctx.lineTo(lx0 - 9.5, ly0 - 9 + armLean * 0.4);
+      ctx.moveTo(lx1, ly1);
+      ctx.lineTo(lx1 - 3.5, ly1 - 3);
+      ctx.stroke();
+      // Right arm + forked twigs
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      const rx0 = armBall.x + armBall.r - 2.5, ry0 = armBall.y - 1;
+      const rx1 = rx0 + 11, ry1 = ry0 - 7 - armLean * 0.4;
+      ctx.moveTo(rx0, ry0);
+      ctx.lineTo(rx1, ry1);
+      ctx.stroke();
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(rx0 + 7, ry0 - 4.5 - armLean * 0.2);
+      ctx.lineTo(rx0 + 9.5, ry0 - 9 - armLean * 0.3);
+      ctx.moveTo(rx1, ry1);
+      ctx.lineTo(rx1 + 3.5, ry1 - 3);
+      ctx.stroke();
+      ctx.restore();
+
+      // Subtle neck occlusion shadow under head
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(head.x, head.y + head.r - 0.5, head.r * 0.72, 2.4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(71, 85, 105, 0.16)';
+      ctx.fill();
+      ctx.restore();
+
+      // Cozy Nixoora teal scarf with subtle sway
+      const neckY = head.y + head.r - 1.2;
+      ctx.save();
+      ctx.strokeStyle = '#0d9488';
+      ctx.lineWidth = Math.max(2.6, head.r * 0.28);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(head.x - head.r * 0.68, neckY);
+      ctx.quadraticCurveTo(head.x + ls.x * 1.5, neckY + 2.8, head.x + head.r * 0.68, neckY);
+      ctx.stroke();
+      // Scarf tail drifting lightly
+      const tailX = head.x + ls.x * 2.2 + 3.5;
+      ctx.strokeStyle = '#14b8a6';
+      ctx.lineWidth = Math.max(2.2, head.r * 0.24);
+      ctx.beginPath();
+      ctx.moveTo(tailX, neckY + 1);
+      ctx.quadraticCurveTo(tailX + sway * 0.8 - ls.x * 2, neckY + 5.5, tailX + 3.5 + sway - ls.x * 3, neckY + 9.5);
+      ctx.stroke();
+      ctx.restore();
+
+      // Glossy coal buttons on lower tiers following slight face parallax
+      const bShift = ls.x * 1.8;
+      for (let i = 0; i < st.balls.length - 1; i++) {
+        const b = st.balls[i];
+        const br = Math.max(1.25, b.r * 0.105);
+        [-b.r * 0.22, b.r * 0.2].forEach((offY) => {
+          ctx.fillStyle = '#18181b';
+          ctx.beginPath();
+          ctx.arc(b.x + bShift, b.y + offY, br, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.arc(b.x + bShift - br * 0.3, b.y + offY - br * 0.3, br * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      // Face parallax anchor (follows mouse direction smoothly)
+      const fx = head.x + ls.x * head.r * 0.28;
+      const fy = head.y + ls.y * head.r * 0.18;
+
+      // Soft rosy cheeks
+      ctx.fillStyle = 'rgba(251, 146, 160, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(fx - head.r * 0.42, fy + head.r * 0.12, head.r * 0.16, head.r * 0.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(fx + head.r * 0.42, fy + head.r * 0.12, head.r * 0.16, head.r * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy coal eyes with tiny specular catchlights
+      const er = Math.max(1.15, head.r * 0.13);
+      const ex = head.r * 0.29;
+      const ey = -head.r * 0.2;
+      [-ex, ex].forEach((ox) => {
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.arc(fx + ox, fy + ey, er, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.beginPath();
+        ctx.arc(fx + ox + ls.x * 0.35 - 0.35, fy + ey + ls.y * 0.25 - 0.35, er * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Tiny coal pebble smile
+      ctx.fillStyle = '#27272a';
+      [-0.3, -0.15, 0, 0.15, 0.3].forEach((a) => {
+        const sx = fx + a * head.r * 0.95;
+        const sy = fy + head.r * 0.34 + (0.09 - a * a) * head.r * 0.95;
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(0.65, head.r * 0.055), 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3D-shaded orange carrot nose pointing smoothly toward the mouse direction
+      const noseDir = ls.x >= 0 ? 1 : -1;
+      const noseLen = Math.max(4, Math.abs(ls.x) * head.r * 0.85 + head.r * 0.22);
+      const noseTipX = fx + noseDir * noseLen;
+      const noseTipY = fy + head.r * 0.08 + ls.y * head.r * 0.28;
+      ctx.save();
+      const ng = ctx.createLinearGradient(fx, fy - 1, fx, fy + 3);
+      ng.addColorStop(0, '#fb923c');
+      ng.addColorStop(0.55, '#f97316');
+      ng.addColorStop(1, '#c2410c');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy - head.r * 0.08);
+      ctx.lineTo(noseTipX, noseTipY);
+      ctx.lineTo(fx, fy + head.r * 0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function step(ts) {
+      if (!enabled || document.hidden) { rafId = null; return; }
+      const dt = Math.min(0.05, (ts - (lastTs || ts)) / 1000);
+      lastTs = ts;
+      const dark = document.documentElement.classList.contains('dark');
+      const gy = groundY();
+
+      ctx.clearRect(0, 0, W, H);
+
+      // Gentle falling snowflakes
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.phase += dt * 1.4;
+        f.x += (f.vx + Math.sin(f.phase) * 7) * dt;
+        f.y += f.vy * dt;
+        const dx = f.x - pointer.x, dy = f.y - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 2200 && d2 > 1) {
+          const d = Math.sqrt(d2);
+          f.x += (dx / d) * (1 - d / 47) * 90 * dt;
+          f.y += (dy / d) * (1 - d / 47) * 40 * dt;
+        }
+        if (f.y > gy + 2) { f.y = -4; f.x = Math.random() * W; }
+        if (f.x < -6) f.x = W + 6;
+        if (f.x > W + 6) f.x = -6;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? `rgba(255,255,255,${f.alpha})` : `rgba(148,175,208,${f.alpha * 0.85})`;
+        ctx.fill();
+      }
+
+      drawSnowbank(dark);
+
+      // Physics for free balls
+      for (let i = 0; i < balls.length; i++) {
+        const b = balls[i];
+        if (!b.stackId && b !== pointer.dragBall && b !== pointer.rolling) {
+          b.vy += 420 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vx *= Math.pow(0.24, dt);
+          if (b.y + b.r > gy) {
+            b.y = gy - b.r;
+            b.vy = Math.abs(b.vy) > 55 ? b.vy * -0.26 : 0;
+          }
+          if (b.x - b.r < 4) { b.x = 4 + b.r; b.vx *= -0.4; }
+          if (b.x + b.r > W - 4) { b.x = W - 4 - b.r; b.vx *= -0.4; }
+          // A fast or big rolling ball wipes out every snowman it runs into!
+          if (b.r >= 17 && Math.abs(b.vx) > 22) {
+            for (const st of stacks.slice()) {
+              const base = st.balls[0];
+              const top = st.balls[st.balls.length - 1];
+              if (!base || !top) continue;
+              if (Math.abs(b.x - st.x) < b.r + base.r + 6 && b.y + b.r > top.y - top.r) {
+                crushSnowman(st, b);
+              }
+            }
+          }
+        }
+        drawBall(b, dark);
+      }
+
+      stacks.forEach((st) => drawStackFeatures(st));
+
+      // Debris (crushed snowman eyes / carrot / twig arms)
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.life -= dt;
+        if (d.life <= 0) { debris.splice(i, 1); continue; }
+        d.vy += 320 * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.rot += d.vrot * dt;
+        if (d.y > gy) { d.y = gy; d.vy *= -0.25; d.vx *= 0.65; d.vrot *= 0.6; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, d.life * 1.4);
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.rot);
+        if (d.type === 'carrot') {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(5, 0); ctx.lineTo(-4, 2); ctx.closePath(); ctx.fill();
+        } else if (d.type === 'twig') {
+          ctx.strokeStyle = '#5c4033'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#18181b';
+          ctx.beginPath(); ctx.arc(0, 0, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Snow puffs
+      for (let i = puffs.length - 1; i >= 0; i--) {
+        const p = puffs[i];
+        p.life -= dt;
+        if (p.life <= 0) { puffs.splice(i, 1); continue; }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 120 * dt;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${(p.life / p.max) * 0.85})`;
+        ctx.fill();
+      }
+
+      rafId = requestAnimationFrame(step);
+    }
+
+    function startLoop() { if (enabled && !rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(step); } }
+    function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+
+    function applyEnabled(on) {
+      enabled = !!on;
+      try { localStorage.setItem(PREF_KEY, enabled ? '1' : '0'); } catch (e) {}
+      wrap.classList.toggle('hidden', !enabled);
+      if (navBadge) navBadge.textContent = enabled ? 'On' : 'Off';
+      if (enabled) { resize(); startLoop(); } else stopLoop();
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const pos = getPos(e);
+      pointer.down = true;
+      pointer.x = pos.x;
+      pointer.y = pos.y;
+      pointer.prevX = pos.x;
+      pointer.prevY = pos.y;
+      pointer.moved = false;
+
+      // Hit test existing snowballs (top-most first)
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        if (Math.hypot(pos.x - b.x, pos.y - b.y) <= b.r + 5) {
+          detachBallFromStack(b);
+          pointer.dragBall = b;
+          pointer.offX = b.x - pos.x;
+          pointer.offY = b.y - pos.y;
+          canvas.setPointerCapture(e.pointerId);
+          return;
+        }
+      }
+
+      // Empty snow: start rolling a brand-new snowball that grows as you move!
+      if (balls.length >= 60) {
+        const oldestFree = balls.find((x) => !x.stackId);
+        if (oldestFree) balls = balls.filter((x) => x !== oldestFree);
+      }
+      const nb = makeBall(pos.x, Math.min(groundY() - 5, pos.y), 4.5);
+      balls.push(nb);
+      pointer.rolling = nb;
+      spawnPuff(pos.x, nb.y, 4, 24);
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const pos = getPos(e);
+      const dx = pos.x - pointer.prevX;
+      const dy = pos.y - pointer.prevY;
+      const dist = Math.hypot(dx, dy);
+
+      if (pointer.rolling) {
+        const b = pointer.rolling;
+        // Rolling along the snow grows the snowball! (no artificial height cap above)
+        if (dist > 0.5) {
+          b.r = Math.min(34, b.r + dist * 0.095);
+          if (Math.random() < 0.35) spawnPuff(b.x, Math.min(groundY(), b.y + b.r * 0.6), 1, 20);
+        }
+        b.x = Math.min(W - b.r - 4, Math.max(b.r + 4, pos.x));
+        b.y = Math.min(groundY() - b.r, pos.y); // NO top limit!
+        b.vx = dx * 10;
+        // Sweep-crush any snowman the big rolling ball runs through!
+        if (b.r >= 17) {
+          for (const st of stacks.slice()) {
+            const top = st.balls[st.balls.length - 1];
+            const base = st.balls[0];
+            if (!base || !top) continue;
+            if (Math.abs(b.x - st.x) < b.r + base.r + 6 && b.y + b.r > top.y - top.r) {
+              crushSnowman(st, b);
+            }
+          }
+        }
+      } else if (pointer.dragBall) {
+        if (dist > 1.5) pointer.moved = true;
+        const b = pointer.dragBall;
+        b.x = Math.min(W - b.r - 4, Math.max(b.r + 4, pos.x + pointer.offX));
+        b.y = Math.min(groundY() - b.r, pos.y + pointer.offY); // NO top limit!
+        b.vx = dx * 10;
+        b.vy = dy * 8;
+        // Moving a big dragged ball across snowmen knocks them all out
+        if (b.r >= 17) {
+          for (const st of stacks.slice()) {
+            const top = st.balls[st.balls.length - 1];
+            const base = st.balls[0];
+            if (!base || !top) continue;
+            if (Math.abs(b.x - st.x) < b.r + base.r + 6 && b.y + b.r > top.y - top.r) {
+              crushSnowman(st, b);
+            }
+          }
+        }
+      }
+
+      pointer.prevX = pos.x;
+      pointer.prevY = pos.y;
+      pointer.x = pos.x;
+      pointer.y = pos.y;
+    });
+
+    function finishPointer() {
+      const b = pointer.rolling || pointer.dragBall;
+      pointer.rolling = null;
+      pointer.dragBall = null;
+      pointer.down = false;
+      if (!b) return;
+
+      // 1. Check if dropped over an existing snowman stack
+      for (const st of stacks.slice()) {
+        const top = st.balls[st.balls.length - 1];
+        if (!top || top === b) continue;
+        const horiz = Math.abs(b.x - st.x) < Math.max(top.r, b.r) + 12;
+        const aboveOrTouching = b.y < top.y + top.r * 0.6;
+        if (horiz && aboveOrTouching) {
+          // BIGGER ball than the snowman's top/head -> CRUSHES the snowman!
+          if (b.r > top.r + 1.8) {
+            crushSnowman(st, b);
+            return;
+          }
+          // SMALLER / equal ball -> adds another floor ("flat") to the snowman!
+          st.balls.push(b);
+          layoutStack(st);
+          spawnPuff(st.x, b.y + b.r, 7, 36);
+          return;
+        }
+      }
+
+      // 2. Check if dropped over another single free ball -> forms a new 2-tier snowman (or crushes if huge)
+      for (const o of balls) {
+        if (o === b || o.stackId) continue;
+        const horiz = Math.abs(b.x - o.x) < Math.max(o.r, b.r) + 10;
+        const above = b.y < o.y + o.r * 0.4;
+        if (horiz && above) {
+          if (b.r > o.r + 4.5) {
+            // Crushes single ball into snow puff
+            spawnPuff(o.x, o.y, 10, 65);
+            balls = balls.filter((x) => x !== o);
+            return;
+          }
+          const st = { id: nextId++, x: o.x, balls: [o, b] };
+          stacks.push(st);
+          layoutStack(st);
+          spawnPuff(st.x, b.y + b.r, 8, 40);
+          return;
+        }
+      }
+    }
+
+    canvas.addEventListener('pointerup', finishPointer);
+    canvas.addEventListener('pointercancel', finishPointer);
+    canvas.addEventListener('pointerleave', () => { pointer.x = -999; pointer.y = -999; });
+
+    if (navToggle) navToggle.addEventListener('click', () => applyEnabled(!enabled));
+    window.addEventListener('resize', () => { if (enabled) resize(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (enabled) startLoop(); });
+
+    resize();
+    initFlakes();
+    applyEnabled(enabled);
   })();
   </script>
 </body>
