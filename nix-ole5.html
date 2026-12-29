@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nixoora — Nix Olé 5.5 AI Studio</title>
   <link rel="icon" type="image/png" href="images/logo.png" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Nixoora%20%E2%80%94%20Nix%20Ol%C3%A9%205.5%22%2C%22short_name%22%3A%22Nixoora%22%2C%22display%22%3A%22standalone%22%2C%22start_url%22%3A%22.%22%2C%22theme_color%22%3A%22%230b0c0f%22%2C%22background_color%22%3A%22%230b0c0f%22%7D' />
   <link rel="apple-touch-icon" href="images/logo.png" />
   <meta name="theme-color" content="#7c3aed" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)" />
@@ -3836,7 +3836,17 @@ header.h-14 {
     }
     img[src="images/logo.png"] {
       display: block;
-      object-fit: cover;
+      object-fit: contain !important;
+      padding: 3px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      box-sizing: border-box;
+    }
+    .dark img[src="images/logo.png"] {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
   </style>
 </head>
@@ -18575,8 +18585,9 @@ ${rows.join('\n')}`;
     });
 
     let deferredInstallPrompt = null;
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+    // Opt-in only: prevents extra blocked /sw.js alerts on strict antivirus/proxy devices
+    if (window.NX_ENABLE_SW === true && 'serviceWorker' in navigator && window.location.protocol.startsWith('https:')) {
+      try { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); } catch (e) {}
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
