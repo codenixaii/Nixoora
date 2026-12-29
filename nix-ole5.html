@@ -3849,6 +3849,234 @@ header.h-14 {
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
   </style>
+  <style id="nx-turn9-styles">
+    /* === Minimal Voice Mode: Exact Match to Mobile (image_2f0a7b) & Desktop (image_2f0775) === */
+    #voiceModal {
+      background: #ffffff !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      color: #111827 !important;
+    }
+    .dark #voiceModal {
+      background: #0b0c0f !important;
+      color: #f4f4f5 !important;
+    }
+    /* On desktop/tablet: NO background at all (floating directly over app) */
+    @media (min-width: 1024px) {
+      #voiceModal,
+      .dark #voiceModal {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        pointer-events: none !important;
+      }
+      #voiceModal .nx-voice-min-ui {
+        pointer-events: none !important;
+      }
+      #voiceModal .nx-voice-min-settings,
+      #voiceModal .nx-voice-min-circle,
+      #voiceModal .nx-voice-min-orb {
+        pointer-events: auto !important;
+      }
+    }
+    /* Hide the old heavy chrome/dock/wave/status bar on all screens */
+    #voiceModal .nx-meet-shell {
+      display: none !important;
+    }
+    .nx-voice-min-ui {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(20px, env(safe-area-inset-top)) 24px max(34px, env(safe-area-inset-bottom));
+      z-index: 60;
+    }
+    .nx-voice-min-settings {
+      position: absolute;
+      top: max(18px, env(safe-area-inset-top));
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #71717a;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .nx-voice-min-settings:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: #18181b;
+    }
+    .dark .nx-voice-min-settings {
+      color: #a1a1aa;
+    }
+    .dark .nx-voice-min-settings:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+    .nx-voice-min-orb-slot {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* Refined watercolor sky-blue / cloudy-white orb matching image_2f0a7b & image_2f0775 */
+    .nx-voice-min-orb {
+      width: 168px;
+      height: 168px;
+      background:
+        radial-gradient(125% 105% at 18% 92%, #0077ff 0%, #2492ff 24%, #7bc6ff 48%, #d7f0ff 72%, #f5fbff 88%, #ffffff 100%);
+      box-shadow:
+        0 18px 46px rgba(18, 128, 255, 0.18),
+        inset 0 0 28px rgba(255, 255, 255, 0.65);
+    }
+    .nx-voice-min-orb .nx-cloud-orb-mist-a {
+      background:
+        radial-gradient(62% 52% at 72% 28%, rgba(255, 255, 255, 0.96) 0%, rgba(226, 244, 255, 0.72) 52%, transparent 80%),
+        radial-gradient(50% 42% at 22% 26%, rgba(244, 252, 248, 0.92) 0%, rgba(212, 240, 255, 0.45) 60%, transparent 82%);
+      filter: blur(7px);
+    }
+    .nx-voice-min-orb .nx-cloud-orb-mist-b {
+      background:
+        radial-gradient(58% 48% at 30% 88%, rgba(0, 114, 255, 0.85) 0%, rgba(56, 152, 255, 0.45) 54%, transparent 82%),
+        radial-gradient(46% 36% at 54% 76%, rgba(30, 144, 255, 0.55) 0%, transparent 76%);
+      filter: blur(9px);
+    }
+    /* Bottom buttons: spread to corners on mobile (image_2f0a7b), centered pair on desktop (image_2f0775) */
+    .nx-voice-min-actions {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+    @media (min-width: 1024px) {
+      .nx-voice-min-actions {
+        max-width: none;
+        width: auto;
+        justify-content: center;
+        gap: 18px;
+        padding: 0;
+      }
+      .nx-voice-min-orb {
+        width: 156px;
+        height: 156px;
+      }
+    }
+    .nx-voice-min-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease;
+    }
+    .nx-voice-min-circle:hover {
+      background: #e5e7eb;
+    }
+    .nx-voice-min-circle:active {
+      transform: scale(0.95);
+    }
+    .nx-voice-min-circle.is-muted {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.18);
+    }
+    .dark .nx-voice-min-circle {
+      background: rgba(39, 39, 42, 0.92);
+      color: #f4f4f5;
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+    .dark .nx-voice-min-circle:hover {
+      background: rgba(63, 63, 70, 0.96);
+    }
+    .dark .nx-voice-min-circle.is-muted {
+      background: rgba(220, 38, 38, 0.22);
+      color: #fca5a5;
+    }
+    #voiceModal[data-mascot-emotion="listening"] .nx-voice-min-orb {
+      animation: nxCloudListen 1.9s ease-in-out infinite;
+    }
+    #voiceModal[data-mascot-emotion="speaking"] .nx-voice-min-orb {
+      animation: nxCloudSpeak 0.95s ease-in-out infinite alternate;
+    }
+    #voiceModal[data-mascot-emotion="thinking"] .nx-voice-min-orb {
+      animation: nxCloudThink 2.2s ease-in-out infinite;
+    }
+  </style>
+  <style id="nx-turn10-styles">
+    /* === Transparent Floating Header Buttons (matches image_2ef7ec) === */
+    #mainTopHeader {
+      background: transparent !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .nx-float-hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #18181b;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nx-float-hdr-btn:hover {
+      background: rgba(15, 23, 42, 0.06) !important;
+    }
+    .dark .nx-float-hdr-btn {
+      color: #f4f4f5;
+    }
+    .dark .nx-float-hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.09) !important;
+    }
+    #shareChatHeaderBtn.flex {
+      display: inline-flex !important;
+    }
+    /* Composer Model Switcher Dropdown */
+    .nx-model-opt:hover {
+      background: rgba(15, 23, 42, 0.05);
+    }
+    .dark .nx-model-opt:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .nx-model-opt.is-active {
+      background: rgba(20, 184, 166, 0.09);
+    }
+    .dark .nx-model-opt.is-active {
+      background: rgba(20, 184, 166, 0.14);
+    }
+    #composerModelBtn {
+      white-space: nowrap;
+    }
+    #composerModelMenu {
+      z-index: 65 !important;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .dark #composerModelMenu {
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+  </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
 
@@ -4067,30 +4295,31 @@ header.h-14 {
 
   <!-- Main Workspace -->
   <div class="flex-1 flex flex-col min-w-0 h-full relative z-10">
-    <!-- Clean Top Header -->
-    <header class="h-14 px-3 sm:px-5 border-b border-zinc-200/70 dark:border-white/[0.06] flex items-center justify-between bg-[#fafafa]/90 dark:bg-[#0b0c0f]/90 backdrop-blur-md z-20 shrink-0">
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition" aria-label="Open menu">
-          <i data-lucide="menu" class="w-5 h-5"></i>
+    <!-- Clean Floating Top Header (matches image_2ef7ec) -->
+    <header id="mainTopHeader" class="h-14 px-3 sm:px-5 flex items-center justify-between gap-2 bg-transparent border-0 z-20 shrink-0 relative">
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="openSidebarBtn" type="button" class="lg:hidden nx-float-hdr-btn" aria-label="Open sidebar" title="Open sidebar">
+          <i data-lucide="panel-left" class="w-[18px] h-[18px]"></i>
         </button>
-        <button id="desktopSidebarOpenBtn" type="button" class="hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition" title="Open sidebar">
-          <i data-lucide="panel-left-open" class="w-4 h-4"></i>
+        <button id="mobileHeaderNewChatBtn" type="button" class="lg:hidden nx-float-hdr-btn" aria-label="New chat" title="New Chat">
+          <i data-lucide="square-pen" class="w-[17px] h-[17px]"></i>
         </button>
-
-        <!-- Static Active Model Badge (Nix Olé 5.5) -->
-        <div class="nx-model-pill inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm font-semibold text-zinc-900 dark:text-zinc-100 select-none">
-          <span id="modelDot" class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
-          <span>Nix Olé 5.5</span>
-          <span class="hidden sm:inline text-[10.5px] font-semibold px-1.5 py-0.5 rounded-md nx-ole-badge">Studio</span>
-        </div>
+        <button id="desktopSidebarOpenBtn" type="button" class="hidden nx-float-hdr-btn" title="Open sidebar">
+          <i data-lucide="panel-left-open" class="w-[18px] h-[18px]"></i>
+        </button>
         <select id="modelSelect" aria-label="AI Model" class="sr-only">
           <option value="Nix Olé 5.5" selected>Nix Olé 5.5</option>
         </select>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Centered Active Chat Title -->
+      <div id="headerChatTitle" class="flex-1 min-w-0 flex items-center justify-center px-2 pointer-events-none">
+        <span id="headerChatTitleText" class="text-[14px] sm:text-[15px] font-medium text-zinc-900 dark:text-zinc-100 truncate max-w-[220px] sm:max-w-[380px] md:max-w-[480px] text-center"></span>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
         <button id="tempChatBtn" type="button" aria-label="Temporary chat" data-tooltip="Temporary chat — not saved to history or memory"
-          class="nx-temp-icon-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition relative">
+          class="nx-temp-icon-btn nx-float-hdr-btn relative">
           <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 10l1.4-4.2A2 2 0 0 1 8.3 4.4h7.4a2 2 0 0 1 1.9 1.4L19 10"/>
             <path d="M3 10.5h18"/>
@@ -4099,9 +4328,8 @@ header.h-14 {
             <path d="M10.9 16.2h2.2"/>
           </svg>
         </button>
-        <button id="shareChatHeaderBtn" type="button" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] border border-zinc-200/80 dark:border-white/[0.08] transition">
-          <i data-lucide="share-2" class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"></i>
-          <span data-i18n="share">Share</span>
+        <button id="shareChatHeaderBtn" type="button" class="hidden nx-float-hdr-btn" title="Share chat" aria-label="Share chat">
+          <i data-lucide="share" class="w-[18px] h-[18px]"></i>
         </button>
       </div>
     </header>
@@ -4176,6 +4404,12 @@ header.h-14 {
                   class="flex-1 min-w-0 bg-transparent resize-none border-0 focus:outline-none text-sm sm:text-[15px] leading-relaxed py-1.5 px-1 max-h-40 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"></textarea>
 
                 <div class="flex items-center gap-1.5 shrink-0 pb-0.5">
+                  <button id="composerModelBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Switch model"
+                    class="inline-flex items-center gap-1 px-2.5 h-8 rounded-full text-[12.5px] font-medium text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
+                    <span>Nix Olé 5.5</span>
+                    <i data-lucide="chevron-down" class="w-3 h-3 opacity-65"></i>
+                  </button>
                   <button id="recordVoiceNoteBtn" type="button" aria-label="Record voice message" class="w-9 h-9 rounded-full inline-flex items-center justify-center hover:bg-zinc-100 dark:hover:bg-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition" title="Record voice message">
                     <i data-lucide="mic" class="w-[18px] h-[18px]"></i>
                   </button>
@@ -4190,6 +4424,24 @@ header.h-14 {
                   </button>
                 </div>
               </div>
+            </div>
+            <!-- Composer Model Switcher Popover -->
+            <div id="composerModelMenu" class="hidden absolute top-full right-0 mt-2 w-56 rounded-2xl p-1.5 nix-popover z-50" role="menu" aria-label="Choose model">
+              <div class="px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Models</div>
+              <button type="button" data-switch-model="ole55" role="menuitem" class="nx-model-opt is-active w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition">
+                <span class="flex flex-col">
+                  <span class="font-semibold">Nix Olé 5.5</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Current studio model</span>
+                </span>
+                <i data-lucide="check" class="w-4 h-4 text-teal-500 shrink-0"></i>
+              </button>
+              <a href="nix5.html" role="menuitem" class="nx-model-opt w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition no-underline">
+                <span class="flex flex-col">
+                  <span class="font-semibold">Nix 5</span>
+                  <span class="text-[11px] text-zinc-400 dark:text-zinc-500">Open nix5.html</span>
+                </span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+              </a>
             </div>
             <!-- Plus (+) Popover Menu -->
             <div id="plusMenu" class="hidden absolute top-full left-0 mt-2 w-64 max-h-56 overflow-y-auto overscroll-contain rounded-2xl p-1.5 nix-popover z-50 nx-plus-scroll">
@@ -4441,6 +4693,26 @@ header.h-14 {
 
   <!-- Live Voice Mode Overlay (Clean Professional Call UI) -->
   <div id="voiceModal" data-voice-state="idle" data-mascot-emotion="neutral" class="hidden fixed inset-0 z-50 text-white select-none overflow-hidden">
+    <div class="nx-voice-min-ui" aria-label="Voice mode controls">
+      <button id="voiceMinSettingsBtn" type="button" class="nx-voice-min-settings" title="Voice settings &amp; transcript" aria-label="Voice settings">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+      </button>
+      <div class="nx-voice-min-orb-slot">
+        <div class="nx-cloud-orb nx-voice-min-orb" role="img" aria-label="Nixoora voice assistant">
+          <span class="nx-cloud-orb-mist nx-cloud-orb-mist-a" aria-hidden="true"></span>
+          <span class="nx-cloud-orb-mist nx-cloud-orb-mist-b" aria-hidden="true"></span>
+          <span class="nx-cloud-orb-sheen" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="nx-voice-min-actions">
+        <button id="voiceMinMicBtn" type="button" class="nx-voice-min-circle" title="Mute / unmute microphone" aria-label="Toggle microphone">
+          <i id="voiceMinMicIcon" data-lucide="mic" class="w-[22px] h-[22px]"></i>
+        </button>
+        <button id="voiceMinCloseBtn" type="button" class="nx-voice-min-circle" title="Close voice mode" aria-label="Close voice mode">
+          <i data-lucide="x" class="w-[22px] h-[22px]"></i>
+        </button>
+      </div>
+    </div>
     <div class="nx-meet-shell">
       <!-- Minimal Top Bar -->
       <div class="nx-voice-topbar">
@@ -21964,6 +22236,127 @@ L.tileLayer('${MAP_TILE_LAYERS.dark}',{maxZoom:19}).addTo(m);
       sbBtn.addEventListener('click', () => scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior: 'smooth' }));
       setTimeout(updateSb, 200);
     }
+  })();
+  </script>
+  <script id="nx-turn9-script">
+  (function () {
+    'use strict';
+    // Mobile header compact New Chat button
+    const mobNew = document.getElementById('mobileHeaderNewChatBtn');
+    if (mobNew) {
+      mobNew.addEventListener('click', () => {
+        const orig = document.getElementById('newChatBtn');
+        if (orig) orig.click();
+      });
+    }
+    // Minimal Voice Mode buttons wired to existing real handlers
+    const minMic = document.getElementById('voiceMinMicBtn');
+    const minMicIcon = document.getElementById('voiceMinMicIcon');
+    const minClose = document.getElementById('voiceMinCloseBtn');
+    const minSettings = document.getElementById('voiceMinSettingsBtn');
+    const realMic = document.getElementById('voiceMicMuteBtn');
+    const realEnd = document.getElementById('voiceEndCallBtn');
+    const realClose = document.getElementById('closeVoiceBtn');
+
+    function syncMinMicState() {
+      if (!minMic || !realMic) return;
+      const muted = realMic.classList.contains('is-muted') || /muted|off/i.test(realMic.textContent || '');
+      minMic.classList.toggle('is-muted', muted);
+      if (minMicIcon) {
+        minMicIcon.setAttribute('data-lucide', muted ? 'mic-off' : 'mic');
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+    }
+
+    if (minMic && realMic) {
+      minMic.addEventListener('click', () => {
+        realMic.click();
+        setTimeout(syncMinMicState, 60);
+      });
+      setTimeout(syncMinMicState, 200);
+    }
+    if (minClose) {
+      minClose.addEventListener('click', () => {
+        if (realEnd) realEnd.click();
+        else if (realClose) realClose.click();
+      });
+    }
+    if (minSettings) {
+      minSettings.addEventListener('click', () => {
+        const langSel = document.getElementById('voiceLangSelect');
+        if (langSel) {
+          langSel.classList.toggle('nx-lang-pop');
+          const cur = langSel.value;
+          const opts = Array.from(langSel.options).map((o) => `${o.text} (${o.value})`);
+          if (typeof showToast === 'function') {
+            showToast(`Voice language: ${langSel.options[langSel.selectedIndex]?.text || cur}`);
+          }
+        }
+      });
+    }
+  })();
+  </script>
+  <script id="nx-turn10-script">
+  (function () {
+    'use strict';
+    // Composer Model Switcher popover (Nix Olé 5.5 / Nix 5 -> nix5.html)
+    const modelBtn = document.getElementById('composerModelBtn');
+    const modelMenu = document.getElementById('composerModelMenu');
+
+    function closeModelMenu() {
+      if (!modelMenu || modelMenu.classList.contains('hidden')) return;
+      modelMenu.classList.add('hidden');
+      if (modelBtn) modelBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    if (modelBtn && modelMenu) {
+      modelBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pm = document.getElementById('plusMenu');
+        if (pm) pm.classList.add('hidden');
+        const opening = modelMenu.classList.contains('hidden');
+        modelMenu.classList.toggle('hidden', !opening);
+        modelBtn.setAttribute('aria-expanded', String(opening));
+      });
+      modelMenu.addEventListener('click', (e) => {
+        const stay = e.target.closest('[data-switch-model="ole55"]');
+        if (stay) {
+          closeModelMenu();
+          if (typeof showToast === 'function') showToast('Active model: Nix Olé 5.5');
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!modelMenu.contains(e.target) && !modelBtn.contains(e.target)) closeModelMenu();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModelMenu();
+      });
+      document.getElementById('attachBtn')?.addEventListener('click', closeModelMenu);
+    }
+
+    // Live centered chat title sync in floating header
+    const titleEl = document.getElementById('headerChatTitleText');
+    function syncHeaderChatTitle() {
+      if (!titleEl) return;
+      const st = window.state;
+      let t = '';
+      if (st && st.currentChatId && Array.isArray(st.chats)) {
+        const active = st.chats.find((c) => c.id === st.currentChatId);
+        if (active && active.title && !/^new chat$/i.test(active.title.trim())) {
+          t = active.title.trim();
+        }
+      }
+      if (!t && st && Array.isArray(st.messages) && st.messages.length > 0) {
+        const firstUser = st.messages.find((m) => m.role === 'user' && m.content);
+        if (firstUser) t = String(firstUser.content).replace(/\s+/g, ' ').trim().slice(0, 56);
+      }
+      if (titleEl.textContent !== t) titleEl.textContent = t;
+    }
+
+    syncHeaderChatTitle();
+    setInterval(syncHeaderChatTitle, 600);
   })();
   </script>
 </body>
