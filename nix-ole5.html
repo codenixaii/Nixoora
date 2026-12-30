@@ -4213,6 +4213,9 @@ header.h-14 {
     .nx-snow-canvas:active {
       cursor: grabbing;
     }
+    main#chatMain:not(.is-empty) #nxSnowWrap {
+      display: none !important;
+    }
   </style>
 </head>
 <body class="bg-[#fafafa] dark:bg-[#0b0c0f] text-zinc-900 dark:text-zinc-100 h-[100dvh] overflow-hidden flex transition-colors duration-200">
@@ -22944,7 +22947,9 @@ I'm checking in as scheduled! How can I help right now?`;
     const canvas = document.getElementById('nxSnowCanvas');
     const navToggle = document.getElementById('navSnowToggleBtn');
     const navBadge = document.getElementById('navSnowStatusBadge');
+    const chatMain = document.getElementById('chatMain');
     if (!canvas || !stage || !wrap) return;
+    const isChatEmpty = () => !chatMain || chatMain.classList.contains('is-empty');
 
     const ctx = canvas.getContext('2d');
     let enabled = true;
@@ -23331,7 +23336,7 @@ I'm checking in as scheduled! How can I help right now?`;
     }
 
     function step(ts) {
-      if (!enabled || document.hidden) { rafId = null; return; }
+      if (!enabled || document.hidden || !isChatEmpty()) { rafId = null; return; }
       const dt = Math.min(0.05, (ts - (lastTs || ts)) / 1000);
       lastTs = ts;
       const dark = document.documentElement.classList.contains('dark');
@@ -23438,15 +23443,20 @@ I'm checking in as scheduled! How can I help right now?`;
       rafId = requestAnimationFrame(step);
     }
 
-    function startLoop() { if (enabled && !rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(step); } }
+    function startLoop() { if (enabled && isChatEmpty() && !rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(step); } }
     function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+
+    function syncSnowVisibility() {
+      const show = enabled && isChatEmpty();
+      wrap.classList.toggle('hidden', !show);
+      if (show) { resize(); startLoop(); } else stopLoop();
+    }
 
     function applyEnabled(on) {
       enabled = !!on;
       try { localStorage.setItem(PREF_KEY, enabled ? '1' : '0'); } catch (e) {}
-      wrap.classList.toggle('hidden', !enabled);
       if (navBadge) navBadge.textContent = enabled ? 'On' : 'Off';
-      if (enabled) { resize(); startLoop(); } else stopLoop();
+      syncSnowVisibility();
     }
 
     function getPos(e) {
@@ -23594,8 +23604,11 @@ I'm checking in as scheduled! How can I help right now?`;
     canvas.addEventListener('pointerleave', () => { pointer.x = -999; pointer.y = -999; });
 
     if (navToggle) navToggle.addEventListener('click', () => applyEnabled(!enabled));
-    window.addEventListener('resize', () => { if (enabled) resize(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (enabled) startLoop(); });
+    window.addEventListener('resize', () => { if (enabled && isChatEmpty()) resize(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopLoop(); else if (enabled && isChatEmpty()) startLoop(); });
+    if (chatMain && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(() => syncSnowVisibility()).observe(chatMain, { attributes: true, attributeFilter: ['class'] });
+    }
 
     resize();
     initFlakes();
